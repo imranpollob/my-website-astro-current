@@ -7,6 +7,8 @@ import ResourceLinks from "@components/ResourceLinks.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import { PROFILE, SITE, SOCIALS } from "@consts";
 import { featuredResearch } from "@data/research";
+import { certificationGroups } from "@data/certifications";
+import CertificateModal from "@components/CertificateModal.astro";
 import { education, industryExperience, teaching, teachingAward } from "@data/experience";
 import type { ResourceLink } from "@types";
 const profiles: ResourceLink[] = SOCIALS.filter(s => s.ICON !== "email").map(s => ({ label: s.TEXT, href: s.HREF, icon: s.ICON === "google-scholar" ? "scholar" : s.ICON as "github" | "linkedin" }));
@@ -63,5 +65,12 @@ const personSchema = {
             <a href={PROFILE.RESUME_URL} target="_blank" rel="noopener noreferrer" class="text-link mt-7 inline-block text-sm font-semibold">Industry Research Résumé (PDF)<span class="sr-only"> (opens in a new tab)</span></a>
         </Container>
     </section>
+    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="certifications-heading">
+        <Container size="xl">
+            <SectionHeader id="certifications-heading" title="Certifications" href="/credentials" linkText="More details" />
+            <ul class="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">{certificationGroups.flatMap(group => group.items).map(cert => <li><button type="button" data-cert-image={cert.fullImage} data-cert-title={cert.name} data-cert-link={cert.credentialUrl} class="text-left text-sm hover:text-brand-700 dark:hover:text-brand-400"><span class="font-medium text-slate-800 underline decoration-slate-300 underline-offset-4 dark:text-slate-200 dark:decoration-slate-600">{cert.name}</span> <span class="text-slate-500 dark:text-slate-400">· {cert.issuer}</span><span class="sr-only"> (view certificate)</span></button></li>)}</ul>
+        </Container>
+    </section>
+    <CertificateModal />
     <ContactCTA />
 </PageLayout>
