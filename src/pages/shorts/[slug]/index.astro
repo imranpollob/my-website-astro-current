@@ -13,7 +13,7 @@ export const getStaticPaths = (async () => {
 const { short } = Astro.props;
 ---
 
-<PageLayout title={short.data.title} description={short.data.summary}>
+<PageLayout title={short.data.title} description={short.data.summary} type="article">
   <ShortsHead slot="head" />
   <!-- The viewer covers the whole screen; swipe up or scroll for the other shorts. -->
   <ShortsViewer current={short.id} />

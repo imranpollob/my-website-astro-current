@@ -5,7 +5,7 @@ export const SITE: Site = {
   TITLE: "M M Imran (Pollob)",
   HOME_TITLE: "M M Imran (Pollob) — Blockchain Security Researcher",
   DESCRIPTION:
-    "Blockchain security researcher and former software engineer. Ph.D. candidate at Wayne State University working on Ethereum accounts, smart contracts, and zero-knowledge systems. Ph.D. expected Summer 2027.",
+    "Blockchain security researcher and former software engineer. Ph.D. candidate at Wayne State University studying smart contracts and zero-knowledge proofs.",
   AUTHOR: "M M Imran (Pollob)",
 };
 
@@ -39,13 +39,13 @@ export const PROJECTS: Page = {
   TITLE: "Projects",
   SEO_TITLE: "Projects: Open-Source Tools & Engineering",
   DESCRIPTION:
-    "Security and protocol engineering, developer tools, and AI engineering projects by Imran Pollob.",
+    "Smart contract protocols, security tools, and software engineering projects by Imran Pollob.",
 };
 
 // Shorts: tap-through animated explainers
 export const SHORTS: Page = {
   TITLE: "Shorts",
-  SEO_TITLE: "Shorts: Security Explained in Tap-Through Stories",
+  SEO_TITLE: "Shorts: Security Explainers",
   DESCRIPTION:
     "Short, animated, narrated explainers on security topics like OAuth, multi-factor authentication, and password storage. Tap through in a few minutes.",
 };

@@ -10,16 +10,17 @@ interface Props {
   title?: string
   description: string
   image?: string
+  type?: "website" | "article"
 }
 
-const { title, description, image } = Astro.props
+const { title, description, image, type } = Astro.props
 const pageTitle = title ? `${title} | ${SITE.TITLE}` : SITE.HOME_TITLE
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <BaseHead title={pageTitle} description={description} image={image} />
+    <BaseHead title={pageTitle} description={description} image={image} type={type} />
     <slot name="head" />
   </head>
   <body>

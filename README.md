@@ -2,7 +2,7 @@
 
 Source for my personal website: [imranpollob.com](https://www.imranpollob.com)
 
-The site presents my research in security and decentralized systems, publications, projects, and industry experience. Built with [Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/), it is fast, minimalist, and fully responsive.
+The site presents my blockchain security research, publications, Shorts (animated security explainers), projects, and industry experience. Built with [Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/), and [TypeScript](https://www.typescriptlang.org/), it is fast, minimalist, and fully responsive.
 
 ---
 
