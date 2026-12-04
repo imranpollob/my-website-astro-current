@@ -1,0 +1,79 @@
+title: What is OAuth 2.0?
+summary: How apps get access to your data without ever seeing your password.
+date: 2026-12-04T12:00:00Z
+tags: [auth, security]
+cover:
+  figure: oauth/cover
+  intro: Some apps need your data from another app. OAuth lets them in without ever seeing your password.
+  size: 40
+sources:
+  - { title: Auth0, url: "https://auth0.com/intro-to-iam/what-is-oauth-2" }
+  - { title: RFC 9700, url: "https://www.rfc-editor.org/rfc/rfc9700.html" }
+  - { title: OpenID Connect Core, url: "https://openid.net/specs/openid-connect-core-1_0-final.html" }
+
+cards:
+  - title: "The old way: hand over your password."
+    text: Apps used to ask for your password. Then they could do anything, for as long as they liked. The only way to stop them was to change your password.
+    figure: oauth/old-way
+
+  - title: OAuth is a valet key.
+    text: A valet key starts the car, but won't open the trunk. OAuth gives apps a key like that. It opens only what you allow, and you can cancel it anytime.
+    figure: oauth/valet-key
+
+  - title: Four roles.
+    text: You own the data. The app wants to use it. The login server checks who you are and hands out keys. The data server holds your stuff, and checks every key.
+    figure: oauth/four-roles
+
+  - title: You decide on the real site.
+    text: The app sends you to the login server. You sign in there, not in the app. Then you see exactly what the app is asking for, and you choose.
+    figure: oauth/consent
+
+  - title: Scopes set the limits.
+    text: Scopes are the list of permissions an app asks for. The app gets only what you approve. Nothing more.
+    figure: oauth/scopes
+
+  - title: A code first, then a token.
+    text: The login server sends back a one-time code. The app trades it, behind the scenes, for an access token. That keeps the token out of your browser.
+    figure: oauth/code-flow
+
+  - title: The token opens the data.
+    text: The app shows its access token to the data server. The server checks it, and hands over only what the token allows.
+    figure: oauth/token-use
+
+  - title: Tokens expire. Refresh tokens renew them.
+    text: Access tokens can expire, which limits the damage if one leaks. A longer-lived refresh token gets a fresh one without asking you again. Store it securely.
+    figure: oauth/refresh
+
+  - title: Phone and browser apps need PKCE.
+    text: These apps can't hide a secret. So the app makes a one-time secret and sends a scrambled version first. To trade the code, it must show the original. A stolen code is useless alone.
+    figure: oauth/pkce
+
+  - title: Other flows, other jobs.
+    text: Machines talking to machines use client credentials. Smart TVs use the device flow, where you finish on your phone. Old shortcuts, the implicit and password grants, are now discouraged.
+    figure: oauth/other-flows
+
+  - title: OAuth is about access, not identity.
+    text: OAuth says what an app may do. It doesn't say who you are. To log users in, add OpenID Connect. It sits on top of OAuth and adds an ID token that says who you are.
+    figure: oauth/openid-connect
+
+  - quiz:
+      - q: With OAuth, does the app see your password?
+        options: ["Yes", "No"]
+        answer: 1
+        why: You sign in on the login server. The app only gets a token.
+      - q: A phone app uses OAuth. What should it add?
+        options: [PKCE, Implicit grant]
+        answer: 0
+        why: Phone apps can't hide a secret, so PKCE proves the code is theirs.
+      - q: You need to log users in. What do you use?
+        options: [OAuth alone, OpenID Connect]
+        answer: 1
+        why: OAuth handles access. OpenID Connect adds who you are.
+
+  - recap:
+      points:
+        - title: A valet key, not a password.
+          text: Limited scopes, approved by you, and tokens that expire.
+        - title: Code flow with PKCE.
+          text: Add OpenID Connect when you need to log people in.
+      tagline: Share access. Never share passwords.

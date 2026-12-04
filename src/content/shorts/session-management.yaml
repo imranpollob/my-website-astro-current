@@ -1,0 +1,77 @@
+title: How do websites remember you?
+summary: How websites remember you after you log in, and how to keep that session safe.
+date: 2026-12-04T11:00:00Z
+tags: [sessions, security]
+cover:
+  figure: session-management/cover
+  intro: You log in once, and the site knows you on every page. That's a session. Here's how to keep it safe.
+  size: 38
+sources:
+  - { title: OWASP Session Management Cheat Sheet, url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" }
+
+cards:
+  - title: A session ID is your wristband.
+    text: The web forgets you after every request. So after login, the site gives your browser a session ID. Your browser shows it with each request, like a wristband at a concert.
+    figure: session-management/wristband
+
+  - title: Make it impossible to guess.
+    text: If IDs count up, an attacker can just try the next one. Use a secure random generator, with at least 64 bits of randomness. In hex, that's 16 or more characters.
+    figure: session-management/random-id
+
+  - title: Keep the ID meaningless.
+    text: Never put names, roles, or personal data inside the ID. Keep that on the server. And rename default cookies like PHPSESSID, so you don't advertise your tech stack.
+    figure: session-management/meaningless-id
+
+  - title: Use cookies, not the URL.
+    text: An ID in the web address leaks into browser history, server logs, and links to other sites. Cookies keep it out of sight. Accept session IDs only from cookies.
+    figure: session-management/cookies-not-url
+
+  - title: Lock the cookie with three flags.
+    text: Secure sends it only over HTTPS. HttpOnly stops page scripts from reading it. SameSite keeps other sites from sending it along.
+    figure: session-management/cookie-flags
+
+  - title: Don't keep tokens in local storage.
+    text: Any script on your page can read local storage. One cross-site scripting bug, and every token is gone. An HttpOnly cookie stays out of reach.
+    figure: session-management/local-storage
+
+  - title: Watch out for session fixation.
+    text: "An attacker tricks you into using an ID they already know. You log in, and now their ID is logged in too. The fix: give a brand new ID at login, and destroy the old one. Do the same after a password change or role upgrade."
+    figure: session-management/fixation
+
+  - title: Sessions must expire.
+    text: "An idle timeout ends a session after inactivity: about 2 to 5 minutes for high-value apps, and 15 to 30 for low-risk ones. An absolute timeout ends it no matter what, like after a workday. Enforce both on the server."
+    figure: session-management/expiry
+
+  - title: Log out for real.
+    text: Deleting the cookie isn't enough. A stolen copy would still work. On logout, end the session on the server, then clear the cookie. Put a logout button on every page.
+    figure: session-management/logout
+
+  - title: HTTPS for the whole visit.
+    text: Use HTTPS from the first page to the last, not just at login. Turn on HSTS, so browsers never fall back to plain HTTP.
+    figure: session-management/https-everywhere
+
+  - title: Watch for strange behavior.
+    text: Lots of wrong IDs from one address? Someone is guessing. A session suddenly jumping to a new network or browser? Flag it. Log sessions with a hashed ID, never the real one.
+    figure: session-management/monitoring
+
+  - quiz:
+      - q: Where should a session ID travel?
+        options: ["In the URL", "In a cookie"]
+        answer: 1
+        why: URLs leak into history, logs and other sites.
+      - q: A user logs in. What happens to their session ID?
+        options: ["Keep it", "Replace it"]
+        answer: 1
+        why: A fresh ID at login blocks session fixation.
+      - q: On logout, is deleting the cookie enough?
+        options: ["Yes", "No"]
+        answer: 1
+        why: End the session on the server too, or a stolen copy still works.
+
+  - recap:
+      points:
+        - title: Random, meaningless, in a cookie.
+          text: Locked with Secure, HttpOnly, and SameSite.
+        - title: New ID at login. Expire it on the server.
+          text: Real logout, and HTTPS all the way.
+      tagline: Users stay logged in. Attackers stay out.

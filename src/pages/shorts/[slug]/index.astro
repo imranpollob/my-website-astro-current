@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from "astro";
+import PageLayout from "@layouts/PageLayout.astro";
+import ShortsHead from "@components/shorts/ShortsHead.astro";
+import ShortsViewer from "@components/shorts/ShortsViewer.astro";
+import { getShorts } from "@lib/shorts";
+
+export const getStaticPaths = (async () => {
+  const shorts = await getShorts();
+  return shorts.map(short => ({ params: { slug: short.id }, props: { short } }));
+}) satisfies GetStaticPaths;
+
+const { short } = Astro.props;
+---
+
+<PageLayout title={short.data.title} description={short.data.summary}>
+  <ShortsHead slot="head" />
+  <!-- The viewer covers the whole screen; swipe up or scroll for the other shorts. -->
+  <ShortsViewer current={short.id} />
+</PageLayout>

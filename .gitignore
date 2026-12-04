@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Review artifacts; publishable copies live under public/
 output/
+
+# Local text-to-speech environment for `npm run narrate`
+.venv-tts/

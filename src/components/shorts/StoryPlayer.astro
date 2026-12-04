@@ -1,0 +1,124 @@
+---
+// The tap-through player. Renders the cover, the content cards, the quiz and the recap
+// from a short's YAML entry. It always sits inside ShortsViewer, whose script (viewer.ts)
+// brings it to life with player.ts: navigation, the animation loop, narration and music.
+import "./player.css";
+import Figure from "./Figure.astro";
+import type { Short } from "@lib/shorts";
+
+interface Props {
+  short: Short;
+  next?: { title: string; href: string };
+}
+
+const { short, next } = Astro.props;
+const { title, cover, cards, sources } = short.data;
+const total = cards.length + 1; // + cover
+const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
+---
+
+<section class="short-player" data-short-player data-slug={short.id} aria-label={`${title}, a tap-through story`}>
+  <div class="bars">
+    <div class="segs" data-segs>
+      {
+        Array.from({ length: total }, (_, i) => (
+          <button type="button" aria-label={`Go to card ${i + 1}`}>
+            <i><b></b></i>
+          </button>
+        ))
+      }
+    </div>
+    <a class="close" href="/shorts/" data-close aria-label="Close and see all shorts">×</a>
+  </div>
+
+  <div class="deck" data-deck>
+    <section class="story-card" aria-label={cardLabel(0)}>
+      <Figure name={cover.figure} />
+      <div class="txt">
+        <h1 style={`font-size:${cover.size}px`}>{title}</h1>
+        <p>{cover.intro}</p>
+        <p class="hint">Tap the right side to continue →</p>
+      </div>
+    </section>
+
+    {
+      cards.map((card, i) => {
+        const label = cardLabel(i + 1);
+        if ("quiz" in card)
+          return (
+            <section class="story-card" aria-label={label}>
+              <div class="quiz">
+                <h2>Quick check</h2>
+                <p class="sub">{card.prompt}</p>
+                {card.quiz.map(item => (
+                  <div class="q" data-a={String(item.answer)} data-why={item.why}>
+                    <p>{item.q}</p>
+                    <div class="opts">
+                      {item.options.map((option, v) => (
+                        <button type="button" data-v={String(v)}>
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                    <p class="fb" aria-live="polite" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        if ("recap" in card)
+          return (
+            <section class="story-card" aria-label={label}>
+              <div class="recap">
+                <h2>Let's recap.</h2>
+                {card.recap.points.map((point, k) => (
+                  <div class={`rc ${k % 2 ? "b" : "a"} up`} style={`--d:${0.1 + k * 0.3}s`}>
+                    <h3>{point.title}</h3>
+                    <p>{point.text}</p>
+                  </div>
+                ))}
+                <p class="tagline">{card.recap.tagline}</p>
+                <div class="actions">
+                  <button type="button" class="again" data-action="again">Start over</button>
+                  {next && <a class="again ghost" href={next.href} data-next-short>Next short →</a>}
+                </div>
+                {
+                  next && (
+                    <p class="next-hint" aria-hidden="true">
+                      <span class="for-touch">Swipe up for the next short ↑</span>
+                      <span class="for-mouse">Scroll down for the next short ↓</span>
+                    </p>
+                  )
+                }
+                <p class="src">
+                  {sources.length > 1 ? "Sources:" : "Source:"}{" "}
+                  {sources.map((source, k) => (
+                    <><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>{k < sources.length - 1 ? ", " : "."}</>
+                  ))}
+                </p>
+              </div>
+            </section>
+          );
+        return (
+          <section class="story-card" aria-label={label}>
+            <Figure name={card.figure} />
+            <div class="txt">
+              {card.label && <p class="lbl">{card.label}</p>}
+              <h2>{card.title}</h2>
+              <p>{card.text}</p>
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <nav class="ctl" aria-label="Story controls">
+    <button type="button" data-action="prev" aria-label="Previous card">‹</button>
+    <button type="button" class="rp" data-action="replay" aria-label="Replay animation and narration">↻</button>
+    <span class="n" data-counter>1 / {total}</span>
+    <button type="button" data-action="cc" aria-pressed="true" aria-label="Narration and captions">CC</button>
+    <button type="button" data-action="music" aria-pressed="true" aria-label="Background music">♪</button>
+    <button type="button" data-action="next" aria-label="Next card">›</button>
+  </nav>
+</section>

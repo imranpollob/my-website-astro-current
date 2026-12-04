@@ -1,0 +1,86 @@
+title: What is MFA?
+summary: Why a second proof stops most account takeovers, and which kinds are strongest.
+date: 2026-12-04T09:00:00Z
+tags: [auth, security]
+cover:
+  figure: mfa/cover
+  intro: Passwords get stolen all the time. So apps ask for a second proof. That's multi-factor authentication.
+  size: 40
+sources:
+  - { title: Cloudflare, url: "https://www.cloudflare.com/learning/access-management/what-is-multi-factor-authentication/" }
+  - { title: CISA, url: "https://www.cisa.gov/MFA" }
+  - { title: Microsoft Research, url: "https://www.microsoft.com/research/publication/how-effective-is-multifactor-authentication-at-deterring-cyberattacks/" }
+
+cards:
+  - title: One factor means one weak spot.
+    text: Picture an ATM that only needs your card. A thief steals the card and takes your cash. Add a PIN, and the stolen card is useless.
+    figure: mfa/atm
+
+  - title: Three types of proof.
+    text: Something you know, like a password. Something you have, like your phone. Something you are, like your face. Some apps also check where and when you log in.
+    figure: mfa/three-types
+
+  - title: The types must be different.
+    text: A password plus a security question is still one type. Both are things you know. A password plus your phone is real MFA.
+    figure: mfa/different-types
+
+  - title: What about 2FA?
+    text: Two-factor authentication is MFA with exactly two factors. So all 2FA is MFA. But MFA can use more.
+    figure: mfa/two-factor
+
+  - title: How a login works.
+    text: You type your password. Your phone gets a code. You enter it, and you're in. It takes a few seconds.
+    figure: mfa/login-steps
+
+  - title: It really works.
+    text: A Microsoft study found MFA cut the risk of account takeover by over 99 percent. Even when passwords had already leaked, it cut the risk by about 98 percent.
+    figure: mfa/effectiveness
+
+  - title: Watch out for push bombing.
+    text: An attacker with your password can flood your phone with login requests. They hope you tap approve just to make it stop. If you didn't try to log in, tap deny.
+    figure: mfa/push-bombing
+
+  - title: Number matching stops it.
+    text: The login screen shows a number. You type that number on your phone. A tired, random tap can't let anyone in.
+    figure: mfa/number-matching
+
+  - title: Not all MFA is equal.
+    text: Text codes can be phished, or stolen with a SIM swap. App codes are better. Security keys and passkeys are best. They only answer the real website, so a fake page gets nothing.
+    figure: mfa/not-equal
+
+  - label: Method 1 of 3
+    title: App codes change every 30 seconds.
+    text: Your authenticator app and the website share a secret. Both mix it with the current time to make the same six digits. A thief now needs your phone too. But a fake login page can still trick you into typing the code.
+    figure: mfa/app-codes
+
+  - label: Method 2 of 3
+    title: Push with number matching.
+    text: The site sends a request to your phone. You type the number shown on the login screen, then approve. This stops accidental taps and push bombing. But a clever fake site can still pass the number along in real time.
+    figure: mfa/push-matching
+
+  - label: Method 3 of 3
+    title: Security keys and passkeys are strongest.
+    text: Your key holds a secret it never gives to the website. Before it answers, it checks the site's address. On the real site, it signs you in. On a look-alike, it stays silent. A passkey works the same way, unlocked with your face or fingerprint.
+    figure: mfa/security-keys
+
+  - quiz:
+      - q: A password plus a security question. Is that real MFA?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Both are things you know, so it's still one type.
+      - q: Your phone keeps asking you to approve a login you didn't start.
+        options: ["Approve", "Deny"]
+        answer: 1
+        why: If you didn't start the login, deny it and change your password.
+      - q: Which second factor is strongest?
+        options: ["Text code", "Security key"]
+        answer: 1
+        why: A security key only answers the real website.
+
+  - recap:
+      points:
+        - title: Use two different types.
+          text: Something you know, plus something you have or are.
+        - title: Pick the strongest you can.
+          text: Security keys and passkeys first. App codes next. Text codes last.
+      tagline: Turn it on for your email and bank today.

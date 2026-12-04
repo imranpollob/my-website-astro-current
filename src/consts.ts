@@ -42,6 +42,14 @@ export const PROJECTS: Page = {
     "Security and protocol engineering, developer tools, and AI engineering projects by Imran Pollob.",
 };
 
+// Shorts: tap-through animated explainers
+export const SHORTS: Page = {
+  TITLE: "Shorts",
+  SEO_TITLE: "Shorts: Security Explained in Tap-Through Stories",
+  DESCRIPTION:
+    "Short, animated, narrated explainers on security topics like OAuth, multi-factor authentication, and password storage. Tap through in a few minutes.",
+};
+
 // Primary navigation. The name/logo links to Home; CV opens the PDF.
 export const LINKS: Links = [
   {
@@ -53,6 +61,7 @@ export const LINKS: Links = [
     HREF: "/projects",
   },
   { TEXT: "Teaching", HREF: "/teaching" },
+  { TEXT: "Shorts", HREF: "/shorts" },
   {
     TEXT: "CV",
     HREF: PROFILE.CV_URL,

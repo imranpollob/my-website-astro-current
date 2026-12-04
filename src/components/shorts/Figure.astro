@@ -1,0 +1,11 @@
+---
+import { getFigure } from "./figures";
+
+interface Props {
+  name: string;
+}
+
+const Fig = getFigure(Astro.props.name);
+---
+
+<div class="fig"><svg viewBox="0 0 360 300" aria-hidden="true"><Fig /></svg></div>

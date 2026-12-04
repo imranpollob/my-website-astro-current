@@ -1,0 +1,6 @@
+kokoro==0.9.4
+misaki==0.9.4
+numpy==2.5.5
+PyYAML==6.0.4
+soundfile==0.14.0
+torch==2.15.0

@@ -1,0 +1,73 @@
+title: Authn vs. Authz
+summary: The difference between proving who you are and deciding what you can do.
+date: 2026-12-04T08:00:00Z
+tags: [auth, security]
+cover:
+  figure: authn-vs-authz/cover
+  intro: Every app asks you two questions. They sound alike. But they protect different things.
+  size: 40
+sources:
+  - { title: "Cloudflare: Authn vs. authz", url: "https://www.cloudflare.com/learning/access-management/authn-vs-authz/" }
+
+cards:
+  - label: Authentication (authn)
+    title: Authentication proves who you are.
+    text: First, the app checks that you are really you. Think of showing your ID at a ticket counter. No ID, no tickets.
+    figure: authn-vs-authz/authentication
+
+  - label: Authorization (authz)
+    title: Authorization decides what you can do.
+    text: Once you're in, the app checks your permissions. Maya can open her inbox and her profile. But the admin door stays locked.
+    figure: authn-vs-authz/authorization
+
+  - title: Authentication always comes first.
+    text: The app must know who you are before it can decide what you may do. So you pass gate one. Then gate two.
+    figure: authn-vs-authz/two-gates
+
+  - title: Three ways to prove who you are.
+    text: Something you know, like a password. Something you have, like your phone. Something you are, like your fingerprint.
+    figure: authn-vs-authz/three-factors
+
+  - title: A stolen password is not enough.
+    text: Multi-factor authentication asks for two proofs. Your password, and a code from your phone. A thief with only your password stays locked out.
+    figure: authn-vs-authz/stolen-password
+
+  - title: Same bank, different powers.
+    text: A customer and a manager log in the same way. The customer sees only their own account. The manager can see every account. Being logged in does not mean you see everything.
+    figure: authn-vs-authz/same-bank
+
+  - title: Two common ways to set the rules.
+    text: "Role-based: you get a role, like editor or viewer, and the role decides what you can do. Attribute-based: the app checks facts, like your department or your device."
+    figure: authn-vs-authz/access-rules
+
+  - title: One login, every app.
+    text: With single sign-on, you log in once. Then your mail, docs and chat all open. It is built on OAuth, a standard for passing permissions between apps.
+    figure: authn-vs-authz/single-sign-on
+
+  - label: For developers
+    title: Watch out for a confusing name.
+    text: "Error 401 says unauthorized. But it really means: we don't know who you are. Error 403 means: we know you, but you're not allowed."
+    figure: authn-vs-authz/error-codes
+
+  - prompt: Is it authentication or authorization? Tap your answer.
+    quiz:
+      - q: You type the wrong password. You can't get in.
+        options: ["Authn", "Authz"]
+        answer: 0
+        why: "Authentication: it’s about proving who you are."
+      - q: You're logged in. But the admin page says access denied.
+        options: ["Authn", "Authz"]
+        answer: 1
+        why: "Authorization: you’re known, but not permitted."
+      - q: The app texts you a code to finish logging in.
+        options: ["Authn", "Authz"]
+        answer: 0
+        why: "Authentication: it’s about proving who you are."
+
+  - recap:
+      points:
+        - title: "Authn: who are you?"
+          text: You prove it with a password, a code or your fingerprint.
+        - title: "Authz: what can you do?"
+          text: Your role and permissions decide.
+      tagline: First authentication. Then authorization.

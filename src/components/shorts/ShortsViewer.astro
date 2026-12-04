@@ -1,0 +1,63 @@
+---
+// Full-screen, vertically swipeable list of every short (see viewer.ts).
+// On a short's page it is open, with that short rendered and the others loaded on demand.
+// On the feed it stays hidden until a cover is clicked.
+import "./player.css";
+import StoryPlayer from "./StoryPlayer.astro";
+import { SITE } from "@consts";
+import { getShorts, shortUrl } from "@lib/shorts";
+
+interface Props {
+  /** Slug of the short rendered on this page. Omit on the feed. */
+  current?: string;
+}
+
+const { current } = Astro.props;
+const shorts = await getShorts();
+---
+
+<div
+  class="shorts-viewer"
+  data-shorts-viewer
+  data-mode={current ? "page" : "feed"}
+  hidden={!current}
+  role={current ? undefined : "dialog"}
+  aria-modal={current ? undefined : "true"}
+  aria-label="Shorts"
+  tabindex="-1"
+>
+  <div class="sv-track" data-track>
+    {
+      shorts.map((short, i) => {
+        const next = shorts[i + 1];
+        return (
+          <section
+            class="sv-slide"
+            data-slide
+            data-href={shortUrl(short)}
+            data-page-title={`${short.data.title} | ${SITE.TITLE}`}
+          >
+            {short.id === current ? (
+              <StoryPlayer short={short} next={next && { title: next.data.title, href: shortUrl(next) }} />
+            ) : (
+              <a class="sv-placeholder" href={shortUrl(short)}>
+                {short.data.title}
+              </a>
+            )}
+          </section>
+        );
+      })
+    }
+  </div>
+
+  <a class="sv-close" href="/shorts/" data-close aria-label="Close and see all shorts">×</a>
+  <div class="sv-nav">
+    <button type="button" data-step="-1" aria-label="Previous short">↑</button>
+    <button type="button" data-step="1" aria-label="Next short">↓</button>
+  </div>
+</div>
+
+<script>
+  import { initViewer } from "./viewer";
+  document.querySelectorAll<HTMLElement>("[data-shorts-viewer]").forEach(initViewer);
+</script>

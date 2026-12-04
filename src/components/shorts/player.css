@@ -1,0 +1,546 @@
+/* Shorts styles. Everything is scoped under .shorts-viewer / .short-player / .fig so the
+   short names (.story-card, .fig, .on, .w) never touch the rest of the site.
+   Animations: an element's base style is its final state; `.on` on the active card plays
+   the animation from its start state. Reduced motion therefore shows the finished picture. */
+
+/* Viewer: a full-screen layer; each short fills the screen and snaps into place vertically. */
+.shorts-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: #00231e;
+  outline: none;
+}
+.shorts-viewer[hidden] {
+  display: none;
+}
+.sv-track {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.sv-track::-webkit-scrollbar {
+  display: none;
+}
+.sv-slide {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Shown until a short has loaded (and as a plain link without JavaScript). */
+.sv-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  background: #00463c;
+  color: #f4fbef;
+  font: 700 30px/1.1 "Inter Tight", Inter, sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+/* Desktop-only close and up/down buttons; on phones the × sits in the short's top bar. */
+.sv-close,
+.sv-nav {
+  display: none;
+}
+.sv-close,
+.sv-nav button {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  border: 1px solid #ffffff30;
+  background: #003a32;
+  color: #f4fbef;
+  font: 600 22px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  place-items: center;
+  text-decoration: none;
+}
+.sv-close:hover,
+.sv-nav button:not(:disabled):hover {
+  background: #0f5a4d;
+}
+.sv-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.shorts-viewer :is(.sv-close, .sv-nav button):focus-visible {
+  outline: 3px solid #b9e769;
+  outline-offset: 2px;
+}
+
+.short-player {
+  --g: #00463c;
+  --g0: #003a32;
+  --g2: #0f5a4d;
+  --g3: #062f29;
+  --lw: #e6f5c8;
+  --lime: #b9e769;
+  --co: #ff6f59;
+  --ink: #f4fbef;
+  --mute: #c4d8cc;
+  color-scheme: dark;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--g);
+  color: var(--ink);
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Desktop: a phone frame centered on screen. */
+@media (min-width: 640px) {
+  .sv-placeholder,
+  .short-player {
+    width: 440px;
+    height: min(calc(100% - 40px), 880px);
+    border-radius: 28px;
+    box-shadow: 0 30px 80px #0008;
+  }
+  .sv-close {
+    display: grid;
+    position: absolute;
+    top: 20px;
+    right: 24px;
+  }
+  .sv-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .sv-nav button {
+    display: grid;
+  }
+}
+
+.short-player *,
+.short-player *::before,
+.short-player *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.short-player h1,
+.short-player h2 {
+  font-family: "Inter Tight", Inter, sans-serif;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0 0 10px;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.short-player p {
+  margin: 0;
+}
+.short-player button {
+  font: inherit;
+  cursor: pointer;
+}
+.short-player :is(button, a):focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+
+/* Progress bars, plus a close button on phones (the site header is hidden there). */
+.short-player .bars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+}
+.short-player .segs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+/* Each bar is a button with a taller invisible tap area around the 4px line. */
+.short-player .segs button {
+  flex: 1;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+}
+.short-player .segs button:hover i {
+  background: #ffffff70;
+}
+.short-player .segs i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff38;
+  overflow: hidden;
+}
+.short-player .segs b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--lw);
+  transition: width 0.35s;
+}
+.short-player .segs i.done b {
+  width: 100%;
+}
+.short-player .close {
+  display: none;
+}
+@media (max-width: 639.98px) {
+  .short-player .bars {
+    padding: 4px 4px 0 14px;
+  }
+  .short-player .close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    color: var(--ink);
+    font-size: 24px;
+    line-height: 1;
+    text-decoration: none;
+  }
+}
+
+/* Cards */
+.short-player .deck {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.short-player .deck::-webkit-scrollbar {
+  display: none;
+}
+.short-player .story-card {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 24px 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* .fig rules without .short-player also apply to the feed thumbnails, which show the finished picture. */
+.fig {
+  position: relative;
+}
+.short-player .fig {
+  flex: 1;
+  min-height: 200px;
+  transition: opacity 0.5s ease;
+}
+.short-player .fig.out {
+  opacity: 0;
+}
+.fig > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.short-player .txt {
+  padding: 6px 2px 4px;
+}
+.short-player .txt h2 {
+  font-size: 30px;
+}
+.short-player .txt p {
+  color: #d8e8dd;
+  font-size: 16px;
+}
+.short-player .lbl {
+  color: var(--lime) !important;
+  font-weight: 600;
+  font-size: 15px !important;
+  margin: 0 0 6px !important;
+}
+.short-player .hint {
+  margin-top: 12px !important;
+  color: var(--lime) !important;
+  font-weight: 600;
+}
+
+/* Spoken-word highlight */
+.short-player .w {
+  border-radius: 5px;
+  transition: background 0.12s, color 0.12s;
+}
+.short-player .w.hl {
+  background: var(--lime);
+  color: var(--g);
+  box-shadow: 0 0 0 3px var(--lime);
+}
+
+/* Controls */
+.short-player .ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 14px;
+}
+.short-player .ctl button {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid #ffffff30;
+  background: var(--g0);
+  color: var(--ink);
+  font-size: 18px;
+}
+.short-player .ctl .rp {
+  font-size: 14px;
+  padding: 0 14px;
+}
+.short-player .ctl .n {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mute);
+}
+.short-player .ctl [aria-pressed="false"] {
+  color: var(--mute);
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* Quiz card */
+.short-player .quiz {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow-y: auto;
+}
+.short-player .quiz > h2 {
+  font-size: 30px;
+}
+.short-player .quiz .sub {
+  margin: -6px 0 0;
+  color: #d8e8dd;
+}
+.short-player .q {
+  background: var(--g0);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.short-player .q > p:first-child {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.short-player .q .opts {
+  display: flex;
+  gap: 8px;
+}
+.short-player .q button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 22px;
+  border: 2px solid var(--lw);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+.short-player .q button.ok {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--g);
+}
+.short-player .q button.no {
+  background: var(--co);
+  border-color: var(--co);
+  color: #2a0a05;
+}
+.short-player .q .fb {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--mute);
+}
+.short-player .q .fb:empty {
+  display: none;
+}
+
+/* Recap card */
+.short-player .recap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.short-player .recap > h2 {
+  font-size: 30px;
+}
+.short-player .rc {
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+.short-player .rc h3 {
+  font: 700 24px/1.1 "Inter Tight", Inter, sans-serif;
+  margin: 0 0 4px;
+}
+.short-player .rc p {
+  font-size: 15px;
+}
+.short-player .rc.a {
+  background: var(--lw);
+  color: var(--g);
+}
+.short-player .rc.b {
+  background: #fff;
+  color: var(--g);
+}
+.short-player .tagline {
+  font-weight: 600;
+  color: var(--lime);
+}
+.short-player .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.short-player .again {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  border: 0;
+  background: var(--lime);
+  color: var(--g);
+  font-weight: 600;
+  text-decoration: none;
+}
+.short-player .again.ghost {
+  background: transparent;
+  color: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+.short-player .src {
+  font-size: 13px;
+  color: var(--mute);
+  margin: 6px 0 0;
+}
+.short-player .src a {
+  color: var(--lime);
+  text-decoration: underline;
+}
+.short-player .next-hint {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lime);
+}
+.short-player .next-hint .for-mouse {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .short-player .next-hint .for-touch {
+    display: none;
+  }
+  .short-player .next-hint .for-mouse {
+    display: inline;
+  }
+}
+
+/* SVG figures */
+.fig svg text {
+  font-family: Inter, sans-serif;
+}
+.fig svg .h {
+  font-family: "Inter Tight", Inter, sans-serif;
+  font-weight: 700;
+}
+.fig svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Animation classes. Start delay comes from --d. */
+.short-player .on .pop { animation: sp-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 0s) both; }
+@keyframes sp-pop { from { opacity: 0; transform: scale(0.3); } }
+.short-player .on .fade { animation: sp-fade 0.6s ease var(--d, 0s) both; }
+@keyframes sp-fade { from { opacity: 0; } }
+.short-player .on .up { animation: sp-up 0.6s ease var(--d, 0s) both; }
+@keyframes sp-up { from { opacity: 0; transform: translateY(26px); } }
+.short-player .on .slide { animation: sp-slide 1s ease var(--d, 0s) both; }
+@keyframes sp-slide { from { transform: translateX(-90px); } }
+.short-player .on .slide2 { animation: sp-slide2 0.9s ease var(--d, 0s) both; }
+@keyframes sp-slide2 { from { transform: translateX(70px); opacity: 0; } }
+.short-player .on .sweep { animation: sp-sweep 0.6s ease-in-out 1s 2 alternate both; }
+@keyframes sp-sweep { to { transform: translateY(54px); } }
+.fig .draw { stroke-dasharray: 1; }
+.short-player .on .draw { animation: sp-draw 0.6s ease var(--d, 0s) both; }
+@keyframes sp-draw { from { stroke-dashoffset: 1; } }
+.fig .door { transform-origin: left center; transform: scaleX(0.2); }
+.short-player .on .door { animation: sp-door 0.7s ease var(--d, 0s) both; }
+@keyframes sp-door { from { transform: scaleX(1); } }
+.short-player .on .shake { animation: sp-shake 0.5s ease var(--d, 0s) both; }
+@keyframes sp-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.fig .lift { transform: translateY(-14px); }
+.short-player .on .lift { animation: sp-lift 0.4s ease var(--d, 0s) both; }
+@keyframes sp-lift { from { transform: translateY(0); } }
+.short-player .on .tok { animation: sp-tok 4s ease-in-out 0.3s both; }
+@keyframes sp-tok { 0% { transform: translateX(-290px); } 30%, 45% { transform: translateX(-215px); } 62%, 76% { transform: translateX(-85px); } 100% { transform: translateX(0); } }
+.fig .arm { transform-origin: left center; transform: rotate(-70deg); }
+.short-player .on .a1 { animation: sp-a1 4s ease 0.3s both; }
+.short-player .on .a2 { animation: sp-a2 4s ease 0.3s both; }
+@keyframes sp-a1 { 0%, 38% { transform: rotate(0); } 48%, 100% { transform: rotate(-70deg); } }
+@keyframes sp-a2 { 0%, 70% { transform: rotate(0); } 80%, 100% { transform: rotate(-70deg); } }
+.short-player .on .drop { animation: sp-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d, 0s) both; }
+@keyframes sp-drop { from { transform: translateY(-20px); } }
+.fig .grow { transform-origin: left center; }
+.short-player .on .grow { animation: sp-grow 1.1s ease var(--d, 0s) both; }
+@keyframes sp-grow { from { transform: scaleX(0); } }
+.fig .drain { stroke-dasharray: 1; }
+.short-player .on .drain { animation: sp-drain 3s linear 0.3s both; }
+@keyframes sp-drain { to { stroke-dashoffset: 1; } }
+.short-player .on .spin { animation: sp-spin 2.4s linear infinite; }
+@keyframes sp-spin { to { transform: rotate(360deg); } }
+.short-player .on .zip { animation: sp-zip 0.72s linear var(--d, 0s) infinite; }
+@keyframes sp-zip { from { transform: translateX(0); opacity: 1; } to { transform: translateX(290px); opacity: 0.2; } }
+.short-player .on .crawl { animation: sp-crawl 4.5s linear infinite; }
+@keyframes sp-crawl { to { transform: translateX(290px); } }
+.fig .needle { transform: rotate(5deg); }
+.short-player .on .needle { animation: sp-needle 1.4s cubic-bezier(0.3, 1.3, 0.5, 1) 0.3s both; }
+@keyframes sp-needle { from { transform: rotate(-85deg); } }
+.fig .shrink { transform-origin: left center; transform: scaleX(0); }
+.short-player .on .shrink { animation: sp-shrink 3s linear 0.3s both; }
+@keyframes sp-shrink { from { transform: scaleX(1); } }
+.fig .gone { opacity: 0.15; }
+.short-player .on .gone { animation: sp-gone 0.6s ease var(--d, 0s) both; }
+@keyframes sp-gone { from { opacity: 1; } }
+.fig .pass { transform: translateX(296px); }
+.short-player .on .pass { animation: sp-pass 2s ease-in-out 0.2s both; }
+@keyframes sp-pass { from { transform: translateX(0); } }
+.short-player .on .knob { animation: sp-knob 0.4s ease var(--d, 0s) both; }
+@keyframes sp-knob { from { transform: translateX(-26px); } }
+.short-player .on .lit { animation: sp-lit 0.5s ease var(--d, 0s) both; }
+@keyframes sp-lit { from { fill: #0f5a4d; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .short-player *,
+  .short-player *::before,
+  .short-player *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

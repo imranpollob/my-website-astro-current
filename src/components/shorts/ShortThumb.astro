@@ -1,0 +1,65 @@
+---
+// A tall 9:16 cover tile for the Shorts feed: the cover figure (finished state) and the title.
+import "./player.css";
+import Figure from "./Figure.astro";
+import { formatDate } from "@lib/utils";
+import { shortUrl, type Short } from "@lib/shorts";
+
+interface Props {
+  short: Short;
+}
+
+const { short } = Astro.props;
+const { title, cover, cards, tags, date } = short.data;
+---
+
+<li class="short-thumb" data-tags={tags.join(" ")}>
+  <a href={shortUrl(short)} data-open-short>
+    <Figure name={cover.figure} />
+    <div class="meta">
+      <h2>{title}</h2>
+      <p><time datetime={date.toISOString()}>{formatDate(date)}</time> · {cards.length + 1} cards</p>
+    </div>
+  </a>
+</li>
+
+<style>
+  .short-thumb a {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 9 / 16;
+    padding: 14px 14px 16px;
+    border-radius: 20px;
+    background: #00463c;
+    color: #f4fbef;
+    box-shadow: 0 10px 30px #00231e33;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .short-thumb a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px #00231e55;
+  }
+  .short-thumb a:focus-visible {
+    outline: 3px solid #b9e769;
+    outline-offset: 3px;
+  }
+  .short-thumb :global(.fig) {
+    flex: 1;
+    min-height: 0;
+  }
+  .meta h2 {
+    margin: 10px 0 6px;
+    font: 700 clamp(18px, 2.2vw, 22px) / 1.1 "Inter Tight", Inter, sans-serif;
+    text-wrap: balance;
+  }
+  .meta p {
+    margin: 0;
+    font: 400 13px/1.4 Inter, sans-serif;
+    color: #c4d8cc;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .short-thumb a {
+      transition: none;
+    }
+  }
+</style>
