@@ -2,17 +2,17 @@ import type { ResourceLink } from "@types";
 import { PROFILE } from "@consts";
 
 export const RESEARCH_VISION = [
-    "I work on security and privacy in Ethereum: smart accounts, smart contracts, and zero-knowledge applications. I build analysis tools and protocols, then test how well they hold up against attackers.",
-    "So far that has meant screening delegated account code before a user signs (AuthGuard-7702), paying gas for stealth addresses without linking them to their owners (PrivGas), finding bugs in on-chain proof verifiers (ZKScan), and detecting misbehaving vehicles in V2X networks (Secure-BSM).",
+    "I research blockchain security, with a focus on smart contract vulnerability detection and the security of emerging Ethereum mechanisms such as account abstraction, stealth addresses, and zero-knowledge-based protocols. My work combines program analysis, machine learning, and adversarial evaluation to identify vulnerabilities at the source code, bytecode, and protocol levels.",
+    "So far that has meant screening delegated account code before a user signs (AuthGuard-7702), paying gas for stealth addresses without linking them to their owners (PrivGas), finding bugs in on-chain proof verifiers (ZKScan), finding binding flaws between zero-knowledge proofs and the smart contracts that accept them (BindCheck, under review), and detecting misbehaving vehicles in V2X networks (Secure-BSM).",
 ];
 
 export const researchDirections = [
     { title: "Robust account authorization", question: "How can wallets evaluate delegated code when attackers adapt to the screening method?", description: "Building on AuthGuard-7702, I aim to investigate richer behavior-preserving attacks and how bytecode screening can complement transaction simulation at the authorization boundary." },
     { title: "Privacy with abuse resistance", question: "How can transaction infrastructure preserve privacy while controlling sponsorship costs and abuse?", description: "Building on PrivGas, I aim to study how anonymity-set growth, timing leakage, and admission policies interact under realistic transaction workloads." },
-    { title: "Proofs bound to intended actions", question: "How can an application ensure a valid proof authorizes the intended action and state transition?", description: "My ongoing work examines the binding between proof statements, application state, and execution context. This is a separate direction from ZKScan's analysis of verifier contracts." },
+    { title: "Proofs bound to intended actions", question: "How can an application ensure a valid proof authorizes the intended action and state transition?", description: "BindCheck, now under review, looks for binding flaws between zero-knowledge proofs and the smart contracts that accept them. This is a separate direction from ZKScan's analysis of verifier contracts." },
 ];
 
-export type ResearchStatus = { label: string; kind: "published" | "accepted" | "study" | "ongoing" };
+export type ResearchStatus = { label: string; kind: "published" | "accepted" | "submitted" | "study" | "ongoing" };
 export type ResearchProject = {
     slug: string; title: string; subtitle: string; summary: string;
     problem: string; approach: string; contribution?: string;
@@ -72,20 +72,22 @@ export const researchProjects: ResearchProject[] = [
         tags: ["V2X", "Collaborative Detection", "Blockchain"], publication: "secure-bsm-blockchain-misbehavior-detection",
     },
     {
-        slug: "zk-security", title: "Zero-Knowledge Application Security", subtitle: "Binding proofs to the state and context they authorize",
-        summary: "Ongoing research into failures at the boundary between valid proof statements and the application actions they authorize.",
+        slug: "bindcheck", legacyAnchor: "zk-security", title: "BindCheck", subtitle: "Finding binding flaws between zero-knowledge proofs and smart contracts",
+        summary: "Finds binding flaws: cases where a smart contract accepts a valid zero-knowledge proof without tying it to the state, action, or context it was meant to authorize.",
         problem: "A proof can be cryptographically valid while an application uses it to authorize the wrong action, context, or state transition.",
-        approach: "I am studying how applications tie a proof to the state and action it is supposed to authorize. This is separate from ZKScan, which checks the verifier code itself. There are no published results yet.",
-        status: { label: "Ongoing research", kind: "ongoing" }, tags: ["Zero-Knowledge Proofs", "Authorization"],
+        approach: "BindCheck looks at how smart contracts use the proofs they accept, and flags places where a proof is not bound to the intended action. This is separate from ZKScan, which checks the verifier code itself. The paper is under review, so results are not public yet.",
+        authorship: "First author, with Anik Tahabilder, Changxin Bai, Qiang Zhu, and Shiyong Lu.",
+        tags: ["Zero-Knowledge Proofs", "Smart Contracts", "Binding Flaws"], publication: "bindcheck",
     },
 ];
 
-export const featuredResearchSlugs = ["authguard-7702", "privgas", "zkscan", "secure-bsm"];
+export const featuredResearchSlugs = ["authguard-7702", "bindcheck", "privgas", "zkscan", "secure-bsm"];
 export const featuredResearch = featuredResearchSlugs.map(slug => researchProjects.find(p => p.slug === slug)!);
 
 export type Publication = {
     slug: string; title: string; authors?: string[]; venue: string; shortVenue?: string;
-    pages?: string; year: number; status: "published" | "accepted";
+    // "submitted": under review; year is the submission year and is not shown as a publication year.
+    pages?: string; year: number; status: "published" | "accepted" | "submitted";
     // A presentation is independent of acceptance/publication; never inferred from status.
     presented?: boolean;
     group: "selected" | "earlier"; doi?: string; links?: ResourceLink[]; bibtex?: string;
@@ -97,16 +99,18 @@ const collaborators = [ME, "Anik Tahabilder", "Changxin Bai", "Qiang Zhu", "Shiy
 const scholarLink = (citationId: string): ResourceLink => ({ label: "Google Scholar", icon: "scholar", href: `https://scholar.google.com/citations?view_op=view_citation&hl=en&user=-K7OkFUAAAAJ&citation_for_view=-K7OkFUAAAAJ:${citationId}` });
 export const doiUrl = (doi: string) => `https://doi.org/${doi}`;
 export const publications: Publication[] = [
+    { slug: "bindcheck", title: "BindCheck: Finding Binding Flaws Between Zero-Knowledge Proofs and Blockchain Smart Contracts", authors: collaborators,
+      venue: "IEEE European Symposium on Security and Privacy (EuroS&P)", shortVenue: "IEEE EuroS&P", year: 2026, status: "submitted", group: "selected" },
     { slug: "authguard-7702", title: "Pre-Authorization Screening of EIP-7702 Account Delegation in Ethereum Blockchain under an Execution-Audited Adaptive Adversary", authors: collaborators,
       venue: "8th IEEE International Conference on Trust, Privacy and Security in Intelligent Systems, and Applications (TPS)", shortVenue: "IEEE TPS", year: 2026, status: "accepted", group: "selected",
       figure: { file: "authguard-7702.png", caption: "Fig. 2. AuthGuard-Seq architecture and validation-fitted post-processing.", alt: "Architecture diagram: runtime bytecode is disassembled and split into 256-token opcode chunks; a shared chunk encoder and learned chunk attention build a contract representation; a risk prediction head outputs a logit that is temperature-scaled and mapped to High, Warning, Caution, or No Warning tiers using validation-derived thresholds." },
       links: [{ label: "Paper (PDF)", href: "/papers/authguard-7702.pdf", icon: "file" }] },
     { slug: "privgas-stealth-address-gas-sponsorship", title: "PrivGas: A Privacy-Preserving Gas Sponsorship Protocol for Blockchain Stealth Addresses", authors: collaborators,
-      venue: "IEEE 4th International Conference on Artificial Intelligence, Blockchain and Internet of Things (AIBThings)", shortVenue: "IEEE AIBThings", year: 2026, status: "accepted", presented: true, group: "selected",
+      venue: "2026 IEEE 4th International Conference on Artificial Intelligence, Blockchain, and Internet of Things (AIBThings)", shortVenue: "IEEE AIBThings", pages: "1–5", year: 2026, status: "published", presented: true, group: "selected", doi: "10.1109/AIBThings71029.2026.11771402",
       figure: { file: "privgas.png", caption: "Fig. 1. PrivGas architecture and three-stage protocol flow.", alt: "Three-stage protocol diagram: in Fund, a sender pays a non-refundable fee through an announcement registry; in Bootstrap, a paymaster deposits a credit into a shielded credit pool; in Spend, the stealth account redeems the credit with a zero-knowledge proof through the ERC-4337 EntryPoint and its nullifier is marked spent." },
       links: [{ label: "Paper (PDF)", href: "/papers/privgas.pdf", icon: "file" }] },
     { slug: "zkscan", title: "ZKScan: A Static Analyzer for Smart Contract Based Zero-Knowledge Proof Verifiers on Blockchains", authors: ["Anik Tahabilder", ME, "Changxin Bai", "Qiang Zhu", "Shiyong Lu"],
-      venue: "IEEE 4th International Conference on Artificial Intelligence, Blockchain and Internet of Things (AIBThings)", shortVenue: "IEEE AIBThings", year: 2026, status: "accepted", group: "selected",
+      venue: "2026 IEEE 4th International Conference on Artificial Intelligence, Blockchain, and Internet of Things (AIBThings)", shortVenue: "IEEE AIBThings", pages: "1–5", year: 2026, status: "published", group: "selected", doi: "10.1109/AIBThings71029.2026.11771375",
       figure: { file: "zkscan.png", caption: "Fig. 2. ZKScan multi-stage analysis pipeline and detector routing.", alt: "Pipeline diagram: Solidity and Yul source is parsed, constants are resolved, and a VerifierIR is built; IR-level, dataflow, and source-level detectors run in parallel and their results are deduplicated and filtered into findings." },
       links: [{ label: "Paper (PDF)", href: "/papers/zkscan.pdf", icon: "file" }] },
     { slug: "secure-bsm-blockchain-misbehavior-detection", title: "Secure-BSM: Blockchain-Assisted Collaborative Misbehavior Detection in Vehicular Networks", authors: [ME, "Yi Zhu", "Shiyong Lu"],
@@ -198,6 +202,7 @@ export function projectPublication(project: ResearchProject) { return publicatio
 export function researchStatus(project: ResearchProject): ResearchStatus {
     const paper = projectPublication(project);
     if (!paper) return project.status ?? { label: "Ongoing research", kind: "ongoing" };
+    if (paper.status === "submitted") return { kind: "submitted", label: `Under review · ${paper.shortVenue ?? paper.venue}` };
     return { kind: paper.status, label: `${paper.status === "accepted" ? "Accepted" : "Published"} · ${paper.shortVenue ?? paper.venue} ${paper.year}` };
 }
 export function researchLinks(project: ResearchProject): ResourceLink[] {

@@ -6,7 +6,7 @@ import SectionHeader from "@components/SectionHeader.astro";
 import ResourceLinks from "@components/ResourceLinks.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import { PROFILE, SITE, SOCIALS } from "@consts";
-import { featuredResearch, researchDirections } from "@data/research";
+import { featuredResearch } from "@data/research";
 import { education, industryExperience, teaching, teachingAward } from "@data/experience";
 import type { ResourceLink } from "@types";
 const profiles: ResourceLink[] = SOCIALS.filter(s => s.ICON !== "email").map(s => ({ label: s.TEXT, href: s.HREF, icon: s.ICON === "google-scholar" ? "scholar" : s.ICON as "github" | "linkedin" }));
@@ -28,7 +28,8 @@ const personSchema = {
                     <h1 id="hero-heading" class="text-4xl font-semibold tracking-tight text-slate-900 dark:text-white md:text-5xl">{PROFILE.NAME}</h1>
                     <p class="mt-3 text-xl font-medium text-brand-700 dark:text-brand-400 md:text-2xl">{PROFILE.HEADLINE}</p>
                     <p class="mt-3 text-sm text-slate-700 dark:text-slate-300">Ph.D. Candidate in Computer Science · {PROFILE.AFFILIATION}<br /><span class="text-slate-600 dark:text-slate-400">Expected graduation: {PROFILE.EXPECTED_GRADUATION}</span></p>
-                    <p class="mt-5 max-w-2xl leading-relaxed text-slate-600 dark:text-slate-300">I work on security and privacy in Ethereum: smart accounts, smart contracts, and zero-knowledge applications. I build analysis tools and protocols, then test how well they hold up against attackers.</p>
+                    <p class="mt-5 max-w-2xl leading-relaxed text-slate-600 dark:text-slate-300">I research blockchain security, with a focus on smart contract vulnerability detection and the security of emerging Ethereum mechanisms such as account abstraction, stealth addresses, and zero-knowledge-based protocols. My work combines program analysis, machine learning, and adversarial evaluation to identify vulnerabilities at the source code, bytecode, and protocol levels.</p>
+                    <p class="mt-3 max-w-2xl leading-relaxed text-slate-600 dark:text-slate-300">I spent five years as a full-stack software engineer building production backend systems, which shapes how I approach real-world attack surfaces.</p>
                     <p class="mt-4 max-w-2xl border-l-2 border-brand-600 pl-3 text-sm font-medium text-slate-800 dark:text-slate-200">{PROFILE.JOB_MARKET}</p>
                     <div class="mt-6 flex flex-wrap gap-3">
                         <a href="/research#publications" class="rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-700 dark:hover:bg-brand-800">Research & Publications</a>
@@ -43,14 +44,8 @@ const personSchema = {
     </section>
     <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="selected-research-heading">
         <Container size="xl">
-            <SectionHeader id="selected-research-heading" title="Selected Research" description="Account authorization, privacy-preserving protocols, and security analysis." href="/research" linkText="All research & publications" />
+            <SectionHeader id="selected-research-heading" title="Selected Research" href="/research" linkText="All research & publications" />
             <div class="grid gap-5 md:grid-cols-2">{featuredResearch.map(project => <ResearchCard project={project} />)}</div>
-        </Container>
-    </section>
-    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="directions-heading">
-        <Container size="xl">
-            <SectionHeader id="directions-heading" title="Research Directions" description="What I plan to work on next." />
-            <div class="grid gap-8 md:grid-cols-3">{researchDirections.map(direction => <div><h3 class="text-lg font-semibold text-slate-900 dark:text-white">{direction.title}</h3><p class="mt-2 leading-relaxed text-slate-600 dark:text-slate-400">{direction.question}</p></div>)}</div>
         </Container>
     </section>
     <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="teaching-heading">
@@ -63,7 +58,7 @@ const personSchema = {
     </section>
     <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="engineering-heading">
         <Container size="xl">
-            <SectionHeader id="engineering-heading" title="Industry Experience" description="Before my Ph.D., I spent almost five years as a software engineer, mostly on backend systems, data pipelines, and web applications." href="/projects" linkText="Software projects" />
+            <SectionHeader id="engineering-heading" title="Industry Experience" description="Before my Ph.D., I spent five years as a software engineer, mostly on backend systems, data pipelines, and web applications." href="/projects" linkText="Software projects" />
             <div class="grid gap-6 md:grid-cols-3">{industryExperience.map(role => <div><p class="text-sm text-slate-600 dark:text-slate-400">{role.period}</p><h3 class="mt-1 text-lg font-semibold text-slate-900 dark:text-white">{role.organization}</h3><p class="mt-1 text-sm font-medium">{role.role}</p><p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{role.summary}</p></div>)}</div>
             <a href={PROFILE.RESUME_URL} target="_blank" rel="noopener noreferrer" class="text-link mt-7 inline-block text-sm font-semibold">Industry Research Résumé (PDF)<span class="sr-only"> (opens in a new tab)</span></a>
         </Container>

@@ -5,7 +5,7 @@ export const SITE: Site = {
   TITLE: "M M Imran (Pollob)",
   HOME_TITLE: "M M Imran (Pollob) — Blockchain Security Researcher",
   DESCRIPTION:
-    "Blockchain security and privacy researcher at Wayne State University. Ethereum accounts, smart contracts, and zero-knowledge systems. Ph.D. expected Summer 2027.",
+    "Blockchain security researcher and former software engineer. Ph.D. candidate at Wayne State University working on Ethereum accounts, smart contracts, and zero-knowledge systems. Ph.D. expected Summer 2027.",
   AUTHOR: "M M Imran (Pollob)",
 };
 
@@ -14,7 +14,7 @@ export const PROFILE = {
   NAME: "M M Imran (Pollob)",
   // Name used on publications and the CV.
   PUBLICATION_NAME: "M M Imran",
-  HEADLINE: "Blockchain Security & Privacy Researcher",
+  HEADLINE: "Blockchain Security Researcher · Former Software Engineer",
   THEMES: ["Smart Contract Security", "Programmable Accounts", "Privacy", "Zero-Knowledge Systems"],
   AFFILIATION: "Wayne State University",
   LOCATION: "Detroit, MI",
@@ -52,6 +52,7 @@ export const SHORTS: Page = {
 
 // Primary navigation. The name/logo links to Home; CV opens the PDF.
 export const LINKS: Links = [
+  { TEXT: "Home", HREF: "/" },
   {
     TEXT: "Research",
     HREF: "/research",

@@ -9,6 +9,8 @@ export default defineConfig({
   // The site-search page was removed; send old links to the homepage.
   redirects: {
     "/search": "/",
+    // The ongoing ZK project page became BindCheck once the paper was submitted.
+    "/research/zk-security": "/research/bindcheck",
   },
   integrations: [
     sitemap(),

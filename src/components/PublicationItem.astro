@@ -12,7 +12,8 @@ type Props = {
 
 const { publication } = Astro.props;
 const links = publicationLinks(publication);
-const bibtex = publication.group === "selected" ? publicationBibtex(publication) : publication.bibtex;
+// No BibTeX for papers under review: there is nothing to cite yet.
+const bibtex = publication.status === "submitted" ? undefined : publication.group === "selected" ? publicationBibtex(publication) : publication.bibtex;
 
 const figures = import.meta.glob<{ default: ImageMetadata }>("/src/assets/figures/*", { eager: true });
 const figure = publication.figure;
@@ -33,6 +34,13 @@ const fullFigure = figureImage && (await getImage({ src: figureImage, format: "w
                     </span>
                 )
             }
+            {
+                publication.status === "submitted" && (
+                    <span class="ml-1 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 align-middle text-xs font-semibold text-sky-800 dark:border-sky-800 dark:bg-sky-500/10 dark:text-sky-300">
+                        Under review
+                    </span>
+                )
+            }
         </h4>
         {
             publication.authors && (
@@ -45,7 +53,7 @@ const fullFigure = figureImage && (await getImage({ src: figureImage, format: "w
         }
         {publication.presented && <p class="text-xs text-slate-500 dark:text-slate-400">Presented at the conference</p>}
         <p class="text-sm italic text-slate-500 dark:text-slate-400">
-            {publication.venue}{publication.pages && `, pp. ${publication.pages}`}
+            {publication.status === "submitted" && "Submitted to "}{publication.venue}{publication.pages && `, pp. ${publication.pages}`}
         </p>
         {
             (links.length > 0 || bibtex) && (

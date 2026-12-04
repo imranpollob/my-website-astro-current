@@ -26,7 +26,7 @@ const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "");
       </a>
 
       <div class="header-actions flex items-center gap-0.5 min-[375px]:gap-1 sm:gap-2">
-        <nav aria-label="Primary" class="hidden sm:block">
+        <nav aria-label="Primary" class="hidden md:block">
           <ul class="flex items-center gap-0.5 sm:gap-1">
             {
               LINKS.map((LINK) => {
@@ -55,7 +55,7 @@ const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "");
           </ul>
         </nav>
 
-        <details id="mobile-navigation" class="relative sm:hidden">
+        <details id="mobile-navigation" class="relative md:hidden">
           <summary class="cursor-pointer rounded-md px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-200">Menu</summary>
           <nav aria-label="Mobile navigation" class="absolute right-0 top-12 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
             {LINKS.map(link => <a href={link.HREF} target={link.EXTERNAL ? "_blank" : undefined} rel={link.EXTERNAL ? "noopener noreferrer" : undefined} aria-current={!link.EXTERNAL && section === link.HREF ? "page" : undefined} class="block rounded-md px-4 py-3 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{link.TEXT}{link.EXTERNAL && <span class="sr-only"> (PDF, opens in a new tab)</span>}</a>)}
