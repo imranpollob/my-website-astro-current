@@ -1,0 +1,64 @@
+title: What is OpenID Connect?
+summary: How apps learn who you are when you sign in with another account, like Google.
+date: 2026-12-04T13:00:00Z
+tags: [auth, security]
+cover:
+  figure: openid-connect/cover
+  intro: Signing in to a site with your Google account uses it. It is how the app learns who you are.
+  size: 36
+sources:
+  - { title: "Auth0: OpenID Connect Protocol", url: "https://auth0.com/docs/authenticate/protocols/openid-connect-protocol" }
+  - { title: OpenID Connect Core 1.0, url: "https://openid.net/specs/openid-connect-core-1_0.html" }
+  - { title: "Auth0: ID Tokens", url: "https://auth0.com/docs/secure/tokens/id-tokens" }
+
+cards:
+  - title: OAuth gives access, not identity.
+    text: OAuth is about sharing access to your data. OpenID Connect is about logging you in. It is an identity layer built on top of OAuth.
+    figure: openid-connect/access-vs-identity
+
+  - title: One login, many sites.
+    text: You click sign in with Google. You go to Google and log in there. Then Google sends you back, and tells the site who you are.
+    figure: openid-connect/one-login
+
+  - title: You get an ID token.
+    text: The app asks for one extra scope, called openid. Along with the access token, it gets an ID token. Think of a signed visitor badge that says who you are.
+    figure: openid-connect/id-token
+
+  - title: What every badge says.
+    text: Who issued it. Who you are. Which app it is for. When it was made, and when it expires. Each of these facts is called a claim.
+    figure: openid-connect/claims
+
+  - title: Use sub, not email, to know a user.
+    text: Email addresses can change, and they are not guaranteed to be unique. The sub claim is never reused by the issuer. Together, the issuer and sub always point to the same person.
+    figure: openid-connect/sub-not-email
+
+  - label: For developers
+    title: Check the badge before trusting it.
+    text: Check the signature, so you know the issuer made it. Check the issuer and the audience are the ones you expect. Check it has not expired. If any check fails, reject it.
+    figure: openid-connect/check-it
+
+  - title: ID tokens are for the app, not APIs.
+    text: The ID token tells your app who logged in, for example to greet them by name. To call an API, send the access token. Never use the ID token for that.
+    figure: openid-connect/not-for-apis
+
+  - quiz:
+      - q: What does OpenID Connect add to OAuth?
+        options: [Who you are, Faster logins]
+        answer: 0
+        why: OAuth handles access. OpenID Connect adds who you are.
+      - q: Which claim should you use to recognize a user?
+        options: [email, sub]
+        answer: 1
+        why: Email can change. The issuer and sub together never do.
+      - q: Should an app call an API with its ID token?
+        options: ["Yes", "No"]
+        answer: 1
+        why: ID tokens are for the app. APIs take access tokens.
+
+  - recap:
+      points:
+        - title: Access is not identity.
+          text: OAuth gives access. OpenID Connect adds a signed ID token that says who you are.
+        - title: Check it, then trust it.
+          text: Signature, issuer, audience and expiry. Never send it to an API.
+      tagline: Know who your users are, the standard way.

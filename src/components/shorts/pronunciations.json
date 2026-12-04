@@ -3,6 +3,8 @@
   { "match": "authz\\b", "flags": "gi", "say": "auth Z" },
   { "match": "^vs\\.$", "flags": "i", "say": "versus" },
   { "match": "^OAuth", "flags": "", "say": "oh auth" },
+  { "match": "^OpenID", "flags": "", "say": "Open I D" },
+  { "match": "^openid", "flags": "", "say": "open I D" },
   { "match": "^PKCE", "flags": "", "say": "pixie" },
   { "match": "^2\\.0", "flags": "", "say": "two point oh" },
   { "match": "^2FA", "flags": "", "say": "two F A" },
