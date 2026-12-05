@@ -35,5 +35,11 @@
   { "match": "^HTTPS", "flags": "", "say": "H T T P S" },
   { "match": "^HTTP\\b", "flags": "", "say": "H T T P" },
   { "match": "^HTML", "flags": "", "say": "H T M L" },
+  { "match": "^CSRF", "flags": "", "say": "C S R F" },
+  { "match": "^SSRF", "flags": "", "say": "S S R F" },
+  { "match": "^IDOR", "flags": "", "say": "eye door" },
+  { "match": "^CORS", "flags": "", "say": "kors" },
+  { "match": "^localhost", "flags": "", "say": "local host" },
+  { "match": "^django", "flags": "", "say": "jango" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]

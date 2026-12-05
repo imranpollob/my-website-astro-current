@@ -135,7 +135,7 @@ To pick the track for a new short: find the newest existing short (latest `date`
 grep -H "^date:\|^music:" src/content/shorts/*.yaml
 ```
 
-The ids live in `src/components/shorts/music-styles.ts`; listen at `/music-lab/`. If several shorts are added at once, give them consecutive tracks in date order.
+The build rejects a short without a valid `music:` id. The ids live in `src/components/shorts/music-styles.ts`; listen at `/music-lab/`. If several shorts are added at once, give them consecutive tracks in date order.
 
 **Date and order:** the feed lists shorts newest first, and "Next short" goes to the next older one. Use today's date. If you add several shorts on one day, give them different hours to set their order.
 
