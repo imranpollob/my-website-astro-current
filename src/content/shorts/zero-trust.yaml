@@ -1,0 +1,67 @@
+title: What is Zero Trust?
+summary: Why modern security checks every request, instead of trusting anyone inside the network.
+date: 2026-12-05T15:30:00Z
+tags: [security, auth, access-control]
+cover:
+  figure: zero-trust/cover
+  intro: Zero Trust is a security idea. Its motto is never trust, always verify. Nobody is trusted just for being inside the network.
+  size: 40
+sources:
+  - { title: "Cloudflare: What is Zero Trust security?", url: "https://www.cloudflare.com/learning/security/glossary/what-is-zero-trust/" }
+  - { title: "NIST SP 800-207: Zero Trust Architecture", url: "https://csrc.nist.gov/pubs/sp/800/207/final" }
+  - { title: "Microsoft Learn: Zero Trust as a security foundation", url: "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview" }
+
+cards:
+  - title: The old way trusted everyone inside.
+    text: Old networks were like a castle with a wall. Anyone inside the wall was trusted. So an attacker who got in once could roam freely.
+    figure: zero-trust/castle
+
+  - title: There is no single wall anymore.
+    text: People work from home, on their own phones. Company data lives in the cloud. So there is no one wall left to guard.
+    figure: zero-trust/no-wall
+
+  - title: Where you are proves nothing.
+    text: Zero Trust treats the office network like a coffee shop network. A request from inside gets the same checks as one from outside. Being on the network earns no trust.
+    figure: zero-trust/same-checks
+
+  - title: Every request gets checked.
+    text: In the old way, one login unlocked everything after it. Zero Trust checks each request on its own. Getting into email does not open the payroll app. Think of a hotel key card tapped at every door.
+    figure: zero-trust/every-door
+
+  - title: The device has to pass too.
+    text: The right password is not enough. The system also checks your device. Is its software up to date? Does the company know it? A risky device gets less access, or none.
+    figure: zero-trust/device-check
+
+  - title: Keep any break-in small.
+    text: Each person gets only the access their job needs. This is called least privilege. Systems are also split into small, sealed zones. So one stolen account reaches only a little.
+    figure: zero-trust/small-zones
+
+  - title: Assume an attacker is already inside.
+    text: Zero Trust plans for the worst. It assumes someone may already be inside. So it keeps watching after you log in. Odd behavior can trigger a fresh check, like logging in again.
+    figure: zero-trust/keep-watching
+
+  - title: It is a journey, not a product.
+    text: You cannot buy Zero Trust in one box. It is a set of guiding ideas. Most companies adopt it step by step. Old and new defenses run side by side for a while.
+    figure: zero-trust/journey
+
+  - quiz:
+      - q: Does being on the office network earn trust?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Location proves nothing. Every request gets the same checks.
+      - q: You got into email. Does that open the payroll app?
+        options: ["Yes", "No, it needs its own check"]
+        answer: 1
+        why: Each request is checked on its own, like a key card at every door.
+      - q: What does Zero Trust assume?
+        options: [An attacker may be inside, The inside is safe]
+        answer: 0
+        why: It plans for the worst, and keeps watching after login.
+
+  - recap:
+      points:
+        - title: Never trust, always verify.
+          text: Check every request, person and device. Location proves nothing.
+        - title: Plan for a break-in.
+          text: Give little access, split into small zones, and keep watching.
+      tagline: Trust is earned on every request.
