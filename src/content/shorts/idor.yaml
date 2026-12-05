@@ -1,0 +1,66 @@
+title: What is IDOR?
+summary: How changing one number in a web address can show you someone else's data, and how apps stop it.
+music: marimba
+date: 2026-12-05T20:00:00Z
+tags: [security, web-attacks, access-control]
+cover:
+  figure: idor/cover
+  intro: IDOR stands for insecure direct object reference. The app fetches whatever you ask for. It never checks that it is yours.
+  size: 40
+sources:
+  - { title: "PortSwigger: Insecure direct object references", url: "https://portswigger.net/web-security/access-control/idor" }
+  - { title: "OWASP: IDOR Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html" }
+  - { title: "PortSwigger: Access control vulnerabilities", url: "https://portswigger.net/web-security/access-control" }
+
+cards:
+  - title: Change one number, see someone else.
+    text: Your profile page ends in the number 123. You change it to 124. Now you see Leo's profile. The app showed it without asking if you should see it.
+    figure: idor/change-number
+
+  - title: The app never asks whose it is.
+    text: Three things make this flaw. A thing, like an account or a document. A label that points to it, like an ID number. And a missing check on who owns it. Like a coat check that hands over any coat for any ticket number you say.
+    figure: idor/three-parts
+
+  - title: The label can hide anywhere.
+    text: It is not always in the web address. It can sit in a hidden field of a form. It can be a file name, like a chat log saved as a number. Change it, and you may get someone else's file.
+    figure: idor/hidden-label
+
+  - title: Hard to guess is not locked.
+    text: Some apps use long random IDs instead of counting up. They are hard to guess. But they can leak, say in messages or reviews. Like hiding a key under the mat. Use them as an extra layer, never as the lock.
+    figure: idor/random-ids
+
+  - title: Check ownership on every request.
+    text: Each time someone asks for a thing, check that they may have it. Better still, search only among their own things. Like a bank teller who checks your ID against the account. Not just the account number.
+    figure: idor/check-owner
+
+  - label: For developers
+    title: Trust the session, not the form.
+    text: Users can change anything in the address or a form. So don't take their ID from there. Take it from their login session instead. The session tells the server who signed in. In forms with several steps, keep the IDs in the session too.
+    figure: idor/trust-session
+
+  - label: For developers
+    title: Test it with two accounts.
+    text: Make two users, A and B. Give each one their own files. Sign in as A, and try to reach B's files. Try reading, editing, deleting and exporting. Every try should fail.
+    figure: idor/two-accounts
+
+  - quiz:
+      - q: What does an IDOR flaw forget to check?
+        options: [Who owns the thing, How strong the password is]
+        answer: 0
+        why: The app finds the thing, but never asks if it is yours.
+      - q: Do long random IDs fix the flaw?
+        options: ["Yes", "No"]
+        answer: 1
+        why: They can leak. The ownership check is still needed.
+      - q: Where should the app learn who you are?
+        options: [Your login session, A field in the form]
+        answer: 0
+        why: Users can change form fields. The session says who signed in.
+
+  - recap:
+      points:
+        - title: Check whose it is.
+          text: On every request, for every action.
+        - title: IDs are not locks.
+          text: Random IDs help, but the check is what protects.
+      tagline: Never hand something over just because someone named it.
