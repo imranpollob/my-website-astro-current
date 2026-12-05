@@ -1,0 +1,65 @@
+title: What is single sign-on?
+summary: How one login can get you into many apps, and why that one login needs strong protection.
+date: 2026-12-05T14:00:00Z
+tags: [auth, security]
+cover:
+  figure: sso/cover
+  intro: Log in once, and many apps let you in. It is why signing in to Gmail also signs you in to YouTube.
+  size: 36
+sources:
+  - { title: "Cloudflare: What is SSO?", url: "https://www.cloudflare.com/learning/access-management/what-is-sso/" }
+  - { title: "NIST glossary: single sign-on", url: "https://csrc.nist.gov/glossary/term/single_sign_on" }
+  - { title: "Auth0: Single Sign-On", url: "https://auth0.com/docs/authenticate/single-sign-on" }
+  - { title: "Microsoft Learn: What is single sign-on?", url: "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-single-sign-on" }
+  - { title: "Okta: What is single sign-on?", url: "https://www.okta.com/blog/identity-security/single-sign-on-sso/" }
+
+cards:
+  - title: One login opens many apps.
+    text: Single sign-on, or SSO, lets one account get you into many apps. You sign in once, and you are not asked again. Think of a festival wristband. You show your ticket once, then walk into every stage.
+    figure: sso/one-login
+
+  - title: Apps trust one sign-in service.
+    text: With SSO, apps stop keeping their own passwords. One trusted service checks who you are. It is called the identity provider. Like a hotel front desk that checks your ID once, then hands you a key card.
+    figure: sso/identity-provider
+
+  - title: The app sends you away to sign in.
+    text: You open an app. It sends you to the identity provider. You sign in there, not in the app. Then you are sent back, and the app lets you in.
+    figure: sso/redirect
+
+  - title: The next app skips the login.
+    text: The identity provider remembers your first sign-in with a cookie. So when a second app sends you over, there is no login screen. You go straight back with a signed token. It is a sealed note that says who you are.
+    figure: sso/second-app
+
+  - title: Two standards do most of the work.
+    text: Security Assertion Markup Language, or SAML, is a mature standard. It is common at work. OpenID Connect is a modern standard built on OAuth. It powers buttons like sign in with Google.
+    figure: sso/standards
+
+  - title: Fewer passwords, fewer resets.
+    text: You keep fewer passwords and sign in less often. The help desk gets fewer password reset requests. Admins turn access on or off in one place, like one main switch for the whole house.
+    figure: sso/benefits
+
+  - title: One stolen login opens everything.
+    text: SSO works like a master key. If a thief steals your SSO login, they get into every app it opens. If the identity provider is broken into, every app is at risk. So protect it with multi-factor authentication.
+    figure: sso/master-key
+
+  - quiz:
+      - q: With SSO, who checks your password?
+        options: [Each app, The identity provider]
+        answer: 1
+        why: Apps trust one sign-in service to check who you are.
+      - q: Why does the second app skip the login?
+        options: [The identity provider remembers you, The app saved your password]
+        answer: 0
+        why: A cookie remembers your first sign-in, so you go straight back.
+      - q: What should guard an SSO login?
+        options: [Multi-factor authentication, A longer username]
+        answer: 0
+        why: One stolen login opens every app, so add a second check.
+
+  - recap:
+      points:
+        - title: Sign in once, in one place.
+          text: One identity provider checks who you are. Apps trust its signed token.
+        - title: Guard the master key.
+          text: One stolen login opens every app. Add multi-factor authentication.
+      tagline: One key, many doors. Guard it well.
