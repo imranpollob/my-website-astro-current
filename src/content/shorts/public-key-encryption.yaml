@@ -1,0 +1,60 @@
+title: How does public key encryption work?
+summary: How two matching keys let anyone lock a message for you, while only you can open it.
+date: 2026-12-05T17:30:00Z
+tags: [security, crypto]
+cover:
+  figure: public-key-encryption/cover
+  intro: It uses two matching keys. You share one with everyone. You keep the other one secret.
+  size: 34
+sources:
+  - { title: "Cloudflare: How does public key encryption work?", url: "https://www.cloudflare.com/learning/ssl/how-does-public-key-encryption-work/" }
+  - { title: "MDN: Public-key cryptography", url: "https://developer.mozilla.org/en-US/docs/Glossary/Public-key_cryptography" }
+  - { title: "MDN: Symmetric-key cryptography", url: "https://developer.mozilla.org/en-US/docs/Glossary/Symmetric-key_cryptography" }
+  - { title: "NIST Glossary: public key cryptography", url: "https://csrc.nist.gov/glossary/term/public_key_cryptography" }
+
+cards:
+  - title: Keys come in matching pairs.
+    text: You get two keys that belong together. What one key does, only the other can undo. You share one with everyone. That is your public key. You keep the other secret. That is your private key.
+    figure: public-key-encryption/key-pair
+
+  - title: Anyone can lock a message for you.
+    text: People lock messages with your public key. Only your private key can open them. Think of handing out open padlocks. Anyone can snap one shut on a box for you. Only you hold the key.
+    figure: public-key-encryption/anyone-can-lock
+
+  - title: The public key can't reveal the private one.
+    text: Nobody can practically work out your private key from your public key. Holding a padlock does not tell you how to cut its key. So two strangers can talk safely. They don't need to share a secret first.
+    figure: public-key-encryption/no-way-back
+
+  - title: Signing uses the keys the other way.
+    text: To sign something, you use your private key. Anyone can check the signature with your public key. Only you could have made it. It is like a signature nobody can copy, but anyone can check.
+    figure: public-key-encryption/signing
+
+  - title: Public key encryption is slow.
+    text: It is much slower than using one shared key. With a shared key, the same key locks and unlocks. The amount a public key can lock depends on its size. So it is poor at long messages.
+    figure: public-key-encryption/slow
+
+  - title: So systems use both kinds.
+    text: A fast shared key locks the long message. Then the public key locks that shared key. Only the receiver's private key can open it. Like mailing a locked box, with its key in a padlocked envelope.
+    figure: public-key-encryption/both-kinds
+
+  - quiz:
+      - q: What opens a message locked with your public key?
+        options: [Your private key, Your public key]
+        answer: 0
+        why: What one key locks, only the other can open.
+      - q: Which key do you use to sign something?
+        options: [Your public key, Your private key]
+        answer: 1
+        why: You sign with your private key. Anyone checks it with your public key.
+      - q: Why lock the long message with a shared key?
+        options: [It is much faster, It needs no key]
+        answer: 0
+        why: Public key encryption is slow, so it only locks the small shared key.
+
+  - recap:
+      points:
+        - title: Share one, guard one.
+          text: Only your private key opens what your public key locks.
+        - title: Use both kinds of keys.
+          text: A public key protects a fast shared key.
+      tagline: Hand out padlocks. Keep the only key.
