@@ -1,0 +1,71 @@
+title: What is role-based access control?
+summary: How apps decide what you can do by giving you a role, not a long list of permissions.
+date: 2026-12-05T14:30:00Z
+tags: [auth, security, access-control]
+cover:
+  figure: rbac/cover
+  intro: Role-based access control, or RBAC, decides what you can do by your job. You get a role. The role holds the permissions.
+  size: 34
+sources:
+  - { title: "Cloudflare: What is role-based access control?", url: "https://www.cloudflare.com/learning/access-management/role-based-access-control-rbac/" }
+  - { title: "NIST: Role Based Access Control", url: "https://csrc.nist.gov/projects/role-based-access-control" }
+  - { title: "NIST: RBAC frequently asked questions", url: "https://csrc.nist.gov/projects/role-based-access-control/faqs" }
+  - { title: "NIST Glossary: role-based access control", url: "https://csrc.nist.gov/glossary/term/role_based_access_control" }
+  - { title: "OWASP: Authorization Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" }
+  - { title: "Microsoft Learn: What is Azure RBAC?", url: "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview" }
+
+cards:
+  - title: A role is a bundle of permissions.
+    text: A role is a named set of permissions. A permission is one action, like read, write or delete. In a blog app, an editor can read and write posts. A viewer can only read them.
+    figure: rbac/bundle
+
+  - title: People get roles, not permissions.
+    text: Permissions never go straight to a person. They go to a role, and the person gets the role. Like a staff badge that opens every staff door. Setting access person by person is slow, and mistakes creep in.
+    figure: rbac/roles-not-people
+
+  - title: Roles stay. People come and go.
+    text: Roles in a company change slowly. People join, leave and switch jobs often. When someone joins, give them a role. When they leave, remove it, and their access goes too.
+    figure: rbac/come-and-go
+
+  - title: Higher roles inherit lower ones.
+    text: Roles can form a ladder. A role higher up inherits the permissions below it. So an editor can do all a viewer can, plus write. You set each permission once.
+    figure: rbac/ladder
+
+  - title: Some roles must stay apart.
+    text: Some pairs of roles should never go to one person. In a shop, whoever asks for a refund should not approve it. The system can stop one person holding both. This is called separation of duty.
+    figure: rbac/keep-apart
+
+  - title: Too many roles become a mess.
+    text: It is tempting to add a role for every special case. Soon the list is too long to manage. This is called role explosion. Testing and checking who can do what gets hard.
+    figure: rbac/explosion
+
+  - title: A role can't tell whose data it is.
+    text: An editor role says you can edit posts. It does not say which posts. Maya should edit her own post, not Leo's. So apps also check facts, like who owns the post.
+    figure: rbac/whose-post
+
+  - label: For developers
+    title: Check every request on the server.
+    text: Hiding a button is not a check. Check the role on the server, for every request. An attacker only needs one way in. If no rule allows an action, deny it.
+    figure: rbac/server-check
+
+  - quiz:
+      - q: In role-based access control, what holds the permissions?
+        options: [The role, The person]
+        answer: 0
+        why: Permissions go to roles. People get roles.
+      - q: Someone leaves the company. What is the simplest fix?
+        options: [Remove their role, Edit each permission]
+        answer: 0
+        why: Take away the role, and the access goes with it.
+      - q: Is hiding the admin button enough?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Check the role on the server, for every request.
+
+  - recap:
+      points:
+        - title: People get roles.
+          text: Roles hold the permissions. Keep roles few and small.
+        - title: Check on the server.
+          text: On every request. If nothing allows it, deny it.
+      tagline: Give jobs permissions. Then give people jobs.
