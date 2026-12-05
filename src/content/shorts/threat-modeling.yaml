@@ -1,0 +1,68 @@
+title: What is threat modeling?
+summary: How teams find what could go wrong with a system, and decide what to do about it, before attackers do.
+music: space-star-sequencer
+date: 2026-12-05T22:00:00Z
+tags: [security]
+cover:
+  figure: threat-modeling/cover
+  intro: Threat modeling means asking what could go wrong, before it does. You look at your own system through an attacker's eyes.
+  size: 36
+sources:
+  - { title: "OWASP: Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" }
+  - { title: "OWASP: Threat Modeling Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html" }
+  - { title: "Threat Modeling Manifesto", url: "https://www.threatmodelingmanifesto.org/" }
+
+cards:
+  - title: Think like an attacker, early.
+    text: You study your system the way an attacker would. You find what could go wrong. Then you decide what to do about it. Like checking a house for weak doors before you move in.
+    figure: threat-modeling/attacker-view
+
+  - title: It comes down to four questions.
+    text: What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?
+    figure: threat-modeling/four-questions
+
+  - title: First, draw what you are building.
+    text: Sketch the parts, where data moves, and where it is stored. Mark where trust changes, like where the internet meets your server. Attacks often aim at those spots. It is a floor plan of your system.
+    figure: threat-modeling/draw-it
+
+  - title: STRIDE lists six kinds of trouble.
+    text: STRIDE is a checklist made at Microsoft. Pretending to be someone else. Changing data. Denying you did something. Leaking data. Knocking the service offline. Gaining powers you should not have.
+    figure: threat-modeling/stride
+
+  - title: Fix the worst threats first.
+    text: Ask how likely each threat is. Then ask how much harm it would do. A likely, harmful threat goes first. A rare, mild one can wait. Fix a broken front lock before a squeaky gate.
+    figure: threat-modeling/rank
+
+  - title: Every threat needs an answer.
+    text: You can reduce the risk, like adding a lock. You can remove the risky feature, like bricking up a window. You can hand the cost to someone else, like insurance. Or you can accept it, and write down why.
+    figure: threat-modeling/four-answers
+
+  - title: Start early, and keep it current.
+    text: Do it while you design, not after launch. Fixing a design is far easier than fixing a live system. Update it after new features, security incidents or big changes.
+    figure: threat-modeling/keep-current
+
+  - title: Anyone can do it.
+    text: You don't need a security hero. Bring developers, security experts and other teammates together. A simple brainstorm is a fine start. Different viewpoints spot different problems.
+    figure: threat-modeling/team
+
+  - quiz:
+      - q: What is the first question to ask?
+        options: ["What are we working on?", "What can go wrong?"]
+        answer: 0
+        why: You can't find threats until you know what you are building.
+      - q: Which threat should you fix first?
+        options: [Likely and harmful, Rare and mild]
+        answer: 0
+        why: Rank by how likely it is and how much harm it does.
+      - q: When should you update a threat model?
+        options: ["When the system changes", "Only once, at launch"]
+        answer: 0
+        why: New features and changes bring new threats.
+
+  - recap:
+      points:
+        - title: Ask what can go wrong.
+          text: Draw your system, then use STRIDE to find threats.
+        - title: Answer every threat.
+          text: Reduce, remove, transfer or accept it, then revisit.
+      tagline: Find the weak doors before someone else does.
