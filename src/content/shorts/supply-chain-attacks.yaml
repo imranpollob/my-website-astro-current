@@ -1,0 +1,69 @@
+title: What is a supply chain attack?
+summary: How attackers hide harmful code inside software you already trust, and how to check what you bring in.
+music: acoustic
+date: 2026-12-05T21:00:00Z
+tags: [security]
+cover:
+  figure: supply-chain-attacks/cover
+  intro: Attackers break into a software maker, not into you. Their harmful code then arrives inside software you trust.
+  size: 36
+sources:
+  - { title: "Cloudflare: What is a supply chain attack?", url: "https://www.cloudflare.com/learning/security/what-is-a-supply-chain-attack/" }
+  - { title: "CISA and NIST: Defending Against Software Supply Chain Attacks", url: "https://www.cisa.gov/sites/default/files/publications/defending_against_software_supply_chain_attacks_508.pdf" }
+  - { title: "OWASP: Software Supply Chain Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html" }
+
+cards:
+  - title: Attackers poison software before you get it.
+    text: In a supply chain attack, criminals break into a software maker. They slip harmful code into a product before it ships. Then everyone who installs it is hit. Like tampering with jars at the factory, before the lids go on.
+    figure: supply-chain-attacks/poison-at-source
+
+  - title: Every app is built from many parts.
+    text: An app mixes your own code with code from strangers. Build tools and download tools put it all together. This whole chain is the software supply chain. One weak link puts the whole app at risk.
+    figure: supply-chain-attacks/many-parts
+
+  - title: A poisoned update reaches everyone.
+    text: Most software gets regular updates from its maker. Attackers can break in and hide harmful code in an update. In 2020, this happened to a company called SolarWinds. Attackers took over its build servers and used its updates to reach customers.
+    figure: supply-chain-attacks/poisoned-update
+
+  - title: Fakes can carry a real signature.
+    text: Makers sign their code. It proves who wrote it and that nobody changed it. Attackers can break into the signing system, or misuse weak account access. Then their update looks like it came from the real maker. Like a forger holding the company's official stamp.
+    figure: supply-chain-attacks/real-signature
+
+  - title: Look-alike packages trick developers.
+    text: Developers download free code packages from public stores. Attackers upload harmful copies with names one letter off. In 2018, researchers found 12 fake Python packages posing as the popular django. They worked like the real one, plus hidden code that let attackers in.
+    figure: supply-chain-attacks/look-alike
+
+  - title: Trusted software holds the keys.
+    text: Tools like antivirus and remote access often need full control. They run on nearly every computer, and talk to their maker often. So a poisoned version walks right past the firewall. Like a cleaner with a key to every room.
+    figure: supply-chain-attacks/holds-the-keys
+
+  - title: Keep a list of every part.
+    text: A software bill of materials lists every part inside an app. It works like the ingredients label on food. When a part turns out to be bad, you quickly see if you use it. Ask vendors for this list when you buy.
+    figure: supply-chain-attacks/parts-list
+
+  - label: For developers
+    title: Lock versions and check signatures.
+    text: Lock each package to one exact version you have already checked. A lock file records those versions for you. Only accept code that is signed, and check the signature every time. Like a recipe that names the exact brand of every ingredient.
+    figure: supply-chain-attacks/lock-and-check
+
+  - quiz:
+      - q: Where does a supply chain attacker break in?
+        options: [The software maker, Your own computer]
+        answer: 0
+        why: They poison the product before it reaches you.
+      - q: How did the SolarWinds attack reach customers?
+        options: [A routine update, A phishing email]
+        answer: 0
+        why: Harmful code rode inside an update from the build servers.
+      - q: What does a software bill of materials show?
+        options: [Every part inside an app, How fast an app runs]
+        answer: 0
+        why: Like an ingredients label, it shows if you use a bad part.
+
+  - recap:
+      points:
+        - title: Trust is the target.
+          text: Attackers poison the maker, so harm arrives in software you trust.
+        - title: Know your parts.
+          text: Keep a parts list, lock versions, and check signatures.
+      tagline: Know what is inside before you let it in.
