@@ -23,5 +23,7 @@
   { "match": "^MFA", "flags": "", "say": "M F A" },
   { "match": "^401", "flags": "", "say": "four oh one" },
   { "match": "^403", "flags": "", "say": "four oh three" },
+  { "match": "^JWT", "flags": "", "say": "J W T" },
+  { "match": "^JSON", "flags": "", "say": "Jason" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]

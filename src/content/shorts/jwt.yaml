@@ -1,0 +1,65 @@
+title: What is a JWT?
+summary: The small signed token apps send with every request to show who you are.
+date: 2026-12-05T13:00:00Z
+tags: [auth, security, sessions]
+cover:
+  figure: jwt/cover
+  intro: A JSON Web Token is a small signed note about you. Apps send it with each request to show who you are.
+  size: 40
+sources:
+  - { title: "JWT.io: Introduction to JSON Web Tokens", url: "https://www.jwt.io/introduction#what-is-json-web-token" }
+  - { title: "RFC 7519: JSON Web Token", url: "https://datatracker.ietf.org/doc/html/rfc7519" }
+  - { title: "OWASP: JSON Web Token Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html" }
+  - { title: "PortSwigger: JWT attacks", url: "https://portswigger.net/web-security/jwt" }
+
+cards:
+  - title: A JWT has three parts.
+    text: It has a header, a payload and a signature, joined by dots. The header says how it was signed. The payload carries the facts. The signature seals them.
+    figure: jwt/three-parts
+
+  - title: The payload holds claims.
+    text: Each fact in the payload is called a claim. Claims say who made the token and who it is about. They also say who it is for, and when it expires.
+    figure: jwt/claims
+
+  - title: The signature shows nobody changed it.
+    text: The server signs the token with a secret key. Think of a wax seal on a letter. If anyone changes even one letter, the seal breaks.
+    figure: jwt/signature
+
+  - title: Anyone can read a JWT.
+    text: The token is only encoded, not locked. Anyone who has it can read what is inside, like a postcard. So never put passwords or secrets in it.
+    figure: jwt/readable
+
+  - title: The app sends it with every request.
+    text: After you log in, the server gives your app a token. The app sends it along with every request. Whoever holds the token gets in. So guard it like a house key.
+    figure: jwt/bearer
+
+  - title: A JWT is hard to take back.
+    text: Logging out does not cancel a token. A stolen token keeps working until it expires. So make tokens expire soon. Or keep a list of tokens you have cancelled.
+    figure: jwt/hard-to-revoke
+
+  - label: For developers
+    title: Verify it, don't just read it.
+    text: Reading a token is not enough. Always check its signature. Reject tokens that claim to need no signature. Check who made it, who it is for, and when it expires.
+    figure: jwt/verify
+
+  - quiz:
+      - q: Can anyone read what is inside a signed JWT?
+        options: ["Yes", "No"]
+        answer: 0
+        why: It is only encoded. Never put secrets in it.
+      - q: What does the signature prove?
+        options: [Nobody changed it, Nobody read it]
+        answer: 0
+        why: A signature protects against changes, not against reading.
+      - q: A stolen JWT works until when?
+        options: [You log out, It expires]
+        answer: 1
+        why: Logging out does not cancel it. Make tokens expire soon.
+
+  - recap:
+      points:
+        - title: Signed, not secret.
+          text: Anyone can read it. The signature only proves nobody changed it.
+        - title: Short-lived and verified.
+          text: Make tokens expire soon. Always check the signature.
+      tagline: A sealed postcard, not a locked box.
