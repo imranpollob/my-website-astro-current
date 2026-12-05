@@ -1,0 +1,69 @@
+title: What is CORS?
+summary: How a website chooses which other sites may read its data, and the setup mistakes that let attackers in.
+music: lofi-house
+date: 2026-12-05T20:30:00Z
+tags: [security, web-attacks]
+cover:
+  figure: cors/cover
+  intro: Cross-origin resource sharing lets a website choose who may read its data. Your browser enforces that choice.
+  size: 40
+sources:
+  - { title: "PortSwigger: Cross-origin resource sharing (CORS)", url: "https://portswigger.net/web-security/cors" }
+  - { title: "MDN: Cross-Origin Resource Sharing (CORS)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" }
+  - { title: "MDN: Same-origin policy", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy" }
+
+cards:
+  - title: An origin is a site's home address.
+    text: An origin is made of the protocol, the domain name and the port number. If any one part differs, it is a different origin. Like flats in one building. Each flat number is its own home.
+    figure: cors/origin-parts
+
+  - title: Pages can't read other sites' replies.
+    text: By default, browsers follow the same-origin policy. A page may send requests to another origin. But it can't read the replies. Like posting a letter through a door, without reading their mail.
+    figure: cors/same-origin
+
+  - title: CORS lets a server share on purpose.
+    text: CORS relaxes that default rule. The server adds a header to its reply, naming who may read it. The browser checks the asking page against that name. Like a guest list at a party door.
+    figure: cors/guest-list
+
+  - label: For developers
+    title: Some requests ask permission first.
+    text: For unusual requests, the browser asks the server first. This quick check is called a preflight. Like phoning ahead before you visit. Only if the server agrees does the real request go out.
+    figure: cors/preflight
+
+  - title: Your login cookies need a second yes.
+    text: By default, these requests leave your login cookies behind. So the site treats them like a stranger. To share a reply made with your cookies, the server must say yes again. Most serious CORS attacks need that second yes.
+    figure: cors/cookies
+
+  - title: Echoing any origin trusts everyone.
+    text: Some servers copy the asking site's name straight into the allowed list. That trusts every site on the web. Like a bouncer who admits anyone who says their own name. Keep a fixed list of trusted origins instead.
+    figure: cors/echo-origin
+
+  - title: Sloppy checks let fakes in.
+    text: Some servers only check how a name ends. Like a guard reading only the last name on an ID. So an attacker buys a lookalike domain. Allowing the origin called null is risky too, since attackers can send it.
+    figure: cors/lookalikes
+
+  - title: CORS is a sign, not a lock.
+    text: CORS only controls what browsers let pages read. It does not stop forged requests reaching your server. An attacker can claim to come from a trusted origin. So the server must still check who is logged in.
+    figure: cors/sign-not-lock
+
+  - quiz:
+      - q: Does changing only the port make a new origin?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Protocol, domain and port must all match.
+      - q: Who enforces CORS?
+        options: [The browser, The server]
+        answer: 0
+        why: The server's header names who may read. The browser enforces it.
+      - q: Is copying the asking site's name into the reply safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It trusts every site. Keep a fixed list instead.
+
+  - recap:
+      points:
+        - title: A guest list for reads.
+          text: Browsers let only named origins read the reply.
+        - title: A sign, not a lock.
+          text: Name exact origins, and still check logins.
+      tagline: Share on purpose, only with names you trust.
