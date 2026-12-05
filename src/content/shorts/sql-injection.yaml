@@ -1,0 +1,69 @@
+title: What is SQL injection?
+summary: How attackers sneak commands into an app's database questions, and the habit that stops it.
+date: 2026-12-05T18:00:00Z
+tags: [security, web-attacks]
+cover:
+  figure: sql-injection/cover
+  intro: Apps ask their database for data in a language called SQL. SQL injection tricks the app into running an attacker's commands. It can leak, change or delete data.
+  size: 36
+sources:
+  - { title: "PortSwigger: SQL injection", url: "https://portswigger.net/web-security/sql-injection" }
+  - { title: "OWASP: SQL Injection Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" }
+  - { title: "OWASP: SQL Injection", url: "https://owasp.org/www-community/attacks/SQL_Injection" }
+
+cards:
+  - title: The app puts your typing into a question.
+    text: Apps get data by sending the database a question, called a query. Often the app builds it from fixed text plus what you typed. It is like a form letter with a blank. You click Gifts, and Gifts fills the blank.
+    figure: sql-injection/fill-the-blank
+
+  - title: Typing can break out of the blank.
+    text: The app wraps your typing in quote marks. If you type a quote mark yourself, you close the blank early. Whatever comes next is read as commands, not data. The database can't tell the two apart.
+    figure: sql-injection/break-out
+
+  - title: Two dashes hide the rest.
+    text: In SQL, two dashes start a comment. The database ignores everything after them. So an attacker types Gifts, a quote mark and two dashes. The check for released products is gone, and hidden products show up.
+    figure: sql-injection/hide-the-rest
+
+  - title: Log in as anyone, with no password.
+    text: A login form asks the database for a user with this name and this password. The attacker types administrator, a quote mark and two dashes. The password check is cut off. They are in, with no password at all.
+    figure: sql-injection/no-password
+
+  - title: Attackers can reach other data too.
+    text: An attacker can tack a second question onto the first. Then a product list comes back with every username and password. In many cases, they can change or delete data too.
+    figure: sql-injection/other-data
+
+  - label: For developers
+    title: Keep the query and the data apart.
+    text: Use parameterized queries, also called prepared statements. The query has a placeholder where the data goes. The value is sent separately, so it always stays data. A quote mark is then just part of a strange name.
+    figure: sql-injection/placeholder
+
+  - label: For developers
+    title: Use a placeholder every time.
+    text: Don't try to strip risky characters out by hand. The rules are tricky, and each database differs. Don't skip placeholders for data you trust. Even text saved in your own database can attack later.
+    figure: sql-injection/no-shortcuts
+
+  - title: Give the app's account few powers.
+    text: Limit what the app's database account can do. A login page only needs to read usernames and passwords. It never needs to delete anything. Then a successful attack can do less harm.
+    figure: sql-injection/few-powers
+
+  - quiz:
+      - q: What lets typing break out of the blank?
+        options: [A quote mark, A capital letter]
+        answer: 0
+        why: It closes the blank early. What comes next runs as commands.
+      - q: What is the main fix?
+        options: [Parameterized queries, Cleaning text by hand]
+        answer: 0
+        why: The value is sent apart from the query, so it stays data.
+      - q: Is text saved in your own database always safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Saved text can attack later. Use a placeholder every time.
+
+  - recap:
+      points:
+        - title: Typing becomes commands.
+          text: A quote mark lets typing escape the blank.
+        - title: Use placeholders.
+          text: Keep data apart from the query, every time.
+      tagline: Keep data as data.
