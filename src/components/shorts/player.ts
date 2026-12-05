@@ -1,12 +1,11 @@
-// One short's tap-through player: card navigation, progress bars, the animation loop, the quiz,
+// One short's tap-through player: card navigation, progress bars, the figure animation, the quiz,
 // pause, auto-advance, and the side buttons (auto, captions, music). The viewer
 // (viewer.ts) creates one Player per short and activates only the short on screen.
 import { FocusBeat } from "./music"
 import { Narrator, type VoiceState } from "./narration"
 
-const HOLD_MS = 3000 // pause on the finished picture before it replays
-const FADE_MS = 600 // figure fade-out (0.5 s transition + a small margin)
-const AUTO_GAP_MS = 2500 // pause after the narration ends before auto-advancing
+const AUTO_GAP_MS = 3000 // pause after the narration ends before auto-advancing
+const QUIZ_GAP_MS = 10000 // longer pause on the quiz, so the reader can answer
 const DEFAULT_MUSIC = "focus"
 
 /** State shared by every short on the page, so settings carry over between shorts. */
@@ -80,7 +79,6 @@ export class Player {
   cur = -1
   paused = false
   private active = false
-  private loopId = 0
   private deck: HTMLElement
   private segs: HTMLElement[]
   private narrator: Narrator
@@ -90,6 +88,14 @@ export class Player {
   // While a button-driven scroll is in flight, ignore the cards it passes over.
   private target = -1
   private targetTimer: ReturnType<typeof setTimeout> | undefined
+  // The current card's progress bar fills from fillFrom (at fillAt) to fillTo over fillMs.
+  private fillFrom = 0
+  private fillTo = 0
+  private fillAt = 0
+  private fillMs = 1
+  private fillRunning = false
+  private fillFrame = 0
+  private fillLeft = -1 // ms of filling left when paused, or -1
 
   constructor(
     readonly root: HTMLElement,
@@ -105,7 +111,7 @@ export class Player {
     )
     this.narrator.onDone = () => {
       this.narrationDone = true
-      this.scheduleAuto(AUTO_GAP_MS)
+      this.scheduleAuto(this.gap())
     }
     this.bind()
   }
@@ -129,8 +135,8 @@ export class Player {
 
   deactivate() {
     this.active = false
-    this.loopId++
     clearTimeout(this.autoTimer)
+    this.stopFill()
     this.setPaused(false)
     this.cards.forEach(c => c.classList.remove("on"))
     this.narrator.stop()
@@ -142,11 +148,13 @@ export class Player {
     clearTimeout(this.autoTimer) // narration (re)starts: wait for it to finish before auto-advancing
     this.needsNarration = false
     this.narrationDone = false
-    if (!this.narrator.speak(this.cur)) this.scheduleSilentAuto()
+    if (this.narrator.speak(this.cur)) this.fillToNarrationEnd()
+    else this.scheduleSilentAuto()
   }
 
   holdForGuide() {
     clearTimeout(this.autoTimer)
+    this.stopFill()
     if (!this.paused) {
       this.needsNarration = true
       this.narrator.stop()
@@ -178,46 +186,27 @@ export class Player {
     if (!this.active) return
     if (paused) {
       clearTimeout(this.autoTimer)
-      this.loopId++ // stop the figure loop where it is
+      this.fillLeft = this.fillRunning ? Math.max(0, this.fillAt + this.fillMs - performance.now()) : -1
+      this.stopFill()
       this.narrator.pause()
       this.shared.music.stop()
     } else {
-      this.watch(this.cur)
+      if (this.fillLeft >= 0) this.startFill(this.fillTo, this.fillLeft)
       if (this.needsNarration) this.speakCurrent()
       else this.narrator.resume()
       if (this.shared.music.on && this.shared.activated && !this.shared.guideOpen) this.shared.music.start()
-      if (this.narrationDone) this.scheduleAuto(AUTO_GAP_MS)
+      if (this.narrationDone) this.scheduleAuto(this.gap())
     }
     this.opts.onPauseChange?.(paused)
   }
 
-  /* Play the card's animation; when every animation on the figure has finished,
-     hold, fade the figure out, and play it again. Only the figure loops. */
+  /* Play the card's animation once from the start. The finished picture then stays,
+     so the reader can study it without it fading or replaying. */
   private play(i: number) {
     const card = this.cards[i]
-    const fig = card.querySelector<HTMLElement>(".fig")
     this.cards.forEach(c => c.classList.remove("on"))
     void card.offsetWidth // restart CSS animations
     card.classList.add("on")
-    fig?.classList.remove("out")
-    this.watch(i)
-  }
-
-  private watch(i: number) {
-    const id = ++this.loopId
-    const fig = this.cards[i]?.querySelector<HTMLElement>(".fig")
-    if (!fig || this.shared.reduced || !fig.getAnimations) return
-    const running = fig.getAnimations({ subtree: true })
-    Promise.all(running.map(a => a.finished.catch(() => {}))).then(() => {
-      if (id !== this.loopId) return
-      setTimeout(() => {
-        if (id !== this.loopId) return
-        fig.classList.add("out")
-        setTimeout(() => {
-          if (id === this.loopId) this.play(i)
-        }, FADE_MS)
-      }, HOLD_MS)
-    })
   }
 
   private set(i: number) {
@@ -233,10 +222,10 @@ export class Player {
       this.opts.onPauseChange?.(false)
     }
     this.play(i)
+    this.resetFill()
     this.needsNarration = true
     this.narrationDone = false
     this.speakCurrent()
-    this.segs.forEach((s, j) => s.classList.toggle("done", j <= i))
     this.opts.onCardChange?.(i, previous)
   }
 
@@ -248,16 +237,81 @@ export class Player {
     this.narrator.duration(at).then(seconds => {
       if (this.cur !== at || !this.active || this.shared.voiceOn) return
       this.narrationDone = true
-      this.scheduleAuto(Math.max(seconds * 1000, 1500) + AUTO_GAP_MS)
+      this.scheduleAuto(Math.max(seconds * 1000, 1500) + this.gap())
     })
+  }
+
+  /* Progress bars. Earlier cards are full. With auto mode on, the current card's bar fills
+     over the time it will stay: up to the narration's expected end, then the rest over the
+     gap once the real timer is set. With auto mode off it is simply full. */
+  private resetFill() {
+    this.stopFill()
+    this.fillFrom = this.fillTo = 0
+    this.fillLeft = -1
+    this.segs.forEach((s, j) => {
+      s.classList.toggle("done", j < this.cur || (j === this.cur && !this.shared.autoCards))
+      const bar = s.querySelector<HTMLElement>("b")
+      if (bar) bar.style.cssText = ""
+    })
+    this.drawFill()
+  }
+
+  private fillNow() {
+    if (!this.fillRunning) return this.fillFrom
+    const t = Math.min(1, (performance.now() - this.fillAt) / this.fillMs)
+    return this.fillFrom + (this.fillTo - this.fillFrom) * t
+  }
+
+  private startFill(to: number, ms: number) {
+    if (!this.active || !this.shared.autoCards) return
+    const from = this.fillNow()
+    this.stopFill()
+    this.fillFrom = from
+    this.fillTo = Math.max(to, from)
+    this.fillAt = performance.now()
+    this.fillMs = Math.max(ms, 1)
+    this.fillRunning = true
+    const tick = () => {
+      this.drawFill()
+      if (this.fillRunning && this.fillNow() < this.fillTo) this.fillFrame = requestAnimationFrame(tick)
+    }
+    tick()
+  }
+
+  private stopFill() {
+    this.fillFrom = this.fillNow()
+    this.fillRunning = false
+    cancelAnimationFrame(this.fillFrame)
+  }
+
+  private drawFill() {
+    const bar = this.segs[this.cur]?.querySelector<HTMLElement>("b")
+    if (!bar || !this.shared.autoCards) return
+    bar.style.transition = "none"
+    bar.style.width = `${this.fillNow() * 100}%`
+  }
+
+  /** While the narration plays, fill toward the point where it is expected to end. */
+  private fillToNarrationEnd() {
+    const at = this.cur
+    this.narrator.duration(at).then(seconds => {
+      if (this.cur !== at || !this.active || this.paused || this.narrationDone) return
+      const speech = Math.max(seconds * 1000, 1500)
+      const end = speech / (speech + this.gap())
+      this.startFill(end, speech * Math.max(0, 1 - this.fillNow() / end))
+    })
+  }
+
+  /** How long to wait after the narration ends before moving on. */
+  private gap() {
+    return this.cards[this.cur]?.querySelector(".quiz") ? QUIZ_GAP_MS : AUTO_GAP_MS
   }
 
   private scheduleAuto(ms: number) {
     clearTimeout(this.autoTimer)
     if (!this.active || this.paused || !this.shared.autoCards || this.shared.guideOpen) return
-    const card = this.cards[this.cur]
-    if (card?.querySelector(".quiz")) return // let the reader answer
     const at = this.cur
+    this.startFill(1, ms)
     this.autoTimer = setTimeout(() => {
       if (!this.active || this.paused || this.cur !== at) return
       if (at < this.last) this.go(at + 1)
@@ -332,7 +386,9 @@ export class Player {
     })
     toggle("auto", () => {
       this.shared.autoCards = !this.shared.autoCards
-      if (this.narrationDone) this.scheduleAuto(AUTO_GAP_MS)
+      this.resetFill()
+      if (this.narrationDone) this.scheduleAuto(this.gap())
+      else if (!this.paused) this.fillToNarrationEnd()
     })
 
     // Quiz: instant feedback.
@@ -345,6 +401,7 @@ export class Player {
           options.forEach(x => x.classList.remove("ok", "no"))
           b.classList.add(right ? "ok" : "no")
           feedback.textContent = (right ? "Correct. " : "Not quite. ") + q.dataset.why
+          if (this.narrationDone) this.scheduleAuto(this.gap()) // time to read the answer
         }),
       )
     })

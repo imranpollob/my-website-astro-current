@@ -187,7 +187,7 @@ Meaning is consistent across every short: **lime is good, coral is bad.** Use âœ
 
 ### Animation
 
-Animations play when the card becomes active, then the whole figure holds for 3 seconds, fades out, and replays. Add a class to an element, and set its start delay with `style="--d:.6s"`. **Each element's normal style is its final state**, so with reduced motion (and on the feed thumbnail) the finished picture is shown.
+Animations play once when the card becomes active, and the finished picture then stays on screen. They don't repeat, so the reader can study the result. Add a class to an element, and set its start delay with `style="--d:.6s"`. **Each element's normal style is its final state**, so with reduced motion (and on the feed thumbnail) the finished picture is shown.
 
 | Class | Effect |
 |---|---|
@@ -211,7 +211,7 @@ Animations play when the card becomes active, then the whole figure holds for 3 
 | `drain` | Undraws a path over 3s. Needs `pathLength="1"`. |
 | `sweep` | Moves down 54px and back, twice (a scanner) |
 | `tok`, `a1`, `a2`, `arm` | A token passing through two gates whose arms lift. Used in the authn-vs-authz short; copy from there. |
-| `spin`, `zip`, `crawl` | **Loop forever.** Use rarely: they stop the figure from replaying. |
+| `spin`, `zip`, `crawl` | **Loop forever.** Use rarely: constant motion distracts from reading. |
 
 **Animation guidance:**
 - Tell the story in order with delays: the cause first, then the effect, then the caption. Finish by about 3 seconds (4 at most).
