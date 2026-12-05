@@ -103,26 +103,108 @@ export function initViewer(root: HTMLElement) {
     if (el) mount(s, el)
   })
 
-  // Mouse wheel / trackpad: one short per gesture, however long the scroll momentum lasts.
-  let wheelSum = 0
-  let wheelLocked = false
-  let wheelTimer: ReturnType<typeof setTimeout> | undefined
-  track.addEventListener(
+  let wheel: { lastAt: number; lastDelta: number; sum: number; stepped: number } | null = null
+  // Each nested scroll container permits native horizontal panning. The viewer owns vertical
+  // swipes and lets an overflowing quiz consume them until it reaches the edge in that direction.
+  type TouchSwipe = {
+    x: number
+    y: number
+    startedAt: number
+    vertical: boolean
+    quiz: HTMLElement | null
+    quizStart: number | null
+  }
+  let touch: TouchSwipe | null = null
+
+  const updateVerticalSwipe = (swipe: TouchSwipe, point: Touch) => {
+    const dy = point.clientY - swipe.y
+    if (!swipe.vertical) {
+      const dx = point.clientX - swipe.x
+      if (Math.abs(dy) < 8 || Math.abs(dy) <= Math.abs(dx)) return
+      swipe.vertical = true
+      const quiz = swipe.quiz
+      if (quiz) {
+        const remaining = dy < 0 ? quiz.scrollHeight - quiz.clientHeight - quiz.scrollTop : quiz.scrollTop
+        if (remaining > 1) swipe.quizStart = quiz.scrollTop
+      }
+    }
+    if (swipe.quizStart !== null && swipe.quiz) swipe.quiz.scrollTop = swipe.quizStart - dy
+    return dy
+  }
+
+  root.addEventListener(
+    "touchstart",
+    e => {
+      touch = null
+      if (!open || e.touches.length !== 1) return
+      const { clientX: x, clientY: y } = e.touches[0]
+      const quiz = (e.target as Element).closest<HTMLElement>(".quiz")
+      touch = { x, y, startedAt: e.timeStamp, vertical: false, quiz, quizStart: null }
+    },
+    { capture: true, passive: true },
+  )
+  root.addEventListener(
+    "touchmove",
+    e => {
+      if (!touch || e.touches.length !== 1) return
+      if (!e.cancelable) {
+        touch = null // Native scrolling has taken over.
+        return
+      }
+      if (updateVerticalSwipe(touch, e.touches[0]) !== undefined) e.preventDefault()
+    },
+    { capture: true, passive: false },
+  )
+  root.addEventListener(
+    "touchend",
+    e => {
+      const swipe = touch
+      touch = null
+      if (!swipe) return
+      // A fast drag can deliver both endpoints without a touchmove.
+      const dy = updateVerticalSwipe(swipe, e.changedTouches[0])
+      if (dy === undefined) return
+      if (e.cancelable) e.preventDefault()
+      if (swipe.quizStart !== null) return
+      const quick = e.timeStamp - swipe.startedAt < 300
+      if (Math.abs(dy) >= (quick ? 25 : 40)) step(dy < 0 ? 1 : -1)
+    },
+    { capture: true, passive: false },
+  )
+  root.addEventListener("touchcancel", () => {
+    touch = null
+  }, { capture: true, passive: true })
+
+  // Listen on the whole viewer, so scrolling over the close and up/down buttons works too.
+  root.addEventListener(
     "wheel",
     e => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return // sideways swipe: let the cards scroll
+      if (!open || e.ctrlKey || e.shiftKey) return
+      const mode = e.deltaMode
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
       e.preventDefault()
-      clearTimeout(wheelTimer)
-      wheelTimer = setTimeout(() => {
-        wheelLocked = false
-        wheelSum = 0
-      }, 220)
-      if (wheelLocked) return
-      wheelSum += e.deltaY
-      if (Math.abs(wheelSum) >= 40) {
-        wheelLocked = true
-        step(Math.sign(wheelSum))
+
+      const unit = mode === WheelEvent.DOM_DELTA_LINE ? 16 : mode === WheelEvent.DOM_DELTA_PAGE ? track.clientHeight : 1
+      const delta = e.deltaY * unit
+      const direction = Math.sign(delta)
+      const previousDistance = wheel ? wheel.lastDelta * direction : 0
+      // Wheel events have no gesture phase. A quiet gap or a strong push after a fading
+      // momentum tail starts a new gesture. A reversal must build up enough motion on its own.
+      const freshPush = wheel?.stepped === direction && previousDistance > 0 && previousDistance <= 5 && Math.abs(delta) >= 16
+      if (!wheel || e.timeStamp - wheel.lastAt >= 140 || freshPush) {
+        wheel = { lastAt: e.timeStamp, lastDelta: 0, sum: 0, stepped: 0 }
       }
+      wheel.lastAt = e.timeStamp
+      wheel.lastDelta = delta
+      if (wheel.stepped === direction) {
+        wheel.sum = 0
+        return
+      }
+      wheel.sum = Math.sign(wheel.sum) === direction ? wheel.sum + delta : delta
+      if (Math.abs(wheel.sum) < 28) return
+      wheel.stepped = direction
+      wheel.sum = 0
+      step(direction)
     },
     { passive: false },
   )
@@ -185,6 +267,8 @@ export function initViewer(root: HTMLElement) {
 
   const lockPage = (lock: boolean) => {
     document.documentElement.style.overflow = lock ? "hidden" : ""
+    // No pull-to-refresh or rubber-band bounce while the viewer is open.
+    document.documentElement.style.overscrollBehavior = lock ? "none" : ""
   }
 
   const show = (i: number, card?: number) => {
@@ -200,6 +284,8 @@ export function initViewer(root: HTMLElement) {
   const hide = () => {
     slides[active]?.player?.deactivate()
     shared.music.stop()
+    touch = null
+    wheel = null
     open = false
     active = -1
     root.hidden = true
