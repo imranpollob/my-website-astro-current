@@ -28,5 +28,12 @@
   { "match": "^SSO", "flags": "", "say": "S S O" },
   { "match": "^SAML", "flags": "", "say": "sammel" },
   { "match": "^RBAC", "flags": "", "say": "R back" },
+  { "match": "^SQL", "flags": "", "say": "sequel" },
+  { "match": "^XSS", "flags": "", "say": "X S S" },
+  { "match": "^TLS", "flags": "", "say": "T L S" },
+  { "match": "^SSL", "flags": "", "say": "S S L" },
+  { "match": "^HTTPS", "flags": "", "say": "H T T P S" },
+  { "match": "^HTTP\\b", "flags": "", "say": "H T T P" },
+  { "match": "^HTML", "flags": "", "say": "H T M L" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]
