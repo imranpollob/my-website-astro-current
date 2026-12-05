@@ -41,5 +41,7 @@
   { "match": "^CORS", "flags": "", "say": "kors" },
   { "match": "^localhost", "flags": "", "say": "local host" },
   { "match": "^django", "flags": "", "say": "jango" },
+  { "match": "^STRIDE", "flags": "", "say": "stride" },
+  { "match": "^AI\\b", "flags": "", "say": "A I" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]
