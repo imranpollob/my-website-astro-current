@@ -63,6 +63,8 @@ const shorts = defineCollection({
       updated: z.coerce.date().optional(),
       tags: z.array(z.string()).min(1),
       draft: z.boolean().default(false),
+      music: z.string().optional(), // background music id from music-styles.ts (default: the focus beat)
+      narration: z.string().optional(), // use another short's recorded narration (its slug), e.g. for copies
       cover: z
         .object({
           figure,

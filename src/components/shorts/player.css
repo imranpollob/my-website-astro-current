@@ -235,7 +235,7 @@
   scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
-  padding: 40px 24px 8px;
+  padding: 40px 24px 20px;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -259,6 +259,12 @@
 }
 .short-player .txt {
   padding: 6px 2px 4px;
+}
+/* Keep text and buttons clear of the side rail. */
+.short-player .txt,
+.short-player .quiz,
+.short-player .recap {
+  margin-right: 36px;
 }
 .short-player .txt h2 {
   font-size: 30px;
@@ -290,36 +296,78 @@
   box-shadow: 0 0 0 3px var(--lime);
 }
 
-/* Controls */
-.short-player .ctl {
+/* Side rail (Reels / Shorts style): auto, voice, music, next short. */
+.short-player .rail {
+  position: absolute;
+  right: 6px;
+  bottom: 18px;
+  z-index: 4;
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.short-player .rail button {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px 14px;
-}
-.short-player .ctl button {
-  min-width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  border: 1px solid #ffffff30;
-  background: var(--g0);
+  gap: 3px;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  font-size: 18px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
 }
-.short-player .ctl .rp {
-  font-size: 14px;
-  padding: 0 14px;
+.short-player .rail svg {
+  position: relative;
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 9px;
+  border-radius: 50%;
+  background: rgb(0 35 30 / 0.55);
+  overflow: visible;
 }
-.short-player .ctl .n {
-  flex: 1;
-  text-align: center;
-  font-size: 14px;
+.short-player .rail button:hover svg {
+  background: rgb(0 35 30 / 0.85);
+}
+/* Off: dimmed with a diagonal slash. */
+.short-player .rail [aria-pressed="false"] {
   color: var(--mute);
+  opacity: 0.6;
 }
-.short-player .ctl [aria-pressed="false"] {
-  color: var(--mute);
-  opacity: 0.55;
-  text-decoration: line-through;
+.short-player .rail [aria-pressed="false"] svg {
+  background-image: linear-gradient(135deg, transparent 47%, currentColor 47%, currentColor 53%, transparent 53%);
+}
+
+/* Paused: freeze the animations and show a play badge in the middle. */
+.short-player.paused .story-card * {
+  animation-play-state: paused !important;
+}
+.short-player .pause-badge {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  background: rgb(0 35 30 / 0.6);
+  color: var(--ink);
+  font-size: 28px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+.short-player.paused .pause-badge {
+  opacity: 1;
+  transform: none;
 }
 
 /* Quiz card */

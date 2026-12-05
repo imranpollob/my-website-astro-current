@@ -17,7 +17,7 @@ const total = cards.length + 1; // + cover
 const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
 ---
 
-<section class="short-player" data-short-player data-slug={short.id} aria-label={`${title}, a tap-through story`}>
+<section class="short-player" data-short-player data-slug={short.id} data-audio={short.data.narration ?? short.id} data-music={short.data.music} aria-label={`${title}, a tap-through story`}>
   <div class="bars">
     <div class="segs" data-segs>
       {
@@ -113,12 +113,24 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
     }
   </div>
 
-  <nav class="ctl" aria-label="Story controls">
-    <button type="button" data-action="prev" aria-label="Previous card">‹</button>
-    <button type="button" class="rp" data-action="replay" aria-label="Replay animation and narration">↻</button>
-    <span class="n" data-counter>1 / {total}</span>
-    <button type="button" data-action="cc" aria-pressed="true" aria-label="Narration and captions">CC</button>
-    <button type="button" data-action="music" aria-pressed="true" aria-label="Background music">♪</button>
-    <button type="button" data-action="next" aria-label="Next card">›</button>
-  </nav>
+  <!-- Side buttons, like Reels and Shorts. Tapping the card: left third back, middle pause, right third forward. -->
+  <div class="rail" role="group" aria-label="Short settings">
+    <button type="button" data-action="auto" aria-pressed="true" aria-label="Auto-play cards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8 6-8 6zM13 6l8 6-8 6z" fill="currentColor" /></svg>
+      <span>Auto</span>
+    </button>
+    <button type="button" data-action="cc" aria-pressed="true" aria-label="Narration and captions">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" /><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">CC</text></svg>
+      <span>Voice</span>
+    </button>
+    <button type="button" data-action="music" aria-pressed="true" aria-label="Background music">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="17.5" cy="16" r="2.5" fill="currentColor" /></svg>
+      <span>Music</span>
+    </button>
+    <button type="button" data-action="autonext" aria-pressed="false" aria-label="Go on to the next short">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5l5 5 5-5M6 20h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span>Next</span>
+    </button>
+  </div>
+  <div class="pause-badge" data-pause-badge aria-hidden="true">▶</div>
 </section>

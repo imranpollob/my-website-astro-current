@@ -1,0 +1,116 @@
+---
+// Private listening page for the Shorts background-music styles. Not linked, noindex, not in the sitemap.
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import { SONGS, type Mood } from "@components/shorts/music-styles";
+const GROUPS: { mood: Mood; title: string; note: string }[] = [
+    { mood: "picked", title: "Your picks", note: "Already reviewed and kept." },
+    { mood: "focus", title: "Focus", note: "Energetic and bright, keeps attention." },
+    { mood: "work", title: "Work", note: "Steady and unobtrusive, for long reading." },
+    { mood: "zen", title: "Zen", note: "Calm and meditative, very sparse." },
+    { mood: "space", title: "Space", note: "Wide, slow, interstellar, lots of reverb." },
+    { mood: "dramatic", title: "Dramatic", note: "Tense and cinematic." },
+];
+const numbered = SONGS.map((style, i) => ({ style, n: i + 1 }));
+---
+
+<PageLayout title="Music lab" description="Listen to the background music styles for Shorts. Private page.">
+    <meta slot="head" name="robots" content="noindex, nofollow" />
+    <section class="pb-16 pt-28 md:pt-32">
+        <Container size="lg">
+            <h1 class="page-heading text-4xl">Music lab</h1>
+            <p class="mt-4 max-w-2xl text-slate-600 dark:text-slate-300">
+                Background music styles for Shorts, generated live in the browser. Press play to listen; pressing another switches. Use "Duck" to hear how each sits under narration.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <button type="button" data-stop class="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-brand-600 dark:border-slate-700">Stop</button>
+                <button type="button" data-duck aria-pressed="false" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-brand-600 aria-pressed:border-brand-700 aria-pressed:bg-brand-700 aria-pressed:text-white dark:border-slate-700">Duck (as under narration)</button>
+                <button type="button" data-measure class="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:border-brand-600 dark:border-slate-700">Measure loudness</button>
+            </div>
+            <div data-errors hidden class="mt-6 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"></div>
+            {GROUPS.map(group => (
+                <section class="mt-10">
+                    <h2 class="text-xl font-semibold text-slate-900 dark:text-white">{group.title}</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{group.note}</p>
+                    <ol class="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+                        {numbered.filter(({ style }) => style.mood === group.mood).map(({ style, n }) => (
+                            <li class="flex items-center gap-4 py-3" data-row={style.id}>
+                                <button type="button" data-play={style.id} aria-label={`Play ${style.name}`} class="flex size-11 shrink-0 items-center justify-center rounded-full border border-slate-300 text-lg hover:border-brand-600 dark:border-slate-700">▶</button>
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-900 dark:text-white">{n}. {style.name}{style.id === "focus" && <span class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">current</span>}</p>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400">{style.description}</p>
+                                    <p class="mt-0.5 font-mono text-xs text-slate-400">id: {style.id} · {style.bpm} BPM <span data-db></span></p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            ))}
+        </Container>
+    </section>
+</PageLayout>
+
+<style>
+    [data-row].is-playing { background: rgb(13 148 136 / 0.07); }
+    [data-row].is-playing [data-play] { border-color: #0d9488; color: #0f766e; }
+</style>
+
+<script>
+    import { FocusBeat, renderSong, validateSongs } from "@components/shorts/music";
+    import { INSTRUMENTS } from "@components/shorts/music";
+    import { SONGS } from "@components/shorts/music-styles";
+    // Exposed for testing from the browser console on this private page.
+    (window as unknown as Record<string, unknown>).__music = { renderSong, validateSongs, INSTRUMENTS, SONGS };
+
+    // Songs that fail to parse are listed at the top (they fall back to the focus beat when played).
+    const errors = validateSongs();
+    const box = document.querySelector<HTMLElement>("[data-errors]")!;
+    if (errors.length) {
+        box.hidden = false;
+        box.innerHTML = "<strong>Problems:</strong><br>" + errors.map(e => e.replace(/</g, "&lt;")).join("<br>");
+    }
+
+    // Offline loudness check: renders 10 s of each song and prints its level in dBFS.
+    document.querySelector("[data-measure]")!.addEventListener("click", async () => {
+        for (const row of document.querySelectorAll<HTMLElement>("[data-row]")) {
+            const out = row.querySelector<HTMLElement>("[data-db]")!;
+            out.textContent = "· measuring…";
+            const m = await renderSong(row.dataset.row!, 10);
+            out.textContent = `· ${m.rmsDb.toFixed(1)} dB RMS, peak ${m.peak.toFixed(2)}${m.ok ? "" : " · BROKEN"}`;
+        }
+    });
+    const music = new FocusBeat();
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-row]")];
+    const mark = (id: string | null) =>
+        rows.forEach(r => {
+            const on = r.dataset.row === id;
+            r.classList.toggle("is-playing", on);
+            r.querySelector("[data-play]")!.textContent = on ? "■" : "▶";
+        });
+    let current: string | null = null;
+    document.querySelectorAll<HTMLButtonElement>("[data-play]").forEach(b =>
+        b.addEventListener("click", () => {
+            const id = b.dataset.play!;
+            if (current === id) {
+                music.stop();
+                current = null;
+            } else {
+                music.setStyle(id);
+                music.start();
+                current = id;
+            }
+            mark(current);
+        }),
+    );
+    document.querySelector("[data-stop]")!.addEventListener("click", () => {
+        music.stop();
+        current = null;
+        mark(null);
+    });
+    const duck = document.querySelector<HTMLButtonElement>("[data-duck]")!;
+    duck.addEventListener("click", () => {
+        const on = duck.getAttribute("aria-pressed") !== "true";
+        duck.setAttribute("aria-pressed", String(on));
+        music.duck(on);
+    });
+</script>

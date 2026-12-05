@@ -66,6 +66,10 @@ export class Narrator {
   private run = 0 // increases on every speak/stop, so stale callbacks can tell they're stale
   private lit: HTMLElement | null = null
   private manifest: Promise<Manifest | null> | null = null
+  private resumeFn: (() => void) | null = null // restarts playback after a pause
+  private speaking = false
+  /** Called when a card's narration finishes on its own (not when stopped). */
+  onDone: (() => void) | null = null
 
   constructor(
     cards: HTMLElement[],
@@ -80,11 +84,12 @@ export class Narrator {
     }
   }
 
-  speak(i: number) {
+  /** Returns false when nothing will be read (CC off, no tap yet, or an empty card). */
+  speak(i: number): boolean {
     this.stop()
     const script = this.scripts[i]
     // Browsers only allow sound after a user gesture, so nothing plays before the first tap.
-    if (!this.state.voiceOn || !this.state.activated || !script?.words.length) return
+    if (!this.state.voiceOn || !this.state.activated || !script?.words.length) return false
     const run = this.run
     this.recordings().then(manifest => {
       if (run !== this.run) return
@@ -92,6 +97,27 @@ export class Narrator {
       if (card && card.text === script.display && card.words.length === script.words.length) this.playRecorded(card, script, run)
       else this.speakWithBrowser(script, run)
     })
+    return true
+  }
+
+  /** Number of narrated words on a card (used to time auto-advance when there is no narration). */
+  wordCount(i: number) {
+    return this.scripts[i]?.words.length ?? 0
+  }
+
+  pause() {
+    clearTimeout(this.wordTimer)
+    cancelAnimationFrame(this.frame)
+    const { audio } = this.state
+    if (!audio.paused) audio.pause()
+    if (this.syn?.speaking) this.syn.pause()
+    if (this.speaking) this.onSpeaking(false)
+  }
+
+  resume() {
+    if (this.resumeFn) this.resumeFn()
+    else if (this.syn?.paused) this.syn.resume()
+    if (this.speaking) this.onSpeaking(true)
   }
 
   stop() {
@@ -99,6 +125,8 @@ export class Narrator {
     clearTimeout(this.wordTimer)
     cancelAnimationFrame(this.frame)
     this.utt = null
+    this.resumeFn = null
+    this.speaking = false
     this.syn?.cancel()
     const { audio } = this.state
     if (!audio.paused) audio.pause()
@@ -122,7 +150,10 @@ export class Narrator {
       if (run !== this.run) return
       cancelAnimationFrame(this.frame)
       this.highlight(null)
+      this.speaking = false
+      this.resumeFn = null
       this.onSpeaking(false)
+      this.onDone?.()
     }
     // Light the word whose recorded time span contains the playback position.
     const follow = () => {
@@ -133,10 +164,16 @@ export class Narrator {
       this.highlight(k >= 0 && t <= card.words[k][1] + HIGHLIGHT_TAIL ? script.words[k].el : null)
       this.frame = requestAnimationFrame(follow)
     }
+    this.resumeFn = () => {
+      audio.play().then(() => {
+        if (run === this.run) follow()
+      }, () => {})
+    }
     audio
       .play()
       .then(() => {
         if (run !== this.run) return
+        this.speaking = true
         this.onSpeaking(true)
         follow()
       })
@@ -155,6 +192,7 @@ export class Narrator {
     u.rate = 1
     u.onstart = () => {
       if (u !== this.utt) return
+      this.speaking = true
       this.onSpeaking(true)
       this.estimate(script, 0) // until the voice reports real word positions
     }
@@ -168,12 +206,16 @@ export class Narrator {
       }
       this.highlight(hit?.el ?? null)
     }
-    u.onend = u.onerror = () => {
+    const finish = (done: boolean) => {
       if (u !== this.utt) return
       clearTimeout(this.wordTimer)
       this.highlight(null)
+      this.speaking = false
       this.onSpeaking(false)
+      if (done) this.onDone?.()
     }
+    u.onend = () => finish(true)
+    u.onerror = () => finish(false)
     setTimeout(() => {
       if (u === this.utt && run === this.run) syn.speak(u)
     }, 60)

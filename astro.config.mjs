@@ -13,7 +13,8 @@ export default defineConfig({
     "/research/zk-security": "/research/bindcheck",
   },
   integrations: [
-    sitemap(),
+    // /music-lab/ is a private listening page: keep it out of the sitemap (it is also noindex).
+    sitemap({ filter: page => !page.includes("/music-lab/") }),
     tailwind({ applyBaseStyles: false }),
   ],
 });

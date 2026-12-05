@@ -39,6 +39,10 @@ export function initViewer(root: HTMLElement) {
       onCardChange: card => {
         if (slides[active] === slide) updateUrl(slide, card)
       },
+      // "Next short" is on and the last card has finished.
+      onFinished: () => {
+        if (slides[active] === slide) step(1)
+      },
     })
   }
 
@@ -126,8 +130,10 @@ export function initViewer(root: HTMLElement) {
   document.addEventListener("keydown", e => {
     if (!open || e.altKey || e.ctrlKey || e.metaKey) return
     if ((e.target as Element).closest?.("input,textarea,select")) return
+    if (e.key === " " && (e.target as Element).closest?.("button,a")) return // Space presses the focused button
     const player = slides[active]?.player
     const keys: Record<string, () => void> = {
+      " ": () => player?.togglePause(),
       ArrowRight: () => player?.go(player.cur + 1),
       ArrowLeft: () => player?.go(player.cur - 1),
       ArrowDown: () => step(1),
@@ -145,9 +151,12 @@ export function initViewer(root: HTMLElement) {
   // Sound may only start after a tap or key press inside the viewer (browser autoplay rules).
   const wake = (target: EventTarget | null) => {
     if (!open) return
-    if (!(target as Element | null)?.closest?.('[data-action="music"]')) shared.music.start()
+    const paused = slides[active]?.player?.paused
+    if (!paused && !(target as Element | null)?.closest?.('[data-action="music"]')) shared.music.start()
     if (shared.activated) return
     shared.activated = true
+    shared.justActivated = true
+    setTimeout(() => (shared.justActivated = false), 600)
     unlockAudio(shared)
     setTimeout(() => slides[active]?.player?.speakCurrent(), 350)
   }
