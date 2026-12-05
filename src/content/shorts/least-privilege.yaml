@@ -1,0 +1,70 @@
+title: What is least privilege?
+summary: Why every person and program should get only the access it needs, and nothing more.
+date: 2026-12-05T15:00:00Z
+tags: [security, access-control]
+cover:
+  figure: least-privilege/cover
+  intro: A simple security rule. Every person and program gets only the access it needs. Nothing more.
+  size: 38
+sources:
+  - { title: "Cloudflare: What is the principle of least privilege?", url: "https://www.cloudflare.com/learning/access-management/principle-of-least-privilege/" }
+  - { title: "NIST glossary: least privilege", url: "https://csrc.nist.gov/glossary/term/least_privilege" }
+  - { title: "NIST SP 800-53 Rev. 5, control AC-6: Least Privilege", url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" }
+  - { title: "OWASP Developer Guide: Security principles", url: "https://devguide.owasp.org/en/02-foundations/03-security-principles/" }
+  - { title: "AWS: Security best practices in IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" }
+
+cards:
+  - title: Give only what the job needs.
+    text: Least privilege means each person gets only the access their task needs. A shop cashier needs the cash register. They do not need the safe or the payroll files.
+    figure: least-privilege/job-needs
+
+  - title: Programs get least privilege too.
+    text: Apps, scripts and background services have access as well. They should get no more than their job needs. A tool that resizes photos needs to read photos. It does not need to delete the database.
+    figure: least-privilege/programs-too
+
+  - title: Less access means less damage.
+    text: Suppose an attacker steals someone's account. They can do whatever that account can do. If it reaches only a little, the harm stays small. A stolen room key opens one room, not the whole hotel.
+    figure: least-privilege/less-damage
+
+  - title: Start with no access.
+    text: Access is denied unless someone grants it on purpose. Think of a party guest list. Not on the list? You do not get in. Least privilege is also a core idea of Zero Trust security.
+    figure: least-privilege/start-with-no
+
+  - title: Admins keep two accounts.
+    text: Administrators should not use their powerful account for everyday work. They use a normal account for email and the web. They switch only for admin tasks. Like keeping a master key in a drawer, not your pocket.
+    figure: least-privilege/two-accounts
+
+  - title: Access should run out.
+    text: Least privilege also means the shortest time needed. Temporary access stops working on its own. Think of a visitor badge that only works today. Nobody has to remember to take it back.
+    figure: least-privilege/run-out
+
+  - title: Review access, remove the extra.
+    text: Over time, accounts collect access they no longer use. Check access on a regular schedule. Remove anything that is not needed anymore. Like taking back the keys when a tenant moves out.
+    figure: least-privilege/review
+
+  - label: For developers
+    title: Name the exact action and thing.
+    text: Grant exact actions on exact things. Allow reading one folder, not everything everywhere. Ready-made permission sets may give more than you need. Activity logs show what is really used, so trim the rest.
+    figure: least-privilege/be-specific
+
+  - quiz:
+      - q: A photo resizing tool needs which access?
+        options: [Read the photos, Full admin access]
+        answer: 0
+        why: Give only what the job needs. Nothing more.
+      - q: An attacker steals a low-access account. What can they do?
+        options: [Only what it could do, Anything in the system]
+        answer: 0
+        why: Less access means less damage.
+      - q: What should a new account start with?
+        options: [Full access, No access]
+        answer: 1
+        why: Deny by default. Grant access on purpose.
+
+  - recap:
+      points:
+        - title: Only what the job needs.
+          text: For people and programs. Less access, less harm.
+        - title: Start at no, keep it tidy.
+          text: Grant on purpose, for a short time.
+      tagline: A room key, not a master key.
