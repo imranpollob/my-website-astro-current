@@ -1,0 +1,69 @@
+title: What is cross-site request forgery?
+summary: How a bad page makes your browser act on a site you are logged in to, and how sites stop it.
+music: deep-house
+date: 2026-12-05T19:00:00Z
+tags: [security, web-attacks]
+cover:
+  figure: csrf/cover
+  intro: A bad page makes your browser send a request to a site you are logged in to. The site thinks you asked for it.
+  size: 34
+sources:
+  - { title: "PortSwigger: Cross-site request forgery", url: "https://portswigger.net/web-security/csrf" }
+  - { title: "MDN: Cross-site request forgery", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF" }
+  - { title: "OWASP: CSRF Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" }
+
+cards:
+  - title: A bad page sends requests as you.
+    text: Cross-site request forgery, or CSRF, is a web attack. You are logged in to your bank. You visit a bad page. It quietly makes your browser ask the bank to send money. Like a stranger posting a letter from your mailbox.
+    figure: csrf/sends-as-you
+
+  - title: Your browser adds the cookie itself.
+    text: Sites remember you with a session cookie. Your browser attaches it to every request to that site. Even when another site started the request. So the bank sees your cookie and trusts it.
+    figure: csrf/cookie-rides-along
+
+  - title: It can do anything you can.
+    text: The attacker can change your email or your password. They can move your money. With your email changed, they can reset your password and take the account. If you are an admin, they may control the whole site.
+    figure: csrf/anything-you-can
+
+  - title: Three things make it possible.
+    text: There is an action worth forcing, like changing your email. The site knows you only by your cookie. And the attacker can guess every field in the request. If the form also asks for your current password, the attack fails.
+    figure: csrf/three-conditions
+
+  - title: One visit is all it takes.
+    text: The attacker builds a page with a hidden form that sends itself. Then they lure you there, with an email or a social media message. If a plain link can change things, even a hidden image can do it.
+    figure: csrf/one-visit
+
+  - title: A secret token stops the forgery.
+    text: The site hides a secret random value in its own forms. This is called a CSRF token. The site checks it before any change. The attacker can't guess it, so the forged request fails. Like a ticket stub only the real box office gives out.
+    figure: csrf/secret-token
+
+  - title: SameSite cookies are a backup lock.
+    text: A cookie setting called SameSite limits when other sites can send it. Strict never sends it from other sites. Lax still sends it when you follow a link. Not every browser turns it on by default. So set it yourself, as a second lock beside the token.
+    figure: csrf/same-site
+
+  - label: For developers
+    title: Close the other doors too.
+    text: Use plain links only to read, never to change things. Turn on your framework's built-in protection. Browsers can tell the server which site sent a request, so refuse changes from other sites. And fix cross-site scripting. It can beat every CSRF defense.
+    figure: csrf/other-doors
+
+  - quiz:
+      - q: What does the bad page borrow from you?
+        options: [Your logged-in cookie, Your password]
+        answer: 0
+        why: Your browser adds the cookie by itself, so the site trusts the request.
+      - q: What stops a forged request?
+        options: [A secret token in the form, A longer password]
+        answer: 0
+        why: The attacker can't guess the token, so the fake request fails.
+      - q: Should a plain link change your email?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Then even a hidden image on a bad page could change it.
+
+  - recap:
+      points:
+        - title: Your cookie rides along.
+          text: Your browser sends it, so the site thinks you asked.
+        - title: Check a secret token.
+          text: Check it on every change, with SameSite as a backup.
+      tagline: Ask for proof, not just a cookie.
