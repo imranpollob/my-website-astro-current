@@ -116,9 +116,26 @@ cards:
 **Schema rules** (enforced at build time by `src/content/config.ts`; extra keys are rejected):
 - Required: `title`, `summary`, `date`, `tags` (at least 1), `cover` (`figure`, `intro`, optional `size`), `sources` (at least 1, each with a valid `url`), `cards`.
 - Optional: `updated`, `draft: true` (hides it from the live site; it still shows in `astro dev`).
-- Optional: `music: <id>` picks the background music (ids are in `src/components/shorts/music-styles.ts`, and you can listen to them at `/music-lab/`). Without it, the focus beat plays.
+- Required: `music: <id>`, the background music. See **Music** below.
 - `cards`: concept cards, then a quiz card second to last, then a recap card last.
 - A concept card has exactly `title`, `text`, `figure`, and optionally `label`.
+
+**Music:** there are **8 tracks**, and every short sets one. They rotate in feed order (oldest first), so shorts next to each other in the feed never share a track:
+
+| # | Track id | # | Track id |
+|---|---|---|---|
+| 1 | `focus` | 5 | `lofi-house` |
+| 2 | `deep-house` | 6 | `acoustic` |
+| 3 | `chillhop` | 7 | `zen-lullaby-gears` |
+| 4 | `marimba` | 8 | `space-star-sequencer` |
+
+To pick the track for a new short: find the newest existing short (latest `date`), take its track, and use the **next** one in this list (after 8 comes 1 again). Check with:
+
+```sh
+grep -H "^date:\|^music:" src/content/shorts/*.yaml
+```
+
+The ids live in `src/components/shorts/music-styles.ts`; listen at `/music-lab/`. If several shorts are added at once, give them consecutive tracks in date order.
 
 **Date and order:** the feed lists shorts newest first, and "Next short" goes to the next older one. Use today's date. If you add several shorts on one day, give them different hours to set their order.
 
@@ -314,6 +331,7 @@ Tell the owner, briefly:
 - [ ] One idea per card, only as many cards as the topic needs
 - [ ] Titles state the point; body text short, spoken, no symbols or abbreviations
 - [ ] Quiz second to last (1 to 3 questions), recap last
+- [ ] `music:` set to the next track in the rotation (see Music)
 - [ ] One figure per concept card plus the cover; colours and classes from this document only
 - [ ] No `{` `}`, no duplicate `class`, no `id`, nothing smaller than 12px
 - [ ] Cover figure reads well as a static thumbnail
