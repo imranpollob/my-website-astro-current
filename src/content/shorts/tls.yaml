@@ -1,0 +1,67 @@
+title: What is TLS?
+summary: How your browser and a website keep your data private, unchanged and genuine on its way.
+date: 2026-12-05T17:00:00Z
+tags: [security, crypto]
+cover:
+  figure: tls/cover
+  intro: Transport Layer Security, or TLS, keeps your data safe as it travels. It is what turns HTTP into HTTPS.
+  size: 40
+sources:
+  - { title: "Cloudflare: What is Transport Layer Security?", url: "https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/" }
+  - { title: "MDN: Transport Layer Security", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security" }
+  - { title: "MDN Glossary: TLS", url: "https://developer.mozilla.org/en-US/docs/Glossary/TLS" }
+  - { title: "MDN Glossary: Digital certificate", url: "https://developer.mozilla.org/en-US/docs/Glossary/Digital_certificate" }
+  - { title: "RFC 8446: TLS 1.3", url: "https://datatracker.ietf.org/doc/html/rfc8446" }
+  - { title: "RFC 8996: Deprecating TLS 1.0 and 1.1", url: "https://datatracker.ietf.org/doc/html/rfc8996" }
+
+cards:
+  - title: TLS guards your data on the way.
+    text: Your data often crosses networks you can't trust, like café Wi-Fi. TLS stops anyone along the way from reading or changing it. It used to be called SSL, the Secure Sockets Layer.
+    figure: tls/on-the-way
+
+  - title: It makes three promises.
+    text: Private, so only the two ends can read it. Unchanged, so any edit is caught. Genuine, so the website proves who it is. Like a sealed letter from a sender you have checked.
+    figure: tls/three-promises
+
+  - title: A handshake comes first.
+    text: Before any data moves, both sides talk. They agree on a version and on how to lock things. Then they agree on a secret key. Like settling the rules before a game starts.
+    figure: tls/handshake
+
+  - title: The website shows a certificate.
+    text: A certificate is like a passport for a website. It ties the site's name to a key only the real site holds. A trusted issuer, called a certificate authority, signs it. Your browser checks it first.
+    figure: tls/certificate
+
+  - title: One shared key locks every message.
+    text: After the handshake, both sides hold the same secret key. It locks every message, in both directions. Like two friends who share a code nobody else knows.
+    figure: tls/shared-key
+
+  - title: Use TLS 1.2 or 1.3.
+    text: Version 1.3, from 2018, is the current one. It dropped old, weak options. Browsers began dropping versions 1.0 and 1.1 in 2020. In 2021, the standard retired them for good.
+    figure: tls/versions
+
+  - label: For developers
+    title: Use HTTPS for every page and file.
+    text: One plain HTTP script on a secure page can be swapped on the way. So serve every page, image and script over HTTPS. Turn on a setting called HSTS. It tells browsers to always use HTTPS.
+    figure: tls/every-page
+
+  - quiz:
+      - q: What does TLS protect?
+        options: [Data on its way, Data stored on the server]
+        answer: 0
+        why: TLS guards data while it travels between the two ends.
+      - q: Who usually shows a certificate?
+        options: [The website, Your browser]
+        answer: 0
+        why: The website proves who it is. Your browser checks.
+      - q: Which versions should a server use?
+        options: [1.0 and 1.1, 1.2 and 1.3]
+        answer: 1
+        why: Versions 1.0 and 1.1 are retired.
+
+  - recap:
+      points:
+        - title: Three promises.
+          text: Nobody can read it, change it, or fake the site.
+        - title: Keep it current.
+          text: Use TLS 1.2 or 1.3, on every page.
+      tagline: Every trip, sealed and checked.
