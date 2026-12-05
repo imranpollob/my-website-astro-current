@@ -1,0 +1,69 @@
+title: What is server-side request forgery?
+summary: How attackers trick a server into visiting places they can't reach, and how to keep it on a short leash.
+music: chillhop
+date: 2026-12-05T19:30:00Z
+tags: [security, web-attacks]
+cover:
+  figure: ssrf/cover
+  intro: An attacker tricks a server into fetching a web address they choose. The server then visits places the attacker can't reach.
+  size: 34
+sources:
+  - { title: "PortSwigger: Server-side request forgery", url: "https://portswigger.net/web-security/ssrf" }
+  - { title: "OWASP: Server-Side Request Forgery Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" }
+  - { title: "OWASP Top 10 2021: Server-Side Request Forgery", url: "https://owasp.org/Top10/2021/A10_2021-Server-Side_Request_Forgery_(SSRF)/" }
+
+cards:
+  - title: Some apps fetch web addresses for you.
+    text: Many apps fetch things from a link you give them. You paste a link to a profile picture. The server goes and downloads it. Like sending an assistant to pick up a parcel.
+    figure: ssrf/fetches-for-you
+
+  - title: The attacker picks where the server goes.
+    text: In server-side request forgery, or SSRF, the attacker swaps in their own address. The server goes there without question. It can reach places the attacker can't, like systems inside the company. Like a staff member sent into staff-only rooms.
+    figure: ssrf/attacker-picks
+
+  - title: The server trusts its own requests.
+    text: A shop checks stock by fetching an address. The attacker changes it to localhost, which means the server itself. They ask for its admin page. The page trusts requests from its own machine, so no login is needed.
+    figure: ssrf/trusts-itself
+
+  - title: Inside systems are often unguarded.
+    text: Company systems often hide behind a firewall, a gate for network traffic. Outsiders can't reach them, so many skip the login. Like inside doors left open behind a locked front door. But the server is inside. So the attacker gets in through it.
+    figure: ssrf/inside-unguarded
+
+  - title: Cloud servers keep keys close by.
+    text: Most cloud servers can reach a special internal address. It is called the metadata service. It can hand out secret keys and access tokens. Attackers often use SSRF to steal them. Like a spare key under the doormat.
+    figure: ssrf/cloud-keys
+
+  - title: Block lists are easy to dodge.
+    text: Blocking the word localhost is not enough. The same address can be written in many other ways. An attacker's own site can also redirect the server inside. Like banning a name when the person has many nicknames.
+    figure: ssrf/block-lists
+
+  - label: For developers
+    title: Allow only known places.
+    text: Keep a list of the only places the server may visit. Don't take a full web address from users. Build the address yourself from the list. And turn off redirects, so nobody can send the server elsewhere.
+    figure: ssrf/allow-list
+
+  - title: Fence the server in at the network.
+    text: Also limit the server's connections with a firewall. Block everything by default. Allow only the few places it truly needs. Then even a fooled server can't wander. Like a badge that opens only two doors.
+    figure: ssrf/network-fence
+
+  - quiz:
+      - q: In SSRF, who makes the harmful request?
+        options: [The server, Your browser]
+        answer: 0
+        why: The attacker tricks the server into making it.
+      - q: Why did the admin page open with no login?
+        options: [It trusted its own machine, The attacker guessed the password]
+        answer: 0
+        why: The request came from the server itself, so it was trusted.
+      - q: What is the stronger defense?
+        options: [A list of allowed places, A list of blocked words]
+        answer: 0
+        why: Blocked words are easy to dodge. Allow only known places.
+
+  - recap:
+      points:
+        - title: The server runs errands.
+          text: The attacker picks the address, and the server goes.
+        - title: Allow, don't block.
+          text: List allowed places, and fence the server in.
+      tagline: Never let strangers pick the destination.
