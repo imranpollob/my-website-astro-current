@@ -25,5 +25,8 @@
   { "match": "^403", "flags": "", "say": "four oh three" },
   { "match": "^JWT", "flags": "", "say": "J W T" },
   { "match": "^JSON", "flags": "", "say": "Jason" },
+  { "match": "^SSO", "flags": "", "say": "S S O" },
+  { "match": "^SAML", "flags": "", "say": "sammel" },
+  { "match": "^RBAC", "flags": "", "say": "R back" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]
