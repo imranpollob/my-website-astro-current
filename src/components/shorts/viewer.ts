@@ -39,6 +39,7 @@ export function initViewer(root: HTMLElement) {
       onCardChange: card => {
         if (slides[active] === slide) updateUrl(slide, card)
       },
+      onEdgeTap: direction => slides[active] === slide && step(direction, 0),
       // "Next short" is on and the last card has finished.
       onFinished: () => {
         if (slides[active] === slide) step(1)
@@ -81,11 +82,12 @@ export function initViewer(root: HTMLElement) {
   const scrollToSlide = (i: number, smooth: boolean) =>
     track.scrollTo({ top: i * track.clientHeight, behavior: smooth && !shared.reduced ? "smooth" : "auto" })
 
-  const step = (direction: number) => {
+  const step = (direction: number, card?: number) => {
     const i = active + direction
-    if (!slides[i]) return
+    if (!slides[i]) return false
     scrollToSlide(i, true)
-    setActive(i)
+    setActive(i, card)
+    return true
   }
 
   // The short on screen becomes active.

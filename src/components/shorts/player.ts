@@ -6,7 +6,7 @@ import { Narrator, type VoiceState } from "./narration"
 
 const HOLD_MS = 3000 // pause on the finished picture before it replays
 const FADE_MS = 600 // figure fade-out (0.5 s transition + a small margin)
-const AUTO_GAP_MS = 1200 // pause after the narration ends before auto-advancing
+const AUTO_GAP_MS = 2500 // pause after the narration ends before auto-advancing
 const DEFAULT_MUSIC = "focus"
 
 /** State shared by every short on the page, so settings carry over between shorts. */
@@ -68,6 +68,8 @@ export function unlockAudio(shared: Shared) {
 type Options = {
   /** Called when the visible card changes while this short is active. */
   onCardChange?: (index: number) => void
+  /** Returns true when a tap beyond the first or last card opens an adjacent short. */
+  onEdgeTap?: (direction: -1 | 1) => boolean
   /** Called when the last card has finished and "next short" is on. */
   onFinished?: () => void
 }
@@ -135,6 +137,7 @@ export class Player {
   /** Read the current card aloud (used right after the reader's first tap). */
   speakCurrent() {
     if (!this.active || this.paused) return
+    clearTimeout(this.autoTimer) // narration (re)starts: wait for it to finish before auto-advancing
     this.narrationDone = false
     if (!this.narrator.speak(this.cur)) this.scheduleSilentAuto()
   }
@@ -221,11 +224,16 @@ export class Player {
     this.opts.onCardChange?.(i)
   }
 
-  /** Without narration, give the reader time to read before auto-advancing. */
+  /** Without narration (voice off), wait as long as the narration would have taken, then advance. */
   private scheduleSilentAuto() {
     if (!this.shared.activated) return // nothing moves on its own before the first tap
-    this.narrationDone = true
-    this.scheduleAuto(1500 + this.narrator.wordCount(this.cur) * 320)
+    clearTimeout(this.autoTimer)
+    const at = this.cur
+    this.narrator.duration(at).then(seconds => {
+      if (this.cur !== at || !this.active || this.shared.voiceOn) return
+      this.narrationDone = true
+      this.scheduleAuto(Math.max(seconds * 1000, 1500) + AUTO_GAP_MS)
+    })
   }
 
   private scheduleAuto(ms: number) {
@@ -274,9 +282,11 @@ export class Player {
       if ((e.target as Element).closest("button,a")) return
       const r = this.deck.getBoundingClientRect()
       const x = (e.clientX - r.left) / r.width
-      if (x < 1 / 3) this.go(this.cur - 1)
-      else if (x > 2 / 3) this.go(this.cur + 1)
-      else if (this.shared.justActivated) this.shared.justActivated = false
+      if (x < 1 / 3) {
+        if (this.cur !== 0 || !this.opts.onEdgeTap?.(-1)) this.go(this.cur - 1)
+      } else if (x > 2 / 3) {
+        if (this.cur !== this.last || !this.opts.onEdgeTap?.(1)) this.go(this.cur + 1)
+      } else if (this.shared.justActivated) this.shared.justActivated = false
       else this.togglePause()
     })
     // Progress bars double as a jump-to-card control.

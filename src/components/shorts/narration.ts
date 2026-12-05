@@ -105,6 +105,15 @@ export class Narrator {
     return this.scripts[i]?.words.length ?? 0
   }
 
+  /** How long the card's narration lasts in seconds: exact from the recording, else estimated. */
+  async duration(i: number): Promise<number> {
+    const script = this.scripts[i]
+    if (!script?.words.length) return 0
+    const card = (await this.recordings())?.cards[i]
+    if (card && card.text === script.display && card.words.length) return card.words[card.words.length - 1][1] + 0.3
+    return script.words.length * 0.42 + 0.8
+  }
+
   pause() {
     clearTimeout(this.wordTimer)
     cancelAnimationFrame(this.frame)
