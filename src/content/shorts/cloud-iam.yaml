@@ -1,0 +1,67 @@
+title: How do you lock down a cloud account?
+summary: "Simple habits that keep a cloud account safe: lock away the root user, use temporary keys, and trim access."
+date: 2026-12-05T16:00:00Z
+tags: [security, access-control, cloud]
+cover:
+  figure: cloud-iam/cover
+  intro: Identity and access management decides who can do what in your cloud. A few habits keep it safe.
+  size: 36
+sources:
+  - { title: "AWS: Security best practices in IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" }
+  - { title: "AWS: Root user best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html" }
+  - { title: "Google Cloud: Use IAM securely", url: "https://docs.cloud.google.com/iam/docs/using-iam-securely" }
+
+cards:
+  - title: Lock the root user away.
+    text: Every new account has a root user. It can reach everything, even billing. Keep it like a master key in a safe. Guard it with multi-factor authentication. Use a normal admin login for daily work.
+    figure: cloud-iam/root-user
+
+  - title: Temporary keys beat permanent ones.
+    text: A permanent access key works until someone removes it. A role is different. It has no password or permanent key. Taking on a role gives you temporary keys, like a hotel key card.
+    figure: cloud-iam/temporary-keys
+
+  - title: People sign in with their work account.
+    text: Staff sign in once with their company account. This is called federation. The cloud then lets them take on a role, with temporary keys. Access is managed in one place, like one badge for the whole building.
+    figure: cloud-iam/work-account
+
+  - title: Apps get keys from the cloud, not from code.
+    text: Apps need keys too. On a cloud server, the cloud hands the app a role's temporary keys. Think of a gate pass handed out at arrival. Never paste keys into your code.
+    figure: cloud-iam/app-keys
+
+  - title: Give a key to one room, not the building.
+    text: Broad roles like Owner open almost everything. Pick the narrowest role that does the job. Grant it on one item, not the whole project. Access on a project flows down to everything inside it.
+    figure: cloud-iam/one-room
+
+  - title: Access can come with conditions.
+    text: A rule can say yes, but only if. For example, only over an encrypted connection. Or only until a set date, then access ends by itself. Like a guest pass that works until Friday.
+    figure: cloud-iam/conditions
+
+  - title: Remove access nobody uses.
+    text: Old users, roles and keys pile up. The cloud shows when each one was last used. Remove what sits idle, so there is less to watch. Like collecting the keys when a tenant moves out.
+    figure: cloud-iam/remove-unused
+
+  - title: Let a tool check your rules.
+    text: Think of a spell checker for permissions. It flags anything open to the public or to other accounts. It checks new rules before you save them. It can even write a tight rule from what an app really used.
+    figure: cloud-iam/check-tool
+
+  - quiz:
+      - q: When should you sign in as the root user?
+        options: [For daily work, Only for tasks that need it]
+        answer: 1
+        why: It can reach everything. Keep it locked away.
+      - q: Why take on a role instead of using a permanent key?
+        options: [Its keys are temporary, It is faster]
+        answer: 0
+        why: Role keys stop working on their own. Permanent keys do not.
+      - q: Where should an app on a cloud server get its keys?
+        options: [From its code, From the cloud]
+        answer: 1
+        why: The cloud hands it temporary keys. Never paste keys into code.
+
+  - recap:
+      points:
+        - title: Root stays locked away.
+          text: Daily work uses roles with temporary keys.
+        - title: Narrow and tidy.
+          text: Small access, and nothing left unused.
+      tagline: Hand out hotel key cards, not master keys.
