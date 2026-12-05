@@ -1,218 +1,144 @@
-<aside id="shorts-guide" class="shorts-guide" aria-labelledby="shorts-guide-title" data-guide hidden>
-  <div class="guide-header">
-    <h2 id="shorts-guide-title">How to watch</h2>
-    <button type="button" data-dismiss-guide>Got it</button>
+<aside class="shorts-guide" aria-label="Shorts controls demo" data-guide hidden>
+  <div class="guide-cue" role="status" aria-atomic="true">
+    <p data-cue="next-short" hidden>
+      <span class="guide-touch"><b class="arrow-up" aria-hidden="true">↑</b> Swipe up for the next short</span>
+      <span class="guide-desktop"><b class="arrow-down" aria-hidden="true">↓</b> Scroll down for the next short</span>
+    </p>
+    <p data-cue="previous-short" hidden>
+      <span class="guide-touch"><b class="arrow-down" aria-hidden="true">↓</b> Swipe down for the previous short</span>
+      <span class="guide-desktop"><b class="arrow-up" aria-hidden="true">↑</b> Scroll up for the previous short</span>
+    </p>
+    <p class="guide-card" data-cue="next-card" hidden>
+      <span><b class="arrow-left" aria-hidden="true">←</b> Swipe left</span>
+      <span>or click on the right</span>
+      <span>or press <kbd>→</kbd></span>
+      <span class="guide-result">to go to the next slide</span>
+    </p>
+    <p class="guide-card" data-cue="previous-card" hidden>
+      <span><b class="arrow-right" aria-hidden="true">→</b> Swipe right</span>
+      <span>or click on the left</span>
+      <span>or press <kbd>←</kbd></span>
+      <span class="guide-result">to go to the previous slide</span>
+    </p>
+    <p data-cue="pause" hidden>
+      <span class="guide-touch">Tap the center to pause</span>
+      <span class="guide-desktop">Click the center or press Space to pause</span>
+    </p>
+    <p data-cue="play" hidden>
+      <span class="guide-touch">Tap the center again to play</span>
+      <span class="guide-desktop">Click the center or press Space again to play</span>
+    </p>
+    <p data-cue="progress" hidden>Choose a bar at the top to jump to a card</p>
+    <p data-cue="auto" hidden><strong>Auto</strong> advances cards and shorts.</p>
+    <p data-cue="cc" hidden><strong>Voice</strong> controls narration and captions.</p>
+    <p data-cue="music" hidden><strong>Music</strong> controls background audio.</p>
   </div>
-
-  <div class="guide-navigation">
-    <div class="guide-short previous">
-      <span class="guide-arrow guide-touch" aria-hidden="true">↓</span>
-      <strong>Previous short</strong>
-      <span class="guide-touch">Swipe down</span>
-      <span class="guide-desktop">Scroll up or ↑</span>
-    </div>
-
-    <div class="guide-cards">
-      <div>
-        <strong>Previous card</strong>
-        <span class="guide-touch">Tap left</span>
-        <span class="guide-desktop">Click left or ←</span>
-      </div>
-      <div>
-        <strong>Pause / play</strong>
-        <span class="guide-touch">Tap middle</span>
-        <span class="guide-desktop">Click middle or Space</span>
-      </div>
-      <div>
-        <strong>Next card</strong>
-        <span class="guide-touch">Tap right</span>
-        <span class="guide-desktop">Click right or →</span>
-      </div>
-    </div>
-
-    <div class="guide-swipes">
-      <span class="guide-touch"><b class="guide-arrow swipe-right" aria-hidden="true">→</b> Swipe right for previous</span>
-      <span class="guide-touch">Swipe left for next <b class="guide-arrow swipe-left" aria-hidden="true">←</b></span>
-      <span class="guide-desktop">Scroll left for previous</span>
-      <span class="guide-desktop">Scroll right for next</span>
-    </div>
-
-    <div class="guide-short next">
-      <span class="guide-arrow guide-touch" aria-hidden="true">↑</span>
-      <strong>Next short</strong>
-      <span class="guide-touch">Swipe up</span>
-      <span class="guide-desktop">Scroll down or ↓</span>
-    </div>
+  <div class="guide-actions">
+    <button type="button" data-dismiss-guide>Skip</button>
+    <button type="button" data-advance-guide hidden>Next</button>
   </div>
-
-  <dl class="guide-settings">
-    <div><dt>Auto</dt><dd>Advance cards and shorts</dd></div>
-    <div><dt>Voice</dt><dd>Narration and captions</dd></div>
-    <div><dt>Music</dt><dd>Background audio</dd></div>
-  </dl>
 </aside>
 
 <style>
   .shorts-guide {
     position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: clamp(8px, 2vh, 22px);
-    margin: auto;
-    padding: 50px 16px 18px;
-    background: rgb(0 28 25 / 0.96);
+    z-index: 5;
+    inset-inline-start: 50%;
+    inset-block-start: 54%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 4px 6px 4px 14px;
+    border: 1px solid #c4d8cc55;
+    border-radius: 24px;
+    background: #082b25;
+    box-shadow: 0 4px 16px #00161270;
     color: #f4fbef;
-    font: 13px/1.25 Inter, system-ui, sans-serif;
+    font: 600 14px/1.35 Inter, system-ui, sans-serif;
     pointer-events: none;
   }
-  .shorts-guide[hidden] {
-    display: none;
-  }
-  .guide-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-inline: 4px;
-  }
-  .guide-header h2 {
-    margin: 0;
-    font: 700 clamp(23px, 6vw, 30px)/1.1 "Inter Tight", Inter, sans-serif;
-  }
-  .guide-header button {
-    min-height: 44px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 24px;
-    background: #b9e769;
-    color: #00231e;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  .guide-header button:focus-visible {
-    outline: 2px solid #f4fbef;
-    outline-offset: 3px;
-  }
-  .guide-navigation {
-    display: grid;
-    align-content: space-evenly;
-    gap: 6px;
-    text-align: center;
-  }
-  .guide-short {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .guide-short > span:last-child,
-  .guide-short .guide-touch,
-  .guide-cards span,
-  .guide-settings dd {
-    color: #c4d8cc;
-  }
-  .guide-arrow {
-    display: inline-block;
-    font-size: 20px;
-    line-height: 1;
-    color: #b9e769;
-  }
-  .guide-cards {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-block: 1px solid #b9e76955;
-    background: #18474080;
-  }
-  .guide-cards > div {
-    display: grid;
-    gap: 4px;
-    align-content: center;
-    padding: clamp(6px, 2vh, 18px) 4px;
-  }
-  .guide-cards > div + div {
-    border-inline-start: 1px solid #b9e76955;
-  }
-  .guide-swipes {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-    padding-inline: 4px;
-    color: #c4d8cc;
-    font-size: 12px;
-  }
-  .guide-swipes > .guide-touch {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .guide-settings {
-    display: grid;
-    gap: 10px;
-    justify-items: end;
-    margin: 0 48px 0 0;
-    text-align: right;
-  }
-  .guide-settings > div {
-    display: grid;
-    align-content: center;
-    min-height: 53px;
-    gap: 3px;
-    padding-inline-end: 10px;
-    border-inline-end: 1px solid #b9e76980;
-  }
-  .guide-settings dt {
-    font-weight: 700;
-    color: #b9e769;
-  }
-  .guide-settings dd {
-    margin: 0;
-  }
+  .shorts-guide[hidden],
+  .shorts-guide [hidden],
   .guide-desktop {
     display: none;
   }
-  .previous .guide-arrow { --guide-y: -8px; }
-  .next .guide-arrow { --guide-y: 8px; }
-  .swipe-right { --guide-x: -8px; }
-  .swipe-left { --guide-x: 8px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .guide-arrow {
-      animation: guide-motion 800ms ease-in-out 250ms 1;
-    }
-    @keyframes guide-motion {
-      from {
-        opacity: 0.5;
-        transform: translate(var(--guide-x, 0), var(--guide-y, 0));
-      }
-    }
+  .guide-cue {
+    min-width: 0;
+    font-size: clamp(18px, 4.7vw, 20px);
+  }
+  .guide-cue p {
+    margin: 0;
+  }
+  .guide-card {
+    padding-block: 5px;
+  }
+  .guide-card > span {
+    display: block;
+  }
+  .guide-card kbd {
+    font: inherit;
+    color: #b9e769;
+  }
+  .guide-card .guide-result {
+    margin-block-start: 5px;
+    color: #c4d8cc;
+  }
+  .guide-actions {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .guide-touch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .guide-cue b {
+    color: #b9e769;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .guide-cue strong {
+    color: #b9e769;
+  }
+  .shorts-guide button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    color: #b9e769;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .shorts-guide button:is(:hover, :focus-visible) {
+    background: #17473d;
+  }
+  .shorts-guide button:focus-visible {
+    outline: 2px solid #b9e769;
+    outline-offset: -2px;
   }
   @media (hover: hover) and (pointer: fine) {
-    .guide-touch, .guide-swipes > .guide-touch { display: none; }
-    .guide-desktop { display: inline; }
+    .guide-touch { display: none; }
+    .guide-desktop { display: flex; align-items: center; gap: 8px; }
   }
-  @media (min-width: 640px) {
-    .shorts-guide {
-      width: 440px;
-      height: min(calc(100% - 40px), 880px);
-      border-radius: 28px;
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow-up { --arrow-y: 10px; }
+    .arrow-down { --arrow-y: -10px; }
+    .arrow-left { --arrow-x: 10px; }
+    .arrow-right { --arrow-x: -10px; }
+    .guide-cue b {
+      animation: cue-direction 650ms ease-out 2;
     }
-  }
-  @media (max-height: 540px) {
-    .shorts-guide {
-      grid-template-columns: minmax(0, 1fr) minmax(138px, 34%);
-      grid-template-rows: auto minmax(0, 1fr);
-      column-gap: 6px;
-      padding-inline-end: 6px;
-      font-size: 12px;
+    @keyframes cue-direction {
+      from {
+        opacity: 0.45;
+        transform: translate(var(--arrow-x, 0), var(--arrow-y, 0));
+      }
     }
-    .guide-header { grid-column: 1 / -1; padding-inline-end: 10px; }
-    .guide-navigation { margin-block-end: 8px; }
-    .guide-settings { margin-inline-end: 50px; align-self: end; }
-    .guide-settings > div { padding-inline-end: 6px; }
-    .guide-swipes { font-size: 11px; }
   }
 </style>

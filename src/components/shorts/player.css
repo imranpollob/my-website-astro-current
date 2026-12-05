@@ -16,6 +16,15 @@
 .shorts-viewer[hidden] {
   display: none;
 }
+.shorts-viewer:has([data-guide][data-lesson])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: auto;
+  background: rgb(0 18 16 / 0.58);
+  pointer-events: none;
+}
 .sv-track {
   height: 100%;
   /* Vertical moves are handled in viewer.ts (wheel and swipe: one short at a time). */
@@ -104,6 +113,11 @@
 }
 /* Desktop: a phone frame centered on screen. */
 @media (min-width: 640px) {
+  .shorts-viewer:has([data-guide][data-lesson])::before {
+    width: 440px;
+    height: min(calc(100% - 40px), 880px);
+    border-radius: 28px;
+  }
   .sv-placeholder,
   .short-player {
     width: 440px;
@@ -174,20 +188,6 @@
   flex: 1;
   display: flex;
   gap: 4px;
-}
-.short-player .short-help {
-  display: grid;
-  place-items: center;
-  flex: 0 0 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid #c4d8cc80;
-  background: #00231e;
-  color: var(--ink);
-  font-weight: 700;
-}
-.short-player .short-help:hover {
-  background: var(--g2);
 }
 /* Each bar is a button with a taller invisible tap area around the 4px line. */
 .short-player .segs button {
@@ -349,9 +349,15 @@
 .short-player .rail [aria-pressed="true"] svg {
   color: var(--lime);
 }
-.short-player .rail button:hover svg,
-.shorts-viewer:has([data-guide]:not([hidden])) .rail svg {
+.short-player .rail button:hover svg {
   box-shadow: 0 0 0 2px #f4fbef55;
+}
+.shorts-viewer:has([data-lesson="auto"]) .rail [data-action="auto"] svg,
+.shorts-viewer:has([data-lesson="cc"]) .rail [data-action="cc"] svg,
+.shorts-viewer:has([data-lesson="music"]) .rail [data-action="music"] svg,
+.shorts-viewer:has([data-lesson="progress"]) .segs {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
 }
 
 /* Paused: freeze the animations and show a play badge in the middle. */

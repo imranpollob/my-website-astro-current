@@ -2,7 +2,7 @@ import type { ResourceLink } from "@types";
 import { PROFILE } from "@consts";
 
 export const RESEARCH_VISION = [
-    "I research blockchain security, with a focus on smart contract vulnerability detection and the security of emerging Ethereum mechanisms such as account abstraction, stealth addresses, and zero-knowledge-based protocols. My work combines program analysis, machine learning, and adversarial evaluation to identify vulnerabilities at the source code, bytecode, and protocol levels.",
+    "I research Blockchain security, with a focus on smart contract vulnerability detection, account abstraction, stealth addresses, and zero-knowledge-based protocols. My work combines program analysis, machine learning, and adversarial evaluation to identify vulnerabilities at the source code, bytecode, and protocol levels.",
     "So far that has meant screening delegated account code before a user signs (AuthGuard-7702), paying gas for stealth addresses without linking them to their owners (PrivGas), finding bugs in on-chain proof verifiers (ZKScan), finding binding flaws between zero-knowledge proofs and the smart contracts that accept them (BindCheck, under review), and detecting misbehaving vehicles in V2X networks (Secure-BSM).",
 ];
 
@@ -62,10 +62,10 @@ export const researchProjects: ResearchProject[] = [
     },
     {
         slug: "secure-bsm", title: "Secure-BSM", subtitle: "Collaborative misbehavior detection in vehicular networks",
-        summary: "A blockchain-assisted architecture combining local detection, collaborative validation, and rate limiting to address malicious vehicle safety messages.",
+        summary: "A Blockchain-assisted architecture combining local detection, collaborative validation, and rate limiting to address malicious vehicle safety messages.",
         problem: "Vehicles exchange Basic Safety Messages to support coordinated driving. False data, replay, spoofing, and flooding can disrupt those decisions, while noisy observations can cause honest vehicles to be accused incorrectly.",
-        approach: "Local detectors feed collaborative validation through a Pocket Ledger; a Root Ledger supports longer-term revocation. Verifiable Rate-limit Tokens constrain message rates, while immediate local safety decisions remain outside the blockchain consensus path.",
-        contribution: "Safety decisions stay fast and local on each vehicle. The blockchain handles the slower work of confirming reports, tracking trust, and revoking vehicles, and rate limits stop a single vehicle from flooding the network.",
+        approach: "Local detectors feed collaborative validation through a Pocket Ledger; a Root Ledger supports longer-term revocation. Verifiable Rate-limit Tokens constrain message rates, while immediate local safety decisions remain outside the Blockchain consensus path.",
+        contribution: "Safety decisions stay fast and local on each vehicle. The Blockchain handles the slower work of confirming reports, tracking trust, and revoking vehicles, and rate limits stop a single vehicle from flooding the network.",
         evidence: "The paper reports SUMO traffic simulation and Hyperledger Besu evaluation across six attack types. Collaborative validation reduces false positives by 77–85% across tested scenarios; the rate-limit mechanism contains simulated DoS flooding in under 0.2 seconds.",
         limitations: "Results are simulation and experimental-ledger measurements, not deployed-vehicle evidence. Performance depends on local participation and validator assumptions. Long-term reputation farming and sparse traffic remain limitations; ledger consensus latency is distinct from immediate safety-response latency.",
         authorship: "First author, with Yi Zhu and Shiyong Lu.",

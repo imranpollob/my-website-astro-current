@@ -5,7 +5,9 @@
 // Two modes: "page" on /shorts/<slug>/ (always open), "feed" on /shorts/ (opens when a cover is clicked).
 import { Player, createShared, unlockAudio } from "./player"
 
-const GUIDE_KEY = "shorts-guide-seen"
+const GUIDE_KEY = "shorts-controls-demo-seen"
+const GUIDE_STEPS = ["next-short", "previous-short", "next-card", "previous-card", "pause", "play", "progress", "auto", "cc", "music"] as const
+type GuideStep = (typeof GUIDE_STEPS)[number]
 
 type Slide = {
   el: HTMLElement
@@ -26,22 +28,33 @@ export function initViewer(root: HTMLElement) {
   const upButton = root.querySelector<HTMLButtonElement>("[data-step='-1']")
   const downButton = root.querySelector<HTMLButtonElement>("[data-step='1']")
   const guide = root.querySelector<HTMLElement>("[data-guide]")!
-  const gotIt = guide.querySelector<HTMLButtonElement>("[data-dismiss-guide]")!
+  const cues = [...guide.querySelectorAll<HTMLElement>("[data-cue]")]
+  const guideNext = guide.querySelector<HTMLButtonElement>("[data-advance-guide]")!
   const shared = createShared()
   const feedTitle = document.title
   let open = mode === "page"
   let active = -1
   let opener: HTMLElement | null = null
   let guideSeen = false
+  let guideStep: GuideStep | null = null
   try {
     guideSeen = localStorage.getItem(GUIDE_KEY) === "1"
   } catch {
     // The guide can still be dismissed for this visit when storage is unavailable.
   }
 
+  const setGuideStep = (step: GuideStep) => {
+    guideStep = step
+    guide.dataset.lesson = step
+    cues.forEach(cue => (cue.hidden = cue.dataset.cue !== step))
+    guideNext.hidden = GUIDE_STEPS.indexOf(step) < GUIDE_STEPS.indexOf("progress")
+    guideNext.textContent = step === "music" ? "Done" : "Next"
+  }
+
   const showGuide = () => {
     if (shared.guideOpen) return
     shared.guideOpen = true
+    setGuideStep(slides[active + 1] ? "next-short" : slides[active - 1] ? "previous-short" : "next-card")
     guide.hidden = false
     slides[active]?.player?.holdForGuide()
     shared.music.stop()
@@ -50,6 +63,8 @@ export function initViewer(root: HTMLElement) {
   const dismissGuide = (resume = true) => {
     if (!shared.guideOpen) return
     shared.guideOpen = false
+    guideStep = null
+    delete guide.dataset.lesson
     guideSeen = true
     const restoreFocus = guide.contains(document.activeElement)
     guide.hidden = true
@@ -59,14 +74,18 @@ export function initViewer(root: HTMLElement) {
       // The in-memory state still prevents the guide from reopening on the next short.
     }
     const player = slides[active]?.player
-    if (restoreFocus && resume) {
-      const focusTarget = player?.root.querySelector<HTMLButtonElement>("[data-open-guide]") ?? root
-      focusTarget.focus({ preventScroll: true })
-    }
+    if (restoreFocus && resume) root.focus({ preventScroll: true })
     if (resume && shared.activated && !player?.paused) {
       shared.music.start()
       player?.speakCurrent()
     }
+  }
+
+  const advanceGuide = () => {
+    if (!guideStep) return
+    const next = GUIDE_STEPS[GUIDE_STEPS.indexOf(guideStep) + 1]
+    if (next) setGuideStep(next)
+    else dismissGuide()
   }
 
   const cardHash = (card: number) => (card > 0 ? `#${card + 1}` : "")
@@ -76,10 +95,17 @@ export function initViewer(root: HTMLElement) {
 
   const mount = (slide: Slide, el: HTMLElement) => {
     slide.player = new Player(el, shared, {
-      onCardChange: card => {
+      onCardChange: (card, previous) => {
         if (slides[active] !== slide) return
         updateUrl(slide, card)
-        if (card === 0 && !guideSeen) showGuide()
+        if (!guideSeen && card === 0) showGuide()
+        if (previous < 0) return
+        if ((guideStep === "next-card" && card > previous) || (guideStep === "previous-card" && card < previous)) {
+          advanceGuide()
+        }
+      },
+      onPauseChange: paused => {
+        if (slides[active] === slide && guideStep === (paused ? "pause" : "play")) advanceGuide()
       },
       onEdgeTap: direction => slides[active] === slide && step(direction, 0),
       onFinished: () => {
@@ -126,8 +152,11 @@ export function initViewer(root: HTMLElement) {
   const step = (direction: number, card?: number) => {
     const i = active + direction
     if (!slides[i]) return false
+    const teachingShorts = guideStep === "next-short" || guideStep === "previous-short"
+    const completesStep = guideStep === (direction === 1 ? "next-short" : "previous-short")
     scrollToSlide(i, true)
-    setActive(i, card)
+    setActive(i, card ?? (teachingShorts ? 0 : undefined))
+    if (completesStep) advanceGuide()
     return true
   }
 
@@ -210,10 +239,7 @@ export function initViewer(root: HTMLElement) {
       if (e.cancelable) e.preventDefault()
       if (swipe.quizStart !== null) return
       const quick = e.timeStamp - swipe.startedAt < 300
-      if (Math.abs(dy) >= (quick ? 25 : 40)) {
-        dismissGuide()
-        step(dy < 0 ? 1 : -1)
-      }
+      if (Math.abs(dy) >= (quick ? 25 : 40)) step(dy < 0 ? 1 : -1)
     },
     { capture: true, passive: false },
   )
@@ -225,10 +251,8 @@ export function initViewer(root: HTMLElement) {
   root.addEventListener(
     "wheel",
     e => {
-      if (!open || e.ctrlKey) return
+      if (!open || e.ctrlKey || e.shiftKey) return
       const mode = e.deltaMode
-      if (e.deltaX || e.deltaY) dismissGuide()
-      if (e.shiftKey) return
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
       e.preventDefault()
 
@@ -275,52 +299,47 @@ export function initViewer(root: HTMLElement) {
     const action = keys[e.key]
     if (!action) return
     e.preventDefault()
-    if (e.key !== "Escape") dismissGuide()
     action()
   })
 
   // Sound may only start after a tap or key press inside the viewer (browser autoplay rules).
   const wake = (target: EventTarget | null) => {
-    if (!open || shared.guideOpen) return
+    if (!open) return
     const paused = slides[active]?.player?.paused
-    if (!paused && !(target as Element | null)?.closest?.('[data-action="music"]')) shared.music.start()
+    if (!shared.guideOpen && !paused && !(target as Element | null)?.closest?.('[data-action="music"]')) shared.music.start()
     if (shared.activated) return
     shared.activated = true
-    shared.justActivated = true
+    shared.justActivated = !shared.guideOpen
     setTimeout(() => (shared.justActivated = false), 600)
     unlockAudio(shared)
-    setTimeout(() => slides[active]?.player?.speakCurrent(), 350)
+    if (!shared.guideOpen) setTimeout(() => slides[active]?.player?.speakCurrent(), 350)
   }
-  const guideControl = (target: EventTarget | null) =>
-    (target as Element | null)?.closest?.("[data-open-guide],[data-dismiss-guide]")
-  root.addEventListener("pointerdown", e => {
-    if (guideControl(e.target)) return
-    const wasOpen = shared.guideOpen
-    dismissGuide()
-    wake(e.target)
-    if (wasOpen) shared.justActivated = false // The guide promises the first center tap will pause.
-  })
+  root.addEventListener("pointerdown", e => wake(e.target))
   document.addEventListener("keydown", e => {
-    if (!guideControl(e.target)) wake(e.target)
+    if (e.key !== "Escape") wake(e.target)
   })
 
   root.addEventListener("click", e => {
-    if (!guideControl(e.target)) dismissGuide()
-  }, { capture: true })
-  root.addEventListener("click", e => {
     const target = e.target as Element
-    if (target.closest("[data-open-guide]")) {
-      showGuide()
-      gotIt.focus({ preventScroll: true })
-      return
-    }
     if (target.closest("[data-dismiss-guide]")) {
       dismissGuide()
       wake(target)
       return
     }
+    if (target.closest("[data-advance-guide]")) {
+      advanceGuide()
+      return
+    }
+    const player = slides[active]?.player
+    if (guideStep && player?.root.contains(target)) {
+      const setting = target.closest<HTMLElement>(".rail [data-action]")
+      if (setting?.dataset.action === guideStep || (guideStep === "progress" && target.closest("[data-segs] button"))) {
+        advanceGuide()
+      }
+    }
     if (target.closest("[data-close]")) {
       e.preventDefault()
+      dismissGuide(false)
       close()
     } else if (target.closest("[data-next-short]")) {
       e.preventDefault()

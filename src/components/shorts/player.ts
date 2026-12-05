@@ -67,7 +67,8 @@ export function unlockAudio(shared: Shared) {
 
 type Options = {
   /** Called when the visible card changes while this short is active. */
-  onCardChange?: (index: number) => void
+  onCardChange?: (index: number, previous: number) => void
+  onPauseChange?: (paused: boolean) => void
   /** Returns true when a tap beyond the first or last card opens an adjacent short. */
   onEdgeTap?: (direction: -1 | 1) => boolean
   /** Called when the last card has finished with Auto on. */
@@ -187,6 +188,7 @@ export class Player {
       if (this.shared.music.on && this.shared.activated && !this.shared.guideOpen) this.shared.music.start()
       if (this.narrationDone) this.scheduleAuto(AUTO_GAP_MS)
     }
+    this.opts.onPauseChange?.(paused)
   }
 
   /* Play the card's animation; when every animation on the figure has finished,
@@ -220,6 +222,7 @@ export class Player {
 
   private set(i: number) {
     if (i === this.cur || !this.active) return
+    const previous = this.cur
     this.cur = i
     clearTimeout(this.autoTimer)
     if (this.paused) {
@@ -227,13 +230,14 @@ export class Player {
       this.paused = false
       this.root.classList.remove("paused")
       if (this.shared.music.on && this.shared.activated && !this.shared.guideOpen) this.shared.music.start()
+      this.opts.onPauseChange?.(false)
     }
     this.play(i)
     this.needsNarration = true
     this.narrationDone = false
     this.speakCurrent()
     this.segs.forEach((s, j) => s.classList.toggle("done", j <= i))
-    this.opts.onCardChange?.(i)
+    this.opts.onCardChange?.(i, previous)
   }
 
   /** Without narration (voice off), wait as long as the narration would have taken, then advance. */

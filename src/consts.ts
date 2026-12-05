@@ -14,6 +14,8 @@ export const PROFILE = {
   NAME: "M M Imran (Pollob)",
   // Name used on publications and the CV.
   PUBLICATION_NAME: "M M Imran",
+  ROLE: "Blockchain Security Researcher",
+  FORMER_ROLE: "Former Software Engineer",
   HEADLINE: "Blockchain Security Researcher · Former Software Engineer",
   THEMES: ["Smart Contract Security", "Programmable Accounts", "Privacy", "Zero-Knowledge Systems"],
   AFFILIATION: "Wayne State University",
@@ -23,7 +25,7 @@ export const PROFILE = {
   CV_URL: "/academic-cv.pdf",
   RESUME_URL: "/industry-research-resume.pdf",
   EXPECTED_GRADUATION: "Summer 2027",
-  JOB_MARKET: "Seeking faculty and industry research positions in blockchain security.",
+  JOB_MARKET: "Seeking faculty and industry research positions in Blockchain security.",
 };
 
 // Research Page
