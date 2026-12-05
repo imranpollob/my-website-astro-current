@@ -175,6 +175,20 @@
   display: flex;
   gap: 4px;
 }
+.short-player .short-help {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #c4d8cc80;
+  background: #00231e;
+  color: var(--ink);
+  font-weight: 700;
+}
+.short-player .short-help:hover {
+  background: var(--g2);
+}
 /* Each bar is a button with a taller invisible tap area around the 4px line. */
 .short-player .segs button {
   flex: 1;
@@ -285,12 +299,6 @@
   font-size: 15px !important;
   margin: 0 0 6px !important;
 }
-.short-player .hint {
-  margin-top: 12px !important;
-  color: var(--lime) !important;
-  font-weight: 600;
-}
-
 /* Spoken-word highlight */
 .short-player .w {
   border-radius: 5px;
@@ -302,7 +310,7 @@
   box-shadow: 0 0 0 3px var(--lime);
 }
 
-/* Side rail (Reels / Shorts style): auto, voice, music, next short. */
+/* Side rail (Reels / Shorts style): auto, voice and music. */
 .short-player .rail {
   position: absolute;
   right: 6px;
@@ -331,21 +339,19 @@
   box-sizing: content-box;
   width: 22px;
   height: 22px;
-  padding: 9px;
+  padding: 8px;
+  border: 1px solid #c4d8cc66;
   border-radius: 50%;
-  background: rgb(0 35 30 / 0.55);
+  background: #00231e;
+  color: #78918b;
   overflow: visible;
 }
-.short-player .rail button:hover svg {
-  background: rgb(0 35 30 / 0.85);
+.short-player .rail [aria-pressed="true"] svg {
+  color: var(--lime);
 }
-/* Off: dimmed with a diagonal slash. */
-.short-player .rail [aria-pressed="false"] {
-  color: var(--mute);
-  opacity: 0.6;
-}
-.short-player .rail [aria-pressed="false"] svg {
-  background-image: linear-gradient(135deg, transparent 47%, currentColor 47%, currentColor 53%, transparent 53%);
+.short-player .rail button:hover svg,
+.shorts-viewer:has([data-guide]:not([hidden])) .rail svg {
+  box-shadow: 0 0 0 2px #f4fbef55;
 }
 
 /* Paused: freeze the animations and show a play badge in the middle. */
@@ -500,23 +506,6 @@
   color: var(--lime);
   text-decoration: underline;
 }
-.short-player .next-hint {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--lime);
-}
-.short-player .next-hint .for-mouse {
-  display: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .short-player .next-hint .for-touch {
-    display: none;
-  }
-  .short-player .next-hint .for-mouse {
-    display: inline;
-  }
-}
-
 /* SVG figures */
 .fig svg text {
   font-family: Inter, sans-serif;

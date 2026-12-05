@@ -28,6 +28,7 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
         ))
       }
     </div>
+    <button type="button" class="short-help" data-open-guide aria-controls="shorts-guide" aria-label="Show Shorts controls">?</button>
     <a class="close" href="/shorts/" data-close aria-label="Close and see all shorts">×</a>
   </div>
 
@@ -37,7 +38,6 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
       <div class="txt">
         <h1 style={`font-size:${cover.size}px`}>{title}</h1>
         <p>{cover.intro}</p>
-        <p class="hint">Tap the right side to continue →</p>
       </div>
     </section>
 
@@ -82,14 +82,6 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
                   <button type="button" class="again" data-action="again">Start over</button>
                   {next && <a class="again ghost" href={next.href} data-next-short>Next short →</a>}
                 </div>
-                {
-                  next && (
-                    <p class="next-hint" aria-hidden="true">
-                      <span class="for-touch">Swipe up for the next short ↑</span>
-                      <span class="for-mouse">Scroll down for the next short ↓</span>
-                    </p>
-                  )
-                }
                 <p class="src">
                   {sources.length > 1 ? "Sources:" : "Source:"}{" "}
                   {sources.map((source, k) => (
@@ -115,7 +107,7 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
 
   <!-- Side buttons, like Reels and Shorts. Tapping the card: left third back, middle pause, right third forward. -->
   <div class="rail" role="group" aria-label="Short settings">
-    <button type="button" data-action="auto" aria-pressed="true" aria-label="Auto-play cards">
+    <button type="button" data-action="auto" aria-pressed="true" aria-label="Auto-play cards and shorts">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8 6-8 6zM13 6l8 6-8 6z" fill="currentColor" /></svg>
       <span>Auto</span>
     </button>
@@ -126,10 +118,6 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
     <button type="button" data-action="music" aria-pressed="true" aria-label="Background music">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><circle cx="6.5" cy="18" r="2.5" fill="currentColor" /><circle cx="17.5" cy="16" r="2.5" fill="currentColor" /></svg>
       <span>Music</span>
-    </button>
-    <button type="button" data-action="autonext" aria-pressed="false" aria-label="Go on to the next short">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5l5 5 5-5M6 20h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      <span>Next</span>
     </button>
   </div>
   <div class="pause-badge" data-pause-badge aria-hidden="true">▶</div>

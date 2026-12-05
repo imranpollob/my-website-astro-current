@@ -5,6 +5,8 @@
 // Two modes: "page" on /shorts/<slug>/ (always open), "feed" on /shorts/ (opens when a cover is clicked).
 import { Player, createShared, unlockAudio } from "./player"
 
+const GUIDE_KEY = "shorts-guide-seen"
+
 type Slide = {
   el: HTMLElement
   href: string
@@ -23,11 +25,49 @@ export function initViewer(root: HTMLElement) {
   }))
   const upButton = root.querySelector<HTMLButtonElement>("[data-step='-1']")
   const downButton = root.querySelector<HTMLButtonElement>("[data-step='1']")
+  const guide = root.querySelector<HTMLElement>("[data-guide]")!
+  const gotIt = guide.querySelector<HTMLButtonElement>("[data-dismiss-guide]")!
   const shared = createShared()
   const feedTitle = document.title
   let open = mode === "page"
   let active = -1
   let opener: HTMLElement | null = null
+  let guideSeen = false
+  try {
+    guideSeen = localStorage.getItem(GUIDE_KEY) === "1"
+  } catch {
+    // The guide can still be dismissed for this visit when storage is unavailable.
+  }
+
+  const showGuide = () => {
+    if (shared.guideOpen) return
+    shared.guideOpen = true
+    guide.hidden = false
+    slides[active]?.player?.holdForGuide()
+    shared.music.stop()
+  }
+
+  const dismissGuide = (resume = true) => {
+    if (!shared.guideOpen) return
+    shared.guideOpen = false
+    guideSeen = true
+    const restoreFocus = guide.contains(document.activeElement)
+    guide.hidden = true
+    try {
+      localStorage.setItem(GUIDE_KEY, "1")
+    } catch {
+      // The in-memory state still prevents the guide from reopening on the next short.
+    }
+    const player = slides[active]?.player
+    if (restoreFocus && resume) {
+      const focusTarget = player?.root.querySelector<HTMLButtonElement>("[data-open-guide]") ?? root
+      focusTarget.focus({ preventScroll: true })
+    }
+    if (resume && shared.activated && !player?.paused) {
+      shared.music.start()
+      player?.speakCurrent()
+    }
+  }
 
   const cardHash = (card: number) => (card > 0 ? `#${card + 1}` : "")
   const updateUrl = (slide: Slide, card: number) => {
@@ -37,12 +77,13 @@ export function initViewer(root: HTMLElement) {
   const mount = (slide: Slide, el: HTMLElement) => {
     slide.player = new Player(el, shared, {
       onCardChange: card => {
-        if (slides[active] === slide) updateUrl(slide, card)
+        if (slides[active] !== slide) return
+        updateUrl(slide, card)
+        if (card === 0 && !guideSeen) showGuide()
       },
       onEdgeTap: direction => slides[active] === slide && step(direction, 0),
-      // "Next short" is on and the last card has finished.
       onFinished: () => {
-        if (slides[active] === slide) step(1)
+        if (slides[active] === slide) step(1, 0)
       },
     })
   }
@@ -169,7 +210,10 @@ export function initViewer(root: HTMLElement) {
       if (e.cancelable) e.preventDefault()
       if (swipe.quizStart !== null) return
       const quick = e.timeStamp - swipe.startedAt < 300
-      if (Math.abs(dy) >= (quick ? 25 : 40)) step(dy < 0 ? 1 : -1)
+      if (Math.abs(dy) >= (quick ? 25 : 40)) {
+        dismissGuide()
+        step(dy < 0 ? 1 : -1)
+      }
     },
     { capture: true, passive: false },
   )
@@ -181,8 +225,10 @@ export function initViewer(root: HTMLElement) {
   root.addEventListener(
     "wheel",
     e => {
-      if (!open || e.ctrlKey || e.shiftKey) return
+      if (!open || e.ctrlKey) return
       const mode = e.deltaMode
+      if (e.deltaX || e.deltaY) dismissGuide()
+      if (e.shiftKey) return
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
       e.preventDefault()
 
@@ -224,17 +270,18 @@ export function initViewer(root: HTMLElement) {
       PageDown: () => step(1),
       ArrowUp: () => step(-1),
       PageUp: () => step(-1),
-      Escape: () => close(),
+      Escape: () => (shared.guideOpen ? dismissGuide() : close()),
     }
     const action = keys[e.key]
     if (!action) return
     e.preventDefault()
+    if (e.key !== "Escape") dismissGuide()
     action()
   })
 
   // Sound may only start after a tap or key press inside the viewer (browser autoplay rules).
   const wake = (target: EventTarget | null) => {
-    if (!open) return
+    if (!open || shared.guideOpen) return
     const paused = slides[active]?.player?.paused
     if (!paused && !(target as Element | null)?.closest?.('[data-action="music"]')) shared.music.start()
     if (shared.activated) return
@@ -244,11 +291,34 @@ export function initViewer(root: HTMLElement) {
     unlockAudio(shared)
     setTimeout(() => slides[active]?.player?.speakCurrent(), 350)
   }
-  root.addEventListener("pointerdown", e => wake(e.target))
-  document.addEventListener("keydown", e => wake(e.target))
+  const guideControl = (target: EventTarget | null) =>
+    (target as Element | null)?.closest?.("[data-open-guide],[data-dismiss-guide]")
+  root.addEventListener("pointerdown", e => {
+    if (guideControl(e.target)) return
+    const wasOpen = shared.guideOpen
+    dismissGuide()
+    wake(e.target)
+    if (wasOpen) shared.justActivated = false // The guide promises the first center tap will pause.
+  })
+  document.addEventListener("keydown", e => {
+    if (!guideControl(e.target)) wake(e.target)
+  })
 
   root.addEventListener("click", e => {
+    if (!guideControl(e.target)) dismissGuide()
+  }, { capture: true })
+  root.addEventListener("click", e => {
     const target = e.target as Element
+    if (target.closest("[data-open-guide]")) {
+      showGuide()
+      gotIt.focus({ preventScroll: true })
+      return
+    }
+    if (target.closest("[data-dismiss-guide]")) {
+      dismissGuide()
+      wake(target)
+      return
+    }
     if (target.closest("[data-close]")) {
       e.preventDefault()
       close()
@@ -284,6 +354,7 @@ export function initViewer(root: HTMLElement) {
   }
 
   const hide = () => {
+    dismissGuide(false)
     slides[active]?.player?.deactivate()
     shared.music.stop()
     touch = null
@@ -334,9 +405,9 @@ export function initViewer(root: HTMLElement) {
     opener = link
     shared.activated = true // the click itself allows sound
     unlockAudio(shared)
-    shared.music.start()
     history.pushState({ shortsViewer: true }, "", slides[i].href)
     show(i)
+    if (guideSeen) shared.music.start()
   })
 
   addEventListener("popstate", () => {

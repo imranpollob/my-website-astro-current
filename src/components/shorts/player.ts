@@ -1,5 +1,5 @@
 // One short's tap-through player: card navigation, progress bars, the animation loop, the quiz,
-// pause, auto-advance, and the side buttons (auto, captions, music, next short). The viewer
+// pause, auto-advance, and the side buttons (auto, captions, music). The viewer
 // (viewer.ts) creates one Player per short and activates only the short on screen.
 import { FocusBeat } from "./music"
 import { Narrator, type VoiceState } from "./narration"
@@ -13,13 +13,13 @@ const DEFAULT_MUSIC = "focus"
 export type Shared = VoiceState & {
   music: FocusBeat
   reduced: boolean
-  autoCards: boolean // move to the next card when the narration ends
-  autoNext: boolean // after the last card, go on to the next short
+  autoCards: boolean // advance through cards and shorts when the narration ends
+  guideOpen: boolean
   justActivated: boolean // the tap that switched sound on: it starts the short, it doesn't pause it
 }
 
 const PREFS_KEY = "shorts-prefs"
-type Prefs = { voiceOn: boolean; musicOn: boolean; autoCards: boolean; autoNext: boolean }
+type Prefs = { voiceOn: boolean; musicOn: boolean; autoCards: boolean }
 
 function loadPrefs(): Partial<Prefs> {
   try {
@@ -31,7 +31,7 @@ function loadPrefs(): Partial<Prefs> {
 
 export function savePrefs(s: Shared) {
   try {
-    const prefs: Prefs = { voiceOn: s.voiceOn, musicOn: s.music.on, autoCards: s.autoCards, autoNext: s.autoNext }
+    const prefs: Prefs = { voiceOn: s.voiceOn, musicOn: s.music.on, autoCards: s.autoCards }
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
   } catch {
     /* private mode: settings just aren't remembered */
@@ -51,7 +51,7 @@ export function createShared(): Shared {
     activated: false,
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
     autoCards: prefs.autoCards ?? true,
-    autoNext: prefs.autoNext ?? false,
+    guideOpen: false,
     justActivated: false,
   }
 }
@@ -70,7 +70,7 @@ type Options = {
   onCardChange?: (index: number) => void
   /** Returns true when a tap beyond the first or last card opens an adjacent short. */
   onEdgeTap?: (direction: -1 | 1) => boolean
-  /** Called when the last card has finished and "next short" is on. */
+  /** Called when the last card has finished with Auto on. */
   onFinished?: () => void
 }
 
@@ -85,6 +85,7 @@ export class Player {
   private narrator: Narrator
   private autoTimer: ReturnType<typeof setTimeout> | undefined
   private narrationDone = false
+  private needsNarration = true
   // While a button-driven scroll is in flight, ignore the cards it passes over.
   private target = -1
   private targetTimer: ReturnType<typeof setTimeout> | undefined
@@ -136,10 +137,19 @@ export class Player {
 
   /** Read the current card aloud (used right after the reader's first tap). */
   speakCurrent() {
-    if (!this.active || this.paused) return
+    if (!this.active || this.paused || this.shared.guideOpen || !this.shared.activated) return
     clearTimeout(this.autoTimer) // narration (re)starts: wait for it to finish before auto-advancing
+    this.needsNarration = false
     this.narrationDone = false
     if (!this.narrator.speak(this.cur)) this.scheduleSilentAuto()
+  }
+
+  holdForGuide() {
+    clearTimeout(this.autoTimer)
+    if (!this.paused) {
+      this.needsNarration = true
+      this.narrator.stop()
+    }
   }
 
   go(i: number, smooth = true) {
@@ -172,8 +182,9 @@ export class Player {
       this.shared.music.stop()
     } else {
       this.watch(this.cur)
-      this.narrator.resume()
-      if (this.shared.music.on && this.shared.activated) this.shared.music.start()
+      if (this.needsNarration) this.speakCurrent()
+      else this.narrator.resume()
+      if (this.shared.music.on && this.shared.activated && !this.shared.guideOpen) this.shared.music.start()
       if (this.narrationDone) this.scheduleAuto(AUTO_GAP_MS)
     }
   }
@@ -215,18 +226,19 @@ export class Player {
       // Moving to another card ends the pause (its narration and figure start fresh).
       this.paused = false
       this.root.classList.remove("paused")
-      if (this.shared.music.on && this.shared.activated) this.shared.music.start()
+      if (this.shared.music.on && this.shared.activated && !this.shared.guideOpen) this.shared.music.start()
     }
     this.play(i)
+    this.needsNarration = true
     this.narrationDone = false
-    if (!this.narrator.speak(i)) this.scheduleSilentAuto()
+    this.speakCurrent()
     this.segs.forEach((s, j) => s.classList.toggle("done", j <= i))
     this.opts.onCardChange?.(i)
   }
 
   /** Without narration (voice off), wait as long as the narration would have taken, then advance. */
   private scheduleSilentAuto() {
-    if (!this.shared.activated) return // nothing moves on its own before the first tap
+    if (!this.shared.activated || this.shared.guideOpen) return
     clearTimeout(this.autoTimer)
     const at = this.cur
     this.narrator.duration(at).then(seconds => {
@@ -238,15 +250,14 @@ export class Player {
 
   private scheduleAuto(ms: number) {
     clearTimeout(this.autoTimer)
-    if (!this.active || this.paused) return
+    if (!this.active || this.paused || !this.shared.autoCards || this.shared.guideOpen) return
     const card = this.cards[this.cur]
     if (card?.querySelector(".quiz")) return // let the reader answer
     const at = this.cur
     this.autoTimer = setTimeout(() => {
       if (!this.active || this.paused || this.cur !== at) return
-      if (at < this.last) {
-        if (this.shared.autoCards) this.go(at + 1)
-      } else if (this.shared.autoNext) this.opts.onFinished?.()
+      if (at < this.last) this.go(at + 1)
+      else this.opts.onFinished?.()
     }, ms)
   }
 
@@ -254,7 +265,6 @@ export class Player {
     this.button("cc")?.setAttribute("aria-pressed", String(this.shared.voiceOn))
     this.button("music")?.setAttribute("aria-pressed", String(this.shared.music.on))
     this.button("auto")?.setAttribute("aria-pressed", String(this.shared.autoCards))
-    this.button("autonext")?.setAttribute("aria-pressed", String(this.shared.autoNext))
   }
 
   private button(action: string) {
@@ -318,11 +328,7 @@ export class Player {
     })
     toggle("auto", () => {
       this.shared.autoCards = !this.shared.autoCards
-      if (this.shared.autoCards && this.narrationDone) this.scheduleAuto(AUTO_GAP_MS)
-    })
-    toggle("autonext", () => {
-      this.shared.autoNext = !this.shared.autoNext
-      if (this.shared.autoNext && this.narrationDone && this.cur === this.last) this.scheduleAuto(AUTO_GAP_MS)
+      if (this.narrationDone) this.scheduleAuto(AUTO_GAP_MS)
     })
 
     // Quiz: instant feedback.

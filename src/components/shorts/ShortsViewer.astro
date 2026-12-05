@@ -4,6 +4,7 @@
 // On the feed it stays hidden until a cover is clicked.
 import "./player.css";
 import StoryPlayer from "./StoryPlayer.astro";
+import ShortsGuide from "./ShortsGuide.astro";
 import { SITE } from "@consts";
 import { getShorts, shortUrl } from "@lib/shorts";
 
@@ -26,6 +27,7 @@ const shorts = await getShorts();
   aria-label="Shorts"
   tabindex="-1"
 >
+  <ShortsGuide />
   <div class="sv-track" data-track>
     {
       shorts.map((short, i) => {
