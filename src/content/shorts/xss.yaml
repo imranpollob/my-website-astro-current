@@ -1,0 +1,68 @@
+title: What is cross-site scripting?
+summary: How attackers slip their own code into a trusted website, and how sites keep it from running.
+date: 2026-12-05T18:30:00Z
+tags: [security, web-attacks]
+cover:
+  figure: xss/cover
+  intro: An attacker slips their own code into a website you trust. Your browser runs it as if the site wrote it.
+  size: 36
+sources:
+  - { title: "PortSwigger: Cross-site scripting", url: "https://portswigger.net/web-security/cross-site-scripting" }
+  - { title: "OWASP: Cross Site Scripting Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" }
+  - { title: "MDN: Cross-site scripting", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS" }
+
+cards:
+  - title: The site serves the attacker's code.
+    text: Cross-site scripting, or XSS, is a web flaw. The attacker gets a trusted site to send you their script. Your browser can't tell it from the real page. Like a forged note slipped into an official letter.
+    figure: xss/serves-code
+
+  - title: The script can do anything you can.
+    text: It runs inside your session, as you. It can read your data and act in your name. It can capture your login details. If you are an admin, the attacker may control the whole site.
+    figure: xss/acts-as-you
+
+  - title: A bad link can carry the script.
+    text: In reflected XSS, the script hides in a link. The site copies part of the link straight into its page. So the script runs when you open the link. Like a parrot that repeats anything it hears.
+    figure: xss/reflected
+
+  - title: A stored script hits every visitor.
+    text: In stored XSS, the attacker posts the script, say in a comment. The site saves it and shows it to other users. Each visitor's browser runs it. Like graffiti that every passerby sees.
+    figure: xss/stored
+
+  - title: The page's own code can let it in.
+    text: In DOM-based XSS, the flaw is in the page's own JavaScript. It takes text from somewhere unsafe, like the web address. Then it writes that text into the page as code. The bug lives in your browser, not on the server.
+    figure: xss/dom-based
+
+  - title: Show input as text, never as code.
+    text: The main fix is called output encoding. Before showing user input, the site turns special characters into harmless text. So a script shows on screen as plain words. Like quoting someone, instead of following their orders.
+    figure: xss/encode-output
+
+  - label: For developers
+    title: Use safe tools, not escape hatches.
+    text: Frameworks like React encode output for you. Their escape hatches turn that off, so avoid them. Add text with safe methods, not as raw HTML. If users must post HTML, clean it with a trusted sanitizer library.
+    figure: xss/safe-tools
+
+  - title: A content policy is the backup.
+    text: A Content Security Policy tells the browser which scripts it may run. It can stop a script that slipped through. But it is easy to get wrong, and it can often be bypassed. Use it as a second lock, not the only one.
+    figure: xss/content-policy
+
+  - quiz:
+      - q: Where does stored XSS keep its script?
+        options: [On the site, In a link]
+        answer: 0
+        why: The site saves it, then shows it to every visitor.
+      - q: Can an injected script act as you?
+        options: ["Yes", "No"]
+        answer: 0
+        why: It runs inside your session, so it can do what you can.
+      - q: What is the main fix?
+        options: [Encode output as text, Add a firewall]
+        answer: 0
+        why: A firewall can miss attacks. Encoding makes input show as plain text.
+
+  - recap:
+      points:
+        - title: Their code, your browser.
+          text: The site sends the attacker's script, and it runs as you.
+        - title: Text, never code.
+          text: Encode output, use safe tools, then add a content policy.
+      tagline: Show what users write. Never run it.
