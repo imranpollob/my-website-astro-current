@@ -12,71 +12,75 @@ export const researchDirections = [
     { title: "Proofs bound to intended actions", question: "How can an application ensure a valid proof authorizes the intended action and state transition?", description: "BindCheck, now under review, looks for binding flaws between zero-knowledge proofs and the smart contracts that accept them. This is a separate direction from ZKScan's analysis of verifier contracts." },
 ];
 
+// A figure file is a name in src/assets/figures.
+export type FigureSpec = { file: string; caption: string; alt: string };
 export type ResearchStatus = { label: string; kind: "published" | "accepted" | "submitted" | "study" | "ongoing" };
 export type ResearchProject = {
     slug: string; title: string; subtitle: string; summary: string;
-    problem: string; approach: string; contribution?: string;
-    evidence?: string; limitations?: string; authorship?: string;
-    reproduction?: string; legacyAnchor?: string;
+    problem: string; contribution: string; approach: string; legacyAnchor?: string;
     status?: ResearchStatus; tags: string[]; publication?: string; links?: ResourceLink[];
+    // Extra paper figures for the detail page, shown under the named section. The paper's key figure appears under Approach.
+    figures?: (FigureSpec & { section: "problem" | "approach"; note?: string })[];
 };
 
 export const researchProjects: ResearchProject[] = [
     {
         slug: "authguard-7702", legacyAnchor: "eip-7702", title: "AuthGuard-7702",
         subtitle: "Screening delegate bytecode before account authorization",
-        summary: "A bytecode-only screening framework for EIP-7702 account delegation, evaluated against an adaptive adversary that searches for ways to evade detection.",
-        problem: "An Ethereum account can delegate execution to smart-contract code. Before a user signs that authorization, the proposed code may have little reputation or transaction history. An attacker can also modify the bytecode in response to a screening service.",
-        approach: "AuthGuard-Seq splits the opcode sequence into chunks, encodes each chunk, and learns which chunks matter most for the decision. Contracts from the same family never appear in both training and test data. The attacker combines bytecode transformations, and transformed programs are executed in a real EVM to check that they still behave like the original.",
-        contribution: "On ordinary test data, AuthGuard-Seq and a simple logistic-regression screener are not statistically different. Against an adaptive attacker whose changes are checked to preserve behavior, AuthGuard-Seq holds up much better. The paper argues that screeners should be compared this way, not only on clean data.",
-        evidence: "On 2,190 EIP-7702 delegates, the paper reports paired attack success of 0.167 for AuthGuard-Seq versus 0.537 for a 15-feature logistic-regression screener under the primary adversary. Robust recall is 0.679 versus 0.378. The primary attack space is supported by 5,196 transformed executions from 120 bytecode families.",
-        limitations: "The results hold for the attack target, transformation set, query budget, and execution checks defined in the paper. They do not show that AuthGuard-Seq detects malicious contracts in general, or that transformed programs are fully equivalent to the originals. On clean data, AuthGuard-Seq is not statistically better than logistic regression. The later scan of real delegation traffic was unlabeled, so it does not measure detection accuracy in the field.",
-        authorship: "First author, with Anik Tahabilder, Changxin Bai, Qiang Zhu, and Shiyong Lu.",
-        reproduction: "The repository holds several rounds of evaluation code. Use the paper and the revision notes in the repository to pick the right experiment; there is not yet a single tagged release that matches the accepted paper.",
+        summary: "Checks the code behind an EIP-7702 account delegation before the user signs, using only the compiled bytecode. It is tested against an attacker who keeps rewriting that code to avoid detection.",
+        problem: "With EIP-7702, an ordinary Ethereum account can hand control to a smart contract, called a delegate. Once the user signs, that contract acts with the account's full authority. At signing time the delegate is often new: it may have no reputation, no transaction history, and no published source code to inspect. An attacker who knows a screening service is in place can also keep changing the bytecode until it passes.",
+        contribution: "AuthGuard-7702 screens a delegate using only its bytecode, so it works even for new contracts with no history or published source code. The paper also shows how to compare screeners fairly: against an adaptive attacker whose code changes are checked to keep the original behavior. Under that test, AuthGuard-Seq holds up much better than a simple logistic-regression screener, even though the two are not statistically different on ordinary test data.",
+        approach: "AuthGuard-Seq reads the delegate's bytecode as a sequence of opcodes, the low-level instructions the Ethereum Virtual Machine (EVM) runs. It splits the sequence into chunks, encodes each chunk, and learns which chunks matter most for the decision. Contracts from the same family never appear in both training and test data, so the model cannot score well by memorizing near-copies. To test robustness, a simulated attacker combines bytecode transformations, and every transformed program is run in a real EVM to check that it still behaves like the original.",
+        figures: [
+            { section: "problem", file: "authguard-7702-screening-window.png", caption: "Fig. 1. EIP-7702 pre-authorization screening window.",
+              note: "AuthGuard-7702 runs after the wallet fetches the delegate's code and before the user signs: the last point where an unsafe delegate can still be stopped.",
+              alt: "Flow diagram in three stages. Authorization request: a dApp requests EIP-7702 authorization, and the wallet resolves the delegate address and retrieves its runtime bytecode, for which history, reputation, or verified source may be unavailable. Pre-authorization decision: AuthGuard-7702 screens the bytecode before signature and a risk score or warning is shown to the user, who decides. After authorization: the user either rejects or investigates, or authorizes the delegate, which then executes with the account's authority." },
+            { section: "approach", file: "authguard-7702-attention-dilution.png", caption: "Fig. 3. Aggregation mass assigned to appended donor chunks under flooding.",
+              note: "In a flooding attack, the attacker appends extra code to bury the harmful part. When the added code is twice the original size (200%), it makes up 63.1% of the chunks but receives only 37.6% of AuthGuard-Seq's attention, so the padding dilutes the decision far less than equal weighting would.",
+              alt: "Line chart. As appended donor bytes grow from 0 to 200 percent of the original, the share of weight on appended chunks rises to about 0.63 under uniform chunk weighting but only to about 0.38 under learned chunk attention; the shaded gap, labelled dilution resisted, reaches 0.26." },
+        ],
         tags: ["EIP-7702", "Bytecode Analysis", "Adversarial Evaluation"], publication: "authguard-7702",
-        links: [{ label: "Code", href: "https://github.com/imranpollob/AuthGuard-7702", icon: "github" }],
     },
     {
         slug: "privgas", title: "PrivGas", subtitle: "Privacy-preserving gas sponsorship for stealth addresses",
-        summary: "A three-stage sponsorship protocol that avoids recipient-side gas top-ups from known wallets and uses shielded credits to limit what the paymaster learns during redemption.",
-        problem: "A fresh stealth address can receive assets but lacks the ETH needed to spend them. Funding gas from a known wallet can reconnect the stealth address to its recipient. Sponsorship also needs an admission policy that limits credit farming.",
-        approach: "PrivGas separates Fund, Bootstrap, and Spend. A non-refundable fee gates admission, a shielded credit pool stores commitments, and a Groth16 membership proof with a domain-separated nullifier authorizes redemption under ERC-4337.",
-        contribution: "PrivGas pays a stealth address's gas without revealing which deposited credit is being spent, and it sets the admission fee high enough that farming sponsored credits does not pay off.",
-        evidence: "The paper reports a peak Spend validation cost of 284,527 gas in local Foundry simulation, with 225,733 gas for isolated Groth16 verification. Its artifact documents 65 passing tests, including Bootstrap and Spend integration through EntryPoint.handleOps with genuine proof fixtures.",
-        limitations: "These are local simulation measurements, not testnet or mainnet results. UserOperation.sender remains public. Timing correlation, a small or cold-start anonymity set, and acceptance of only the latest Merkle root limit privacy and usability. Full bundler-level opcode tracing remains future work; the prototype is not an audited production deployment.",
-        authorship: "First author, with Anik Tahabilder, Changxin Bai, Qiang Zhu, and Shiyong Lu.",
-        reproduction: "The repository README maps paper claims to tests. Run forge test for the suite and forge test --gas-report for gas measurements after installing Foundry. Consult GAS_REPORT.md and PAPER_SUPPLEMENT.md for measurement scope and artifact limitations.",
+        summary: "Pays gas for a stealth address without a top-up from a wallet that would identify its owner. The address spends a prepaid credit with a zero-knowledge proof, so the sponsor does not learn which credit is being used.",
+        problem: "A stealth address (ERC-5564) is a fresh, one-time address that lets someone receive funds privately. But a fresh address holds no ETH, so it cannot pay the gas needed to move those funds. If the owner tops it up from a wallet they already use, that transfer links the stealth address back to them. A service that pays the gas instead must also stop people from collecting sponsored credits over and over (credit farming).",
+        contribution: "PrivGas pays a stealth address's gas without a top-up from a wallet that would identify its owner, and without revealing which deposited credit is being spent. It also sets the admission fee high enough that farming sponsored credits does not pay off.",
+        approach: "PrivGas splits sponsorship into three stages. Fund: the sender pays a non-refundable fee along with the transfer, which makes farming credits unprofitable. Bootstrap: a paymaster, a contract that pays gas on a user's behalf under ERC-4337, sponsors one deposit of a hidden credit (a commitment) into a shared Shielded Credit Pool. Spend: the stealth address proves with a Groth16 zero-knowledge proof that it owns one of the credits in the pool, without revealing which one. A nullifier, a one-time tag tied to that credit, stops the same credit from being spent twice.",
         tags: ["ERC-5564", "ERC-4337", "Privacy", "Groth16"], publication: "privgas-stealth-address-gas-sponsorship",
-        links: [{ label: "Code", href: "https://github.com/imranpollob/stealth-protocol", icon: "github" }],
     },
     {
         slug: "zkscan", title: "ZKScan", subtitle: "Static analysis for on-chain zero-knowledge verifiers",
-        summary: "A Solidity/Yul analyzer for verifier-specific vulnerabilities, including pairing operations, Fiat-Shamir transcripts, and unchecked precompile return values.",
-        problem: "An application relies on its verifier contract to reject invalid proofs. Verifier-specific mistakes can sit outside the focus of both circuit analyzers and general smart-contract vulnerability tools.",
-        approach: "ZKScan organizes ten detection rules into five vulnerability classes for Groth16, PLONK, and FFLONK verifiers. Intraprocedural Yul dataflow tracks precompile return values to reduce alerts caused by checks that occur later in the code.",
-        contribution: "A set of vulnerability classes specific to verifier contracts, a static analyzer that checks for them, and an evaluation on synthetic, audit-derived, and mainnet contracts.",
-        evidence: "The paper evaluates 74 contracts across three datasets. On the 20-contract audit-derived dataset, it reports 94% recall (17/18) and 77% precision (17/22). Ground-truth findings are concentrated in a small set of contracts, and the paper reports uncertainty intervals. Raw alerts on mainnet contracts are signals for review, not verified exploits.",
-        limitations: "The evaluation uses historical contract versions and does not claim active zero-day vulnerabilities. Rule-based analysis has limited coverage beyond its supported patterns and cannot establish complete verifier correctness or resolve trusted-setup governance issues from code alone.",
-        authorship: "Coauthor with Anik Tahabilder (first author), Changxin Bai, Qiang Zhu, and Shiyong Lu.",
+        summary: "A static analyzer for bugs specific to zero-knowledge proof verifier contracts written in Solidity and Yul, such as mistakes in pairing checks, Fiat-Shamir transcripts, and unchecked precompile results.",
+        problem: "Many Ethereum applications, such as ZK rollups, accept a zero-knowledge proof only if an on-chain verifier contract says it is valid. If the verifier has a bug, a forged proof can be accepted. These bugs fall into a gap: circuit analyzers check the circuit, and general smart-contract tools look for common contract bugs, but neither focuses on the verifier's own logic.",
+        contribution: "ZKScan is an analyzer built specifically for verifier contracts. The paper groups verifier-specific bugs into five vulnerability classes, builds a static analyzer that checks for them, and evaluates it on synthetic, audit-derived, and mainnet contracts.",
+        approach: "ZKScan has ten detection rules grouped into five vulnerability classes, covering Groth16, PLONK, and FFLONK verifiers. It parses Solidity and inline Yul (Ethereum's low-level assembly language) into an intermediate representation and runs several detectors over it. One detector follows the result of each precompile call (a built-in Ethereum function used for elliptic-curve math) through the function, so a result that is checked a few lines later is not wrongly reported as unchecked.",
+        figures: [
+            { section: "problem", file: "zkscan-vulnerability-layers.png", caption: "Fig. 1. ZK vulnerability layers and audit tool coverage.",
+              note: "Existing tools cover circuit constraints, compilers and libraries, and general application logic. ZKScan targets the verifier logic layer, which sits on-chain alongside the application.",
+              alt: "Diagram pairing four vulnerability layers with audit tools: circuit constraints with Picus, Ecne, and Circomspect; compiler and library with MTZK and SNARKProbe; verifier logic with ZKScan (this work), highlighted; application logic with Slither and Mythril. Verifier logic and application logic are grouped as on-chain smart contract." },
+        ],
         tags: ["ZK Verifiers", "Static Analysis", "Solidity", "Yul"], publication: "zkscan",
     },
     {
         slug: "secure-bsm", title: "Secure-BSM", subtitle: "Collaborative misbehavior detection in vehicular networks",
-        summary: "A Blockchain-assisted architecture combining local detection, collaborative validation, and rate limiting to address malicious vehicle safety messages.",
-        problem: "Vehicles exchange Basic Safety Messages to support coordinated driving. False data, replay, spoofing, and flooding can disrupt those decisions, while noisy observations can cause honest vehicles to be accused incorrectly.",
-        approach: "Local detectors feed collaborative validation through a Pocket Ledger; a Root Ledger supports longer-term revocation. Verifiable Rate-limit Tokens constrain message rates, while immediate local safety decisions remain outside the Blockchain consensus path.",
+        summary: "Catches vehicles that send false or flooding safety messages. Each vehicle checks messages itself, nearby vehicles confirm reports together, and a Blockchain keeps trust records and enforces rate limits.",
+        problem: "Connected vehicles broadcast Basic Safety Messages (BSMs) with their position, speed, and heading so that nearby vehicles can coordinate. An attacker can send false data, replay old messages, impersonate other vehicles (spoofing), or flood the channel. A detector must also avoid wrongly accusing honest vehicles whose readings are simply noisy.",
         contribution: "Safety decisions stay fast and local on each vehicle. The Blockchain handles the slower work of confirming reports, tracking trust, and revoking vehicles, and rate limits stop a single vehicle from flooding the network.",
-        evidence: "The paper reports SUMO traffic simulation and Hyperledger Besu evaluation across six attack types. Collaborative validation reduces false positives by 77–85% across tested scenarios; the rate-limit mechanism contains simulated DoS flooding in under 0.2 seconds.",
-        limitations: "Results are simulation and experimental-ledger measurements, not deployed-vehicle evidence. Performance depends on local participation and validator assumptions. Long-term reputation farming and sparse traffic remain limitations; ledger consensus latency is distinct from immediate safety-response latency.",
-        authorship: "First author, with Yi Zhu and Shiyong Lu.",
+        approach: "Each vehicle first checks incoming messages itself, for example whether a reported position and speed are physically possible. Nearby vehicles then confirm or reject a report together on a local ledger, the Pocket Ledger. A global Root Ledger keeps longer-term records and can revoke a vehicle. Verifiable Rate-limit Tokens cap how many messages each vehicle can send. Immediate safety decisions are made on the vehicle and never wait for Blockchain consensus.",
+        figures: [
+            { section: "problem", file: "secure-bsm-threat-model.png", caption: "Fig. 2. High-level DoS attack scenario and threat model.",
+              note: "An attacker floods the channel with high-rate safety messages and overwhelms a nearby vehicle. Honest vehicles check rate-limit tokens through the Pocket Ledger, and once the attacker's quota runs out, its messages are blocked.",
+              alt: "Illustration of a highway: a red attacker car sends a flood of high-rate safety messages that creates a jamming zone around a blue victim car, saturating the channel. Green legitimate vehicles exchange honest messages and run Pocket Ledger consensus and rate-limit token checks, coordinated by a Root Ledger acting as token manager; the attacker's quota is exhausted and it is blocked." },
+        ],
         tags: ["V2X", "Collaborative Detection", "Blockchain"], publication: "secure-bsm-blockchain-misbehavior-detection",
     },
     {
         slug: "bindcheck", legacyAnchor: "zk-security", title: "BindCheck", subtitle: "Finding binding flaws between zero-knowledge proofs and smart contracts",
-        summary: "Finds binding flaws: cases where a smart contract accepts a valid zero-knowledge proof without tying it to the state, action, or context it was meant to authorize.",
-        problem: "A proof can be cryptographically valid while an application uses it to authorize the wrong action, context, or state transition.",
-        approach: "BindCheck looks at how smart contracts use the proofs they accept, and flags places where a proof is not bound to the intended action. This is separate from ZKScan, which checks the verifier code itself. The paper is under review, so results are not public yet.",
-        authorship: "First author, with Anik Tahabilder, Changxin Bai, Qiang Zhu, and Shiyong Lu.",
+        summary: "Finds binding flaws: cases where a smart contract accepts a valid zero-knowledge proof but does not check that the proof is about the right action, state, or context.",
+        problem: "A zero-knowledge proof can be mathematically valid and still be misused. If a contract does not tie the proof to what it is meant to approve, a valid proof can end up authorizing the wrong action, in the wrong context, or for the wrong state change.",
+        contribution: "BindCheck treats binding flaws as their own class of vulnerability and provides a way to find them automatically in smart contracts that accept zero-knowledge proofs. Results are not public yet because the paper is under review.",
+        approach: "BindCheck examines how smart contracts use the proofs they accept and flags places where a proof is not tied to the intended action. This is separate from ZKScan, which checks the verifier code itself. The paper is under review, so results are not public yet.",
         tags: ["Zero-Knowledge Proofs", "Smart Contracts", "Binding Flaws"], publication: "bindcheck",
     },
 ];
@@ -91,8 +95,8 @@ export type Publication = {
     // A presentation is independent of acceptance/publication; never inferred from status.
     presented?: boolean;
     group: "selected" | "earlier"; doi?: string; links?: ResourceLink[]; bibtex?: string;
-    // Key figure shown beside the listing; file is a name in src/assets/figures.
-    figure?: { file: string; caption: string; alt: string };
+    // Key figure shown beside the listing and under Approach on the detail page.
+    figure?: FigureSpec;
 };
 const ME = PROFILE.PUBLICATION_NAME;
 const collaborators = [ME, "Anik Tahabilder", "Changxin Bai", "Qiang Zhu", "Shiyong Lu"];

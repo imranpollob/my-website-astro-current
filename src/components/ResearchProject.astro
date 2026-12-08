@@ -23,7 +23,6 @@ const venueDetail = publication
 const rows = [
     { term: "Problem", detail: project.problem },
     { term: "Approach", detail: project.approach },
-    ...(project.contribution ? [{ term: "Contribution", detail: project.contribution }] : []),
     ...(publication ? [{ term: "Publication", detail: venueDetail }] : []),
 ];
 ---
