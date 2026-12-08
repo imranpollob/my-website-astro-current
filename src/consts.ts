@@ -69,6 +69,10 @@ export const LINKS: Links = [
     TEXT: "CV",
     HREF: PROFILE.CV_URL,
     EXTERNAL: true,
+    ITEMS: [
+      { TEXT: "Academic CV", HREF: PROFILE.CV_URL, DESCRIPTION: "For faculty & research positions" },
+      { TEXT: "Industry Résumé", HREF: PROFILE.RESUME_URL, DESCRIPTION: "For industry research & engineering roles" },
+    ],
   },
 ];
 

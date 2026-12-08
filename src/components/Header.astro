@@ -31,6 +31,27 @@ const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "");
             {
               LINKS.map((LINK) => {
                 const active = !LINK.EXTERNAL && section === LINK.HREF;
+                if (LINK.ITEMS) return (
+                  <li>
+                    <details data-dropdown class="relative">
+                      <summary class="flex h-9 cursor-pointer list-none items-center gap-1 rounded-md px-1 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 min-[375px]:px-1.5 sm:px-3 sm:text-[0.95rem] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white [&::-webkit-details-marker]:hidden">
+                        {LINK.TEXT}
+                        <svg class="size-3.5 transition-transform [[open]>summary>&]:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" /></svg>
+                      </summary>
+                      <ul class="absolute right-0 top-11 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                        {LINK.ITEMS.map(item => (
+                          <li>
+                            <a href={item.HREF} target="_blank" rel="noopener noreferrer" class="block rounded-md px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800">
+                              <span class="block text-sm font-semibold text-slate-900 dark:text-white">{item.TEXT}</span>
+                              {item.DESCRIPTION && <span class="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{item.DESCRIPTION}</span>}
+                              <span class="sr-only"> (PDF, opens in a new tab)</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                );
                 return (
                   <li>
                     <a
@@ -58,7 +79,12 @@ const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "");
         <details id="mobile-navigation" class="relative md:hidden">
           <summary class="cursor-pointer rounded-md px-3 py-2 text-sm font-semibold text-slate-800 dark:text-slate-200">Menu</summary>
           <nav aria-label="Mobile navigation" class="absolute right-0 top-12 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-            {LINKS.map(link => <a href={link.HREF} target={link.EXTERNAL ? "_blank" : undefined} rel={link.EXTERNAL ? "noopener noreferrer" : undefined} aria-current={!link.EXTERNAL && section === link.HREF ? "page" : undefined} class="block rounded-md px-4 py-3 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{link.TEXT}{link.EXTERNAL && <span class="sr-only"> (PDF, opens in a new tab)</span>}</a>)}
+            {LINKS.map(link => link.ITEMS ? (
+              <div class="mt-1 border-t border-slate-200 pt-2 dark:border-slate-700">
+                <p class="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{link.TEXT}</p>
+                {link.ITEMS.map(item => <a href={item.HREF} target="_blank" rel="noopener noreferrer" class="block rounded-md px-4 py-3 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{item.TEXT}<span class="sr-only"> (PDF, opens in a new tab)</span></a>)}
+              </div>
+            ) : <a href={link.HREF} target={link.EXTERNAL ? "_blank" : undefined} rel={link.EXTERNAL ? "noopener noreferrer" : undefined} aria-current={!link.EXTERNAL && section === link.HREF ? "page" : undefined} class="block rounded-md px-4 py-3 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{link.TEXT}{link.EXTERNAL && <span class="sr-only"> (PDF, opens in a new tab)</span>}</a>)}
           </nav>
         </details>
 
@@ -83,14 +109,16 @@ const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "");
 </header>
 
 <script>
-  const menu = document.querySelector<HTMLDetailsElement>("#mobile-navigation");
+  // Close the mobile menu and any header dropdown on Escape or an outside click.
+  const menus = () => [...document.querySelectorAll<HTMLDetailsElement>("#mobile-navigation, details[data-dropdown]")];
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && menu?.open) {
+    if (event.key !== "Escape") return;
+    for (const menu of menus()) if (menu.open) {
       menu.open = false;
       menu.querySelector("summary")?.focus();
     }
   });
   document.addEventListener("click", event => {
-    if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    for (const menu of menus()) if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
   });
 </script>

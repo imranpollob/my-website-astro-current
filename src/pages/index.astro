@@ -11,7 +11,8 @@ import { certificationGroups } from "@data/certifications";
 import CertificateModal from "@components/CertificateModal.astro";
 import { education, industryExperience, teaching, teachingAward } from "@data/experience";
 import type { ResourceLink } from "@types";
-const profiles: ResourceLink[] = SOCIALS.filter(s => s.ICON !== "email").map(s => ({ label: s.TEXT, href: s.HREF, icon: s.ICON === "google-scholar" ? "scholar" : s.ICON as "github" | "linkedin" }));
+// Email first, then Scholar, GitHub, LinkedIn (SOCIALS order).
+const profiles: ResourceLink[] = SOCIALS.map(s => ({ label: s.TEXT, href: s.HREF, icon: s.ICON === "google-scholar" ? "scholar" : s.ICON as "email" | "github" | "linkedin" }));
 const personSchema = {
     "@context": "https://schema.org", "@type": "Person", name: PROFILE.NAME, alternateName: PROFILE.PUBLICATION_NAME,
     url: Astro.site, image: new URL(PROFILE.PHOTO, Astro.site), email: `mailto:${PROFILE.EMAIL}`,
@@ -36,7 +37,7 @@ const personSchema = {
                     <div class="mt-6 flex flex-wrap gap-3">
                         <a href="/research#publications" class="rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-700 dark:hover:bg-brand-800">Research & Publications</a>
                         <a href={PROFILE.CV_URL} target="_blank" rel="noopener noreferrer" class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-600 dark:border-slate-700 dark:text-white">Academic CV<span class="sr-only"> (PDF, opens in a new tab)</span></a>
-                        <a href={`mailto:${PROFILE.EMAIL}`} class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-600 dark:border-slate-700 dark:text-white">Email</a>
+                        <a href={PROFILE.RESUME_URL} target="_blank" rel="noopener noreferrer" class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-600 dark:border-slate-700 dark:text-white">Industry Résumé<span class="sr-only"> (PDF, opens in a new tab)</span></a>
                     </div>
                     <ResourceLinks links={profiles} class="mt-5" />
                 </div>

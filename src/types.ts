@@ -14,6 +14,8 @@ export type Links = {
   TEXT: string
   HREF: string
   EXTERNAL?: boolean
+  // When set, the item opens a small menu of these links instead of navigating.
+  ITEMS?: { TEXT: string; HREF: string; DESCRIPTION?: string }[]
 }[]
 
 export type Socials = {
