@@ -61,7 +61,26 @@ const personSchema = {
     <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="engineering-heading">
         <Container size="xl">
             <SectionHeader id="engineering-heading" title="Industry Experience" description="Before my Ph.D., I spent five years as a software engineer, mostly on backend systems, data pipelines, and web applications." href="/projects" linkText="Software projects" />
-            <div class="grid gap-6 md:grid-cols-3">{industryExperience.map(role => <div><p class="text-sm text-slate-600 dark:text-slate-400">{role.period}</p><h3 class="mt-1 text-lg font-semibold text-slate-900 dark:text-white">{role.organization}</h3><p class="mt-1 text-sm font-medium">{role.role}</p><p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{role.summary}</p></div>)}</div>
+            <ul class="max-w-5xl divide-y divide-slate-200 dark:divide-slate-800">
+                {industryExperience.map(role => (
+                    <li class="grid gap-4 py-8 first:pt-2 md:grid-cols-[16rem_1fr] md:gap-10">
+                        <div class="flex items-start gap-4 md:block">
+                            {role.logo && <img src={role.logo} alt="" width="48" height="48" loading="lazy" class="h-12 w-12 shrink-0 rounded-md border border-slate-200 bg-white object-contain p-1 dark:border-slate-700" />}
+                            <div class="md:mt-3">
+                                <h3 class="text-lg font-semibold leading-snug text-slate-900 dark:text-white">{role.role}</h3>
+                                <p class="mt-1 text-sm font-medium text-slate-700 dark:text-slate-300">{role.organization}</p>
+                                <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{role.period}{role.duration && ` · ${role.duration}`}</p>
+                                {role.location && <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{role.location}</p>}
+                            </div>
+                        </div>
+                        <div>
+                            <p class="leading-relaxed text-slate-600 dark:text-slate-300">{role.summary}</p>
+                            {role.highlights && <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 marker:text-brand-600 dark:text-slate-300">{role.highlights.map(item => <li>{item}</li>)}</ul>}
+                            {role.skills && <ul class="mt-4 flex flex-wrap gap-2" aria-label={`Skills used at ${role.organization}`}>{role.skills.map(skill => <li class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{skill}</li>)}</ul>}
+                        </div>
+                    </li>
+                ))}
+            </ul>
             <a href={PROFILE.RESUME_URL} target="_blank" rel="noopener noreferrer" class="text-link mt-7 inline-block text-sm font-semibold">Industry Research Résumé (PDF)<span class="sr-only"> (opens in a new tab)</span></a>
         </Container>
     </section>

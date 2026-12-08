@@ -6,50 +6,66 @@ export type Role = {
     organization: string;
     role: string;
     period: string;
+    duration?: string;
     location?: string;
     logo?: string;
     summary: string;
     highlights?: string[];
+    skills?: string[];
 };
 
-// Industry roles held before the Ph.D. (Nov 2016 – Jul 2021).
+// Industry roles held before the Ph.D. (Nov 2016 – Jul 2021). Highlights follow the user's LinkedIn entries.
 export const industryExperience: Role[] = [
     {
         organization: "Cefalo",
         role: "Software Engineer",
         period: "Sep 2019 – Jul 2021",
+        duration: "1 yr 11 mos",
+        location: "Dhaka, Bangladesh",
         logo: "/image/company-logos/cefalo.png",
         summary:
             "Worked on an internal data-collection framework, client web projects, and the cloud infrastructure behind them.",
         highlights: [
-            "Built Python data pipelines and scrapers that aggregated data from 250+ sources for analysts.",
-            "Managed AWS servers and cloud-service integrations for production systems.",
-            "Developed features for Cefalo's internal recruitment platform (Laravel, Vue.js).",
+            "Built Python web scrapers and data pipelines that automated data collection and processing from 250+ sources, cutting manual effort by about 60%.",
+            "Developed and optimized WordPress e-commerce platforms with custom themes and plugins, serving 5,000+ monthly users and improving load times by 35%.",
+            "Managed AWS cloud infrastructure for production systems, maintaining scalability, security, and 99.9% uptime.",
+            "Enhanced Cefalo's internal recruitment platform with Laravel and Vue.js, streamlining workflows for 200+ active users.",
+            "Worked with clients to gather requirements, propose technical solutions, and align implementations with business goals.",
         ],
+        skills: ["Python", "Laravel", "Vue.js", "WordPress", "AWS"],
     },
     {
         organization: "Rapid Web Services",
         role: "Full-Stack Software Engineer",
         period: "May 2018 – Sep 2019",
+        duration: "1 yr 5 mos",
+        location: "Dhaka, Bangladesh",
         logo: "/image/company-logos/rapid-web-services.png",
         summary:
             "Developed and maintained the SeeBiz inventory management platform, used by multiple businesses.",
         highlights: [
-            "Built RESTful APIs and features for invoicing, multi-warehouse tracking, shrinkage detection, reorder alerts, and automated dropshipping.",
-            "Worked across PHP (Laravel), Node.js, and React, and automated deployment with CI/CD.",
+            "Developed and maintained a scalable inventory management system with Laravel, Node.js, and React, handling 10,000+ daily requests with a 99% success rate.",
+            "Built REST APIs and features for invoicing, multi-warehouse tracking, shrinkage detection, reorder alerts, and automated dropshipping.",
+            "Worked in Agile teams to design and deliver end-to-end features across 3 major production releases.",
+            "Improved performance and reliability through refactoring, query optimization, and CI/CD pipeline improvements.",
         ],
+        skills: ["Laravel", "Node.js", "React", "REST APIs", "CI/CD"],
     },
     {
         organization: "Codalo",
         role: "Software Engineer",
         period: "Nov 2016 – Apr 2018",
+        duration: "1 yr 6 mos",
+        location: "Dhaka, Bangladesh",
         logo: "/image/company-logos/codalo.png",
         summary:
-            "Built product prototypes, including a school management system later used by 20+ institutions in Bangladesh.",
+            "Built product prototypes, including a school management system later used by 20+ schools in Bangladesh.",
         highlights: [
-            "Covered student and teacher administration, fees, courses, attendance, grading, and parent notifications.",
-            "Planned product workflows, gathered client feedback, tested releases, and provided fixes and support.",
+            "Contributed to the design and development of a school management system deployed across 20+ schools nationwide.",
+            "Built features for student and teacher administration, fees, courses, attendance, grading, and parent notifications.",
+            "Tested releases, fixed bugs, and made iterative improvements based on client feedback to keep production stable.",
         ],
+        skills: ["PHP", "JavaScript"],
     },
 ];
 
