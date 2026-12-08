@@ -221,3 +221,59 @@ span.bold {
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Home-page section tones (experiment): a faint wash and an accent hue per section.
+   Set data-tone on a <section>; links, list markers, card hovers, and .tone-chip pick up the hue. */
+[data-tone] {
+  background-image: linear-gradient(to bottom, var(--tone-wash), transparent 75%);
+  border-top-color: var(--tone-line) !important;
+}
+[data-tone] h2::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--tone-accent);
+}
+[data-tone] .text-link { color: var(--tone-ink); text-decoration-color: var(--tone-line); }
+[data-tone] .text-link:hover { color: var(--tone-ink-strong); text-decoration-color: var(--tone-accent); }
+[data-tone] li::marker { color: var(--tone-accent); }
+[data-tone] .card:hover { border-color: var(--tone-line); }
+[data-tone] .text-brand-700, html.dark [data-tone] .dark\:text-brand-400 { color: var(--tone-ink); }
+[data-tone] .tone-chip { border-color: var(--tone-line); background-color: var(--tone-wash); color: var(--tone-ink-strong); }
+
+[data-tone="research"] {
+  --tone-wash: rgb(245 243 255 / 0.9);  /* violet-50 */
+  --tone-line: theme("colors.violet.200");
+  --tone-accent: theme("colors.violet.500");
+  --tone-ink: theme("colors.violet.700");
+  --tone-ink-strong: theme("colors.violet.800");
+}
+[data-tone="teaching"] {
+  --tone-wash: rgb(255 251 235 / 0.9);  /* amber-50 */
+  --tone-line: theme("colors.amber.200");
+  --tone-accent: theme("colors.amber.500");
+  --tone-ink: theme("colors.amber.700");
+  --tone-ink-strong: theme("colors.amber.800");
+}
+[data-tone="industry"] {
+  --tone-wash: rgb(240 249 255 / 0.9);  /* sky-50 */
+  --tone-line: theme("colors.sky.200");
+  --tone-accent: theme("colors.sky.500");
+  --tone-ink: theme("colors.sky.700");
+  --tone-ink-strong: theme("colors.sky.800");
+}
+[data-tone="credentials"] {
+  --tone-wash: rgb(255 241 242 / 0.9);  /* rose-50 */
+  --tone-line: theme("colors.rose.200");
+  --tone-accent: theme("colors.rose.500");
+  --tone-ink: theme("colors.rose.700");
+  --tone-ink-strong: theme("colors.rose.800");
+}
+
+html.dark [data-tone="research"] { --tone-wash: rgb(139 92 246 / 0.07); --tone-line: theme("colors.violet.900"); --tone-accent: theme("colors.violet.400"); --tone-ink: theme("colors.violet.300"); --tone-ink-strong: theme("colors.violet.200"); }
+html.dark [data-tone="teaching"] { --tone-wash: rgb(245 158 11 / 0.06); --tone-line: theme("colors.amber.900"); --tone-accent: theme("colors.amber.400"); --tone-ink: theme("colors.amber.300"); --tone-ink-strong: theme("colors.amber.200"); }
+html.dark [data-tone="industry"] { --tone-wash: rgb(14 165 233 / 0.07); --tone-line: theme("colors.sky.900"); --tone-accent: theme("colors.sky.400"); --tone-ink: theme("colors.sky.300"); --tone-ink-strong: theme("colors.sky.200"); }
+html.dark [data-tone="credentials"] { --tone-wash: rgb(244 63 94 / 0.06); --tone-line: theme("colors.rose.900"); --tone-accent: theme("colors.rose.400"); --tone-ink: theme("colors.rose.300"); --tone-ink-strong: theme("colors.rose.200"); }

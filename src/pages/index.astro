@@ -44,13 +44,13 @@ const personSchema = {
             </div>
         </Container>
     </section>
-    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="selected-research-heading">
+    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" data-tone="research" aria-labelledby="selected-research-heading">
         <Container size="xl">
             <SectionHeader id="selected-research-heading" title="Selected Research" href="/research" linkText="All research & publications" />
             <div class="grid gap-5 md:grid-cols-2">{featuredResearch.map(project => <ResearchCard project={project} />)}</div>
         </Container>
     </section>
-    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="teaching-heading">
+    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" data-tone="teaching" aria-labelledby="teaching-heading">
         <Container size="xl">
             <div class="grid gap-10 md:grid-cols-2">
                 <div><h2 id="teaching-heading" class="text-2xl font-semibold text-slate-900 dark:text-white">Teaching & Mentoring</h2><p class="mt-4 leading-relaxed text-slate-600 dark:text-slate-400">I have been a {teaching.role} at {teaching.organization} since 2021. I write course materials, teach programming sessions and labs, and mentor student software projects.</p><p class="mt-3 text-sm font-medium">{teaching.current}.</p><p class="mt-3 text-sm font-semibold text-brand-700 dark:text-brand-400">{teachingAward.title} · {teachingAward.year}</p><a href="/teaching" class="text-link mt-5 inline-block font-semibold">Courses & teaching experience →</a></div>
@@ -58,7 +58,7 @@ const personSchema = {
             </div>
         </Container>
     </section>
-    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="engineering-heading">
+    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" data-tone="industry" aria-labelledby="engineering-heading">
         <Container size="xl">
             <SectionHeader id="engineering-heading" title="Industry Experience" description="Before my Ph.D., I spent five years as a software engineer, mostly on backend systems, data pipelines, and web applications." href="/projects" linkText="Software projects" />
             <ul class="max-w-5xl divide-y divide-slate-200 dark:divide-slate-800">
@@ -76,7 +76,7 @@ const personSchema = {
                         <div>
                             <p class="leading-relaxed text-slate-600 dark:text-slate-300">{role.summary}</p>
                             {role.highlights && <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 marker:text-brand-600 dark:text-slate-300">{role.highlights.map(item => <li>{item}</li>)}</ul>}
-                            {role.skills && <ul class="mt-4 flex flex-wrap gap-2" aria-label={`Skills used at ${role.organization}`}>{role.skills.map(skill => <li class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{skill}</li>)}</ul>}
+                            {role.skills && <ul class="mt-4 flex flex-wrap gap-2" aria-label={`Skills used at ${role.organization}`}>{role.skills.map(skill => <li class="tone-chip rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{skill}</li>)}</ul>}
                         </div>
                     </li>
                 ))}
@@ -84,7 +84,7 @@ const personSchema = {
             <a href={PROFILE.RESUME_URL} target="_blank" rel="noopener noreferrer" class="text-link mt-7 inline-block text-sm font-semibold">Industry Research Résumé (PDF)<span class="sr-only"> (opens in a new tab)</span></a>
         </Container>
     </section>
-    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" aria-labelledby="certifications-heading">
+    <section class="border-t border-slate-200 py-12 dark:border-slate-800 md:py-16" data-tone="credentials" aria-labelledby="certifications-heading">
         <Container size="xl">
             <SectionHeader id="certifications-heading" title="Certifications" href="/credentials" linkText="More details" />
             <ul class="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">{certificationGroups.flatMap(group => group.items).map(cert => <li><button type="button" data-cert-image={cert.fullImage} data-cert-title={cert.name} data-cert-link={cert.credentialUrl} class="text-left text-sm hover:text-brand-700 dark:hover:text-brand-400"><span class="font-medium text-slate-800 underline decoration-slate-300 underline-offset-4 dark:text-slate-200 dark:decoration-slate-600">{cert.name}</span> <span class="text-slate-500 dark:text-slate-400">· {cert.issuer}</span><span class="sr-only"> (view certificate)</span></button></li>)}</ul>
