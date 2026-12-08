@@ -2,8 +2,7 @@ import type { ResourceLink } from "@types";
 import { PROFILE } from "@consts";
 
 export const RESEARCH_VISION = [
-    "I research Blockchain security, with a focus on smart contract vulnerability detection, account abstraction, stealth addresses, and zero-knowledge-based protocols. My work combines program analysis, machine learning, and adversarial evaluation to identify vulnerabilities at the source code, bytecode, and protocol levels.",
-    "So far that has meant screening delegated account code before a user signs (AuthGuard-7702), paying gas for stealth addresses without linking them to their owners (PrivGas), finding bugs in on-chain proof verifiers (ZKScan), finding binding flaws between zero-knowledge proofs and the smart contracts that accept them (BindCheck, under review), and detecting misbehaving vehicles in V2X networks (Secure-BSM).",
+    "I came to research after five years as a software engineer, curious about why the systems we build fail and how to make them trustworthy. My Ph.D. work focuses on Blockchain security and privacy, and along the way I have also worked on machine learning, distributed systems, and embedded devices. I am always open to new collaborations and new directions, especially problems where security, privacy, and real-world systems meet.",
 ];
 
 export const researchDirections = [

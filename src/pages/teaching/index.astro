@@ -3,13 +3,14 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import ContactCTA from "@components/ContactCTA.astro";
 import { teaching, teachingAward } from "@data/experience";
+
 ---
-<PageLayout title="Teaching & Mentoring" description="Programming instruction, software-project mentoring, and the 2026 Outstanding Graduate Teaching Assistant Award at Wayne State University.">
+<PageLayout title="Teaching" description="Programming and computer science courses taught at Wayne State University, as instructor for Python, Java, and C++ and as lab instructor, plus the 2026 Outstanding Graduate Teaching Assistant Award.">
     <section class="pb-12 pt-28 md:pt-32"><Container size="xl">
-        <h1 class="page-heading text-4xl">Teaching & Mentoring</h1>
+        <h1 class="page-heading text-4xl">Teaching</h1>
         <p class="mt-4 text-lg">{teaching.role} · {teaching.organization}</p>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{teaching.period}</p>
-        <p class="mt-6 max-w-3xl leading-relaxed text-slate-600 dark:text-slate-300">I have taught programming in C++, Java, Python, and R, written course materials, run lab sections, and mentored student software teams. Most of my teaching is hands-on: worked examples, programming practice, and feedback on student projects.</p>
+        <p class="mt-6 max-w-3xl leading-relaxed text-slate-600 dark:text-slate-300">I have taught programming and computer science at Wayne State University since 2021, both as an instructor and as a lab instructor. My students have ranged from first-time programmers in other majors to computer science majors and graduate students. Before my Ph.D., I spent five years as a software engineer, and I bring that practice into every course: students learn by writing, testing, and explaining real code.</p>
     </Container></section>
     <section class="border-t border-slate-200 py-12 dark:border-slate-800"><Container size="xl">
         <div class="max-w-3xl rounded-xl border border-brand-200 bg-brand-50 p-6 dark:border-brand-800 dark:bg-brand-500/10">
@@ -20,15 +21,24 @@ import { teaching, teachingAward } from "@data/experience";
         </div>
     </Container></section>
     <section class="border-t border-slate-200 py-12 dark:border-slate-800"><Container size="xl">
-        <h2 class="text-2xl font-semibold text-slate-900 dark:text-white">Course Experience</h2>
-        <p class="mt-3 max-w-3xl text-slate-600 dark:text-slate-400">What I did in each course, all as a Graduate Teaching Assistant.</p>
-        <ul class="mt-6 max-w-4xl divide-y divide-slate-200 dark:divide-slate-800">{teaching.courses.map(course => <li class="grid gap-2 py-5 sm:grid-cols-2"><h3 class="font-semibold text-slate-900 dark:text-white">{course.code && `${course.code} · `}{course.name}</h3><p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{course.detail}</p></li>)}</ul>
+            <h2 class="text-2xl font-semibold text-slate-900 dark:text-white">Courses</h2>
+            <ul class="mt-6 max-w-5xl divide-y divide-slate-200 dark:divide-slate-800">
+                {teaching.courses.map(course => (
+                    <li class="grid gap-4 py-8 md:grid-cols-[16rem_1fr] md:gap-10">
+                        <div>
+                            <p class="text-sm font-semibold text-brand-700 dark:text-brand-400">{course.code}</p>
+                            <h3 class="mt-1 text-lg font-semibold leading-snug text-slate-900 dark:text-white">{course.name}</h3>
+                            <p class="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">{course.role}</p>
+                        </div>
+                        <div>
+                            <p class="leading-relaxed text-slate-600 dark:text-slate-300">{course.summary}</p>
+                            <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 marker:text-brand-600 dark:text-slate-300">
+                                {course.highlights.map(item => <li>{item}</li>)}
+                            </ul>
+                        </div>
+                    </li>
+                ))}
+            </ul>
     </Container></section>
-    <section class="border-t border-slate-200 py-12 dark:border-slate-800"><Container size="xl">
-        <div class="grid gap-10 md:grid-cols-2">
-            <div><h2 class="text-2xl font-semibold text-slate-900 dark:text-white">Teaching Approach</h2><p class="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">I tie explanations to code that students write themselves, and I ask them to explain their design choices. Course materials introduce an idea, labs give students practice with it, and final projects are where they use it on their own.</p></div>
-            <div><h2 class="text-2xl font-semibold text-slate-900 dark:text-white">Project Mentoring</h2><p class="mt-4 leading-relaxed text-slate-600 dark:text-slate-300">In Software Engineering, I mentored student teams through Agile projects, from planning and implementation to testing and delivery. I worked as a software engineer for five years before my Ph.D., and I draw on that when giving feedback.</p></div>
-        </div>
-    </Container></section>
-    <ContactCTA subheading="I'm looking for faculty positions where I can do security research, teach programming, and mentor students." />
+    <ContactCTA subheading="I'm looking for faculty positions where I can teach programming and computer science, mentor students, and continue my security research." />
 </PageLayout>

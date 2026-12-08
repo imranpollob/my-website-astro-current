@@ -53,27 +53,94 @@ export const industryExperience: Role[] = [
     },
 ];
 
+export type Course = {
+    code: string; name: string;
+    role: string;
+    // One line for the CV.
+    detail: string;
+    summary: string; highlights: string[];
+};
+
 export type Teaching = {
     role: string;
     organization: string;
     period: string;
     // One-line summary of current teaching for the homepage.
     current: string;
-    courses: { code?: string; name: string; detail: string }[];
+    courses: Course[];
 };
 
+// Course details come from the course syllabi and the user's own account of each course.
 export const teaching: Teaching = {
     role: "Graduate Teaching Assistant",
     organization: "Wayne State University",
     period: "Aug 2021 – Present",
     current: "Teaching BE 1600 Python Programming (Fall 2026)",
     courses: [
-        { code: "BE 1600", name: "Python Programming", detail: "Teaching in Fall 2026" },
-        { name: "Problem Solving and Programming (C++)", detail: "Created all course materials" },
-        { name: "Java Programming", detail: "Developed and delivered course materials and final project" },
-        { name: "Software Engineering", detail: "Mentored student teams through Agile projects" },
-        { name: "Computer Architecture and Organization", detail: "Led the lab section" },
-        { name: "Bioinformatics Programming Lab with R", detail: "Facilitated hands-on labs" },
+        {
+            code: "BE 1600", name: "Introduction to Programming and Computation: Python",
+            role: "Instructor",
+            detail: "Instructor for lecture and labs; designed the course",
+            summary: "An introductory programming course for students from across the university, many of whom are writing code for the first time. I teach the lecture and labs, and I designed the course, including its assignments, labs, project, and exams. The goal is for every student to finish the semester able to say, “I can write a program to do that.”",
+            highlights: [
+                "Problem solving comes first: decisions, loops, functions, and core data structures are each introduced through practical problems from math, science, and business.",
+                "Hands-on labs where students design, write, and test their own solutions with help on hand.",
+                "Libraries such as turtle, matplotlib, and pandas show students how programming applies to graphics and data.",
+            ],
+        },
+        {
+            code: "CSC 3020", name: "Java Programming",
+            role: "Instructor",
+            detail: "Instructor; designed assignments, labs, exams, and the final project",
+            summary: "A programming course for computer science majors that moves from Java fundamentals to object-oriented design. I taught the lectures and designed the assignments, labs, exams, and final projects. I write code live in the IDE during lectures so students see how a program is built, run, and debugged.",
+            highlights: [
+                "Object-oriented programming in depth: classes, inheritance and polymorphism, interfaces, exception handling, file I/O, and GUIs with JavaFX.",
+                "An individual final project where each student proposes an idea, revises it after feedback, and builds a working application.",
+                "Practical skills with the JDK, the command line, and an IDE for writing, compiling, and debugging Java programs.",
+            ],
+        },
+        {
+            code: "CSC 1100", name: "Problem Solving and Programming (C++)",
+            role: "Instructor",
+            detail: "Instructor for lecture and lab; created all course materials",
+            summary: "The first programming course in the computer science major, taught in C++. I taught both the lecture and the lab, and created the course materials, assignments, and exams. The course focuses on turning a problem into an algorithm, and the algorithm into a working, tested program.",
+            highlights: [
+                "C++ from the basics through functions, arrays, pointers and dynamic memory, and an introduction to classes and polymorphism.",
+                "Regular labs so students practice each new idea in code soon after it is introduced.",
+                "Hands-on coding exams run like a lab session, testing whether students can actually solve problems in code.",
+            ],
+        },
+        {
+            code: "CSC 3100", name: "Computer Architecture and Organization",
+            role: "Lab instructor",
+            detail: "Lab instructor; circuit design in Logicly and assembly programming",
+            summary: "The lab section of the computer architecture course, where students turn ideas from lecture into working circuits and programs. I run the lab, explain each design task, and give feedback on students' designs. My work in this course was cited in my 2026 Outstanding Graduate Teaching Assistant Award.",
+            highlights: [
+                "Students design and test digital circuits in Logicly, a visual logic simulator, building up from logic gates to the ALU, memory, and CPU.",
+                "Assembly programming on a simple simulator connects machine instructions to the hardware students built.",
+            ],
+        },
+        {
+            code: "CSC 4110", name: "Software Engineering",
+            role: "Lab instructor",
+            detail: "Lab teaching assistant; coached student teams through Scrum projects",
+            summary: "The lab section of the software engineering course, where students experience how real software teams work. Students proposed projects that solve real-life problems and built them in teams over the semester using Scrum. I ran sprint meetings with each team, guided their planning and technical decisions, and gave feedback at every review.",
+            highlights: [
+                "Coached teams sprint by sprint, helping them set goals, solve problems, and deliver working features.",
+                "Reviewed project documents and live product demos, and used peer reviews to help every team member contribute.",
+                "Watched students learn to collaborate, divide work, and present their own contributions: the habits they need in industry.",
+            ],
+        },
+        {
+            code: "CSC 7301", name: "Bioinformatics I: Programming Lab (R)",
+            role: "Lab instructor",
+            detail: "Lab instructor; R programming for data analysis",
+            summary: "The programming lab for a graduate bioinformatics course, which I taught in my first year as a Ph.D. student. Students learned R by solving data analysis problems, from basic data structures to statistical models and graphics.",
+            highlights: [
+                "R from the basics: vectors, matrices, lists, data frames, and reading data from files.",
+                "Functions, probability distributions, statistical models, plotting, and R packages, applied in report-based projects.",
+            ],
+        },
     ],
 };
 
