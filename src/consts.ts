@@ -24,7 +24,7 @@ export const PROFILE = {
   PHOTO: "/image/imran-pollob.jpg",
   CV_URL: "/academic-cv.pdf",
   RESUME_URL: "/industry-research-resume.pdf",
-  EXPECTED_GRADUATION: "Summer 2027",
+  EXPECTED_GRADUATION: "2027",
   JOB_MARKET: "Seeking faculty and industry research positions in Blockchain security.",
 };
 

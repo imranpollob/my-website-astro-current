@@ -46,6 +46,6 @@ for slug,label,presented in [('authguard-7702','Accepted ·',False),('zkscan','P
 for document in ['academic-cv.pdf','industry-research-resume.pdf','resume.pdf','papers/authguard-7702.pdf','papers/privgas.pdf','papers/zkscan.pdf','papers/secure-bsm.pdf']:
     target=root/document
     if not target.exists() or not target.read_bytes().startswith(b'%PDF-'):errors.append(f'Missing or invalid PDF: {document}')
-if 'Summer 2027' not in pages[root/'index.html'].text:errors.append('Graduation date missing')
+if 'Expected 2027' not in pages[root/'index.html'].text:errors.append('Graduation date missing')
 print(json.dumps({'pages':len(pages),'internal_links_checked':count,'errors':errors},indent=2))
 raise SystemExit(bool(errors))
