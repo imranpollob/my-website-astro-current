@@ -1,0 +1,18 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="230" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="lit" style="--d:.7s" x="16" y="20" width="200" height="26" rx="6" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="24" y="38" fill="#00463c" font-weight="600">struct Addr([u8; 20]);</text>
+<text x="24" y="66"><tspan fill="#b9e769">impl</tspan> fmt::Display <tspan fill="#b9e769">for</tspan> Addr &#123;</text>
+<text x="40" y="87"><tspan fill="#b9e769">fn</tspan> fmt(&amp;self, f: &amp;<tspan fill="#b9e769">mut</tspan> Formatter)</text>
+<text x="72" y="108">-&gt; fmt::Result &#123;</text>
+<text x="56" y="129"><tspan fill="#b9e769">for</tspan> b <tspan fill="#b9e769">in</tspan> self.0 &#123;</text>
+<text x="72" y="150">write!(f, <tspan fill="#c4d8cc">"&#123;b:02x&#125;"</tspan>)?;</text>
+<text x="56" y="171">&#125;</text>
+<text x="56" y="192">Ok(())</text>
+<text x="40" y="213">&#125;</text>
+<text x="24" y="232">&#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1.4s" x="344" y="38" text-anchor="end" font-size="13" fill="#c4d8cc">yours now</text>
+<text class="fade" style="--d:2s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">A thin wrapper makes it yours</text>

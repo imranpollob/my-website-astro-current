@@ -1,0 +1,78 @@
+title: How does Rust handle errors?
+summary: Rust puts failure in the return type, passes it up with the question mark, and makes errors enums you can match.
+draft: false
+music: focus
+date: 2026-11-20T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 8 }
+cover:
+  figure: rust-errors/cover
+  intro: Like Go, Rust hands errors back as values. The difference is that the receipt is part of the type, and the compiler makes you read it.
+  size: 38
+sources:
+  - { title: "The Rust Book: Error Handling", url: "https://doc.rust-lang.org/book/ch09-00-error-handling.html" }
+  - { title: "The Rust Book: Recoverable Errors with Result", url: "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html" }
+  - { title: "Rust std: result module", url: "https://doc.rust-lang.org/std/result/index.html" }
+  - { title: "Rust by Example: Boxing errors", url: "https://doc.rust-lang.org/rust-by-example/error/multiple_error_types/boxing_errors.html" }
+  - { title: "thiserror crate docs", url: "https://docs.rs/thiserror/latest/thiserror/" }
+  - { title: "anyhow crate docs", url: "https://docs.rs/anyhow/latest/anyhow/" }
+  - { title: "Go blog: Errors are values", url: "https://go.dev/blog/errors-are-values" }
+
+cards:
+  - title: A Result is Ok or Err.
+    text: A function that can fail returns a Result. It is either Ok, holding the value, or Err, holding the error. The value sits inside, so you must check which one you got before you can use it.
+    figure: rust-errors/result-ok-or-err
+
+  - title: The question mark passes failure up.
+    text: Put a question mark after a Result. If it is Ok, you get the value and keep going. If it is Err, the function returns that error to its caller. In Go, that takes an if error is not nil check.
+    figure: rust-errors/question-mark
+
+  - title: Errors are enums you can match.
+    text: List every way your code can fail in one enum, like an HTTP failure, a bad hex number, or a missing block. The caller matches on it and handles each case its own way.
+    figure: rust-errors/match-the-enum
+
+  - title: From lets the question mark convert errors.
+    text: Write a From conversion from a parse error to your own error type. The question mark then calls it for you as the error goes up. The caller always gets your one error type.
+    figure: rust-errors/from-converts
+
+  - label: For libraries
+    title: thiserror writes the boilerplate.
+    text: The thiserror crate derives the standard error trait for your enum. An error attribute gives each variant its message. A from attribute writes the conversion. Callers still get a precise type they can match.
+    figure: rust-errors/thiserror-libraries
+
+  - label: For applications
+    title: anyhow is for applications.
+    text: The anyhow crate gives one error type that can hold any error. Add a line of context as the error goes up. When it prints, you see what the app was doing and what went wrong underneath.
+    figure: rust-errors/anyhow-applications
+
+  - title: The question mark needs a Result to return into.
+    text: The question mark returns early, so the function must return a Result. If main returns nothing, the build fails. Make main return a Result, and end it with Ok.
+    figure: rust-errors/main-returns-result
+
+  - title: A boxed error everywhere hides the details.
+    text: A boxed error type means any kind of error. It is quick to write, but the exact type is only known when the program runs. Callers can no longer match on your variants.
+    figure: rust-errors/boxed-loses-detail
+
+  - quiz:
+      - q: You are writing a library. thiserror or anyhow?
+        options: [thiserror, anyhow]
+        answer: 0
+        why: Library callers need precise error types they can match. anyhow suits applications that just report errors.
+      - q: What does the question mark do with an Err?
+        options: [Returns it, Ignores it]
+        answer: 0
+        why: On Err, the function returns early and hands the error up.
+      - q: Can a main that returns nothing use the question mark?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The question mark needs a Result to return into. Make main return one.
+
+  - recap:
+      points:
+        - title: Failure is in the type.
+          text: The question mark passes it up.
+        - title: thiserror for libraries.
+          text: anyhow for applications.
+        - title: Boxing hides detail.
+          text: Callers cannot match on it.
+      tagline: The receipt is part of the type.

@@ -62,7 +62,7 @@
   { "match": "^rpc\\b", "flags": "", "say": "R P C" },
   { "match": "^util\\b", "flags": "", "say": "you till" },
   { "match": "^cmd\\b", "flags": "", "say": "C M D" },
-  { "match": "^ok\\b", "flags": "", "say": "okay" },
+  { "match": "^ok\\b", "flags": "i", "say": "okay" },
   { "match": "^cgo\\b", "flags": "", "say": "C go" },
   { "match": "^wei\\b", "flags": "i", "say": "way" },
   { "match": "^reorgs\\b", "flags": "i", "say": "ree-orgs" },
@@ -79,5 +79,17 @@
   { "match": "^enums\\b", "flags": "i", "say": "ee-nums" },
   { "match": "^enum\\b", "flags": "i", "say": "ee-num" },
   { "match": "^Rc\\b", "flags": "", "say": "R C" },
-  { "match": "^RefCell", "flags": "", "say": "ref cell" }
+  { "match": "^RefCell", "flags": "", "say": "ref cell" },
+  { "match": "^impl\\b", "flags": "", "say": "imple" },
+  { "match": "^PartialEq\\b", "flags": "", "say": "partial E Q" },
+  { "match": "^Eq\\b", "flags": "", "say": "E Q" },
+  { "match": "^iter\\b", "flags": "i", "say": "it-er" },
+  { "match": "^mut\\b", "flags": "i", "say": "mute" },
+  { "match": "^thiserror\\b", "flags": "i", "say": "this error" },
+  { "match": "^Err\\b", "flags": "", "say": "error" },
+  { "match": "^dyn\\b", "flags": "i", "say": "dine" },
+  { "match": "^monomorphisation", "flags": "i", "say": "mono-morphi-zation" },
+  { "match": "^toml\\b", "flags": "i", "say": "tom-ul" },
+  { "match": "^tokio", "flags": "i", "say": "toe-key-oh" },
+  { "match": "^async\\b", "flags": "i", "say": "ay-sink" }
 ]

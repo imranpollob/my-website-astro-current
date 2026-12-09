@@ -1,0 +1,80 @@
+title: How is a Rust project organised?
+summary: Crates, modules, privacy, workspaces and features, explained as books, chapters and a shelf.
+draft: false
+music: lofi-house
+date: 2026-11-24T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 12 }
+cover:
+  figure: rust-crates/cover
+  intro: A crate is a book, a module is a chapter, and a workspace is the shelf. Here is how they fit together.
+  size: 36
+sources:
+  - { title: "Book: Managing projects", url: "https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html" }
+  - { title: "Book: Packages and crates", url: "https://doc.rust-lang.org/book/ch07-01-packages-and-crates.html" }
+  - { title: "Book: Modules", url: "https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html" }
+  - { title: "Book: Paths", url: "https://doc.rust-lang.org/book/ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html" }
+  - { title: "Book: use", url: "https://doc.rust-lang.org/book/ch07-04-bringing-paths-into-scope-with-the-use-keyword.html" }
+  - { title: "Book: Workspaces", url: "https://doc.rust-lang.org/book/ch14-03-cargo-workspaces.html" }
+  - { title: "Cargo: Workspaces", url: "https://doc.rust-lang.org/cargo/reference/workspaces.html" }
+  - { title: "Cargo: Manifest", url: "https://doc.rust-lang.org/cargo/reference/manifest.html" }
+  - { title: "Cargo: Features", url: "https://doc.rust-lang.org/cargo/reference/features.html" }
+  - { title: "Cargo: Resolver", url: "https://doc.rust-lang.org/cargo/reference/resolver.html" }
+  - { title: "cargo check", url: "https://doc.rust-lang.org/cargo/commands/cargo-check.html" }
+
+cards:
+  - title: A crate is a book, a module is a chapter.
+    text: A crate is the smallest piece of code the compiler builds at once. Think of it as a book. Modules are its chapters. The root file names each chapter, and each one lives in its own file.
+    figure: rust-crates/book-chapters
+
+  - title: The manifest is the book's cover.
+    text: Each package has a manifest file called Cargo dot toml. Like a cover, it gives the name and the version. It also lists the other crates it depends on.
+    figure: rust-crates/cargo-toml
+
+  - title: Code is private until you mark it public.
+    text: Functions, structs and modules are private by default. The pub keyword makes one public. A public struct still keeps its fields private. Mark each field you want to share.
+    figure: rust-crates/private-by-default
+
+  - title: A re-export gives users a shorter path.
+    text: Your chapters can be arranged one way inside the book. Users may think about it differently. A public use line, called a re-export, lets them reach an item from the top.
+    figure: rust-crates/pub-use
+
+  - title: A workspace is a shelf built together.
+    text: A workspace is a set of packages that are built together. They share one lock file, so they all use the same dependency versions. They share one target folder too, so nothing is rebuilt for no reason.
+    figure: rust-crates/workspace
+
+  - title: Features switch parts on and off.
+    text: A feature is an optional switch named in the manifest. Code marked with that feature compiles only when the switch is on. Features are off unless you turn them on, or list them as defaults.
+    figure: rust-crates/features
+
+  - title: Crates cannot depend on each other in a circle.
+    text: If the RPC crate needs the sync crate, and sync needs RPC back, Cargo stops with a cyclic dependency error. Move the shared types into a third crate. Both depend on it, and the circle is gone.
+    figure: rust-crates/no-cycles
+
+  - title: Check one package at a time.
+    text: Cargo check skips the final step of making a program, so it is faster than a build. The package flag picks one package from the workspace. Build and test accept it too.
+    figure: rust-crates/check-one
+
+  - quiz:
+      - q: A struct is public. Are its fields public too?
+        options: [Only if marked, "Yes, always"]
+        answer: 0
+        why: A public struct keeps its fields private. Mark each field you want to share.
+      - q: What do packages in a workspace share?
+        options: [One lock file, One source file]
+        answer: 0
+        why: They share one lock file and one target folder.
+      - q: Two crates need each other's types. What is the fix?
+        options: [Depend on each other, A shared third crate]
+        answer: 1
+        why: Cargo refuses a circle. A shared leaf crate breaks it.
+
+  - recap:
+      points:
+        - title: Books and chapters.
+          text: Code starts private.
+        - title: One shelf.
+          text: One lock file, one target folder.
+        - title: No circles.
+          text: Shared types go in a leaf crate.
+      tagline: Small crates, clear borders.

@@ -1,0 +1,16 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="214" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="36" fill="#c4d8cc">#[derive(Debug, <tspan fill="#b9e769">Error</tspan>)]</text>
+<text x="20" y="58"><tspan fill="#b9e769">enum</tspan> RpcError &#123;</text>
+<text x="36" y="80" fill="#c4d8cc">#[error("http: &#123;0&#125;")]</text>
+<text x="36" y="102">Http(String),</text>
+<text x="36" y="124" fill="#c4d8cc">#[error("bad hex: &#123;0&#125;")]</text>
+<text x="36" y="146">Hex(<tspan fill="#b9e769" font-weight="600">#[from]</tspan> ParseIntError),</text>
+<text x="36" y="168" fill="#c4d8cc">#[error("block &#123;0&#125; not found")]</text>
+<text x="36" y="190">NotFound(u64),</text>
+<text x="20" y="212">&#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1.2s" x="180" y="248" text-anchor="middle" font-size="13" fill="#c4d8cc">Writes the messages and the From for you</text>
+<text class="fade" style="--d:1.7s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Precise error types for libraries</text>

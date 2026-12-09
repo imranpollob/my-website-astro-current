@@ -1,0 +1,72 @@
+title: How does async Rust work?
+summary: Futures, await, the tokio runtime, spawned tasks, and why blocking inside async code stalls other tasks.
+draft: false
+music: acoustic
+date: 2026-11-25T12:00:00Z
+tags: [rust, concurrency]
+playlist: { id: rust, part: 13 }
+cover:
+  figure: rust-async/cover
+  intro: Picture a waiter who serves other tables while the kitchen cooks. That is async Rust.
+  size: 36
+sources:
+  - { title: "Rust Book 17.1: Futures", url: "https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html" }
+  - { title: "Rust Book 17.3: More futures", url: "https://doc.rust-lang.org/book/ch17-03-more-futures.html" }
+  - { title: "Tokio tutorial", url: "https://tokio.rs/tokio/tutorial" }
+  - { title: "Tokio: Hello Tokio", url: "https://tokio.rs/tokio/tutorial/hello-tokio" }
+  - { title: "Tokio: Spawning", url: "https://tokio.rs/tokio/tutorial/spawning" }
+  - { title: "tokio: spawn_blocking", url: "https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html" }
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+
+cards:
+  - title: Async is a waiter with many tables.
+    text: A thread that waits for the network is a waiter stuck at one table. An async task takes the order, then serves other tables while the kitchen cooks. Tokio can run many tasks on a single thread this way.
+    figure: rust-async/waiter-tables
+
+  - title: An async function returns a future.
+    text: Calling an async function does not run its body. It hands back a future, a paused job that does nothing yet. Rust futures are lazy. They run when you await them, or hand them to the runtime.
+    figure: rust-async/future-lazy
+
+  - title: Await lets the waiter serve someone else.
+    text: When a task awaits something that is not ready, it hands the thread back to the runtime. The runtime runs another task meanwhile. When the result is ready, the first task carries on where it left off.
+    figure: rust-async/await-yields
+
+  - title: You choose the runtime.
+    text: Async code does not run on its own. Go builds its runtime into every program. Rust leaves it to a library, and tokio is the most widely used one. The tokio main attribute starts the runtime for you.
+    figure: rust-async/runtime-choice
+
+  - title: Spawn starts a task.
+    text: Spawn hands an async block to the tokio scheduler and returns a handle. Await the handle to get the result. If you know Go, think of the go keyword. A task takes just sixty four bytes, so thousands are fine.
+    figure: rust-async/spawn-task
+
+  - title: Blocking inside async starves the others.
+    text: The standard library's sleep blocks the whole thread. There is no await, so the runtime cannot switch, and other tasks on that thread stall. Use tokio's sleep, and await it.
+    figure: rust-async/blocking-starves
+
+  - title: Move blocking work aside.
+    text: Some work must block, like heavy math or a library with no async version. Spawn blocking runs it on a separate pool of threads made for blocking. Await its handle, and the async threads stay free.
+    figure: rust-async/spawn-blocking
+
+  - quiz:
+      - q: Why is the standard library's sleep inside an async function a bug?
+        options: [It blocks the thread, It is too slow]
+        answer: 0
+        why: It blocks the thread, so other tasks on it cannot run. Await tokio's sleep instead.
+      - q: You call an async function but never await it. What runs?
+        options: [The whole body, Nothing yet]
+        answer: 1
+        why: Futures are lazy. The body runs only when awaited or spawned.
+      - q: Where should heavy blocking work go?
+        options: [Blocking pool, Async task]
+        answer: 0
+        why: Spawn blocking runs it on threads made for blocking, so the async threads stay free.
+
+  - recap:
+      points:
+        - title: Futures are lazy.
+          text: Await or spawn one to run it.
+        - title: Await yields.
+          text: Other tasks run meanwhile.
+        - title: Never block.
+          text: Use spawn blocking instead.
+      tagline: Await, don't block.

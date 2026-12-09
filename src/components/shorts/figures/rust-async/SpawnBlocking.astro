@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="122" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="22" y="40"><tspan fill="#b9e769">let</tspan> n = spawn_blocking(<tspan fill="#b9e769">move</tspan> || &#123;</text>
+<text x="38" y="66">count_primes(limit)</text>
+<text x="22" y="92">&#125;)</text>
+<text x="22" y="118"><tspan fill="#b9e769">.await</tspan>?;</text>
+</g>
+</g>
+<g class="up" style="--d:.9s">
+<rect x="8" y="150" width="160" height="86" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="88" y="174" text-anchor="middle" font-size="13" fill="#c4d8cc">async threads</text>
+<rect x="22" y="188" width="38" height="30" rx="8" fill="#b9e769"/>
+<rect x="69" y="188" width="38" height="30" rx="8" fill="#b9e769"/>
+<rect x="116" y="188" width="38" height="30" rx="8" fill="#b9e769"/>
+</g>
+<path class="draw" style="--d:1.4s" pathLength="1" d="M172 203 H186 m-7 -7 l7 7 l-7 7" fill="none" stroke="#e6f5c8" stroke-width="2.5" stroke-linecap="round"/>
+<g class="up" style="--d:1.6s">
+<rect x="192" y="150" width="160" height="86" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="272" y="174" text-anchor="middle" font-size="13" fill="#c4d8cc">blocking pool</text>
+<rect x="206" y="188" width="132" height="30" rx="8" fill="#e6f5c8"/>
+<text x="272" y="208" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">heavy work</text>
+</g>
+<text class="fade" style="--d:2.2s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Heavy work runs on its own thread</text>

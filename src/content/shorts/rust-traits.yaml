@@ -1,0 +1,77 @@
+title: What is a Rust trait?
+summary: How Rust traits work as job descriptions a type signs up for on purpose, from default methods and derive to the orphan rule and newtypes.
+draft: false
+music: deep-house
+date: 2026-11-21T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 9 }
+cover:
+  figure: rust-traits/cover
+  intro: A trait is a job description. A type signs up for the job on purpose, and the compiler holds it to the job.
+  size: 40
+sources:
+  - { title: "The Rust Book: Defining Shared Behavior with Traits", url: "https://doc.rust-lang.org/book/ch10-02-traits.html" }
+  - { title: "The Rust Book: Derivable Traits", url: "https://doc.rust-lang.org/book/appendix-03-derivable-traits.html" }
+  - { title: "The Rust Book: Advanced Traits", url: "https://doc.rust-lang.org/book/ch20-02-advanced-traits.html" }
+  - { title: "The Rust Reference: Implementations", url: "https://doc.rust-lang.org/reference/items/implementations.html" }
+  - { title: "Rust by Example: New Type Idiom", url: "https://doc.rust-lang.org/rust-by-example/generics/new_types.html" }
+  - { title: "Rust std: Display", url: "https://doc.rust-lang.org/std/fmt/trait.Display.html" }
+  - { title: "Rust std: From", url: "https://doc.rust-lang.org/std/convert/trait.From.html" }
+  - { title: "Rust std: Default", url: "https://doc.rust-lang.org/std/default/trait.Default.html" }
+  - { title: "Rust std: Iterator", url: "https://doc.rust-lang.org/std/iter/trait.Iterator.html" }
+  - { title: "Rust std: Send", url: "https://doc.rust-lang.org/std/marker/trait.Send.html" }
+  - { title: "Rust std: Sync", url: "https://doc.rust-lang.org/std/marker/trait.Sync.html" }
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+
+cards:
+  - title: A trait is a job description.
+    text: A trait lists the methods a type must have to do a job. Here, any chain must report its name and its head block. It is close to a Go interface.
+    figure: rust-traits/job-description
+
+  - title: A type signs up explicitly.
+    text: In Go, a type fits an interface just by having the methods. In Rust, you write an impl block that says this type does this job. Nothing signs up by accident.
+    figure: rust-traits/sign-up
+
+  - title: A trait can ship default behaviour.
+    text: A trait can give a method a body. Every type gets it for free. The default can even call the trait's other methods. A type that needs something different overrides it.
+    figure: rust-traits/default-method
+
+  - title: Derive writes the common traits for you.
+    text: Put derive above a struct, and the compiler writes the code. Debug prints it for developers. Clone copies it. PartialEq compares two values. Eq and Hash let it be a key in a hash map.
+    figure: rust-traits/derive
+
+  - title: Some standard traits are everywhere.
+    text: Display prints a value for users, and you write it by hand. From converts one type into another. Default gives a starting value. Iterator hands out the next item. Send and Sync mark what is safe across threads.
+    figure: rust-traits/standard-traits
+
+  - title: You can only implement what you own.
+    text: You may implement a trait if your crate defines the trait or the type. Display and a byte array both come from the standard library, so the build fails. This is the orphan rule. It stops two crates from clashing.
+    figure: rust-traits/orphan-rule
+
+  - title: Wrap a foreign type to add a trait.
+    text: Put the twenty bytes inside your own address struct with one field. That wrapper is yours, so you can give it Display. This is the newtype pattern, and it has no cost at run time.
+    figure: rust-traits/newtype
+
+  - quiz:
+      - q: How does a Rust type take on a trait?
+        options: [An impl block, Matching methods]
+        answer: 0
+        why: Rust needs an explicit impl block. Go interfaces fit implicitly.
+      - q: Can your crate implement Display for a byte array?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Both the trait and the type are foreign, so the orphan rule blocks it.
+      - q: How do you add a foreign trait to a foreign type?
+        options: [Wrap it in a newtype, Copy the trait]
+        answer: 0
+        why: The wrapper is your own type, so the orphan rule allows it.
+
+  - recap:
+      points:
+        - title: Traits are jobs.
+          text: A type signs up with an impl.
+        - title: Defaults save work.
+          text: Derive the common traits.
+        - title: Own the trait or type.
+          text: Or wrap it in a newtype.
+      tagline: Sign up for the job on purpose.

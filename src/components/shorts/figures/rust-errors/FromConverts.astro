@@ -1,0 +1,23 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="124" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="38"><tspan fill="#b9e769">impl</tspan> From&lt;ParseIntError&gt; <tspan fill="#b9e769">for</tspan> RpcError &#123;</text>
+<text x="36" y="60"><tspan fill="#b9e769">fn</tspan> from(e: ParseIntError) -&gt; Self &#123;</text>
+<text x="52" y="82">RpcError::Hex(e)</text>
+<text x="36" y="104">&#125;</text>
+<text x="20" y="126">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:.9s">
+<rect x="8" y="160" width="124" height="44" rx="10" fill="#0f5a4d"/>
+<text x="70" y="187" text-anchor="middle" class="code" font-size="13" fill="#e6f5c8">ParseIntError</text>
+</g>
+<path class="draw" style="--d:1.3s" pathLength="1" d="M138 182 H222 m-8 -7 l8 7 l-8 7" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="pop" style="--d:1.5s"><circle cx="180" cy="182" r="16" fill="#b9e769"/>
+<text x="180" y="189" text-anchor="middle" class="code" font-size="18" font-weight="600" fill="#00463c">?</text></g>
+<g class="pop" style="--d:1.9s">
+<rect x="228" y="160" width="124" height="44" rx="10" fill="#b9e769"/>
+<text x="290" y="187" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">RpcError::Hex</text>
+</g>
+<text class="fade" style="--d:2.2s" x="180" y="230" text-anchor="middle" font-size="13" fill="#c4d8cc">converted on the way up</text>
+<text class="fade" style="--d:2.6s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One error type reaches the caller</text>

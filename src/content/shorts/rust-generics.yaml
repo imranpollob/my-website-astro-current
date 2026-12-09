@@ -1,0 +1,74 @@
+title: Generics or dyn in Rust?
+summary: Two ways to write Rust code for many types, what each one costs, and how to read a long trait bound.
+draft: false
+music: chillhop
+date: 2026-11-22T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 10 }
+cover:
+  figure: rust-generics/cover
+  intro: Rust gives you two ways to write code for many types. One copy per type, or one copy for all.
+  size: 40
+sources:
+  - { title: "Book 10.1: Generics", url: "https://doc.rust-lang.org/book/ch10-01-syntax.html" }
+  - { title: "Book 10.2: Traits", url: "https://doc.rust-lang.org/book/ch10-02-traits.html" }
+  - { title: "Book 18.2: Trait objects", url: "https://doc.rust-lang.org/book/ch18-02-trait-objects.html" }
+  - { title: "std: Clone", url: "https://doc.rust-lang.org/std/clone/trait.Clone.html" }
+  - { title: "std: Send", url: "https://doc.rust-lang.org/std/marker/trait.Send.html" }
+  - { title: "std: Sync", url: "https://doc.rust-lang.org/std/marker/trait.Sync.html" }
+  - { title: "By Example: static", url: "https://doc.rust-lang.org/rust-by-example/scope/lifetime/static_lifetime.html" }
+  - { title: "reth node traits", url: "https://github.com/paradigmxyz/reth/blob/main/crates/node/api/src/node.rs" }
+  - { title: "Lighthouse EthSpec", url: "https://github.com/sigp/lighthouse/blob/stable/consensus/types/src/core/eth_spec.rs" }
+
+cards:
+  - title: A generic function works for any type with the job.
+    text: A trait is the job. A generic function names it in a trait bound. Then it accepts any type that has that job, like Eth or Sol.
+    figure: rust-generics/any-chain
+
+  - title: The compiler writes one copy per type.
+    text: This is called monomorphisation. At compile time, Rust writes a separate copy for each type you use. So generics cost nothing at run time.
+    figure: rust-generics/copy-per-type
+
+  - title: Dyn picks the method at run time.
+    text: Write dyn before a trait to get a trait object. It points to the value and to a table of its methods. Each call looks the method up while the program runs. That lookup also stops some optimisations.
+    figure: rust-generics/lookup-table
+
+  - title: Dyn lets one list hold mixed types.
+    text: A plain list holds one type only, so Eth and Sol cannot share it. Put each one in a box as a trait object. Now one list holds both.
+    figure: rust-generics/mixed-list
+
+  - title: Pick generics unless the types must mix.
+    text: If every value has the same type, generics are the better choice. They cost nothing at run time. Use dyn when one list must hold many types.
+    figure: rust-generics/when-to-pick
+
+  - title: Read trait bounds as a checklist.
+    text: A long bound looks scary, but each part is one box to tick. Clone means it can be copied. Send means it can move to another thread, and Sync means threads can share it. Static means it holds no borrow that could expire.
+    figure: rust-generics/bounds-checklist
+
+  - title: Big Rust clients are built on traits.
+    text: The reth client describes a node as parts, like the transaction pool, the EVM config and the network. Each part must meet a trait. Lighthouse uses one trait for its mainnet, minimal and Gnosis settings.
+    figure: rust-generics/built-on-traits
+
+  - quiz:
+      - q: Which one looks up the method at run time?
+        options: [A generic function, A dyn trait object]
+        answer: 1
+        why: Generics get one copy per type at compile time. A trait object uses a table while running.
+      - q: One list must hold both Eth and Sol. What do you use?
+        options: [A generic list, Boxed trait objects]
+        answer: 1
+        why: A generic list holds one type. Boxed trait objects can mix types.
+      - q: In a trait bound, what does Send promise?
+        options: [Moves across threads, Can be printed]
+        answer: 0
+        why: Send marks types that can be passed to another thread.
+
+  - recap:
+      points:
+        - title: Generics copy code.
+          text: One copy per type, no lookup.
+        - title: Dyn uses a table.
+          text: One list can mix types.
+        - title: Bounds are a list.
+          text: Clone, Send, Sync, static.
+      tagline: Same type, generics. Mixed types, dyn.
