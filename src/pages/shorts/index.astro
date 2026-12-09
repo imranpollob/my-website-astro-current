@@ -1,13 +1,15 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
+import PlaylistThumb from "@components/shorts/PlaylistThumb.astro";
 import ShortThumb from "@components/shorts/ShortThumb.astro";
 import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
 import { SHORTS } from "@consts";
-import { getShorts } from "@lib/shorts";
+import { getPlaylists, getShorts } from "@lib/shorts";
 
 const shorts = await getShorts();
+const playlists = getPlaylists(shorts);
 const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
 ---
 
@@ -26,8 +28,22 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
     </Container>
   </section>
 
-  <section class="border-t border-slate-200 py-10 dark:border-slate-800">
+  {
+    playlists.length > 0 && (
+      <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="playlists-heading">
+        <Container size="xl">
+          <h2 id="playlists-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">Playlists</h2>
+          <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+            {playlists.map(playlist => <PlaylistThumb playlist={playlist} />)}
+          </ul>
+        </Container>
+      </section>
+    )
+  }
+
+  <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="shorts-heading">
     <Container size="xl">
+      <h2 id="shorts-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">Shorts</h2>
       {
         tags.length > 1 && (
           <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter shorts by topic" data-tag-filter>

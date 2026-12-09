@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content"
 import { SONGS } from "../components/shorts/music-styles"
+import { PLAYLIST_IDS } from "../lib/playlists"
 
 // Structured site content (research, projects, experience) lives in src/data.
 const legal = defineCollection({
@@ -66,6 +67,8 @@ const shorts = defineCollection({
       draft: z.boolean().default(false),
       // Required: one of the 8 tracks in music-styles.ts, rotated in feed order (see docs/shorts-blueprint.md, Music).
       music: z.enum(SONGS.map(s => s.id) as [string, ...string[]]),
+      // Optional: this short is part `part` of a playlist in src/lib/playlists.ts.
+      playlist: z.object({ id: z.enum(PLAYLIST_IDS), part: z.number().int().min(1) }).strict().optional(),
       narration: z.string().optional(), // use another short's recorded narration (its slug), e.g. for copies
       cover: z
         .object({

@@ -1,7 +1,7 @@
 # Go series: final shorts plan
 
 Source outline: `~/Coding/blockchain-ecosystem/learning/languages/go.md` (11 steps, 1,429 lines).
-Plan date: 2026-12-09. **19 shorts, 199 cards, 161 figures.** Nothing is built yet.
+Plan date: 2026-12-09. **19 shorts, 199 cards, 161 figures.** Part 1 (go-why) is published; parts 2–19 are in production.
 This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 3–7 run per short.
 
 ## 1. Series rules
@@ -19,7 +19,7 @@ This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 
 **Text and code.** Code appears only in figures. Body text is narrated, so it has no symbols and names code in words ("wrap it with the w verb", "the errors Is function"). Each short reuses go.md's analogy for that topic.
 
 **Code in figures** (conventions; item A in section 4 must pass first):
-- `font-family="monospace"`, at least 13px. That allows about 40 characters per line and 9 lines. Longer code becomes a diagram.
+- `class="code"` on the text or its group (Fira Code, ligatures off; see the blueprint's "Code in figures"), at least 13px. That allows about 40 characters per line and 9 lines. Longer code becomes a diagram.
 - Code window: a Panel `#003a32` rect with rx 10. Keywords in Lime `#b9e769`, identifiers in Lime-white `#e6f5c8`, comments and strings in Muted `#c4d8cc`, and the bad line in Coral `#ff6f59`.
 - Indent with x offsets (one level = +16px). SVG collapses leading spaces.
 - Escapes: `&#123;` and `&#125;` for braces, `&lt;` for `<`, `&amp;` for `&`.
@@ -28,8 +28,9 @@ This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 
 **Tags.** All parts get `go`. Parts 9–12 add `concurrency`. Parts 13, 16, 17 and 19 add `blockchain`.
 
 **Order, dates and music.** "Next short" goes to the next older short, so Part 1 must be the newest.
-- Every part is built with `draft: true`.
-- When the whole series is done, all parts get the same publish day D. Part *k* gets hour 20 − *k* UTC: Part 19 at 01:00, Part 1 at 19:00. Then the drafts are removed.
+- Every part is built with `draft: true`, then published (`draft: false`) once it passes the source check and the build.
+- Day D is 2026-12-10 (fixed when Part 1 was published early). Part *k* gets `2026-12-10T(20 − k):00:00Z`: Part 1 at 19:00, Part 2 at 18:00, Part 19 at 01:00. All are newer than every non-Go short (newest: 2026-12-05T22:00Z).
+- Every part sets `playlist: { id: go, part: k }`, so it shows in the Go playlist on /shorts/ and is labelled "Go · Part k".
 - Music rotates oldest first, starting after the newest existing short's track (`threat-modeling`, `space-star-sequencer`). Recompute this if any other short is published first.
 
 | Parts | Track |

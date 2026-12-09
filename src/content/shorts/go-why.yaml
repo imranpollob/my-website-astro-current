@@ -4,6 +4,7 @@ draft: false
 music: chillhop
 date: 2026-12-10T19:00:00Z
 tags: [go]
+playlist: { id: go, part: 1 }
 cover:
   figure: go-why/cover
   intro: Go is a small language with one standard set of tools. Here is what that means day to day.

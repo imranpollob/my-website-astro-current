@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content"
+import { PLAYLISTS, PLAYLIST_IDS, type PlaylistId } from "./playlists"
 
 export type Short = CollectionEntry<"shorts">
 export type ShortCard = Short["data"]["cards"][number]
@@ -10,3 +11,19 @@ export async function getShorts(): Promise<Short[]> {
 }
 
 export const shortUrl = (short: Short) => `/shorts/${short.id}/`
+
+export interface Playlist {
+  id: PlaylistId
+  title: string
+  description: string
+  shorts: Short[] // in part order
+}
+
+/** Playlists that have at least one published short, in PLAYLISTS order. */
+export function getPlaylists(shorts: Short[]): Playlist[] {
+  return PLAYLIST_IDS.map(id => ({
+    id,
+    ...PLAYLISTS[id],
+    shorts: shorts.filter(s => s.data.playlist?.id === id).sort((a, b) => a.data.playlist!.part - b.data.playlist!.part),
+  })).filter(p => p.shorts.length > 0)
+}

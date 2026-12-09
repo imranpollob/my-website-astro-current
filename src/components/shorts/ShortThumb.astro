@@ -4,19 +4,22 @@ import "./player.css";
 import Figure from "./Figure.astro";
 import { formatDate } from "@lib/utils";
 import { shortUrl, type Short } from "@lib/shorts";
+import { PLAYLISTS } from "@lib/playlists";
 
 interface Props {
   short: Short;
 }
 
 const { short } = Astro.props;
-const { title, cover, cards, tags, date } = short.data;
+const { title, cover, cards, tags, date, playlist } = short.data;
+const part = playlist && `${PLAYLISTS[playlist.id].title} · Part ${playlist.part}`;
 ---
 
 <li class="short-thumb" data-tags={tags.join(" ")}>
   <a href={shortUrl(short)} data-open-short>
     <Figure name={cover.figure} />
     <div class="meta">
+      {part && <p class="part">{part}</p>}
       <h2>{title}</h2>
       <p><time datetime={date.toISOString()}>{formatDate(date)}</time> · {cards.length + 1} cards</p>
     </div>
@@ -56,6 +59,14 @@ const { title, cover, cards, tags, date } = short.data;
     margin: 0;
     font: 400 13px/1.4 Inter, sans-serif;
     color: #c4d8cc;
+  }
+  .meta .part {
+    margin: 10px 0 0;
+    color: #b9e769;
+    font-weight: 600;
+  }
+  .meta .part + h2 {
+    margin-top: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
     .short-thumb a {

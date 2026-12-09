@@ -1,0 +1,101 @@
+---
+// A playlist tile for /shorts/: a stacked 9:16 cover (Part 1's cover figure) that opens Part 1.
+import "./player.css";
+import Figure from "./Figure.astro";
+import { shortUrl, type Playlist } from "@lib/shorts";
+
+interface Props {
+  playlist: Playlist;
+}
+
+const { playlist } = Astro.props;
+const first = playlist.shorts[0];
+const count = playlist.shorts.length;
+---
+
+<li class="playlist-thumb">
+  <a href={shortUrl(first)} data-open-short aria-label={`Play the ${playlist.title} playlist from part 1`}>
+    <span class="badge">Playlist · {count} {count === 1 ? "short" : "shorts"}</span>
+    <Figure name={first.data.cover.figure} />
+    <div class="meta">
+      <h3>{playlist.title}</h3>
+      <p>{playlist.description}</p>
+    </div>
+  </a>
+</li>
+
+<style>
+  .playlist-thumb {
+    position: relative;
+    padding-top: 12px;
+  }
+  /* Two cards peeking out behind the cover: reads as a stack of shorts. */
+  .playlist-thumb::before,
+  .playlist-thumb::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    border-radius: 20px;
+    transform: translateX(-50%);
+  }
+  .playlist-thumb::before {
+    top: 0;
+    bottom: 12px;
+    width: 84%;
+    background: #00463c55;
+  }
+  .playlist-thumb::after {
+    top: 6px;
+    bottom: 6px;
+    width: 92%;
+    background: #00463c99;
+  }
+  .playlist-thumb a {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 9 / 16;
+    padding: 14px 14px 16px;
+    border-radius: 20px;
+    background: #00463c;
+    color: #f4fbef;
+    box-shadow: 0 10px 30px #00231e33;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .playlist-thumb a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px #00231e55;
+  }
+  .playlist-thumb a:focus-visible {
+    outline: 3px solid #b9e769;
+    outline-offset: 3px;
+  }
+  .badge {
+    align-self: flex-start;
+    margin-bottom: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #b9e769;
+    color: #00231e;
+    font: 600 12px/1.4 Inter, sans-serif;
+  }
+  .playlist-thumb :global(.fig) {
+    flex: 1;
+    min-height: 0;
+  }
+  .meta h3 {
+    margin: 10px 0 6px;
+    font: 700 clamp(20px, 2.4vw, 24px) / 1.1 "Inter Tight", Inter, sans-serif;
+  }
+  .meta p {
+    margin: 0;
+    font: 400 13px/1.4 Inter, sans-serif;
+    color: #c4d8cc;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .playlist-thumb a {
+      transition: none;
+    }
+  }
+</style>
