@@ -4,6 +4,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
 import { getShorts } from "@lib/shorts";
+import { shortImage, shortSchema } from "@lib/shorts-seo";
 
 export const getStaticPaths = (async () => {
   const shorts = await getShorts();
@@ -11,10 +12,21 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { short } = Astro.props;
+const { title, summary, date, updated } = short.data;
+const image = shortImage(short);
 ---
 
-<PageLayout title={short.data.title} description={short.data.summary} type="article">
+<PageLayout
+  title={title}
+  description={summary}
+  type="article"
+  image={image}
+  imageAlt={image && `Cover of the animated short "${title}"`}
+  published={date}
+  modified={updated}
+>
   <ShortsHead slot="head" />
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(shortSchema(short, Astro.site!))} />
   <!-- The viewer covers the whole screen; swipe up or scroll for the other shorts. -->
   <ShortsViewer current={short.id} />
 </PageLayout>

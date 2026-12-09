@@ -12,7 +12,8 @@
     "astro": "astro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "narrate": ".venv-tts/bin/python scripts/narrate.py"
+    "narrate": ".venv-tts/bin/python scripts/narrate.py",
+    "og:shorts": "node scripts/generate-short-og.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.5.6",

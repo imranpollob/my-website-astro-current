@@ -1,8 +1,8 @@
 ---
-// A playlist tile for /shorts/: a stacked 9:16 cover (Part 1's cover figure) that opens Part 1.
+// A playlist tile for /shorts/: a stacked 9:16 cover (Part 1's cover figure) linking to the playlist page.
 import "./player.css";
 import Figure from "./Figure.astro";
-import { shortUrl, type Playlist } from "@lib/shorts";
+import { playlistUrl, type Playlist } from "@lib/shorts";
 
 interface Props {
   playlist: Playlist;
@@ -14,7 +14,7 @@ const count = playlist.shorts.length;
 ---
 
 <li class="playlist-thumb">
-  <a href={shortUrl(first)} data-open-short aria-label={`Play the ${playlist.title} playlist from part 1`}>
+  <a href={playlistUrl(playlist.id)} aria-label={`${playlist.title} playlist: ${count} shorts`}>
     <span class="badge">Playlist · {count} {count === 1 ? "short" : "shorts"}</span>
     <Figure name={first.data.cover.figure} />
     <div class="meta">

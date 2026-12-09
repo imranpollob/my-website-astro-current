@@ -47,9 +47,9 @@ export const PROJECTS: Page = {
 // Shorts: tap-through animated explainers
 export const SHORTS: Page = {
   TITLE: "Shorts",
-  SEO_TITLE: "Shorts: Security Explainers",
+  SEO_TITLE: "Shorts: Security and Go Explainers",
   DESCRIPTION:
-    "Short, animated, narrated explainers on security topics like OAuth, multi-factor authentication, and password storage. Tap through in a few minutes.",
+    "Animated, narrated explainers on security topics like OAuth and password storage, plus a 19-part Go series for blockchain infrastructure. A few minutes each.",
 };
 
 // Primary navigation. The name/logo links to Home; CV opens the PDF.

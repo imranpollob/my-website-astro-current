@@ -1,0 +1,145 @@
+---
+// A playlist's own page: what the series covers, a Play all button, and every part in order.
+import type { GetStaticPaths } from "astro";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import Figure from "@components/shorts/Figure.astro";
+import ShortsHead from "@components/shorts/ShortsHead.astro";
+import ShortsViewer from "@components/shorts/ShortsViewer.astro";
+import "@components/shorts/player.css";
+import { PLAYLISTS } from "@lib/playlists";
+import { getPlaylists, getShorts, shortUrl } from "@lib/shorts";
+import { playlistSchema, shortImage } from "@lib/shorts-seo";
+
+export const getStaticPaths = (async () => {
+  const playlists = getPlaylists(await getShorts());
+  return playlists.map(playlist => ({ params: { id: playlist.id }, props: { playlist } }));
+}) satisfies GetStaticPaths;
+
+const { playlist } = Astro.props;
+const { intro, seoTitle } = PLAYLISTS[playlist.id];
+const first = playlist.shorts[0];
+const image = shortImage(first);
+const cards = playlist.shorts.reduce((sum, short) => sum + short.data.cards.length + 1, 0);
+const pageTitle = `${seoTitle}: ${playlist.shorts.length} Short Explainers`;
+---
+
+<PageLayout
+  title={pageTitle}
+  description={`${playlist.description} ${playlist.shorts.length} animated, narrated shorts with quizzes.`}
+  image={image}
+  imageAlt={image && `Cover of the ${playlist.title} shorts playlist`}
+>
+  <ShortsHead slot="head" />
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(playlistSchema(playlist, Astro.site!))} />
+
+  <section class="pb-8 pt-28 md:pt-32">
+    <Container size="xl">
+      <p class="text-sm font-semibold uppercase tracking-wide text-brand-700 dark:text-brand-400">
+        <a class="hover:underline" href="/shorts/">Shorts</a> · Playlist
+      </p>
+      <h1 class="page-heading mt-3 text-4xl">{playlist.title} shorts</h1>
+      <p class="mt-5 max-w-3xl leading-relaxed text-slate-600 dark:text-slate-300">{intro}</p>
+      <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">{playlist.shorts.length} shorts · {cards} cards</p>
+      <a
+        href={shortUrl(first)}
+        data-open-short
+        class="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-brand-800 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300"
+      >
+        <span aria-hidden="true">▶</span> Play all from part 1
+      </a>
+    </Container>
+  </section>
+
+  <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="parts-heading">
+    <Container size="xl">
+      <h2 id="parts-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">All parts</h2>
+      <ol class="grid gap-4 md:grid-cols-2">
+        {
+          playlist.shorts.map((short, i) => (
+            <li>
+              <a href={shortUrl(short)} data-open-short class="part">
+                <span class="cover">
+                  <Figure name={short.data.cover.figure} />
+                </span>
+                <span class="text">
+                  <span class="num">Part {i + 1}</span>
+                  <h3>{short.data.title}</h3>
+                  <span class="summary">{short.data.summary}</span>
+                  <span class="meta">{short.data.cards.length + 1} cards</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </Container>
+  </section>
+
+  <ShortsViewer />
+</PageLayout>
+
+<style>
+  .part {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    height: 100%;
+    padding: 12px;
+    border-radius: 18px;
+    background: #00463c;
+    color: #f4fbef;
+    box-shadow: 0 8px 24px #00231e26;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .part:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px #00231e44;
+  }
+  .part:focus-visible {
+    outline: 3px solid #b9e769;
+    outline-offset: 3px;
+  }
+  .cover {
+    flex: 0 0 132px;
+    width: 132px;
+  }
+  /* The figure's SVG is absolutely positioned: give its box the 360:300 canvas shape. */
+  .cover :global(.fig) {
+    aspect-ratio: 360 / 300;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .num {
+    color: #b9e769;
+    font: 600 13px/1.4 Inter, sans-serif;
+  }
+  h3 {
+    margin: 0;
+    font: 700 19px/1.2 "Inter Tight", Inter, sans-serif;
+  }
+  .summary {
+    color: #c4d8cc;
+    font: 400 14px/1.45 Inter, sans-serif;
+  }
+  .meta {
+    color: #c4d8cc;
+    font: 400 12px/1.4 Inter, sans-serif;
+    opacity: 0.8;
+  }
+  @media (max-width: 420px) {
+    .cover {
+      flex-basis: 96px;
+      width: 96px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .part {
+      transition: none;
+    }
+  }
+</style>

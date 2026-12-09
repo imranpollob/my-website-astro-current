@@ -11,6 +11,7 @@ export async function getShorts(): Promise<Short[]> {
 }
 
 export const shortUrl = (short: Short) => `/shorts/${short.id}/`
+export const playlistUrl = (id: string) => `/shorts/playlists/${id}/`
 
 export interface Playlist {
   id: PlaylistId

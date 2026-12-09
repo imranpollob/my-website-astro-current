@@ -317,6 +317,12 @@ npx astro build               # REQUIRED: the preview serves dist/, which needs 
 
 To check the voice is used: open the short in the preview, tap once (browsers block sound until a tap), and confirm the network panel loads `card-NN.mp3`.
 
+### Share image
+
+Make the short's 1200×630 share image (used for `og:image` and in its structured data): `npm run og:shorts -- <slug>`. It renders `/og/shorts/<slug>/` (a dev-only page: the cover figure, title and playlist label) in headless Chrome and writes `public/og/shorts/<slug>.png`. Look at the PNG. Re-run it when the title or cover changes. Without the file, the page falls back to the site's default image.
+
+A short in a series also sets `playlist: { id, part }` (playlists are defined in `src/lib/playlists.ts`). It then shows on that playlist's page, `/shorts/playlists/<id>/`.
+
 ---
 
 ## Step 7: Report
@@ -345,6 +351,7 @@ Tell the owner, briefly:
 - [ ] `astro check` 0 errors, build passes, `check-site.py` passes
 - [ ] Every card fits at 360×640, and each was looked at
 - [ ] Narration recorded, site rebuilt, MP3s load
+- [ ] Share image made (`npm run og:shorts -- <slug>`) and looked at
 - [ ] Report given; nothing committed unless asked
 
 ---
