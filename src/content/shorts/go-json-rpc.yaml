@@ -1,0 +1,84 @@
+title: How does Go talk to an Ethereum node?
+summary: Calling an Ethereum node over JSON-RPC from Go, and the traps in timeouts, JSON shapes, hex numbers and null results.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-10T07:00:00Z
+tags: [go, blockchain]
+playlist: { id: go, part: 13 }
+cover:
+  figure: go-json-rpc/cover
+  intro: Your code posts a small form to the node. The node sends it back stamped with an answer. Here is how to do that safely in Go.
+  size: 36
+sources:
+  - { title: "Ethereum JSON-RPC API", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+  - { title: "JSON-RPC 2.0 spec", url: "https://www.jsonrpc.org/specification" }
+  - { title: "net/http", url: "https://pkg.go.dev/net/http" }
+  - { title: "encoding/json", url: "https://pkg.go.dev/encoding/json" }
+  - { title: "Go by Example: JSON", url: "https://gobyexample.com/json" }
+  - { title: "strconv", url: "https://pkg.go.dev/strconv" }
+  - { title: "math/big", url: "https://pkg.go.dev/math/big" }
+  - { title: "Intro to ether", url: "https://ethereum.org/en/developers/docs/intro-to-ether/" }
+  - { title: "EIP-20", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Double-precision floats", url: "https://en.wikipedia.org/wiki/Double-precision_floating-point_format" }
+  - { title: "Routing enhancements", url: "https://go.dev/blog/routing-enhancements" }
+
+cards:
+  - title: JSON-RPC is a form you post to a clerk.
+    text: Every request has the same fields. A method name, a list of parameters, and an ID. The node sends back a result or an error, never both. The same ID tells you which request it answers.
+    figure: go-json-rpc/form-to-clerk
+
+  - title: The default HTTP client never gives up.
+    text: The quick Get function uses Go's default client. Its timeout is zero, and zero means no timeout. One lost reply can make you wait forever. Build your own client with a timeout, like ten seconds.
+    figure: go-json-rpc/timeout
+
+  - title: Always close the response body.
+    text: When a call succeeds, closing the body is your job. Leave it open and Go may not reuse the connection. Defer the close right after the error check.
+    figure: go-json-rpc/close-body
+
+  - title: Tags map Go fields to JSON names.
+    text: A tag after a field gives its name in JSON, like parent hash. Only exported fields, the ones that start with a capital letter, are read or written. A lowercase field just stays empty.
+    figure: go-json-rpc/struct-tags
+
+  - title: Send an empty list, not nothing.
+    text: Go's JSON package writes a nil list as null. The JSON-RPC spec says parameters must be a list or an object. Null is neither. So start with an empty list instead.
+    figure: go-json-rpc/empty-list
+
+  - title: Block numbers arrive as hex text.
+    text: A block number comes as a hex string, like zero x four b seven, with no leading zeros. Decode it straight into a number and Go returns an error. Keep it as text, then parse it in base sixteen.
+    figure: go-json-rpc/hex-numbers
+
+  - title: Token amounts need big integers, never floats.
+    text: Ether is counted in wei, and one ether is ten to the eighteenth wei. Token balances are 256 bit whole numbers. A float keeps only 15 to 17 digits, so it quietly rounds. Use a big integer instead.
+    figure: go-json-rpc/big-integers
+
+  - title: A null result is not a success.
+    text: Ask for a block the node does not have yet, and the result is null. Decode null into a struct and Go reports no error. You just get an empty header. Treat null as not found, then ask again later.
+    figure: go-json-rpc/null-result
+
+  - title: Go's router now matches methods and paths.
+    text: Since Go 1.22, one pattern names the method and the path, with a wildcard for the ID. The handler reads the ID straight from the path. Any other method gets a 405 error.
+    figure: go-json-rpc/router
+
+  - quiz:
+      - q: Why not use a float for token amounts?
+        options: [It rounds them, It is too slow]
+        answer: 0
+        why: A float keeps only 15 to 17 digits. Token amounts are 256 bit integers, so use big integers.
+      - q: What timeout does Go's default HTTP client have?
+        options: [Ten seconds, None at all]
+        answer: 1
+        why: Its timeout is zero, and zero means no timeout. Set your own.
+      - q: A block request returns null. What does that mean?
+        options: [Not found, Success]
+        answer: 0
+        why: Null means no block was found. Decoding it gives no error, so check for it.
+
+  - recap:
+      points:
+        - title: Time out and close.
+          text: Set a timeout. Close every body.
+        - title: Mind JSON shapes.
+          text: Empty lists, not null. Parse hex yourself.
+        - title: Watch the values.
+          text: Big integers for tokens. Null means not found.
+      tagline: Post the form. Check the stamp.

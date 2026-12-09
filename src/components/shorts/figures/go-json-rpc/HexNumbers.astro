@@ -1,0 +1,26 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="110" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="40"><tspan fill="#b9e769">var</tspan> n uint64</text>
+<text x="20" y="62">err := json.Unmarshal(b, &amp;n)</text>
+</g>
+</g>
+<g class="fade" style="--d:.8s"><g class="shake" style="--d:1s">
+<g class="code" font-size="13" fill="#ff6f59">
+<text x="20" y="90">json: cannot unmarshal string</text>
+<text x="20" y="110">into Go value of type uint64</text>
+</g>
+<text x="326" y="102" text-anchor="middle" font-size="22" font-weight="600" fill="#ff6f59">✗</text>
+</g></g>
+<g class="up" style="--d:1.5s">
+<rect x="8" y="136" width="344" height="110" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="164">s := strings.TrimPrefix(hex, <tspan fill="#c4d8cc">"0x"</tspan>)</text>
+<text x="20" y="186">n, err = strconv.ParseUint(s, <tspan fill="#b9e769">16</tspan>, 64)</text>
+</g>
+</g>
+<g class="fade" style="--d:2.1s">
+<text x="20" y="224" class="code" font-size="13" fill="#c4d8cc">"0x4b7" <tspan fill="#e6f5c8">→</tspan> <tspan fill="#b9e769" font-weight="600">1207</tspan></text>
+</g>
+<g class="pop" style="--d:2.3s"><text x="326" y="226" text-anchor="middle" font-size="22" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.7s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Keep it as text, then parse base 16</text>
