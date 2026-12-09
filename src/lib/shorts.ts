@@ -10,24 +10,6 @@ export async function getShorts(): Promise<Short[]> {
   return shorts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 }
 
-/**
- * Order for the /shorts/ feed: newest first, except that consecutive shorts from the
- * same playlist (a series released together) read in part order. A single part added
- * later is its own run, so it still shows at the top.
- */
-export function feedOrder(shorts: Short[]): Short[] {
-  const byDate = [...shorts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  const out: Short[] = []
-  for (let i = 0; i < byDate.length; ) {
-    const id = byDate[i].data.playlist?.id
-    let j = i + 1
-    if (id) while (j < byDate.length && byDate[j].data.playlist?.id === id) j++
-    out.push(...byDate.slice(i, j).sort((a, b) => (a.data.playlist?.part ?? 0) - (b.data.playlist?.part ?? 0)))
-    i = j
-  }
-  return out
-}
-
 /** The shorts of a short's playlist in part order, or undefined if it has none. */
 export function playlistShorts(short: Short, shorts: Short[]): Short[] | undefined {
   const id = short.data.playlist?.id

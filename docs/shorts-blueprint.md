@@ -138,8 +138,8 @@ grep -H "^date:\|^music:" src/content/shorts/*.yaml
 The build rejects a short without a valid `music:` id. The ids live in `src/components/shorts/music-styles.ts`; listen at `/music-lab/`. If several shorts are added at once, give them consecutive tracks in date order.
 
 **Date and order:** use today's date, at `T12:00:00Z`. Each short gets its own day.
-- The /shorts/ feed lists shorts newest first. Shorts from the same playlist that sit next to each other in date order (a series released together) are shown in part order, so a series reads Part 1 first. A single part added later is listed at the top on its own (`feedOrder` in `src/lib/shorts.ts`).
-- Swiping on a playlist page, or on the page of a short that belongs to a playlist, follows part order and stops at the last part. Swiping from the /shorts/ feed follows the feed order.
+- The /shorts/ feed lists shorts strictly newest first: the latest short is at the top and the oldest is last. Swiping from the feed follows that order.
+- Swiping on a playlist page, or on the page of a short that belongs to a playlist, follows part order and stops at the last part.
 - In a series released at once, give Part 1 the earliest date and each later part the next day.
 
 **Cover size:** 40 for short titles ("What is MFA?"); 36 to 38 if the title has a long word or wraps to three lines ("What is OpenID Connect?", "How should apps store passwords?").

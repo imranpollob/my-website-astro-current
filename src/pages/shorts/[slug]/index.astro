@@ -3,7 +3,7 @@ import type { GetStaticPaths } from "astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
-import { feedOrder, getShorts, playlistShorts } from "@lib/shorts";
+import { getShorts, playlistShorts } from "@lib/shorts";
 import { shortImage, shortSchema } from "@lib/shorts-seo";
 
 export const getStaticPaths = (async () => {
@@ -16,7 +16,7 @@ const { title, summary, date, updated } = short.data;
 const image = shortImage(short);
 // A series swipes in part order, from any of its parts; other shorts follow the feed.
 const all = await getShorts();
-const swipeOrder = playlistShorts(short, all) ?? feedOrder(all);
+const swipeOrder = playlistShorts(short, all) ?? all;
 ---
 
 <PageLayout
