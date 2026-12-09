@@ -2,7 +2,7 @@ title: How is a Go project organised?
 summary: How Go modules, packages, capital letters and one-way imports shape a project's layout.
 draft: false
 music: deep-house
-date: 2026-12-10T18:00:00Z
+date: 2026-10-26T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 2 }
 cover:

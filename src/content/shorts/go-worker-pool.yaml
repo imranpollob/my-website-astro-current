@@ -2,7 +2,7 @@ title: How do you fetch a million blocks safely?
 summary: The worker pool shape in Go, with a cap on workers, one shared stop, sorted results and a rate limit.
 draft: false
 music: space-star-sequencer
-date: 2026-12-10T08:00:00Z
+date: 2026-11-05T12:00:00Z
 tags: [go, concurrency]
 playlist: { id: go, part: 12 }
 cover:

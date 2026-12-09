@@ -2,7 +2,7 @@ title: How do you see inside a Go service?
 summary: Structured logs with slog, Prometheus metrics, and alerts that fire on what users feel.
 draft: false
 music: deep-house
-date: 2026-12-10T02:00:00Z
+date: 2026-11-11T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 18 }
 cover:

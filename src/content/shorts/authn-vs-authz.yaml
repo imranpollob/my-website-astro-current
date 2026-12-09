@@ -1,7 +1,7 @@
 title: Authn vs. Authz
 summary: The difference between proving who you are and deciding what you can do.
 music: focus
-date: 2026-12-04T08:00:00Z
+date: 2026-10-01T12:00:00Z
 tags: [auth, security]
 playlist: { id: identity, part: 1 }
 cover:

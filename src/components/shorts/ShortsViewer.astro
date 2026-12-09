@@ -6,15 +6,17 @@ import "./player.css";
 import StoryPlayer from "./StoryPlayer.astro";
 import ShortsGuide from "./ShortsGuide.astro";
 import { SITE } from "@consts";
-import { getShorts, shortUrl } from "@lib/shorts";
+import { feedOrder, getShorts, shortUrl, type Short } from "@lib/shorts";
 
 interface Props {
   /** Slug of the short rendered on this page. Omit on the feed. */
   current?: string;
+  /** Swipe order. Defaults to the /shorts/ feed order; playlists pass their parts. */
+  shorts?: Short[];
 }
 
 const { current } = Astro.props;
-const shorts = await getShorts();
+const shorts = Astro.props.shorts ?? feedOrder(await getShorts());
 ---
 
 <div

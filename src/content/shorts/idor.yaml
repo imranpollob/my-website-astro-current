@@ -1,7 +1,7 @@
 title: What is IDOR?
 summary: How changing one number in a web address can show you someone else's data, and how apps stop it.
 music: marimba
-date: 2026-12-05T20:00:00Z
+date: 2026-10-21T12:00:00Z
 tags: [security, web-attacks, access-control]
 playlist: { id: web, part: 8 }
 cover:

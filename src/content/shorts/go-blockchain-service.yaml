@@ -2,7 +2,7 @@ title: What does a Go blockchain service look like?
 summary: How the pieces from the whole Go series fit together into one service that follows a chain.
 draft: false
 music: focus
-date: 2026-12-10T01:00:00Z
+date: 2026-11-12T12:00:00Z
 tags: [go, blockchain]
 playlist: { id: go, part: 19 }
 cover:

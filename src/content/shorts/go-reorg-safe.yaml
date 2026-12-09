@@ -2,7 +2,7 @@ title: How does Go code survive a reorg?
 summary: How a Go service stays correct when the newest blocks of a chain are swapped out.
 draft: false
 music: chillhop
-date: 2026-12-10T03:00:00Z
+date: 2026-11-10T12:00:00Z
 tags: [go, blockchain]
 playlist: { id: go, part: 17 }
 cover:

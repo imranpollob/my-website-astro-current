@@ -1,7 +1,7 @@
 title: What is a JWT?
 summary: The small signed token apps send with every request to show who you are.
 music: zen-lullaby-gears
-date: 2026-12-05T13:00:00Z
+date: 2026-10-05T12:00:00Z
 tags: [auth, security, sessions]
 playlist: { id: identity, part: 5 }
 cover:

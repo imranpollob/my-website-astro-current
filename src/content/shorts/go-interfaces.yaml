@@ -2,7 +2,7 @@ title: What is a Go interface?
 summary: How Go interfaces work, from fits with no contract to fakes in tests and the nil pointer trap.
 draft: false
 music: lofi-house
-date: 2026-12-10T13:00:00Z
+date: 2026-10-31T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 7 }
 cover:

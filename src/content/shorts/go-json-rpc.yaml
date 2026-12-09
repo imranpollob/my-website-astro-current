@@ -2,7 +2,7 @@ title: How does Go talk to an Ethereum node?
 summary: Calling an Ethereum node over JSON-RPC from Go, and the traps in timeouts, JSON shapes, hex numbers and null results.
 draft: false
 music: zen-lullaby-gears
-date: 2026-12-10T07:00:00Z
+date: 2026-11-06T12:00:00Z
 tags: [go, blockchain]
 playlist: { id: go, part: 13 }
 cover:

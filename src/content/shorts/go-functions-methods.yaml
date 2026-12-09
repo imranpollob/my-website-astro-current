@@ -2,7 +2,7 @@ title: How do Go functions and methods work?
 summary: Several return values, cleanup with defer, and when a method needs a pointer receiver.
 draft: false
 music: acoustic
-date: 2026-12-10T14:00:00Z
+date: 2026-10-30T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 6 }
 cover:

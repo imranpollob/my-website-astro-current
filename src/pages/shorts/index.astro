@@ -6,9 +6,9 @@ import ShortThumb from "@components/shorts/ShortThumb.astro";
 import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
 import { SHORTS } from "@consts";
-import { getPlaylists, getShorts } from "@lib/shorts";
+import { feedOrder, getPlaylists, getShorts } from "@lib/shorts";
 
-const shorts = await getShorts();
+const shorts = feedOrder(await getShorts());
 const playlists = getPlaylists(shorts);
 const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
 ---

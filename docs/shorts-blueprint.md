@@ -79,7 +79,7 @@ Create `src/content/shorts/<slug>.yaml`. The slug is lowercase with hyphens, e.g
 ```yaml
 title: What is OpenID Connect?
 summary: How apps learn who you are when you sign in with another account, like Google.
-date: 2026-12-04T13:00:00Z          # UTC; the newest short is listed first (see below)
+date: 2026-12-04T12:00:00Z          # UTC; the newest short is listed first (see below)
 tags: [auth, security]              # existing tags: auth, passwords, sessions, security
 cover:
   figure: openid-connect/cover
@@ -137,7 +137,10 @@ grep -H "^date:\|^music:" src/content/shorts/*.yaml
 
 The build rejects a short without a valid `music:` id. The ids live in `src/components/shorts/music-styles.ts`; listen at `/music-lab/`. If several shorts are added at once, give them consecutive tracks in date order.
 
-**Date and order:** the feed lists shorts newest first, and "Next short" goes to the next older one. Use today's date. If you add several shorts on one day, give them different hours to set their order.
+**Date and order:** use today's date, at `T12:00:00Z`. Each short gets its own day.
+- The /shorts/ feed lists shorts newest first. Shorts from the same playlist that sit next to each other in date order (a series released together) are shown in part order, so a series reads Part 1 first. A single part added later is listed at the top on its own (`feedOrder` in `src/lib/shorts.ts`).
+- Swiping on a playlist page, or on the page of a short that belongs to a playlist, follows part order and stops at the last part. Swiping from the /shorts/ feed follows the feed order.
+- In a series released at once, give Part 1 the earliest date and each later part the next day.
 
 **Cover size:** 40 for short titles ("What is MFA?"); 36 to 38 if the title has a long word or wraps to three lines ("What is OpenID Connect?", "How should apps store passwords?").
 

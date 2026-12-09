@@ -2,7 +2,7 @@ title: How do goroutines share memory safely?
 summary: Wait groups, mutexes, atomics and the race detector, and the bugs they prevent.
 draft: false
 music: deep-house
-date: 2026-12-10T10:00:00Z
+date: 2026-11-03T12:00:00Z
 tags: [go, concurrency]
 playlist: { id: go, part: 10 }
 cover:

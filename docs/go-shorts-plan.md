@@ -27,7 +27,7 @@ This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 
 
 **Tags.** All parts get `go`. Parts 9–12 add `concurrency`. Parts 13, 16, 17 and 19 add `blockchain`.
 
-**Order, dates and music.** "Next short" goes to the next older short, so Part 1 must be the newest.
+**Order, dates and music.** (Dates superseded on 2026-12-09: all shorts were re-dated one per day, Identity and Access from 2026-10-01, Web App Security from 2026-10-14, Go Part 1 on 2026-10-25 to Part 19 on 2026-11-12. The feed now shows a series in part order; see the blueprint.) Originally "Next short" went to the next older short, so Part 1 had to be the newest.
 - Every part is built with `draft: true`, then published (`draft: false`) once it passes the source check and the build.
 - Day D is 2026-12-10 (fixed when Part 1 was published early). Part *k* gets `2026-12-10T(20 − k):00:00Z`: Part 1 at 19:00, Part 2 at 18:00, Part 19 at 01:00. All are newer than every non-Go short (newest: 2026-12-05T22:00Z).
 - Every part sets `playlist: { id: go, part: k }`, so it shows in the Go playlist on /shorts/ and is labelled "Go · Part k".

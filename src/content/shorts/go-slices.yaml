@@ -2,7 +2,7 @@ title: Why do Go slices surprise people?
 summary: A Go slice is a small window onto a shared array, and that explains append and sharing bugs.
 draft: false
 music: space-star-sequencer
-date: 2026-12-10T16:00:00Z
+date: 2026-10-28T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 4 }
 cover:

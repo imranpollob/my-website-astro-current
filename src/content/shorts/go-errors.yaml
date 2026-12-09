@@ -2,7 +2,7 @@ title: How does Go handle errors?
 summary: Go errors are plain values you return, wrap with context, and inspect with Is and As.
 draft: false
 music: marimba
-date: 2026-12-10T12:00:00Z
+date: 2026-11-01T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 8 }
 cover:

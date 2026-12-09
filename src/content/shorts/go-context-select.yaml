@@ -2,7 +2,7 @@ title: How do you stop Go code on time?
 summary: How a context carries a stop signal to every goroutine, and how select listens for it.
 draft: false
 music: focus
-date: 2026-12-10T09:00:00Z
+date: 2026-11-04T12:00:00Z
 tags: [go, concurrency]
 playlist: { id: go, part: 11 }
 cover:

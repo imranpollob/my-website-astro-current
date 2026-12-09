@@ -2,7 +2,7 @@ title: How does a Go service store data safely?
 summary: Pools, transactions, placeholders and database rules that keep Postgres data right when Go code crashes.
 draft: false
 music: acoustic
-date: 2026-12-10T06:00:00Z
+date: 2026-11-07T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 14 }
 cover:

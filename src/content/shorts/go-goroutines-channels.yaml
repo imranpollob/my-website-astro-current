@@ -2,7 +2,7 @@ title: What are goroutines and channels?
 summary: How Go runs many tasks at once with cheap goroutines, and passes values between them on channels.
 draft: false
 music: chillhop
-date: 2026-12-10T11:00:00Z
+date: 2026-11-02T12:00:00Z
 tags: [go, concurrency]
 playlist: { id: go, part: 9 }
 cover:

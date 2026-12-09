@@ -2,7 +2,7 @@ title: What does every Go value start as?
 summary: Zero values, short declarations, constants, structs, pointers and big numbers, the building blocks of Go data.
 draft: false
 music: focus
-date: 2026-12-10T17:00:00Z
+date: 2026-10-27T12:00:00Z
 tags: [go]
 playlist: { id: go, part: 3 }
 cover:
