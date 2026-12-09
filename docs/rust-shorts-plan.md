@@ -1,7 +1,7 @@
 # Rust series: shorts plan
 
 Source outline: `~/Coding/blockchain-ecosystem/learning/languages/rust.md` (11 sections, 829 lines).
-Plan date: 2026-12-09. **19 shorts.** Approved by the owner on 2026-12-09: 19 parts, dated 2026-11-13 to 2026-12-01.
+Plan date: 2026-12-09. **19 shorts, all published 2026-12-09** (dated 2026-11-13 to 2026-12-01). Approved by the owner on 2026-12-09.
 This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 3–7 run per short.
 
 ## 1. Series rules
