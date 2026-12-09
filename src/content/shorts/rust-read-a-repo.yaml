@@ -1,0 +1,77 @@
+title: How do you read a huge Rust repo?
+summary: A repeatable routine for a big Rust codebase, from the contributor guide to one call followed end to end.
+draft: false
+music: chillhop
+date: 2026-11-30T12:00:00Z
+tags: [rust, blockchain]
+playlist: { id: rust, part: 18 }
+cover:
+  figure: rust-read-a-repo/cover
+  intro: Nobody reads a client like reth from top to bottom. You need a map, a routine and one flow to follow.
+  size: 36
+sources:
+  - { title: "reth README", url: "https://github.com/paradigmxyz/reth/blob/main/README.md" }
+  - { title: "reth CONTRIBUTING", url: "https://github.com/paradigmxyz/reth/blob/main/CONTRIBUTING.md" }
+  - { title: "reth Makefile", url: "https://github.com/paradigmxyz/reth/blob/main/Makefile" }
+  - { title: "reth workspace Cargo.toml", url: "https://github.com/paradigmxyz/reth/blob/main/Cargo.toml" }
+  - { title: "Lighthouse CONTRIBUTING", url: "https://github.com/sigp/lighthouse/blob/stable/CONTRIBUTING.md" }
+  - { title: "Cargo: Workspaces", url: "https://doc.rust-lang.org/cargo/reference/workspaces.html" }
+  - { title: "alloy-provider 2.8: the Provider trait", url: "https://docs.rs/alloy-provider/2.8.0/alloy_provider/trait.Provider.html" }
+  - { title: "ripgrep", url: "https://github.com/BurntSushi/ripgrep" }
+  - { title: "rust-analyzer", url: "https://rust-analyzer.github.io/" }
+  - { title: "rust-analyzer: Features", url: "https://rust-analyzer.github.io/book/features.html" }
+  - { title: "The rustdoc book", url: "https://doc.rust-lang.org/rustdoc/" }
+  - { title: "cargo doc", url: "https://doc.rust-lang.org/cargo/commands/cargo-doc.html" }
+
+cards:
+  - title: Start with the README and the contributor guide.
+    text: They tell you how to build and test, and which checks must pass. Reth's guide asks you to run make pr before a pull request. It lints, builds the docs and runs the tests. Lighthouse adds a policy on AI help.
+    figure: rust-read-a-repo/readme-first
+
+  - title: List the crates to guess the architecture.
+    text: A workspace is a set of packages managed together. The root manifest lists every member. In reth, folder names like network, RPC, storage and transaction pool already sketch the design.
+    figure: rust-read-a-repo/list-crates
+
+  - title: Read the central trait first.
+    text: A big library often hangs off one trait. In alloy it is called Provider. Its method list reads like a map. Get the block number, get a balance, send a transaction.
+    figure: rust-read-a-repo/central-trait
+
+  - title: Pick one flow and follow it.
+    text: Choose one request and trace it end to end. Asking alloy for the block number calls an RPC method named eth block number. It goes through the RPC client and an HTTP transport to the node.
+    figure: rust-read-a-repo/one-flow
+
+  - title: Find the entry point by its text.
+    text: Search for an error message or an RPC method name. A tool called ripgrep searches a whole folder fast. It skips ignored, hidden and binary files. The hit is your way in.
+    figure: rust-read-a-repo/find-by-text
+
+  - title: Let rust-analyzer walk the calls.
+    text: Rust analyzer is the language server behind your editor. Go to definition shows where a name is written. Find all references shows every use. Go to implementation finds each impl block for a type.
+    figure: rust-read-a-repo/walk-calls
+
+  - title: Tests and examples show intended use.
+    text: Tests and examples show how the authors build and use their own types. Reth's guide says to copy the style of existing tests. Cargo doc builds the type index, and a flag adds private items.
+    figure: rust-read-a-repo/tests-and-docs
+
+  - quiz:
+      - q: What should you read first in an unfamiliar Rust repo?
+        options: [README and guide, Deep consensus code]
+        answer: 0
+        why: They give the build, test and lint commands and the house rules.
+      - q: How do you find where an RPC method is handled?
+        options: [Open files at random, Search its name with ripgrep]
+        answer: 1
+        why: Method names and error messages are text you can search for.
+      - q: Which rust-analyzer feature shows every place a function is used?
+        options: [Find all references, Go to definition]
+        answer: 0
+        why: Go to definition jumps to where it is written. Find all references lists the uses.
+
+  - recap:
+      points:
+        - title: Map first.
+          text: Guide first, then crates.
+        - title: One trait, one flow.
+          text: Follow one call to the end.
+        - title: Let tools walk.
+          text: Search, jump, browse docs.
+      tagline: A map, a routine, one flow.

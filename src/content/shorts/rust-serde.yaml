@@ -1,0 +1,79 @@
+title: How does Rust read JSON?
+summary: How the serde crate turns JSON and other formats into Rust structs, and what chain data needs on top.
+draft: false
+music: space-star-sequencer
+date: 2026-11-27T12:00:00Z
+tags: [rust, blockchain]
+playlist: { id: rust, part: 15 }
+cover:
+  figure: rust-serde/cover
+  intro: Rust reads JSON with a crate called serde. Think of a translator with a phrasebook you write once.
+  size: 40
+sources:
+  - { title: "Serde: Overview", url: "https://serde.rs/" }
+  - { title: "Serde: Container attrs", url: "https://serde.rs/container-attrs.html" }
+  - { title: "Serde: Field attrs", url: "https://serde.rs/field-attrs.html" }
+  - { title: "Serde: Skip field", url: "https://serde.rs/attr-skip-serializing.html" }
+  - { title: "Rust std: Option", url: "https://doc.rust-lang.org/std/option/enum.Option.html" }
+  - { title: "Ethereum JSON-RPC API", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "alloy: quantity", url: "https://docs.rs/alloy/2.8.0/alloy/serde/quantity/index.html" }
+  - { title: "ethereum_ssz crate", url: "https://docs.rs/ethereum_ssz/latest/ssz/" }
+  - { title: "alloy-rlp crate", url: "https://docs.rs/alloy-rlp/latest/alloy_rlp/" }
+  - { title: "solana-program docs", url: "https://docs.rs/solana-program/latest/solana_program/" }
+  - { title: "borsh: bounded decode", url: "https://docs.rs/borsh/latest/borsh/de/trait.BorshDeserializeBounded.html" }
+  - { title: "bincode 2 config", url: "https://docs.rs/bincode/2.0.1/bincode/config/struct.Configuration.html" }
+
+cards:
+  - title: Serde is a translator with one phrasebook.
+    text: You describe your struct once, with a derive line. Serde writes the code to read and write it when you compile. Any format, like JSON or TOML, can then use that one description.
+    figure: rust-serde/phrasebook
+
+  - title: Rename fields to match the JSON.
+    text: Ethereum's JSON writes parent hash as one word, with a capital H. Rust fields use lower case words joined by underscores. One rename all line on the struct maps every field.
+    figure: rust-serde/rename-fields
+
+  - title: Option fields can be missing.
+    text: A contract creation has no receiver, so its to field is empty. Make that field an Option and mark it default. If the field is missing, you get None, not an error.
+    figure: rust-serde/missing-fields
+
+  - title: Skip empty fields when writing.
+    text: By default, None is written out as null. Skip serializing if, with the is none check, leaves the field out instead. The output stays short.
+    figure: rust-serde/skip-empty
+
+  - label: For chain data
+    title: Chain numbers arrive as hex text.
+    text: Ethereum sends numbers as hex text, like zero x one b four. A plain number field rejects that text. Alloy's quantity helper reads the hex as a normal number, and writes it back as hex.
+    figure: rust-serde/hex-numbers
+
+  - title: Blockchains use other formats too.
+    text: Ethereum's consensus layer uses Simple Serialize, called SSZ. Its execution layer uses RLP. Solana recommends Borsh. Each crate gives you a derive line, the same pattern as serde.
+    figure: rust-serde/other-formats
+
+  - label: Security
+    title: Untrusted input can ask for huge lists.
+    text: Bytes from the network come from strangers. A tiny message can claim to hold a giant list, and decoding it can eat your memory. That is a denial of service. Decode with a limit, like Borsh's bounded decoder or bincode's byte limit.
+    figure: rust-serde/huge-lists
+
+  - quiz:
+      - q: What does the derive line give serde?
+        options: [Generated code, A runtime type scan]
+        answer: 0
+        why: Serde generates the code at compile time, with no runtime reflection.
+      - q: Ethereum sends a block number as hex text. What does a plain number field do?
+        options: [Reads the number, Fails to parse]
+        answer: 1
+        why: Hex text is a string. Use alloy's quantity helper to read it as a number.
+      - q: Why decode untrusted bytes with a limit?
+        options: [To protect memory, To shrink the JSON]
+        answer: 0
+        why: A tiny message can claim a giant list. A limit stops it before it eats your memory.
+
+  - recap:
+      points:
+        - title: Derive once.
+          text: One description, many formats.
+        - title: Match the wire.
+          text: Rename, default, skip.
+        - title: Distrust the input.
+          text: Read hex with a helper. Decode with a limit.
+      tagline: Write the phrasebook once.

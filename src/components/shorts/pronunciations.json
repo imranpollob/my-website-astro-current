@@ -91,5 +91,17 @@
   { "match": "^monomorphisation", "flags": "i", "say": "mono-morphi-zation" },
   { "match": "^toml\\b", "flags": "i", "say": "tom-ul" },
   { "match": "^tokio", "flags": "i", "say": "toe-key-oh" },
-  { "match": "^async\\b", "flags": "i", "say": "ay-sink" }
+  { "match": "^async\\b", "flags": "i", "say": "ay-sink" },
+  { "match": "^serde", "flags": "i", "say": "sir-dee" },
+  { "match": "^SSZ\\b", "flags": "", "say": "S S Z" },
+  { "match": "^RLP\\b", "flags": "", "say": "R L P" },
+  { "match": "^bincode", "flags": "i", "say": "bin code" },
+  { "match": "^mpsc\\b", "flags": "i", "say": "M P S C" },
+  { "match": "^Agave", "flags": "", "say": "uh-gah-vee" },
+  { "match": "^nextest", "flags": "i", "say": "next test" },
+  { "match": "^pr\\b", "flags": "i", "say": "P R" },
+  { "match": "^PRs\\b", "flags": "", "say": "P Rs" },
+  { "match": "^CI\\b", "flags": "", "say": "C I" },
+  { "match": "^ripgrep", "flags": "i", "say": "rip grep" },
+  { "match": "^README", "flags": "i", "say": "read me" }
 ]

@@ -1,0 +1,71 @@
+title: Which Rust codebases run blockchains?
+summary: Four open-source Rust codebases behind Ethereum and Solana, what each one does, and a first alloy program to read the chain.
+draft: false
+music: deep-house
+date: 2026-11-29T12:00:00Z
+tags: [rust, blockchain]
+playlist: { id: rust, part: 17 }
+cover:
+  figure: rust-protocol-repos/cover
+  intro: Big parts of Ethereum and Solana run on open-source Rust. Here are four codebases worth reading, and what each one does.
+  size: 36
+sources:
+  - { title: "alloy on GitHub", url: "https://github.com/alloy-rs/alloy" }
+  - { title: "The alloy book", url: "https://alloy.rs" }
+  - { title: "docs.rs: alloy 2.8 ProviderBuilder", url: "https://docs.rs/alloy-provider/2.8.0/alloy_provider/struct.ProviderBuilder.html" }
+  - { title: "alloy PR 2225: on to connect", url: "https://github.com/alloy-rs/alloy/pull/2225" }
+  - { title: "reth on GitHub", url: "https://github.com/paradigmxyz/reth" }
+  - { title: "The reth book", url: "https://reth.rs" }
+  - { title: "Lighthouse on GitHub", url: "https://github.com/sigp/lighthouse" }
+  - { title: "Agave on GitHub", url: "https://github.com/anza-xyz/agave" }
+  - { title: "Agave workspace", url: "https://github.com/anza-xyz/agave/blob/master/Cargo.toml" }
+
+cards:
+  - title: Alloy is the Rust toolkit for Ethereum.
+    text: Alloy connects your program to Ethereum. Its crates cover types, clients that talk to a node, and contract calls. It rewrote an older library called ethers. It is a library, not a node, so it makes a gentle first read.
+    figure: rust-protocol-repos/toolkit
+
+  - title: Reth is an Ethereum execution client.
+    text: Reth runs the execution side of an Ethereum node. Paradigm builds it. Every part, like the network, the transaction pool and the EVM, is built to be used as a library. It is built with alloy.
+    figure: rust-protocol-repos/execution-client
+
+  - title: Lighthouse is an Ethereum consensus client.
+    text: Sigma Prime builds Lighthouse in Rust. Its folders include a beacon node and a validator client. It pairs with an execution client like reth, which talks to it over the Engine API.
+    figure: rust-protocol-repos/consensus-client
+
+  - title: Agave is a Solana validator.
+    text: Anza builds Agave, a validator and RPC client for Solana. Its workspace holds over a hundred crates. Folder names like gossip, ledger and runtime give you a first map.
+    figure: rust-protocol-repos/solana-validator
+
+  - label: For developers
+    title: A first alloy program reads the chain head.
+    text: A provider builder connects to a public Ethereum node. Get block number asks for the latest block. This exact code compiles against alloy 2.8.
+    figure: rust-protocol-repos/first-program
+
+  - title: Method names change between versions.
+    text: Older examples call a method named on HTTP. Alloy renamed it connect HTTP, and kept the old name for a while. In alloy 2.8 it is gone. When an example breaks, check the docs for your exact version.
+    figure: rust-protocol-repos/method-renamed
+
+  - quiz:
+      - q: Which codebase is a library you call from your own code?
+        options: [alloy, Agave]
+        answer: 0
+        why: Alloy is a toolkit of crates. Agave is a full Solana validator.
+      - q: What does Lighthouse run?
+        options: [Ethereum consensus, Ethereum execution]
+        answer: 0
+        why: Lighthouse is a consensus client. Reth handles execution.
+      - q: An old alloy example calls a method that no longer exists. What do you check?
+        options: [docs.rs for your version, An older blog post]
+        answer: 0
+        why: Method names change between versions. The docs for your version are the truth.
+
+  - recap:
+      points:
+        - title: Start with alloy.
+          text: A toolkit you call from your code.
+        - title: Two node clients.
+          text: Reth for execution, Lighthouse for consensus.
+        - title: Agave runs Solana.
+          text: Over a hundred crates.
+      tagline: Read the code that runs the chain.

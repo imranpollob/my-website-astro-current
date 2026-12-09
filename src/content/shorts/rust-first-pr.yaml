@@ -1,0 +1,73 @@
+title: How do you land a first Rust PR?
+summary: Pick a starter issue, say your plan, follow the house rules, and keep the pull request small and tested.
+draft: false
+music: marimba
+date: 2026-12-01T12:00:00Z
+tags: [rust, blockchain]
+playlist: { id: rust, part: 19 }
+cover:
+  figure: rust-first-pr/cover
+  intro: Pick a small issue, say your plan, and follow the house rules. This is the last part of the Rust series.
+  size: 36
+sources:
+  - { title: "reth CONTRIBUTING", url: "https://github.com/paradigmxyz/reth/blob/main/CONTRIBUTING.md" }
+  - { title: "Lighthouse CONTRIBUTING", url: "https://github.com/sigp/lighthouse/blob/stable/CONTRIBUTING.md" }
+  - { title: "Agave CONTRIBUTING", url: "https://github.com/anza-xyz/agave/blob/master/CONTRIBUTING.md" }
+  - { title: "alloy CONTRIBUTING", url: "https://github.com/alloy-rs/alloy/blob/main/CONTRIBUTING.md" }
+  - { title: "reth starter label", url: "https://github.com/paradigmxyz/reth/labels/D-good-first-issue" }
+  - { title: "Lighthouse starter label", url: "https://github.com/sigp/lighthouse/labels/good%20first%20issue" }
+  - { title: "Agave starter label", url: "https://github.com/anza-xyz/agave/labels/good%20first%20issue" }
+  - { title: "alloy starter label", url: "https://github.com/alloy-rs/alloy/labels/good%20first%20issue" }
+
+cards:
+  - title: Start from a good first issue label.
+    text: Reth, Lighthouse, Agave and alloy each tag starter issues with a label. Agave's guide says it fits work that is self-contained, not urgent, and of moderate scope. Think of it as the beginner slope of a big project.
+    figure: rust-first-pr/good-first-label
+
+  - title: Skip claimed and stale issues.
+    text: Read the last few comments before you pick one. If someone is assigned or a pull request is linked, move on. If the work looks abandoned, ask that person before you take it over.
+    figure: rust-first-pr/skip-claimed
+
+  - title: Prefer small, testable work.
+    text: Good starts are a missing test, a doc example, or docs that teach something. Reth and alloy turn away fixes that only correct spelling. Leave consensus code for later. Agave puts changes that break consensus behind a feature gate and an approved proposal.
+    figure: rust-first-pr/small-testable
+
+  - title: Comment before you start.
+    text: Say on the issue that you would like to take it, and give your plan in two lines. Ask one concrete question. Lighthouse asks contributors to share their intentions and questions in comments.
+    figure: rust-first-pr/comment-first
+
+  - title: Follow the contributing guide to the letter.
+    text: Each repo has its own house rules. Lighthouse wants pull requests aimed at its unstable branch, and a note when AI wrote much of the work. Alloy asks you to allow edits from maintainers. Agave tells first-timers to read the whole guide.
+    figure: rust-first-pr/read-contributing
+
+  - title: Keep the pull request small, tested and green.
+    text: Agave prefers small, frequent pull requests to large ones. Reth and alloy want tests with every code change. Agave says to open a draft first, and ask for review once the checks pass. Get past the bots before you bother the humans.
+    figure: rust-first-pr/small-green-pr
+
+  - title: Reply to review quickly and politely.
+    text: Review comments are normal, so don't be discouraged. Agave suggests a thumbs up to say you will fix it, then a reply naming the commit that does. A change only has to be better than before, not perfect. If a pull request stalls for long, Agave suggests closing it and coming back with smaller ones.
+    figure: rust-first-pr/reply-to-review
+
+  - quiz:
+      - q: What do reth and alloy say about pull requests that only fix spelling?
+        options: [Welcomed, Not accepted]
+        answer: 1
+        why: Both guides say they are not accepting spelling or grammar only fixes.
+      - q: A starter issue already has a linked pull request. What do you do?
+        options: [Pick another, Start anyway]
+        answer: 0
+        why: Someone is already on it. If it looks abandoned, ask them first.
+      - q: When should you ask for review on Agave?
+        options: [Right away, After checks pass]
+        answer: 1
+        why: Open a draft, get the checks green, then add reviewers.
+
+  - recap:
+      points:
+        - title: Memory rules first.
+          text: Ownership, borrowing, lifetimes.
+        - title: Honest types.
+          text: Enums, Option, errors, traits.
+        - title: Then real code.
+          text: Async, tests, your first pull request.
+      tagline: Start small, test it, talk first.

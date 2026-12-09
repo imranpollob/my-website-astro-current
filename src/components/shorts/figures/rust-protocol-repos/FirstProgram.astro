@@ -1,0 +1,24 @@
+<rect x="8" y="8" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<rect class="fade" style="--d:1s" x="14" y="116" width="332" height="21" rx="6" fill="#0f5a4d"/>
+<rect class="fade" style="--d:1.5s" x="14" y="156" width="332" height="21" rx="6" fill="#0f5a4d"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="20" y="50"><tspan fill="#b9e769">use</tspan> alloy::providers::*;</text>
+<text x="20" y="70" fill="#c4d8cc">#[tokio::main]</text>
+<text x="20" y="90"><tspan fill="#b9e769">async fn</tspan> main() -&gt; anyhow::Result&lt;()&gt; &#123;</text>
+</g>
+<g class="up" style="--d:.6s">
+<text x="36" y="110"><tspan fill="#b9e769">let</tspan> p = ProviderBuilder::new()</text>
+<text x="52" y="130">.connect(<tspan fill="#c4d8cc">"https://eth.drpc.org"</tspan>)</text>
+<text x="52" y="150">.await?;</text>
+</g>
+<g class="up" style="--d:1.2s">
+<text x="36" y="170"><tspan fill="#b9e769">let</tspan> n = p.get_block_number().await?;</text>
+<text x="36" y="190">println!(<tspan fill="#c4d8cc">"head = &#123;n&#125;"</tspan>);</text>
+<text x="36" y="210">Ok(())</text>
+<text x="20" y="230">&#125;</text>
+</g>
+</g>
+<text class="fade code" style="--d:2s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">head = 26595220</text>
+<text class="fade" style="--d:2.3s" x="180" y="288" text-anchor="middle" font-size="13" fill="#c4d8cc">the latest block number</text>

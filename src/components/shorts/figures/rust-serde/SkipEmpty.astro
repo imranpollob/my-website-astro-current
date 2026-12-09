@@ -1,0 +1,25 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="184" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="36" fill="#b9e769">#[derive(Serialize)]</text>
+<text x="22" y="60"><tspan fill="#b9e769">struct</tspan> Tx &#123;</text>
+<text x="38" y="84">hash: String,</text>
+<g class="fade" style="--d:.8s" fill="#b9e769">
+<text x="38" y="108">#[serde(skip_serializing_if =</text>
+<text x="70" y="132"><tspan fill="#c4d8cc">"Option::is_none"</tspan>)]</text>
+</g>
+<text x="38" y="156">to: Option&lt;String&gt;,</text>
+<text x="22" y="180">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:1.3s">
+<text x="16" y="222" font-size="13" fill="#c4d8cc">without</text>
+<text x="82" y="222" class="code" font-size="13" fill="#ff6f59">&#123;"hash":"0x1",<tspan font-weight="600">"to":null</tspan>&#125;</text>
+</g>
+<path class="draw" style="--d:1.7s" pathLength="1" d="M190 218 H262" fill="none" stroke="#ff6f59" stroke-width="2.5" stroke-linecap="round"/>
+<g class="up" style="--d:1.8s">
+<text x="16" y="248" font-size="13" font-weight="600" fill="#b9e769">with</text>
+<text x="82" y="248" class="code" font-size="13" font-weight="600" fill="#b9e769">&#123;"hash":"0x1"&#125;</text>
+</g>
+<g class="pop" style="--d:2.2s"><text x="330" y="250" text-anchor="middle" font-size="18" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.6s" x="180" y="282" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">None is left out, not written as null</text>

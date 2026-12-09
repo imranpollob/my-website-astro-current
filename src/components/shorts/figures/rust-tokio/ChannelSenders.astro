@@ -1,0 +1,19 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="138" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="20" y="40"><tspan fill="#b9e769">let</tspan> (tx, <tspan fill="#b9e769">mut</tspan> rx) = mpsc::channel(32);</text>
+<text x="20" y="64"><tspan fill="#b9e769">let</tspan> tx2 = tx.clone();</text>
+<text x="20" y="88">tokio::spawn(<tspan fill="#b9e769">async move</tspan> &#123;</text>
+<text x="36" y="112">tx.send(1)<tspan fill="#b9e769">.await</tspan>.unwrap();</text>
+<text x="20" y="136">&#125;);</text>
+</g>
+</g>
+<g class="code" font-size="14" font-weight="600" text-anchor="middle">
+<g class="up" style="--d:.9s"><rect x="14" y="166" width="70" height="30" rx="10" fill="#e6f5c8"/><text x="49" y="186" fill="#00463c">tx</text></g>
+<g class="up" style="--d:1.1s"><rect x="14" y="206" width="70" height="30" rx="10" fill="#e6f5c8"/><text x="49" y="226" fill="#00463c">tx2</text></g>
+</g>
+<path class="draw" style="--d:1.3s" pathLength="1" d="M88 181 L120 196 M88 221 L120 206" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="up" style="--d:1.5s"><rect x="124" y="186" width="120" height="30" rx="15" fill="#0f5a4d"/><text x="184" y="206" text-anchor="middle" font-size="13" fill="#c4d8cc">holds up to 32</text></g>
+<path class="draw" style="--d:1.8s" pathLength="1" d="M248 201 H268 m-7 -6 l7 6 l-7 6" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="pop" style="--d:2s"><rect x="274" y="186" width="70" height="30" rx="10" fill="#b9e769"/><text x="309" y="206" text-anchor="middle" class="code" font-size="14" font-weight="600" fill="#00463c">rx</text></g>
+<text class="fade" style="--d:2.5s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Many senders, one receiver</text>

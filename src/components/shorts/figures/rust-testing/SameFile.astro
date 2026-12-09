@@ -1,0 +1,21 @@
+<rect x="8" y="10" width="344" height="246" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="336" y="30" text-anchor="end" font-size="13" fill="#c4d8cc">src/lib.rs</text>
+<g class="code" font-size="13" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="20" y="48"><tspan fill="#b9e769">fn</tspan> strip_hex(s: &amp;str) -&gt; Option&lt;&amp;str&gt; &#123;</text>
+<text x="36" y="68">s.strip_prefix(<tspan fill="#c4d8cc">"0x"</tspan>)</text>
+<text x="20" y="88">&#125;</text>
+</g>
+<g class="up" style="--d:.9s">
+<rect x="14" y="100" width="332" height="150" rx="8" fill="#0f5a4d" opacity=".45"/>
+<text x="20" y="120" fill="#b9e769">#[cfg(test)]</text>
+<text x="20" y="140"><tspan fill="#b9e769">mod</tspan> tests &#123;</text>
+<text x="36" y="160"><tspan fill="#b9e769">use</tspan> super::*;</text>
+<text x="36" y="180" fill="#b9e769">#[test]</text>
+<text x="36" y="200"><tspan fill="#b9e769">fn</tspan> needs_prefix() &#123;</text>
+<text x="52" y="220">assert!(strip_hex(<tspan fill="#c4d8cc">"ff"</tspan>).is_none());</text>
+<text x="36" y="240">&#125; &#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1.6s" x="336" y="120" text-anchor="end" font-size="13" fill="#c4d8cc">only for cargo test</text>
+<text class="fade" style="--d:2.2s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Private helpers are in reach</text>

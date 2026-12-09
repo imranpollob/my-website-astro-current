@@ -1,0 +1,81 @@
+title: How do tokio tasks work together?
+summary: Join, channels, select and timeouts in tokio, the Go versions of each, and two traps with locks and cancelling.
+draft: false
+music: zen-lullaby-gears
+date: 2026-11-26T12:00:00Z
+tags: [rust, concurrency]
+playlist: { id: rust, part: 14 }
+cover:
+  figure: rust-tokio/cover
+  intro: Go gives you goroutines, channels and select. Tokio gives you the same tools, with Rust's ownership rules on top.
+  size: 36
+sources:
+  - { title: "Tokio tutorial", url: "https://tokio.rs/tokio/tutorial" }
+  - { title: "Tokio: Channels", url: "https://tokio.rs/tokio/tutorial/channels" }
+  - { title: "Tokio: Select", url: "https://tokio.rs/tokio/tutorial/select" }
+  - { title: "Tokio: Shared state", url: "https://tokio.rs/tokio/tutorial/shared-state" }
+  - { title: "tokio: join macro", url: "https://docs.rs/tokio/1.54.1/tokio/macro.join.html" }
+  - { title: "tokio: select macro", url: "https://docs.rs/tokio/1.54.1/tokio/macro.select.html" }
+  - { title: "tokio: timeout", url: "https://docs.rs/tokio/1.54.1/tokio/time/fn.timeout.html" }
+  - { title: "tokio: mpsc", url: "https://docs.rs/tokio/1.54.1/tokio/sync/mpsc/index.html" }
+  - { title: "tokio: JoinSet", url: "https://docs.rs/tokio/1.54.1/tokio/task/struct.JoinSet.html" }
+  - { title: "Go spec", url: "https://go.dev/ref/spec" }
+  - { title: "Go: sync", url: "https://pkg.go.dev/sync" }
+  - { title: "Go: context", url: "https://pkg.go.dev/context" }
+
+cards:
+  - title: Join runs two calls at once and waits for both.
+    text: The join macro takes several async calls and runs them together on one task. It returns when every call has finished, with all the results. Think of ordering two dishes and waiting until both arrive.
+    figure: rust-tokio/join-both
+
+  - title: Channels pass values between tasks.
+    text: A channel is a pipe between tasks. Tokio's mpsc channel has many senders and one receiver. Clone the sender for each task that needs one. If the pipe fills up, sending waits.
+    figure: rust-tokio/channel-senders
+
+  - title: Dropping every sender closes the channel.
+    text: When every sender is gone, nothing more can be sent. Receive then hands back None, and the loop ends. You never call close by hand.
+    figure: rust-tokio/senders-dropped
+
+  - title: Select takes whichever finishes first.
+    text: The select macro waits on several async calls and runs the branch of the first one to finish. The others are dropped. Go's select is the same idea, but it only works on channels. Tokio's select takes any future.
+    figure: rust-tokio/select-first
+
+  - title: A timeout is just a wrapper.
+    text: Wrap any future in timeout, with a time limit. You get Ok with the result if it finishes in time. If not, you get an error, and the inner future is canceled.
+    figure: rust-tokio/timeout-wrapper
+
+  - title: Go to tokio, side by side.
+    text: The go keyword becomes spawn. A Go channel becomes an mpsc channel. Select becomes the select macro. A wait group becomes join, or a join set. A context with a timeout becomes tokio's timeout.
+    figure: rust-tokio/go-to-tokio
+
+  - title: Do not hold a standard lock across await.
+    text: The lock from the standard library cannot move between threads. Tokio may move a task to another thread at any await. So if a task holds that lock across an await, spawn rejects it. Unlock inside an inner block, then await.
+    figure: rust-tokio/lock-across-await
+
+  - title: Dropping a future cancels it.
+    text: In async Rust, you cancel work by dropping its future. When select picks a winner, the other futures are dropped and stop. In a select loop, use calls that are cancel safe, like a channel's receive. Read exact is not, and can lose data.
+    figure: rust-tokio/drop-cancels
+
+  - quiz:
+      - q: When does the receive loop on an mpsc channel end?
+        options: [When every sender is dropped, After a fixed time]
+        answer: 0
+        why: With no senders left, receive returns None and the loop ends.
+      - q: Select has two branches and one finishes. What happens to the other?
+        options: [It keeps running, It is dropped]
+        answer: 1
+        why: Select runs the winning branch and drops the rest, which cancels them.
+      - q: Why is holding a standard lock across an await a problem?
+        options: [The task cannot be spawned, The lock gets slower]
+        answer: 0
+        why: The lock's guard cannot move between threads, so spawn rejects the task.
+
+  - recap:
+      points:
+        - title: Join waits for all.
+          text: Select takes the first and drops the rest.
+        - title: Last sender closes it.
+          text: Drop them all and the loop ends.
+        - title: Unlock before await.
+          text: And dropping a future cancels it.
+      tagline: Go's tools, with ownership.

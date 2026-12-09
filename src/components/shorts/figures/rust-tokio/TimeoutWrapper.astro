@@ -1,0 +1,14 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="170" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="20" y="40"><tspan fill="#b9e769">let</tspan> limit = Duration::from_secs(2);</text>
+<text x="20" y="64"><tspan fill="#b9e769">let</tspan> job = fetch_block(1);</text>
+<text x="20" y="88"><tspan fill="#b9e769">match</tspan> timeout(limit, job)<tspan fill="#b9e769">.await</tspan> &#123;</text>
+<text x="36" y="112">Ok(b) =&gt; println!(<tspan fill="#c4d8cc">"block &#123;b&#125;"</tspan>),</text>
+<text x="36" y="136">Err(_) =&gt; println!(<tspan fill="#c4d8cc">"too slow"</tspan>),</text>
+<text x="20" y="160">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:1s"><rect x="8" y="198" width="168" height="40" rx="10" fill="#b9e769"/><text x="92" y="223" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">in time: Ok</text></g>
+<g class="up" style="--d:1.4s"><rect x="184" y="198" width="168" height="40" rx="10" fill="#ff6f59"/><text x="268" y="223" text-anchor="middle" font-size="14" font-weight="600" fill="#2a0a05">late: Err, canceled</text></g>
+<text class="fade" style="--d:2s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Wrap any future in a time limit</text>

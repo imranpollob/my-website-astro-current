@@ -1,0 +1,20 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="138" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="20" y="40"><tspan fill="#b9e769">async fn</tspan> bump(m: &amp;Mutex&lt;u64&gt;) &#123;</text>
+<text x="36" y="64" fill="#ff6f59"><tspan fill="#b9e769">let mut</tspan> n = m.lock().unwrap();</text>
+<text x="36" y="88">*n += 1;</text>
+<text x="36" y="112" fill="#ff6f59">fetch_block(1)<tspan fill="#b9e769">.await</tspan>;</text>
+<text x="20" y="136">&#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1s" x="20" y="176" font-size="13" fill="#c4d8cc">then <tspan class="code" fill="#e6f5c8">tokio::spawn</tspan> it:</text>
+<g class="up" style="--d:1.4s"><g class="shake" style="--d:2s">
+<rect x="8" y="188" width="344" height="56" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" font-weight="600" fill="#2a0a05">
+<text x="20" y="211">future cannot be sent</text>
+<text x="20" y="232">between threads safely</text>
+</g>
+<text x="330" y="224" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<text class="fade" style="--d:2.6s" x="180" y="274" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Unlock before you await</text>

@@ -1,0 +1,17 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="122" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="20" y="42"><tspan fill="#b9e769">while let</tspan> Some(n) = rx.recv()<tspan fill="#b9e769">.await</tspan> &#123;</text>
+<text x="36" y="68">println!(<tspan fill="#c4d8cc">"got &#123;n&#125;"</tspan>);</text>
+<text x="20" y="94">&#125;</text>
+<text x="20" y="120" fill="#c4d8cc">// every sender gone: loop ends</text>
+</g>
+</g>
+<g class="code" font-size="14" font-weight="600" text-anchor="middle">
+<g class="gone" style="--d:1s"><rect x="14" y="156" width="70" height="30" rx="10" fill="#e6f5c8"/><text x="49" y="176" fill="#00463c">tx</text></g>
+<g class="gone" style="--d:1.3s"><rect x="14" y="198" width="70" height="30" rx="10" fill="#e6f5c8"/><text x="49" y="218" fill="#00463c">tx2</text></g>
+</g>
+<g class="pop" style="--d:1.6s"><text x="104" y="198" text-anchor="middle" font-size="22" font-weight="600" fill="#ff6f59">✗</text></g>
+<path class="draw" style="--d:1.8s" pathLength="1" d="M124 192 H160 m-7 -6 l7 6 l-7 6" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="up" style="--d:2.1s"><rect x="166" y="174" width="186" height="36" rx="10" fill="#b9e769"/><text x="259" y="198" text-anchor="middle" class="code" font-size="14" font-weight="600" fill="#00463c">recv() gives None</text></g>
+<text class="fade" style="--d:2.6s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">No senders left, channel closed</text>

@@ -1,0 +1,15 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="134" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="22" y="44"><tspan fill="#b9e769">let</tspan> (a, b) = tokio::join!(</text>
+<text x="38" y="70">fetch_block(1),</text>
+<text x="38" y="96">fetch_block(2),</text>
+<text x="22" y="122">);</text>
+</g>
+</g>
+<text class="fade" style="--d:.8s" x="22" y="172" font-size="13" fill="#c4d8cc">one task</text>
+<rect class="grow" style="--d:1s" x="22" y="182" width="200" height="16" rx="8" fill="#b9e769"/>
+<rect class="grow" style="--d:1s" x="22" y="206" width="140" height="16" rx="8" fill="#e6f5c8"/>
+<path class="fade" style="--d:2s" d="M226 172 V230" stroke="#e6f5c8" stroke-width="2" stroke-dasharray="4 4"/>
+<g class="pop" style="--d:2.2s"><rect x="240" y="186" width="112" height="32" rx="10" fill="#b9e769"/><text x="296" y="207" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">both done</text></g>
+<text class="fade" style="--d:2.6s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Run together, wait for all</text>

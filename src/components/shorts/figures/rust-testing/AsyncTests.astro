@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="122" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="32" fill="#b9e769">#[test]</text>
+<text x="20" y="52"><tspan fill="#ff6f59">async</tspan> <tspan fill="#b9e769">fn</tspan> reads_head() &#123;</text>
+<text x="36" y="72">assert_eq!(head().<tspan fill="#b9e769">await</tspan>, 16);</text>
+<text x="20" y="92">&#125;</text>
+</g>
+</g>
+<g class="fade" style="--d:.8s"><g class="shake" style="--d:1s">
+<text x="20" y="118" class="code" font-size="13" fill="#ff6f59">async functions cannot be used for tests</text>
+</g></g>
+<g class="up" style="--d:1.5s">
+<rect x="8" y="142" width="344" height="118" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="164" fill="#b9e769">#[tokio::test]</text>
+<text x="20" y="184"><tspan fill="#b9e769">async fn</tspan> reads_head() &#123;</text>
+<text x="36" y="204"><tspan fill="#b9e769">let</tspan> head = head_number(<tspan fill="#c4d8cc">"0x10"</tspan>).<tspan fill="#b9e769">await</tspan>;</text>
+<text x="36" y="224">assert_eq!(head, Ok(16));</text>
+<text x="20" y="244">&#125;</text>
+</g>
+</g>
+<g class="pop" style="--d:2.1s"><text x="330" y="166" text-anchor="middle" font-size="18" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.5s" x="180" y="286" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Each test gets its own runtime</text>
