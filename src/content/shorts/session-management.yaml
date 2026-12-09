@@ -3,6 +3,7 @@ summary: How websites remember you after you log in, and how to keep that sessio
 music: marimba
 date: 2026-12-04T11:00:00Z
 tags: [sessions, security]
+playlist: { id: identity, part: 4 }
 cover:
   figure: session-management/cover
   intro: You log in once, and the site knows you on every page. That's a session. Here's how to keep it safe.

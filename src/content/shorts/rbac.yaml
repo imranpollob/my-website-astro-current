@@ -3,6 +3,7 @@ summary: How apps decide what you can do by giving you a role, not a long list o
 music: focus
 date: 2026-12-05T14:30:00Z
 tags: [auth, security, access-control]
+playlist: { id: identity, part: 9 }
 cover:
   figure: rbac/cover
   intro: Role-based access control, or RBAC, decides what you can do by your job. You get a role. The role holds the permissions.

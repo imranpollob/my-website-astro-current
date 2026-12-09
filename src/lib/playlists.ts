@@ -10,6 +10,20 @@ export const PLAYLISTS = {
     intro:
       "Learn the Go programming language the way blockchain infrastructure teams use it. The series starts with modules, types, slices and errors, moves on to goroutines, channels, context and worker pools, and ends with JSON-RPC, Postgres, testing, go-ethereum, reorg safety and observability in one complete service. Each short is a few animated, narrated cards with a quick quiz, and every code sample compiles.",
   },
+  identity: {
+    title: "Identity and Access",
+    seoTitle: "Learn Authentication and Access Control",
+    description: "How apps know who you are and decide what you may do, from passwords to cloud permissions.",
+    intro:
+      "Learn how apps prove who you are and decide what you are allowed to do. The series starts with the difference between authentication and authorization, then covers password storage, MFA, sessions, JWTs, OAuth 2.0, OpenID Connect and single sign-on. It ends with access control: roles, least privilege, Zero Trust, cloud accounts and secrets. Each short is a few animated, narrated cards with a quick quiz.",
+  },
+  web: {
+    title: "Web App Security",
+    seoTitle: "Web Application Security: Attacks and Defenses",
+    description: "The common attacks on web apps and how to stop them, from TLS to threat modeling.",
+    intro:
+      "Learn the attacks that web apps face most and the defenses that stop them. The series starts with public key encryption, TLS and CORS, then walks through SQL injection, cross-site scripting, request forgery on both sides, IDOR, prompt injection and supply chain attacks. It ends with threat modeling, a way to find these risks before attackers do. Each short is a few animated, narrated cards with a quick quiz.",
+  },
 } as const
 
 export type PlaylistId = keyof typeof PLAYLISTS

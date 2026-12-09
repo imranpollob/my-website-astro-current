@@ -3,6 +3,7 @@ summary: How attackers hide harmful code inside software you already trust, and 
 music: acoustic
 date: 2026-12-05T21:00:00Z
 tags: [security]
+playlist: { id: web, part: 10 }
 cover:
   figure: supply-chain-attacks/cover
   intro: Attackers break into a software maker, not into you. Their harmful code then arrives inside software you trust.

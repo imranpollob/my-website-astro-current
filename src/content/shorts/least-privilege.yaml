@@ -3,6 +3,7 @@ summary: Why every person and program should get only the access it needs, and n
 music: deep-house
 date: 2026-12-05T15:00:00Z
 tags: [security, access-control]
+playlist: { id: identity, part: 10 }
 cover:
   figure: least-privilege/cover
   intro: A simple security rule. Every person and program gets only the access it needs. Nothing more.

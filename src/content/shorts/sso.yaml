@@ -3,6 +3,7 @@ summary: How one login can get you into many apps, and why that one login needs 
 music: space-star-sequencer
 date: 2026-12-05T14:00:00Z
 tags: [auth, security]
+playlist: { id: identity, part: 8 }
 cover:
   figure: sso/cover
   intro: Log in once, and many apps let you in. It is why signing in to Gmail also signs you in to YouTube.

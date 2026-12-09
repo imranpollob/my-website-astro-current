@@ -3,6 +3,7 @@ summary: How teams find what could go wrong with a system, and decide what to do
 music: space-star-sequencer
 date: 2026-12-05T22:00:00Z
 tags: [security]
+playlist: { id: web, part: 11 }
 cover:
   figure: threat-modeling/cover
   intro: Threat modeling means asking what could go wrong, before it does. You look at your own system through an attacker's eyes.

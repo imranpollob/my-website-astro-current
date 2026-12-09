@@ -3,6 +3,7 @@ summary: "Simple habits that keep a cloud account safe: lock away the root user,
 music: marimba
 date: 2026-12-05T16:00:00Z
 tags: [security, access-control, cloud]
+playlist: { id: identity, part: 12 }
 cover:
   figure: cloud-iam/cover
   intro: Identity and access management decides who can do what in your cloud. A few habits keep it safe.

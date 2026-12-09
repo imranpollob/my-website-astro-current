@@ -3,6 +3,7 @@ summary: How attackers slip their own orders into AI apps, and how to limit the 
 music: zen-lullaby-gears
 date: 2026-12-05T21:30:00Z
 tags: [security, web-attacks, ai]
+playlist: { id: web, part: 9 }
 cover:
   figure: prompt-injection/cover
   intro: AI apps follow orders written in plain words. Prompt injection slips in new orders, so the AI works for an attacker.

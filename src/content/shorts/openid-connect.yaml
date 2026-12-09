@@ -3,6 +3,7 @@ summary: How apps learn who you are when you sign in with another account, like 
 music: acoustic
 date: 2026-12-04T13:00:00Z
 tags: [auth, security]
+playlist: { id: identity, part: 7 }
 cover:
   figure: openid-connect/cover
   intro: Signing in to a site with your Google account uses it. It is how the app learns who you are.

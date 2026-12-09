@@ -3,6 +3,7 @@ summary: How a website chooses which other sites may read its data, and the setu
 music: lofi-house
 date: 2026-12-05T20:30:00Z
 tags: [security, web-attacks]
+playlist: { id: web, part: 3 }
 cover:
   figure: cors/cover
   intro: Cross-origin resource sharing lets a website choose who may read its data. Your browser enforces that choice.

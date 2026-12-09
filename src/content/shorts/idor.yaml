@@ -3,6 +3,7 @@ summary: How changing one number in a web address can show you someone else's da
 music: marimba
 date: 2026-12-05T20:00:00Z
 tags: [security, web-attacks, access-control]
+playlist: { id: web, part: 8 }
 cover:
   figure: idor/cover
   intro: IDOR stands for insecure direct object reference. The app fetches whatever you ask for. It never checks that it is yours.

@@ -3,6 +3,7 @@ summary: Why a second proof stops most account takeovers, and which kinds are st
 music: deep-house
 date: 2026-12-04T09:00:00Z
 tags: [auth, security]
+playlist: { id: identity, part: 3 }
 cover:
   figure: mfa/cover
   intro: Passwords get stolen all the time. So apps ask for a second proof. That's multi-factor authentication.

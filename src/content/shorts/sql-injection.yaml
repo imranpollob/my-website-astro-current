@@ -3,6 +3,7 @@ summary: How attackers sneak commands into an app's database questions, and the 
 music: space-star-sequencer
 date: 2026-12-05T18:00:00Z
 tags: [security, web-attacks]
+playlist: { id: web, part: 4 }
 cover:
   figure: sql-injection/cover
   intro: Apps ask their database for data in a language called SQL. SQL injection tricks the app into running an attacker's commands. It can leak, change or delete data.

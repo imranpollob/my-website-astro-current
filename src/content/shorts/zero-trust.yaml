@@ -3,6 +3,7 @@ summary: Why modern security checks every request, instead of trusting anyone in
 music: chillhop
 date: 2026-12-05T15:30:00Z
 tags: [security, auth, access-control]
+playlist: { id: identity, part: 11 }
 cover:
   figure: zero-trust/cover
   intro: Zero Trust is a security idea. Its motto is never trust, always verify. Nobody is trusted just for being inside the network.

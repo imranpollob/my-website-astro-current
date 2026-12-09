@@ -3,6 +3,7 @@ summary: How your browser and a website keep your data private, unchanged and ge
 music: acoustic
 date: 2026-12-05T17:00:00Z
 tags: [security, crypto]
+playlist: { id: web, part: 2 }
 cover:
   figure: tls/cover
   intro: Transport Layer Security, or TLS, keeps your data safe as it travels. It is what turns HTTP into HTTPS.

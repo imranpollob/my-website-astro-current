@@ -3,6 +3,7 @@ summary: How attackers slip their own code into a trusted website, and how sites
 music: focus
 date: 2026-12-05T18:30:00Z
 tags: [security, web-attacks]
+playlist: { id: web, part: 5 }
 cover:
   figure: xss/cover
   intro: An attacker slips their own code into a website you trust. Your browser runs it as if the site wrote it.

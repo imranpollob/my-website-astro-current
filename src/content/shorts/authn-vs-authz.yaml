@@ -3,6 +3,7 @@ summary: The difference between proving who you are and deciding what you can do
 music: focus
 date: 2026-12-04T08:00:00Z
 tags: [auth, security]
+playlist: { id: identity, part: 1 }
 cover:
   figure: authn-vs-authz/cover
   intro: Every app asks you two questions. They sound alike. But they protect different things.

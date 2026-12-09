@@ -3,6 +3,7 @@ summary: How attackers trick a server into visiting places they can't reach, and
 music: chillhop
 date: 2026-12-05T19:30:00Z
 tags: [security, web-attacks]
+playlist: { id: web, part: 7 }
 cover:
   figure: ssrf/cover
   intro: An attacker tricks a server into fetching a web address they choose. The server then visits places the attacker can't reach.
