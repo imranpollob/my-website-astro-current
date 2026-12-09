@@ -28,3 +28,4 @@ output/
 
 # Local text-to-speech environment for `npm run narrate`
 .venv-tts/
+__pycache__/
