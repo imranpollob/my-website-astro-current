@@ -1,0 +1,28 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="116" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+</g>
+<rect class="fade" style="--d:.9s" x="16" y="94" width="328" height="24" rx="6" fill="#0f5a4d"/>
+<g class="up code" style="--d:.4s" font-size="14" fill="#e6f5c8">
+<text x="24" y="58">f, err := os.Open(path)</text>
+<text x="24" y="82" fill="#c4d8cc">// check err</text>
+<text x="24" y="111"><tspan fill="#b9e769">defer</tspan> f.Close()</text>
+</g>
+<g class="up" style="--d:1.2s">
+<rect x="14" y="146" width="100" height="32" rx="16" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="64" y="167" text-anchor="middle" font-size="14" fill="#e6f5c8">return</text>
+</g>
+<g class="up" style="--d:1.4s">
+<rect x="130" y="146" width="100" height="32" rx="16" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="180" y="167" text-anchor="middle" font-size="14" fill="#e6f5c8">early return</text>
+</g>
+<g class="up" style="--d:1.6s">
+<rect x="246" y="146" width="100" height="32" rx="16" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="296" y="167" text-anchor="middle" font-size="14" fill="#ff6f59">panic</text>
+</g>
+<path class="draw" style="--d:1.9s" pathLength="1" d="M64 180 L130 204 M180 180 V204 M296 180 L230 204" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="pop" style="--d:2.3s">
+<rect x="80" y="206" width="200" height="38" rx="12" fill="#b9e769"/>
+<text x="180" y="231" text-anchor="middle" font-size="15" font-weight="600" fill="#00463c"><tspan class="code">f.Close()</tspan> runs</text>
+</g>
+<text class="fade" style="--d:2.8s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Cleanup runs on every way out</text>

@@ -1,0 +1,65 @@
+title: What are goroutines and channels?
+summary: How Go runs many tasks at once with cheap goroutines, and passes values between them on channels.
+draft: false
+music: chillhop
+date: 2026-12-10T11:00:00Z
+tags: [go, concurrency]
+playlist: { id: go, part: 9 }
+cover:
+  figure: go-goroutines-channels/cover
+  intro: Picture a kitchen. A goroutine is a cook. A channel is a conveyor belt that carries plates between cooks.
+  size: 36
+sources:
+  - { title: "A Tour of Go: Concurrency", url: "https://go.dev/tour/concurrency/1" }
+  - { title: "Go FAQ: Why goroutines instead of threads?", url: "https://go.dev/doc/faq#goroutines" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Go by Example: Channels", url: "https://gobyexample.com/channels" }
+
+cards:
+  - title: A goroutine is a cheap cook.
+    text: Put the word go in front of a function call. That call runs on its own, and your code moves straight on. Each goroutine starts with a few kilobytes of memory, so hundreds of thousands at once are practical.
+    figure: go-goroutines-channels/cheap-cook
+
+  - title: When main returns, every goroutine stops.
+    text: The program exits as soon as the main function returns. It does not wait for other goroutines. Here, the cook never gets to print. You have to wait for your goroutines on purpose.
+    figure: go-goroutines-channels/main-returns
+
+  - title: A channel is a conveyor belt.
+    text: You make a channel to connect two goroutines. One cook puts a value on the belt. Another cook takes it off. A small arrow does both, sending in or receiving out.
+    figure: go-goroutines-channels/belt
+
+  - title: An unbuffered channel makes both sides meet.
+    text: With no buffer, a send waits until a receiver is ready. It is a hand to hand pass. A buffered channel has a few slots on the belt. A send waits only when every slot is full.
+    figure: go-goroutines-channels/meet
+
+  - title: Only the sender closes a channel.
+    text: Closing says no more values are coming. A range loop over the channel then ends. Receivers never close it. Most channels never need closing at all.
+    figure: go-goroutines-channels/sender-closes
+
+  - title: Closed and nil channels have sharp edges.
+    text: Sending on a closed channel panics, and so does closing it twice. A nil channel, one that was never made, blocks forever. Receiving from a closed channel returns the zero value at once.
+    figure: go-goroutines-channels/sharp-edges
+
+  - quiz:
+      - q: Who should close a channel?
+        options: [The sender, The receiver]
+        answer: 0
+        why: Only the sender closes. Sending on a closed channel panics.
+      - q: What happens to running goroutines when main returns?
+        options: [Main waits, They stop]
+        answer: 1
+        why: The program exits when main returns. It does not wait.
+      - q: On an unbuffered channel, when does a send finish?
+        options: [Right away, When received]
+        answer: 1
+        why: With no buffer, the sender and receiver must meet.
+
+  - recap:
+      points:
+        - title: Cooks are cheap.
+          text: The go keyword starts one. Main will not wait for it.
+        - title: Belts link the cooks.
+          text: An unbuffered send waits for a receiver.
+        - title: The sender closes.
+          text: Sending on a closed channel panics.
+      tagline: Cheap cooks, careful belts.

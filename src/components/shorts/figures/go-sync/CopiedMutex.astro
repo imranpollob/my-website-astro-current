@@ -1,0 +1,20 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="58" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="24" y="45" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">func</tspan> <tspan fill="#ff6f59">(c Counter)</tspan> Inc() &#123;</text>
+<text x="336" y="45" text-anchor="end" font-size="13" fill="#c4d8cc">locks a copy</text>
+</g>
+<text class="fade code" style="--d:.8s" x="24" y="92" font-size="13" fill="#c4d8cc"><tspan fill="#b9e769">$ </tspan>go vet .</text>
+<g class="up" style="--d:1s"><g class="shake" style="--d:1.5s">
+<rect x="8" y="102" width="344" height="58" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" fill="#2a0a05">
+<text x="20" y="126">Inc passes lock by value:</text>
+<text x="20" y="148">app.Counter contains sync.Mutex</text>
+</g>
+<text x="334" y="138" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<g class="up" style="--d:2s">
+<rect x="8" y="176" width="344" height="58" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="24" y="211" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">func</tspan> (c <tspan fill="#b9e769">*</tspan>Counter) Inc() &#123;</text>
+</g>
+<g class="pop" style="--d:2.4s"><text x="330" y="213" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.7s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Pass it by pointer</text>

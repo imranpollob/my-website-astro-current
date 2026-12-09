@@ -1,0 +1,21 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="140" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="20" y="40"><tspan fill="#b9e769">func</tspan> retryable(err error) bool &#123;</text>
+<text x="36" y="66"><tspan fill="#b9e769">var</tspan> ne net.Error</text>
+<text x="36" y="92"><tspan fill="#b9e769">return</tspan> errors.As(err, &amp;ne) &amp;&amp;</text>
+<text x="52" y="118">ne.Timeout()</text>
+<text x="20" y="142">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:1s">
+<rect x="8" y="166" width="166" height="64" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="91" y="192" text-anchor="middle" font-size="14" font-weight="600" fill="#e6f5c8">Timeout</text>
+<text x="91" y="216" text-anchor="middle" font-size="13" fill="#b9e769">try again ↻</text>
+</g>
+<g class="up" style="--d:1.5s">
+<rect x="186" y="166" width="166" height="64" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="269" y="192" text-anchor="middle" font-size="14" font-weight="600" fill="#e6f5c8">Bad request</text>
+<text x="269" y="216" text-anchor="middle" font-size="13" fill="#ff6f59">return it ✗</text>
+</g>
+<text class="fade" style="--d:2.1s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Retry only what can pass</text>

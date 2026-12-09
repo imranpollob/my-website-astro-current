@@ -1,0 +1,17 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="150" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="24" y="42"><tspan fill="#b9e769">var</tspan> ops atomic.Int64</text>
+<text x="24" y="70" fill="#c4d8cc">// 50 goroutines, 1000 times each:</text>
+<text x="24" y="96">ops.Add(1)</text>
+<text x="24" y="124" fill="#c4d8cc">// after they all finish:</text>
+<text x="24" y="150">fmt.Println(ops.Load())</text>
+</g>
+</g>
+<g class="up" style="--d:1s">
+<rect x="8" y="176" width="344" height="52" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="24" y="208" class="code" font-size="16" font-weight="600" fill="#b9e769">50000</text>
+<text x="336" y="207" text-anchor="end" font-size="13" fill="#c4d8cc">exactly, with no lock</text>
+</g>
+<g class="pop" style="--d:1.5s"><text x="110" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One number? Use atomic.</text>

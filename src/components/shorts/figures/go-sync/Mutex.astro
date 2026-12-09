@@ -1,0 +1,25 @@
+<g class="fade" style="--d:.8s">
+<rect x="12" y="34" width="100" height="34" rx="17" fill="#0f5a4d"/>
+<text x="62" y="56" text-anchor="middle" font-size="13" fill="#e6f5c8">goroutine B</text>
+<text x="62" y="92" text-anchor="middle" font-size="13" fill="#c4d8cc">waits its turn</text>
+</g>
+<g class="slide" style="--d:.2s">
+<rect x="124" y="34" width="100" height="34" rx="17" fill="#b9e769"/>
+<text x="174" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">goroutine A</text>
+<text x="174" y="92" text-anchor="middle" font-size="13" font-weight="600" fill="#b9e769">holds the lock</text>
+</g>
+<path class="draw" style="--d:.5s" pathLength="1" d="M228 51 H248 m-7 -6 l7 6 l-7 6" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="pop" style="--d:.4s">
+<rect x="254" y="20" width="90" height="74" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="299" y="54" text-anchor="middle" class="code" font-size="15" fill="#e6f5c8">seen</text>
+<text x="299" y="76" text-anchor="middle" font-size="13" fill="#c4d8cc">shared map</text>
+</g>
+<g class="up" style="--d:1.2s">
+<rect x="8" y="116" width="344" height="116" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="24" y="148">t.mu.Lock()</text>
+<text x="24" y="176"><tspan fill="#b9e769">defer</tspan> t.mu.Unlock()</text>
+<text x="24" y="204">t.seen[hash] = n</text>
+</g>
+</g>
+<text class="fade" style="--d:2s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One goroutine at a time</text>

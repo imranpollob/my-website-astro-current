@@ -1,0 +1,19 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="104" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="24" y="42"><tspan fill="#b9e769">var</tspan> m <tspan fill="#b9e769">map</tspan>[string]int</text>
+<text x="24" y="70">fmt.Println(m[<tspan fill="#c4d8cc">"a"</tspan>])</text>
+<text x="250" y="70" fill="#c4d8cc">// 0</text>
+<text class="fade" style="--d:.8s" x="24" y="98" fill="#ff6f59">m[<tspan fill="#ff6f59">"a"</tspan>] = 1</text>
+</g>
+</g>
+<g class="up" style="--d:1.2s"><g class="shake" style="--d:1.6s">
+<rect x="8" y="126" width="344" height="44" rx="12" fill="#ff6f59"/>
+<text x="20" y="153" class="code" font-size="13" font-weight="600" fill="#2a0a05">panic: assignment to entry in nil map</text>
+</g></g>
+<g class="up" style="--d:2.1s">
+<rect x="8" y="184" width="344" height="48" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="24" y="214" class="code" font-size="14" fill="#e6f5c8">m := <tspan fill="#b9e769">make</tspan>(<tspan fill="#b9e769">map</tspan>[string]int)</text>
+</g>
+<g class="pop" style="--d:2.5s"><text x="330" y="216" text-anchor="middle" font-size="22" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.8s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Make the map before you write</text>

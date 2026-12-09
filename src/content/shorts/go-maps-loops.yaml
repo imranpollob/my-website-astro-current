@@ -1,0 +1,68 @@
+title: How do Go maps and loops work?
+summary: Look up values by key with Go maps, and loop with the one keyword Go has.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-10T15:00:00Z
+tags: [go]
+playlist: { id: go, part: 5 }
+cover:
+  figure: go-maps-loops/cover
+  intro: A map works like a phone book. And Go needs only one keyword for every kind of loop.
+  size: 36
+sources:
+  - { title: "Go blog: Go maps in action", url: "https://go.dev/blog/maps" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Go 1.22 release notes", url: "https://go.dev/doc/go1.22" }
+  - { title: "Go blog: Fixing for loops in Go 1.22", url: "https://go.dev/blog/loopvar-preview" }
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "Package slices", url: "https://pkg.go.dev/slices" }
+  - { title: "Package maps", url: "https://pkg.go.dev/maps" }
+
+cards:
+  - title: A map is a phone book.
+    text: A map stores values under keys. Give it a name, and it hands back the number. Looking up, adding and deleting entries are all fast.
+    figure: go-maps-loops/phone-book
+
+  - title: Ask for two values to spot a missing key.
+    text: A missing key gives back the zero value, like zero for a number. So a stored zero and a missing key look the same. Ask for a second value, usually called ok. It is true only when the key is there.
+    figure: go-maps-loops/comma-ok
+
+  - title: Writing to a nil map crashes.
+    text: A map variable you never made is nil. Reading from it is fine and gives zero values. Writing to it causes a panic. Create the map with make first.
+    figure: go-maps-loops/nil-map
+
+  - title: Never count on map order.
+    text: Loop over the same map twice and the order can change. The language does not promise any order. When output must be stable, sort the keys first.
+    figure: go-maps-loops/map-order
+
+  - title: Go has only one loop keyword.
+    text: Go has no while loop, only for. It can count, step through a range, or run while a condition holds. With no condition, it loops forever.
+    figure: go-maps-loops/one-loop
+
+  - title: Each loop turn now gets its own variable.
+    text: Before Go 1.22, a loop made one variable and reused it. Functions saved inside the loop all saw its final value. Now each turn gets a fresh copy, in modules that declare Go 1.22 or later.
+    figure: go-maps-loops/loop-var
+
+  - quiz:
+      - q: What do you get when you read a key that is not in the map?
+        options: [An error, Zero value]
+        answer: 1
+        why: A missing key gives the zero value. Ask for ok to know if it was there.
+      - q: What happens when you write to a nil map?
+        options: [It panics, It just works]
+        answer: 0
+        why: Reading a nil map is fine, but writing panics. Use make first.
+      - q: Which keyword writes a while loop in Go?
+        options: [while, for]
+        answer: 1
+        why: Go has only for. With just a condition, it acts like while.
+
+  - recap:
+      points:
+        - title: Look up by key.
+          text: Ask for ok to spot a missing key.
+        - title: Make it, then write.
+          text: A nil map panics on write.
+        - title: For is the only loop.
+          text: Each turn gets its own variable.
+      tagline: One phone book, one loop.

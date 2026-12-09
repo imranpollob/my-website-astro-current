@@ -1,0 +1,66 @@
+title: How do Go functions and methods work?
+summary: Several return values, cleanup with defer, and when a method needs a pointer receiver.
+draft: false
+music: acoustic
+date: 2026-12-10T14:00:00Z
+tags: [go]
+playlist: { id: go, part: 6 }
+cover:
+  figure: go-functions-methods/cover
+  intro: Go functions can return several results and schedule their own cleanup. Methods add a receiver. Here is how each one works.
+  size: 36
+sources:
+  - { title: "A Tour of Go", url: "https://go.dev/tour/" }
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "Go Code Review Comments", url: "https://go.dev/wiki/CodeReviewComments" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Package sync", url: "https://pkg.go.dev/sync" }
+
+cards:
+  - title: Functions can return several values.
+    text: A Go function can hand back more than one result. Parsing a number gives back the number and an error. By convention, the error comes last. It is nil when everything worked.
+    figure: go-functions-methods/multiple-results
+
+  - title: Defer runs cleanup when the function ends.
+    text: Defer schedules a call to run when the function returns. It runs on every way out, even an early return or a panic. Think of a note on the door that says lights off as you leave.
+    figure: go-functions-methods/defer-cleanup
+
+  - title: Defer in a loop waits for the whole function.
+    text: A deferred call waits for the function, not for one pass of the loop. Open a file in every pass, and every file stays open until the end. Move the loop body into its own small function. Then each file closes after its pass.
+    figure: go-functions-methods/defer-in-loop
+
+  - title: A method is a function with a receiver.
+    text: A method is a function tied to a type. The receiver names the value it works on, and it sits before the method name. You call a method with a dot, on a value of that type.
+    figure: go-functions-methods/method-receiver
+
+  - title: A value receiver changes only a copy.
+    text: A value receiver gets a copy, like any other argument. Change a field inside the method, and the original stays the same. It is like editing a photocopy. The code still compiles, and the change is simply lost.
+    figure: go-functions-methods/value-copy
+
+  - title: If one method needs a pointer, give it to all.
+    text: A method that changes its receiver needs a pointer receiver. Go's review guide says not to mix the two kinds on one type. A type that holds a lock must use pointers, because a lock must not be copied. When in doubt, use a pointer.
+    figure: go-functions-methods/all-pointers
+
+  - quiz:
+      - q: When does a deferred call run?
+        options: [When the function ends, After each loop pass]
+        answer: 0
+        why: Defer waits for the whole function, even inside a loop.
+      - q: A method with a value receiver sets a field. What does the caller see?
+        options: [The new value, The old value]
+        answer: 1
+        why: The method changed a copy, so the original is untouched.
+      - q: Where does the error usually go in a list of results?
+        options: [First, Last]
+        answer: 1
+        why: By convention, the error is the last result.
+
+  - recap:
+      points:
+        - title: Error comes last.
+          text: Several results, with the error at the end.
+        - title: Defer cleans up.
+          text: It runs when the function returns, not after each loop pass.
+        - title: Pointers for changes.
+          text: A value receiver changes only a copy. Don't mix the kinds.
+      tagline: Clean exits, clear receivers.

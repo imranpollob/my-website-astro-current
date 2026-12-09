@@ -61,5 +61,13 @@
   { "match": "^rpc\\b", "flags": "", "say": "R P C" },
   { "match": "^util\\b", "flags": "", "say": "you till" },
   { "match": "^cmd\\b", "flags": "", "say": "C M D" },
+  { "match": "^ok\\b", "flags": "", "say": "okay" },
+  { "match": "^w$", "flags": "", "say": "double-u" },
+  { "match": "^v$", "flags": "", "say": "vee" },
+  { "match": "^1\\.20\\b", "flags": "", "say": "one point twenty" },
+  { "match": "^1\\.21\\b", "flags": "", "say": "one point twenty-one" },
+  { "match": "^1\\.22\\b", "flags": "", "say": "one point twenty-two" },
+  { "match": "^1\\.23\\b", "flags": "", "say": "one point twenty-three" },
+  { "match": "^1\\.27\\b", "flags": "", "say": "one point twenty-seven" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]

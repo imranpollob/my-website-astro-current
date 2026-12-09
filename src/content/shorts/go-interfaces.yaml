@@ -1,0 +1,74 @@
+title: What is a Go interface?
+summary: How Go interfaces work, from fits with no contract to fakes in tests and the nil pointer trap.
+draft: false
+music: lofi-house
+date: 2026-12-10T13:00:00Z
+tags: [go]
+playlist: { id: go, part: 7 }
+cover:
+  figure: go-interfaces/cover
+  intro: An interface is a job description. Any type with the right skills can fill it.
+  size: 40
+sources:
+  - { title: "A Tour of Go: Methods and interfaces", url: "https://go.dev/tour/methods/10" }
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "Go Code Review Comments: Interfaces", url: "https://go.dev/wiki/CodeReviewComments" }
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+  - { title: "Go 1.18 release notes", url: "https://go.dev/doc/go1.18" }
+
+cards:
+  - title: An interface is a job description.
+    text: An interface is a list of methods, and nothing more. Any type that has those methods can fill the role. If it can do the job, it gets the job.
+    figure: go-interfaces/job-description
+
+  - title: Nobody signs a contract.
+    text: Go has no implements keyword. A type fits an interface just by having its methods. The two can live in different packages and never mention each other.
+    figure: go-interfaces/no-contract
+
+  - title: The user of a dependency writes the interface.
+    text: Put the interface in the package that uses it, not the one that implements it. Keep it small. Interfaces with one or two methods are common in Go.
+    figure: go-interfaces/user-writes-it
+
+  - title: Accept interfaces, return structs.
+    text: Take an interface as input, so callers can pass in anything that fits. Return a concrete type from your own package. Then you can add methods later without a big refactor.
+    figure: go-interfaces/accept-interfaces
+
+  - title: One line proves a type fits.
+    text: Assign a nil pointer of your type to a blank variable of the interface type. The compiler checks the fit. If a method is missing, the build fails.
+    figure: go-interfaces/one-line-check
+
+  - title: Interfaces make tests easy.
+    text: Your code asks for the interface, not the real client. In a test, hand it a fake with the same methods. The fake lives in the test file, next to the code that uses it.
+    figure: go-interfaces/fake-in-tests
+
+  - title: A nil pointer in an interface is not nil.
+    text: An interface value holds two things, a type and a value. Store a nil pointer in it, and the type is still set. So the interface does not equal nil. Return a plain nil instead.
+    figure: go-interfaces/typed-nil
+
+  - title: Generics give one function many types.
+    text: Functions can take type parameters. You list the allowed types once, in square brackets. Then one sum function works for whole numbers and for decimals.
+    figure: go-interfaces/generics
+
+  - quiz:
+      - q: A nil pointer is stored in an error interface. Does it equal nil?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The interface still holds a type, so it is not nil.
+      - q: How does a type fit an interface in Go?
+        options: [It has the methods, It says implements]
+        answer: 0
+        why: Go has no implements keyword. Having the methods is enough.
+      - q: Where should an interface usually be defined?
+        options: [Where it is used, Next to the type]
+        answer: 0
+        why: The package that uses the interface defines it.
+
+  - recap:
+      points:
+        - title: No contract needed.
+          text: A type fits an interface just by having its methods.
+        - title: Small and local.
+          text: Define it where it is used. Return concrete types.
+        - title: Nil inside is not nil.
+          text: Return a plain nil, never a nil pointer.
+      tagline: Describe the job, not the worker.

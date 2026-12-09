@@ -1,0 +1,76 @@
+title: How do goroutines share memory safely?
+summary: Wait groups, mutexes, atomics and the race detector, and the bugs they prevent.
+draft: false
+music: deep-house
+date: 2026-12-10T10:00:00Z
+tags: [go, concurrency]
+playlist: { id: go, part: 10 }
+cover:
+  figure: go-sync/cover
+  intro: Two goroutines touching the same memory are like two cooks grabbing one salt shaker. Here are the tools that make them take turns.
+  size: 36
+sources:
+  - { title: "The Go race detector", url: "https://go.dev/doc/articles/race_detector" }
+  - { title: "Package sync", url: "https://pkg.go.dev/sync" }
+  - { title: "Package sync/atomic", url: "https://pkg.go.dev/sync/atomic" }
+  - { title: "Command vet", url: "https://pkg.go.dev/cmd/vet" }
+  - { title: "Go by Example: Mutexes", url: "https://gobyexample.com/mutexes" }
+  - { title: "Go by Example: WaitGroups", url: "https://gobyexample.com/waitgroups" }
+  - { title: "Go by Example: Atomic Counters", url: "https://gobyexample.com/atomic-counters" }
+
+cards:
+  - title: Unguarded shared memory corrupts silently.
+    text: A data race is two goroutines using one variable at once, and at least one of them writes. Nothing warns you. The Go team calls races among the hardest bugs to debug. They can crash a program or corrupt memory.
+    figure: go-sync/data-race
+
+  - title: A wait group counts goroutines home.
+    text: A wait group is a counter. Add one before you start each goroutine. Each goroutine calls Done when it finishes. Wait blocks until the count is back to zero.
+    figure: go-sync/wait-group
+
+  - title: A mutex lets one goroutine in at a time.
+    text: A mutex is the single key to the spice cabinet. Lock takes the key, and anyone else who wants it waits. Unlock gives it back. Deferring the unlock makes sure that happens.
+    figure: go-sync/mutex
+
+  - title: Many readers can share a read lock.
+    text: A read write mutex has two kinds of lock. Any number of readers can hold the read lock together. A writer holds the lock alone. So readers never block each other.
+    figure: go-sync/rw-mutex
+
+  - title: A plain counter needs only atomic.
+    text: For a single number, a lock is more than you need. An atomic integer adds and reads safely with no lock. Fifty goroutines adding a thousand each reach exactly fifty thousand. For anything bigger, the docs point you to channels or the sync package.
+    figure: go-sync/atomic
+
+  - title: A copied mutex protects nothing.
+    text: A mutex must not be copied after first use. If a method takes its struct by value, it locks a copy. Pass the struct by pointer instead. Go vet warns when a lock is passed by value.
+    figure: go-sync/copied-mutex
+
+  - title: A deadlock freezes everyone.
+    text: Lock waits until the mutex is free. Lock the same mutex twice, and the goroutine waits for itself forever. When every goroutine is stuck, Go stops the program with a deadlock error.
+    figure: go-sync/deadlock
+
+  - title: The race detector catches races as they happen.
+    text: Add the race flag to go test or go run. When two goroutines collide, it prints a data race warning. It only sees code that actually runs, so give it realistic work. It can use five to ten times the memory, so use it while testing.
+    figure: go-sync/race-detector
+
+  - quiz:
+      - q: What does running tests with the race flag do?
+        options: [Reports races in code that runs, Proves the code has no races]
+        answer: 0
+        why: It only finds races that happen while the program runs.
+      - q: How should you pass a struct that holds a mutex?
+        options: [By value, By pointer]
+        answer: 1
+        why: A copy has its own lock and protects nothing. Vet warns about it.
+      - q: Many goroutines read a map, and few write. Which lock lets the readers share?
+        options: [Mutex, RWMutex]
+        answer: 1
+        why: A read write mutex allows many readers or one writer.
+
+  - recap:
+      points:
+        - title: Lock what you share.
+          text: One at a time, or many readers.
+        - title: Pick the simplest tool.
+          text: Wait groups wait. Atomics count.
+        - title: Let tools find bugs.
+          text: Use the race detector and vet.
+      tagline: One key, one cook at a time.

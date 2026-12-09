@@ -1,0 +1,30 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="150" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="24" y="62">score := <tspan fill="#b9e769">map</tspan>[string]int&#123;<tspan fill="#c4d8cc">"bob"</tspan>: 0&#125;</text>
+<text x="24" y="88">a := score[<tspan fill="#c4d8cc">"bob"</tspan>]</text>
+<text x="24" y="114">b := score[<tspan fill="#c4d8cc">"eve"</tspan>]</text>
+</g>
+<g class="code" font-size="14" fill="#c4d8cc">
+<text x="250" y="88">// 0</text>
+<text x="250" y="114">// 0</text>
+</g>
+</g>
+<g class="up" style="--d:1s">
+<rect x="16" y="124" width="328" height="30" rx="8" fill="#0f5a4d"/>
+<text x="24" y="145" class="code" font-size="14" fill="#e6f5c8">v, ok := score[<tspan fill="#c4d8cc">"eve"</tspan>]</text>
+</g>
+<g class="up" style="--d:1.6s">
+<rect x="8" y="176" width="164" height="56" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="24" y="200" class="code" font-size="14" fill="#c4d8cc">"bob"</text>
+<text x="24" y="222" font-size="13" fill="#b9e769">ok is true</text>
+<text x="150" y="212" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text>
+</g>
+<g class="up" style="--d:2s">
+<rect x="188" y="176" width="164" height="56" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="204" y="200" class="code" font-size="14" fill="#c4d8cc">"eve"</text>
+<text x="204" y="222" font-size="13" fill="#ff6f59">ok is false</text>
+<text x="330" y="212" text-anchor="middle" font-size="20" font-weight="600" fill="#ff6f59">✗</text>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">ok tells missing from zero</text>

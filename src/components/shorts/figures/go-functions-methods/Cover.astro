@@ -1,0 +1,25 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="16" width="344" height="172" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="34" r="4" fill="#ff6f59"/><circle cx="40" cy="34" r="4" fill="#c4d8cc"/><circle cx="54" cy="34" r="4" fill="#b9e769"/>
+</g>
+<rect class="fade" style="--d:1s" x="61" y="52" width="105" height="20" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:1.4s" x="38" y="104" width="160" height="20" rx="4" fill="#0f5a4d"/>
+<g class="up code" style="--d:.5s" font-size="13" fill="#e6f5c8">
+<text x="24" y="66"><tspan fill="#b9e769">func</tspan> (f *Follower) Advance(n uint64) &#123;</text>
+<text x="40" y="92">f.mu.Lock()</text>
+<text x="40" y="118"><tspan fill="#b9e769">defer</tspan> f.mu.Unlock()</text>
+<text x="40" y="144">f.head = n</text>
+<text x="24" y="170">&#125;</text>
+</g>
+<g class="pop" style="--d:1.8s">
+<rect x="14" y="210" width="104" height="36" rx="18" fill="#b9e769"/>
+<text x="66" y="233" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">results</text>
+</g>
+<g class="pop" style="--d:2s">
+<rect x="128" y="210" width="104" height="36" rx="18" fill="#b9e769"/>
+<text x="180" y="233" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">defer</text>
+</g>
+<g class="pop" style="--d:2.2s">
+<rect x="242" y="210" width="104" height="36" rx="18" fill="#b9e769"/>
+<text x="294" y="233" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">receivers</text>
+</g>

@@ -1,0 +1,81 @@
+title: How does Go handle errors?
+summary: Go errors are plain values you return, wrap with context, and inspect with Is and As.
+draft: false
+music: marimba
+date: 2026-12-10T12:00:00Z
+tags: [go]
+playlist: { id: go, part: 8 }
+cover:
+  figure: go-errors/cover
+  intro: In Go, an error is a plain value that a function hands back. Here is how to pass it up, check it and act on it.
+  size: 36
+sources:
+  - { title: "Go blog: Working with errors in Go 1.13", url: "https://go.dev/blog/go1.13-errors" }
+  - { title: "errors package", url: "https://pkg.go.dev/errors" }
+  - { title: "fmt package", url: "https://pkg.go.dev/fmt" }
+  - { title: "Go 1.20 release notes", url: "https://go.dev/doc/go1.20" }
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "Go Code Review Comments", url: "https://go.dev/wiki/CodeReviewComments" }
+  - { title: "Google Go Style Guide: Best practices", url: "https://google.github.io/styleguide/go/best-practices" }
+  - { title: "net package", url: "https://pkg.go.dev/net" }
+
+cards:
+  - title: Errors are receipts, not thrown bombs.
+    text: Each call hands back its result plus an error value. If the error is nil, the call worked. If not, you deal with it right there, often by returning it.
+    figure: go-errors/returned-note
+
+  - title: Add context as an error travels up.
+    text: When you pass an error up, add a few words about what you were doing. Wrap it with the w verb, so the original stays inside. Each layer adds a stamp, like a parcel moving through post offices.
+    figure: go-errors/wrap-with-w
+
+  - title: Is asks if a known error is inside.
+    text: A sentinel error is a fixed, named value, like block not found. The errors Is function searches the whole chain for it. A plain equals check fails once the error is wrapped.
+    figure: go-errors/is-sentinel
+
+  - title: As finds an error of a type and hands it over.
+    text: Some errors carry data, like an RPC error with a code. The errors As function searches the chain for that type. If it finds one, it fills your variable, so you can read the code.
+    figure: go-errors/as-type
+
+  - title: The v verb breaks the chain.
+    text: Wrapping with the v verb keeps the words but drops the original error. Is and As can no longer find it. Use it only when you mean to hide the cause.
+    figure: go-errors/verb-breaks-chain
+
+  - title: Join several errors into one.
+    text: Since Go 1.20, the errors Join function bundles several errors together. It is handy when closing a database, a client and a file. Nil errors are dropped, and Is and As still search every one.
+    figure: go-errors/join-errors
+
+  - title: Panic is for programmer mistakes.
+    text: Panic stops the program when something impossible happens, like reading past the end of a slice. A node that is down is normal. Return an error for that.
+    figure: go-errors/panic-for-bugs
+
+  - title: Log an error or return it, not both.
+    text: If every layer logs the error and also returns it, one failure fills the log many times. Return it and let the caller decide. Log it once, where it is handled.
+    figure: go-errors/log-or-return
+
+  - title: Split errors worth retrying from the rest.
+    text: A timeout may pass if you try again. A bad request will fail every time. Use the errors As function to find a network error, then ask if it timed out.
+    figure: go-errors/retry-or-not
+
+  - quiz:
+      - q: What does the errors Is function check?
+        options: [A known value in the chain, An error of a certain type]
+        answer: 0
+        why: Is looks for a value. As looks for a type and hands it to you.
+      - q: You wrap an error with the v verb. Can callers still find the original with Is?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The v verb keeps only the text. Use the w verb to keep the chain.
+      - q: The node stops answering. What should your code do?
+        options: [Panic, Return an error]
+        answer: 1
+        why: A down node is a normal failure. Panic is for bugs.
+
+  - recap:
+      points:
+        - title: Wrap to add context.
+          text: The w verb keeps the chain.
+        - title: Is for values.
+          text: As finds types. Both search the chain.
+        - title: Panic only for bugs.
+          text: Return the rest, log it once.
+      tagline: Errors are just values.
