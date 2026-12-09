@@ -1,0 +1,71 @@
+title: What is Rust's borrowing rule?
+summary: How Rust lends a value without giving it away, and the one rule behind most borrow errors.
+draft: false
+music: marimba
+date: 2026-11-15T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 3 }
+cover:
+  figure: rust-borrowing/cover
+  intro: Many readers, or one writer. Never both. That one rule explains most borrow errors.
+  size: 38
+sources:
+  - { title: "The Rust Book: References and borrowing", url: "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html" }
+  - { title: "The Rust Book: Vectors", url: "https://doc.rust-lang.org/book/ch08-01-vectors.html" }
+  - { title: "Rust error E0502", url: "https://doc.rust-lang.org/error_codes/E0502.html" }
+  - { title: "The Rust Book: Ownership", url: "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html" }
+  - { title: "Rust docs: Copy", url: "https://doc.rust-lang.org/std/marker/trait.Copy.html" }
+  - { title: "Rustonomicon: Races", url: "https://doc.rust-lang.org/nomicon/races.html" }
+
+cards:
+  - title: A borrow lends a value without giving it away.
+    text: A reference lets a function use a value it does not own. Making one is called borrowing. Like a borrowed book, you use it and give it back. The owner still has it afterwards.
+    figure: rust-borrowing/lend-not-give
+
+  - title: A shared borrow can only read.
+    text: You can have many shared borrows at once. Each one may look at the value, but none may change it. Try to change it through one, and the compiler refuses.
+    figure: rust-borrowing/shared-reads
+
+  - title: A mutable borrow is exclusive.
+    text: A mutable borrow may change the value. While it is in use, no other borrow may exist, not even a second writer. So mutable here really means exclusive.
+    figure: rust-borrowing/mut-exclusive
+
+  - title: Many readers or one writer, never both.
+    text: Think of a shared document. Many people may read it, or one person may edit it. Nobody reads while someone edits. In safe Rust, this rule is why data races do not compile.
+    figure: rust-borrowing/readers-or-writer
+
+  - title: Pushing while holding a reference fails.
+    text: Take a reference to the first item of a vector. Then push a new item, and use the reference afterwards. The compiler refuses, because the vector is still borrowed for reading.
+    figure: rust-borrowing/push-fails
+
+  - title: Push may move the whole vector.
+    text: A vector keeps its items side by side. When it runs out of room, push copies them to a bigger space and frees the old one. The old reference would point at freed memory.
+    figure: rust-borrowing/push-moves
+
+  - title: There are three ways out.
+    text: A borrow lasts until its last use. So finish reading before you push. Or copy the number out, since small numbers copy. Or keep the position, and look the item up after the push.
+    figure: rust-borrowing/three-ways-out
+
+  - quiz:
+      - q: Which borrows can exist at the same time?
+        options: [Reader plus writer, Many readers or one writer]
+        answer: 1
+        why: You can have any number of shared borrows, or exactly one mutable borrow. Never both.
+      - q: A read and a change overlap. What helps?
+        options: [Read first, Add another writer]
+        answer: 0
+        why: A borrow ends at its last use. Finish reading, copy the value, or use an index.
+      - q: Why can't you keep a reference into a vector across a push?
+        options: [Vectors cannot grow, Push may move items]
+        answer: 1
+        why: Push may copy the items to a bigger space and free the old one.
+
+  - recap:
+      points:
+        - title: Borrow, don't take.
+          text: The owner keeps the value.
+        - title: One writer at a time.
+          text: Or many readers, never both.
+        - title: Mind the push.
+          text: Read first, copy, or use an index.
+      tagline: Many readers, or one writer.

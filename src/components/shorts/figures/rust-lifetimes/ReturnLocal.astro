@@ -1,0 +1,27 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="104" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="34"><tspan fill="#b9e769">fn</tspan> name&lt;<tspan fill="#c4d8cc">'a</tspan>&gt;() -&gt; &amp;<tspan fill="#c4d8cc">'a</tspan> str &#123;</text>
+<text x="38" y="56"><tspan fill="#b9e769">let</tspan> s = String::from(<tspan fill="#c4d8cc">"alice"</tspan>);</text>
+<text x="38" y="78" fill="#ff6f59">&amp;s</text>
+<text x="22" y="100">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:.9s"><g class="shake" style="--d:1.4s">
+<rect x="8" y="122" width="344" height="48" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" font-weight="600" fill="#2a0a05">
+<text x="22" y="142">cannot return reference</text>
+<text x="22" y="161">to local variable `s`</text>
+</g>
+<text x="332" y="153" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<g class="up" style="--d:1.9s">
+<rect x="8" y="180" width="344" height="80" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="204"><tspan fill="#b9e769">fn</tspan> name() -&gt; String &#123;</text>
+<text x="38" y="226">String::from(<tspan fill="#c4d8cc">"alice"</tspan>)</text>
+<text x="22" y="248">&#125;</text>
+</g>
+<g class="pop" style="--d:2.3s"><text x="332" y="226" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Hand back the value, not a loan</text>

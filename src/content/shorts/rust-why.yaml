@@ -1,0 +1,77 @@
+title: Why do protocol teams pick Rust?
+summary: How Rust checks its memory rules before a program runs, what that buys you, and what it costs to learn.
+draft: false
+music: deep-house
+date: 2026-11-13T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 1 }
+cover:
+  figure: rust-why/cover
+  intro: Rust checks its memory rules before your program ever runs. Here is what that buys you, and what it costs.
+  size: 36
+sources:
+  - { title: "Rust Book: Introduction", url: "https://doc.rust-lang.org/book/ch00-00-introduction.html" }
+  - { title: "Rust Book: Ownership", url: "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html" }
+  - { title: "Rust Book: Borrowing", url: "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html" }
+  - { title: "Rustonomicon: Data races", url: "https://doc.rust-lang.org/nomicon/races.html" }
+  - { title: "Rust Book: Hello, Cargo!", url: "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html" }
+  - { title: "Rust Book: Development tools", url: "https://doc.rust-lang.org/book/appendix-04-useful-development-tools.html" }
+  - { title: "cargo test", url: "https://doc.rust-lang.org/cargo/commands/cargo-test.html" }
+  - { title: "cargo add", url: "https://doc.rust-lang.org/cargo/commands/cargo-add.html" }
+  - { title: "Cargo profiles", url: "https://doc.rust-lang.org/cargo/reference/profiles.html" }
+  - { title: "Clippy", url: "https://doc.rust-lang.org/clippy/" }
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+  - { title: "Go race detector", url: "https://go.dev/doc/articles/race_detector" }
+
+cards:
+  - title: Rust is a library with strict lending rules.
+    text: Every value is like a book with exactly one owner. You can lend it to many readers at once, or to one editor alone. Never both at the same time.
+    figure: rust-why/lending-rules
+
+  - title: The rules are checked before the program runs.
+    text: The compiler checks the ownership rules. Break one, and the program will not compile. Keep them all, and you get a working program.
+    figure: rust-why/checked-first
+
+  - title: No garbage collector is needed.
+    text: Some languages run a garbage collector that looks for unused memory while the program runs. Rust frees a value when its owner goes out of scope. These checks do not slow the program down.
+    figure: rust-why/no-garbage-collector
+
+  - title: In safe Rust, data races do not compile.
+    text: In a data race, two threads use the same memory at once, one writes, and nothing coordinates them. Safe Rust makes that a compile error. Other race conditions are still possible.
+    figure: rust-why/no-data-races
+
+  - title: The price is a slower start.
+    text: Ownership is a new idea for many programmers, and it takes time to get used to. Go takes another route. It uses a garbage collector, and its race detector finds data races only while the program runs.
+    figure: rust-why/slower-start
+
+  - title: Cargo does the whole job.
+    text: Cargo is Rust's build system and package manager. It creates, checks, runs and tests your project. It also formats the code, runs the linter called Clippy, and adds dependencies.
+    figure: rust-why/cargo
+
+  - title: Check often, benchmark only release builds.
+    text: Cargo check finds errors without producing a program, so it is much faster than a build. A normal build is not optimized. Build with the release flag before you measure speed.
+    figure: rust-why/check-then-release
+
+  - quiz:
+      - q: What happens when your code breaks an ownership rule?
+        options: [It does not compile, It crashes later]
+        answer: 0
+        why: The compiler checks the rules. Broken rules mean no program.
+      - q: What does safe Rust promise?
+        options: [No race conditions at all, No data races]
+        answer: 1
+        why: Safe Rust rules out data races. Other race conditions are still possible.
+      - q: Which build should you measure for speed?
+        options: [A normal build, A release build]
+        answer: 1
+        why: Normal builds are not optimized. Release builds are.
+
+  - recap:
+      points:
+        - title: Rules before running.
+          text: Broken rules do not compile.
+        - title: No garbage collector.
+          text: Owners free their values.
+        - title: One tool, cargo.
+          text: Benchmark only release builds.
+      tagline: The compiler argues so production does not.

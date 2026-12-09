@@ -1,0 +1,20 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="100" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="38"><tspan fill="#b9e769">struct</tspan> Event &#123; is_block: bool,</text>
+<text x="166" y="58">hash: [u8; 32] &#125;</text>
+<text x="22" y="92" fill="#ff6f59">Event &#123; is_block: false, hash &#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1s" x="180" y="132" text-anchor="middle" font-size="13" fill="#c4d8cc">a tick with a hash still builds</text>
+<g class="up" style="--d:1.5s">
+<rect x="8" y="146" width="344" height="92" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="172">Block &#123; number: u64, <tspan fill="#b9e769">hash</tspan>: [u8; 32] &#125;,</text>
+<text x="22" y="194">Tick,</text>
+</g>
+</g>
+<g class="pop" style="--d:2.1s"><g class="shake" style="--d:2.4s">
+<text x="22" y="224" class="code" font-size="13" fill="#ff6f59">Tick &#123; hash &#125; ✗ no field named `hash`</text>
+</g></g>
+<text class="fade" style="--d:2.8s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Wrong data cannot be written</text>

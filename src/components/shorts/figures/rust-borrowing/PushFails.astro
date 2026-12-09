@@ -1,0 +1,21 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="134" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+</g>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.4s" x="22" y="60"><tspan fill="#b9e769">let mut</tspan> v = vec![1, 2, 3];</text>
+<text class="up" style="--d:.7s" x="22" y="84"><tspan fill="#b9e769">let</tspan> first = <tspan fill="#b9e769">&amp;</tspan>v[0];</text>
+<text class="up" style="--d:1.1s" x="22" y="108" fill="#ff6f59">v.push(4);</text>
+<text class="up" style="--d:1.4s" x="22" y="132">println!(<tspan fill="#c4d8cc">"&#123;first&#125;"</tspan>);</text>
+</g>
+<text class="fade" style="--d:1.2s" x="200" y="108" font-size="13" fill="#c4d8cc">still reading first</text>
+<g class="up" style="--d:1.8s"><g class="shake" style="--d:2.3s">
+<rect x="8" y="160" width="344" height="82" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" font-weight="600" fill="#2a0a05">
+<text x="22" y="185">error[E0502]: cannot borrow `v`</text>
+<text x="22" y="207">as mutable because it is also</text>
+<text x="22" y="229">borrowed as immutable</text>
+</g>
+<text x="332" y="208" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<text class="fade" style="--d:2.7s" x="180" y="274" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">A read and a write overlap</text>

@@ -1,0 +1,28 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="122" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="22" y="36" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">let</tspan> copy = big.clone();</text>
+<rect x="22" y="52" width="120" height="40" rx="6" fill="#e6f5c8"/>
+<path d="M52 52 V92 M82 52 V92 M112 52 V92" stroke="#00463c" stroke-width="2"/>
+</g>
+<path class="draw" style="--d:.7s" pathLength="1" d="M150 72 H196 m-8 -7 l8 7 l-8 7" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="slide2" style="--d:1s">
+<rect x="206" y="52" width="120" height="40" rx="6" fill="#ff6f59"/>
+<path d="M236 52 V92 M266 52 V92 M296 52 V92" stroke="#2a0a05" stroke-width="2"/>
+</g>
+<text class="fade" style="--d:1.4s" x="22" y="118" font-size="13" fill="#ff6f59">Deep copy: every byte, takes time</text>
+<g class="up" style="--d:1.8s">
+<rect x="8" y="144" width="344" height="106" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="22" y="170" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">let</tspan> also = Rc::clone(&amp;shared);</text>
+<rect x="22" y="184" width="80" height="24" rx="8" fill="#0f5a4d"/>
+<text x="62" y="201" text-anchor="middle" class="code" font-size="13" fill="#e6f5c8">shared</text>
+<rect x="22" y="216" width="80" height="24" rx="8" fill="#0f5a4d"/>
+<text x="62" y="233" text-anchor="middle" class="code" font-size="13" fill="#e6f5c8">also</text>
+<path d="M106 196 L196 210 M106 228 L196 216" fill="none" stroke="#e6f5c8" stroke-width="2"/>
+<rect x="206" y="192" width="120" height="40" rx="6" fill="#e6f5c8"/>
+<path d="M236 192 V232 M266 192 V232 M296 192 V232" stroke="#00463c" stroke-width="2"/>
+</g>
+<g class="pop" style="--d:2.3s">
+<circle cx="326" cy="190" r="13" fill="#b9e769"/>
+<text x="326" y="195" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">2</text>
+</g>
+<text class="fade" style="--d:2.7s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Rc clone: count plus one, no copy</text>

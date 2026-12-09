@@ -1,0 +1,72 @@
+title: How does Rust share data?
+summary: Box, Rc, Arc, RefCell and Mutex, the pointers Rust uses to own, count and lock shared data.
+draft: false
+music: acoustic
+date: 2026-11-17T12:00:00Z
+tags: [rust, concurrency]
+playlist: { id: rust, part: 5 }
+cover:
+  figure: rust-sharing/cover
+  intro: Normally a value has one owner. When data must be shared, Rust has pointers that own, count and lock.
+  size: 36
+sources:
+  - { title: "Rust Book 15: Smart pointers", url: "https://doc.rust-lang.org/book/ch15-00-smart-pointers.html" }
+  - { title: "Rust Book 15.1: Box", url: "https://doc.rust-lang.org/book/ch15-01-box.html" }
+  - { title: "Rust Book 15.4: Rc", url: "https://doc.rust-lang.org/book/ch15-04-rc.html" }
+  - { title: "Rust Book 15.5: RefCell", url: "https://doc.rust-lang.org/book/ch15-05-interior-mutability.html" }
+  - { title: "Rust Book 16.3: Shared state", url: "https://doc.rust-lang.org/book/ch16-03-shared-state.html" }
+  - { title: "std: Arc", url: "https://doc.rust-lang.org/std/sync/struct.Arc.html" }
+  - { title: "std: Mutex", url: "https://doc.rust-lang.org/std/sync/struct.Mutex.html" }
+
+cards:
+  - title: Box puts one value on the heap.
+    text: A Box stores its value on the heap and keeps a pointer on the stack. It still has one owner. When the Box goes out of scope, the value is freed.
+    figure: rust-sharing/box-heap
+
+  - title: Rc shares a value inside one thread.
+    text: Rc counts the owners of a value. Cloning an Rc adds one to the count. When the count reaches zero, the value is cleaned up. Owners can read the value, but not change it.
+    figure: rust-sharing/rc-count
+
+  - title: Arc is Rc that is safe across threads.
+    text: Arc stands for atomically reference counted. Rc is not safe to send to another thread, and the compiler refuses. Arc counts with atomic operations, which cost a little more, so use it only when you need threads.
+    figure: rust-sharing/arc-threads
+
+  - title: RefCell checks borrowing at run time.
+    text: RefCell lets you change a value through a shared reference. The borrowing rules still apply, but they are checked while the program runs. Break them, and the program panics instead of failing to compile.
+    figure: rust-sharing/refcell-runtime
+
+  - title: In Rust, the mutex owns the data.
+    text: The data lives inside the mutex. You can only reach it by calling lock, which hands you a guard. When the guard goes away, the lock is released. Forget to lock, and the code will not compile.
+    figure: rust-sharing/mutex-owns
+
+  - title: Arc and Mutex together share changeable state.
+    text: Arc gives every thread an owner of the same mutex. The mutex lets one thread change the data at a time. Here, ten threads each add one, and the count ends at ten. Locks can still deadlock, so keep them short.
+    figure: rust-sharing/arc-mutex
+
+  - title: Cloning an Rc does not copy the data.
+    text: Most clone methods make a deep copy of all the data, and deep copies can take a lot of time. Cloning an Rc or an Arc only adds one to the count. To share a big value, count it instead of copying it.
+    figure: rust-sharing/clone-cost
+
+  - quiz:
+      - q: What does Arc with a Mutex inside give you?
+        options: [Safe shared state, A copy per thread]
+        answer: 0
+        why: Arc shares ownership across threads. The mutex lets one thread change the data at a time.
+      - q: You break the borrowing rules in a RefCell. What happens?
+        options: [The build fails, A run time panic]
+        answer: 1
+        why: RefCell checks the borrowing rules while the program runs, and panics if they are broken.
+      - q: Why can't you move an Rc into another thread?
+        options: [Non-atomic count, It is too big]
+        answer: 0
+        why: Rc updates its count without atomic operations, so it is not safe across threads. Use Arc.
+
+  - recap:
+      points:
+        - title: Box owns, Rc counts.
+          text: Box puts a value on the heap. Rc shares it in one thread.
+        - title: Arc crosses threads.
+          text: Arc counts owners with atomic operations.
+        - title: Mutex owns the data.
+          text: No lock, no data. Arc shares it across threads.
+      tagline: Own, count, then lock.

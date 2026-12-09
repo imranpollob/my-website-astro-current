@@ -1,0 +1,21 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="156" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+</g>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text class="up" style="--d:.4s" x="22" y="58"><tspan fill="#b9e769">let mut</tspan> s = String::from(<tspan fill="#c4d8cc">"0xabc"</tspan>);</text>
+<text class="up" style="--d:.7s" x="22" y="80"><tspan fill="#b9e769">let</tspan> w1 = <tspan fill="#b9e769">&amp;mut</tspan> s;</text>
+<text class="up" style="--d:1.1s" x="22" y="102" fill="#ff6f59">let w2 = &amp;mut s;</text>
+<text class="up" style="--d:1.3s" x="22" y="124">w1.push_str(<tspan fill="#c4d8cc">"_x"</tspan>);</text>
+<text class="up" style="--d:1.4s" x="22" y="146">w2.push_str(<tspan fill="#c4d8cc">"_y"</tspan>);</text>
+</g>
+<text class="fade" style="--d:1.2s" x="250" y="102" font-size="13" font-weight="600" fill="#ff6f59">second writer</text>
+<g class="up" style="--d:1.8s"><g class="shake" style="--d:2.3s">
+<rect x="8" y="180" width="344" height="60" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" font-weight="600" fill="#2a0a05">
+<text x="22" y="205">cannot borrow `s` as mutable</text>
+<text x="22" y="227">more than once at a time</text>
+</g>
+<text x="332" y="218" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<text class="fade" style="--d:2.7s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">mut means exclusive</text>

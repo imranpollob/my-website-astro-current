@@ -1,0 +1,63 @@
+title: What is a lifetime in Rust?
+summary: How Rust makes sure a reference never outlives the value it points to.
+draft: false
+music: lofi-house
+date: 2026-11-16T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 4 }
+cover:
+  figure: rust-lifetimes/cover
+  intro: A reference is a loan with an expiry date. Lifetimes are how Rust checks that no loan outlives its owner.
+  size: 38
+sources:
+  - { title: "The Rust Book: Validating References with Lifetimes", url: "https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html" }
+  - { title: "The Rust Book: References and Borrowing", url: "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html" }
+
+cards:
+  - title: A reference must not outlive its value.
+    text: Think of a library card with an expiry date. Here, x is dropped at the closing brace, but r still points to it. The compiler refuses. It says x does not live long enough.
+    figure: rust-lifetimes/outlive-value
+
+  - title: You can't return a reference to a local.
+    text: A value made inside a function is dropped when the function ends. A reference to it would point at nothing. Return the owned value instead, and the caller takes charge of it.
+    figure: rust-lifetimes/return-local
+
+  - title: A lifetime is only a label.
+    text: Here, one label ties the result to both inputs. The result is valid only as long as the shorter one. The label never makes anything live longer. It only tells the compiler how the loans relate.
+    figure: rust-lifetimes/only-label
+
+  - title: Usually the compiler fills it in.
+    text: This is called lifetime elision. When a function takes one reference and returns one, the result borrows from that input. You write no labels at all.
+    figure: rust-lifetimes/elision
+
+  - title: A struct that borrows needs a lifetime.
+    text: A struct holding a reference must carry a lifetime label. It can't outlive the text it points into. So ask first, should it own the data instead? An owned string needs no label.
+    figure: rust-lifetimes/struct-borrows
+
+  - title: Static means the whole program.
+    text: A static reference can last until the program ends. Every string literal is static, because its text is stored inside the program file. If the compiler suggests static, the real problem is usually a dangling reference or mismatched lifetimes.
+    figure: rust-lifetimes/static-lifetime
+
+  - quiz:
+      - q: A function takes two inputs with the same label a and returns that label. What does it promise?
+        options: [Tied to both inputs, Inputs live longer]
+        answer: 0
+        why: The result lasts only as long as the shorter input. Nothing lives longer.
+      - q: Does a lifetime label make a value live longer?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A label only describes how loans relate. It changes no lifetime.
+      - q: A function takes one reference and returns one. What labels must you write?
+        options: [None, A static label]
+        answer: 0
+        why: Lifetime elision ties the output to the one input for you.
+
+  - recap:
+      points:
+        - title: Loans expire.
+          text: No reference may outlive its value.
+        - title: Labels only relate.
+          text: They never extend a life. Elision fills most in.
+        - title: Borrow or own?
+          text: Owned data in a struct needs no label.
+      tagline: Every loan has an expiry date.

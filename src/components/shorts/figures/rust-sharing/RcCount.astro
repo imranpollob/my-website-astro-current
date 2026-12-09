@@ -1,0 +1,28 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="92" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="22" y="62"><tspan fill="#b9e769">let</tspan> a = Rc::new(vec![7, 8, 9]);</text>
+<text x="22" y="88"><tspan fill="#b9e769">let</tspan> b = Rc::clone(&amp;a);</text>
+</g>
+</g>
+<g class="up" style="--d:.8s">
+<rect x="30" y="124" width="80" height="40" rx="10" fill="#003a32" stroke="#e6f5c8" stroke-width="2"/>
+<text x="70" y="150" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#e6f5c8">a</text>
+</g>
+<g class="up" style="--d:1.1s">
+<rect x="30" y="180" width="80" height="40" rx="10" fill="#003a32" stroke="#e6f5c8" stroke-width="2"/>
+<text x="70" y="206" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#e6f5c8">b</text>
+</g>
+<path class="draw" style="--d:1.3s" pathLength="1" d="M116 144 L192 164 m-10 -9 l10 9 l-13 4" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="draw" style="--d:1.5s" pathLength="1" d="M116 200 L192 182 m-13 -4 l13 4 l-10 9" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="pop" style="--d:1.8s">
+<rect x="200" y="148" width="120" height="48" rx="10" fill="#e6f5c8"/>
+<text x="260" y="178" text-anchor="middle" class="code" font-size="15" font-weight="600" fill="#00463c">[7, 8, 9]</text>
+</g>
+<g class="pop" style="--d:2.2s">
+<rect x="262" y="112" width="76" height="28" rx="14" fill="#b9e769"/>
+<text x="300" y="131" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">count 2</text>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="240" text-anchor="middle" font-size="13" fill="#c4d8cc">Count reaches zero, the data is freed</text>
+<text class="fade" style="--d:3s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Many owners, one counter</text>

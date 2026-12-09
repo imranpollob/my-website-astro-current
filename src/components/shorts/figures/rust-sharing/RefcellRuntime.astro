@@ -1,0 +1,22 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="116" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="22" y="60"><tspan fill="#b9e769">let</tspan> c = RefCell::new(vec![1]);</text>
+<text x="22" y="86"><tspan fill="#b9e769">let</tspan> r = c.borrow();</text>
+<text x="22" y="112" fill="#ff6f59">c.borrow_mut().push(2);</text>
+</g>
+</g>
+<g class="pop" style="--d:.9s">
+<rect x="20" y="142" width="148" height="34" rx="17" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="94" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="#b9e769">builds ✓</text>
+</g>
+<g class="pop" style="--d:1.4s">
+<rect x="192" y="142" width="148" height="34" rx="17" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="266" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="#ff6f59">runs ✗</text>
+</g>
+<g class="up" style="--d:1.9s"><g class="shake" style="--d:2.4s">
+<rect x="8" y="190" width="344" height="48" rx="10" fill="#ff6f59"/>
+<text x="24" y="219" class="code" font-size="14" font-weight="600" fill="#2a0a05">panicked: RefCell already borrowed</text>
+</g></g>
+<text class="fade" style="--d:2.8s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Same rules, checked at run time</text>

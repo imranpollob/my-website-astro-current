@@ -1,0 +1,62 @@
+title: How does Rust replace null?
+summary: Rust has no null. A value that may be missing is an Option, and the compiler makes you handle the empty case.
+draft: false
+music: space-star-sequencer
+date: 2026-11-19T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 7 }
+cover:
+  figure: rust-option/cover
+  intro: Picture a box that holds something, or holds nothing. That box is how Rust handles a missing value.
+  size: 38
+sources:
+  - { title: "The Rust Book: Defining an Enum", url: "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html" }
+  - { title: "The Rust Book: if let and let else", url: "https://doc.rust-lang.org/book/ch06-03-if-let.html" }
+  - { title: "Rust std: Option", url: "https://doc.rust-lang.org/std/option/enum.Option.html" }
+  - { title: "Rust by Example: let-else", url: "https://doc.rust-lang.org/rust-by-example/flow_control/let_else.html" }
+  - { title: "Clippy lints", url: "https://rust-lang.github.io/rust-clippy/master/index.html" }
+
+cards:
+  - title: Rust has no null.
+    text: A value that might be missing gets the type Option. An Option is either Some, with a value inside, or None, with nothing inside. Think of a parcel locker. It holds a parcel, or it is empty.
+    figure: rust-option/no-null
+
+  - title: You must handle None to get the value.
+    text: An Option of a number is not a number. Try to add a fee to it, and the code will not compile. You have to open the box first.
+    figure: rust-option/must-handle
+
+  - title: If let handles the one case you care about.
+    text: If let runs a block only when the value is Some. The value inside gets a name you can use. When it is None, the block is skipped.
+    figure: rust-option/if-let
+
+  - title: Pick a default, or leave early.
+    text: Unwrap or gives you the value, or a default you choose, like zero. Let else gives you the value, or leaves the function when it is None. Either way, the code below gets a plain number.
+    figure: rust-option/default-or-leave
+
+  - title: Unwrap crashes on None.
+    text: Unwrap takes the value out of Some. On None, it panics, which can stop the whole program. The standard docs discourage it. A clippy lint, off by default, can flag every unwrap.
+    figure: rust-option/unwrap-panics
+
+  - quiz:
+      - q: What does Rust use instead of null?
+        options: [An Option, An empty string]
+        answer: 0
+        why: A missing value is None, one of the two cases of an Option.
+      - q: You add a fee to an Option of a number. What happens?
+        options: [It adds zero, It will not compile]
+        answer: 1
+        why: An Option of a number is a different type from a number. Handle None first.
+      - q: What does unwrap do on None?
+        options: [Returns zero, Panics]
+        answer: 1
+        why: Unwrap panics on None. Use unwrap or, if let or let else instead.
+
+  - recap:
+      points:
+        - title: No null, just Option.
+          text: Some holds a value. None is empty.
+        - title: Open it to use it.
+          text: If let, unwrap or, let else.
+        - title: Avoid unwrap.
+          text: It panics on None.
+      tagline: Something or nothing, checked.

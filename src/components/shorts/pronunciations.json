@@ -75,5 +75,9 @@
   { "match": "^1\\.22\\b", "flags": "", "say": "one point twenty-two" },
   { "match": "^1\\.23\\b", "flags": "", "say": "one point twenty-three" },
   { "match": "^1\\.27\\b", "flags": "", "say": "one point twenty-seven" },
-  { "match": "[·→]", "flags": "g", "say": "" }
+  { "match": "[·→]", "flags": "g", "say": "" },
+  { "match": "^enums\\b", "flags": "i", "say": "ee-nums" },
+  { "match": "^enum\\b", "flags": "i", "say": "ee-num" },
+  { "match": "^Rc\\b", "flags": "", "say": "R C" },
+  { "match": "^RefCell", "flags": "", "say": "ref cell" }
 ]

@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="148" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="24" y="42">&#123;</text>
+<text x="40" y="72"><tspan fill="#b9e769">let</tspan> s = String::from(<tspan fill="#c4d8cc">"0xabc"</tspan>);</text>
+<text x="40" y="102">println!(<tspan fill="#c4d8cc">"&#123;s&#125;"</tspan>);</text>
+</g>
+</g>
+<g class="fade" style="--d:.9s">
+<text x="24" y="138" class="code" font-size="14" fill="#e6f5c8">&#125; <tspan fill="#b9e769" font-weight="600">// s is dropped here</tspan></text>
+</g>
+<g class="up" style="--d:1.4s">
+<rect x="8" y="178" width="108" height="48" rx="12" fill="#b9e769"/>
+<text x="62" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">memory freed</text>
+</g>
+<g class="up" style="--d:1.7s">
+<rect x="126" y="178" width="108" height="48" rx="12" fill="#b9e769"/>
+<text x="180" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">file closed</text>
+</g>
+<g class="up" style="--d:2s">
+<rect x="244" y="178" width="108" height="48" rx="12" fill="#b9e769"/>
+<text x="298" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">lock released</text>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Cleanup runs on its own</text>

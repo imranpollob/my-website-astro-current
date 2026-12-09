@@ -1,0 +1,70 @@
+title: Who owns a value in Rust?
+summary: Rust's ownership rules, from moves and copies to clones and drops.
+draft: false
+music: chillhop
+date: 2026-11-14T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 2 }
+cover:
+  figure: rust-ownership/cover
+  intro: Rust frees memory without a garbage collector. It does it by giving every value exactly one owner.
+  size: 38
+sources:
+  - { title: "The Rust Book: What is ownership?", url: "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html" }
+  - { title: "Rust error code E0382", url: "https://doc.rust-lang.org/error_codes/E0382.html" }
+  - { title: "Rust std: the Copy trait", url: "https://doc.rust-lang.org/std/marker/trait.Copy.html" }
+  - { title: "The Rust Book: the Drop trait", url: "https://doc.rust-lang.org/book/ch15-03-drop.html" }
+  - { title: "Rust std: the Drop trait", url: "https://doc.rust-lang.org/std/ops/trait.Drop.html" }
+
+cards:
+  - title: Every value has one owner.
+    text: Rust has three ownership rules. Each value has an owner. There is only one owner at a time. When the owner goes out of scope, the value is dropped.
+    figure: rust-ownership/three-rules
+
+  - title: Handing over a String moves it.
+    text: Assigning a String to a new variable moves it. Think of handing a friend your house key. Now they have it, and you do not. The old variable is no longer valid.
+    figure: rust-ownership/hand-over-string
+
+  - title: Using a moved value will not compile.
+    text: Print the old variable after the move, and the build stops. The error says borrow of moved value. Rust catches the mistake before the program ever runs.
+    figure: rust-ownership/use-after-move
+
+  - title: Small values are copied instead.
+    text: Integers, floats, booleans and characters are Copy types. Assigning one makes a cheap copy, like copying a laminated card. You both keep one. A String owns heap memory, so it is not Copy.
+    figure: rust-ownership/copy-types
+
+  - title: Clone makes a deep copy on purpose.
+    text: Call the clone method when you really need two Strings. It copies the heap data too. That can be expensive, so Rust never does it for you.
+    figure: rust-ownership/clone-on-purpose
+
+  - title: When the owner leaves, the value is dropped.
+    text: At the closing brace, the owner goes out of scope. Rust then drops the value for you. Memory is freed, files are closed and locks are released.
+    figure: rust-ownership/dropped-at-scope-end
+
+  - title: Passing to a function is a move too.
+    text: Giving a String to a function moves it, just like assignment. Afterwards you cannot use it. The function can hand it back, or you can lend it instead. Lending is the next part.
+    figure: rust-ownership/pass-to-function
+
+  - quiz:
+      - q: What happens to a String when you assign it to another variable?
+        options: [It moves, It is copied]
+        answer: 0
+        why: The new variable owns it. The old one can no longer be used.
+      - q: You assign an integer to a new variable. Can you still use the old one?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Integers are Copy types, so both variables keep a value.
+      - q: When is a value dropped?
+        options: [When its owner leaves scope, When memory runs low]
+        answer: 0
+        why: Rust drops it at the end of the owner's scope. No garbage collector is needed.
+
+  - recap:
+      points:
+        - title: One owner per value.
+          text: It is dropped when the owner leaves scope.
+        - title: Strings move.
+          text: Assigning or passing one moves it. Integers are copied.
+        - title: Clone on purpose.
+          text: A deep copy is explicit and can be costly.
+      tagline: One owner. Move it or clone it.

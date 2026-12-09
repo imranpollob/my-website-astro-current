@@ -1,0 +1,20 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="140" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+</g>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.4s" x="22" y="60"><tspan fill="#b9e769">let</tspan> s = String::from(<tspan fill="#c4d8cc">"block"</tspan>);</text>
+<text class="up" style="--d:.7s" x="22" y="84"><tspan fill="#b9e769">let</tspan> r1 = <tspan fill="#b9e769">&amp;</tspan>s;</text>
+<text class="up" style="--d:.9s" x="22" y="108"><tspan fill="#b9e769">let</tspan> r2 = <tspan fill="#b9e769">&amp;</tspan>s;</text>
+<text class="up" style="--d:1.4s" x="22" y="132" fill="#ff6f59">r1.push_str("_x");</text>
+</g>
+<text class="fade" style="--d:1s" x="260" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#b9e769">two readers ✓</text>
+<g class="up" style="--d:1.8s"><g class="shake" style="--d:2.3s">
+<rect x="8" y="166" width="344" height="64" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" font-weight="600" fill="#2a0a05">
+<text x="22" y="192">cannot borrow `*r1` as mutable,</text>
+<text x="22" y="214">as it is behind a `&amp;` reference</text>
+</g>
+<text x="332" y="206" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<text class="fade" style="--d:2.7s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Shared borrows only look</text>

@@ -1,0 +1,17 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="196" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+</g>
+<g class="code" font-size="14" fill="#e6f5c8">
+<g class="up" style="--d:.4s">
+<text x="22" y="62"><tspan fill="#b9e769">fn</tspan> len_of(s: <tspan fill="#b9e769">&amp;</tspan>str) -&gt; usize &#123;</text>
+<text x="38" y="86">s.len()</text>
+<text x="22" y="110">&#125;</text>
+</g>
+<text class="up" style="--d:.8s" x="22" y="140"><tspan fill="#b9e769">let</tspan> c = String::from(<tspan fill="#c4d8cc">"0xabc"</tspan>);</text>
+<text class="up" style="--d:1.1s" x="22" y="164"><tspan fill="#b9e769">let</tspan> n = len_of(<tspan fill="#b9e769" font-weight="600">&amp;c</tspan>);</text>
+<text class="up" style="--d:1.6s" x="22" y="188">println!(<tspan fill="#c4d8cc">"&#123;c&#125; has &#123;n&#125; bytes"</tspan>);</text>
+</g>
+<g class="pop" style="--d:2s"><circle cx="330" cy="183" r="12" fill="#b9e769"/><text x="330" y="189" text-anchor="middle" font-size="15" font-weight="600" fill="#00463c">✓</text></g>
+<text class="fade" style="--d:2.2s" x="180" y="234" text-anchor="middle" font-size="13" fill="#c4d8cc">len_of borrows c, then gives it back</text>
+<text class="fade" style="--d:2.5s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">The owner still has it</text>

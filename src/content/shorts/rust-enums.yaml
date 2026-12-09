@@ -1,0 +1,70 @@
+title: Why do Rust developers love enums?
+summary: How Rust enums and match let the compiler check that every case is handled, from block events to new variants.
+draft: false
+music: zen-lullaby-gears
+date: 2026-11-18T12:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 6 }
+cover:
+  figure: rust-enums/cover
+  intro: An enum is a multiple-choice form. Each choice has its own boxes, and the compiler checks you handle them all.
+  size: 38
+sources:
+  - { title: "The Rust Book: Enums and Pattern Matching", url: "https://doc.rust-lang.org/book/ch06-00-enums.html" }
+  - { title: "The Rust Book: Defining an Enum", url: "https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html" }
+  - { title: "The Rust Book: The match Control Flow Construct", url: "https://doc.rust-lang.org/book/ch06-02-match.html" }
+  - { title: "The Rust Book: Defining and Instantiating Structs", url: "https://doc.rust-lang.org/book/ch05-01-defining-structs.html" }
+  - { title: "A Tour of Go: Structs", url: "https://go.dev/tour/moretypes/2" }
+
+cards:
+  - title: A struct is a form with named boxes.
+    text: A struct groups related values under one name. Each value sits in a named field, like a box on a form. Go structs work the same way. Every box is always there.
+    figure: rust-enums/struct-form
+
+  - title: An enum is one choice out of several.
+    text: An enum says a value is one of a fixed set of variants. Each variant carries its own data. A block has a number and a hash. A reorg has a depth. A tick has nothing.
+    figure: rust-enums/one-choice
+
+  - title: Match handles every choice.
+    text: Think of match as a clerk who must deal with every option on the form. Each arm handles one variant and pulls out its data.
+    figure: rust-enums/match-clerk
+
+  - title: Forget a variant and it will not build.
+    text: Leave out the tick arm, and the build fails with a non-exhaustive patterns error. The compiler even names the variant you forgot.
+    figure: rust-enums/forget-variant
+
+  - title: A new variant points at every place to update.
+    text: Add a finalized variant to the enum. Every match that does not handle it stops the build. Picture a client with many message types. The compiler hands you the list of places to fix.
+    figure: rust-enums/new-variant
+
+  - title: A catch-all arm hides new variants.
+    text: An underscore arm matches any value that is left over. That includes variants you add later. The build passes, and the new case quietly lands in the wrong arm. Where every case matters, list the variants by name.
+    figure: rust-enums/catch-all
+
+  - title: Make illegal states unrepresentable.
+    text: With a flag and a hash in one struct, a tick can still carry a hash. In the enum, only the block variant has a hash field. Try to give a tick a hash, and it will not build.
+    figure: rust-enums/illegal-states
+
+  - quiz:
+      - q: Why must a match cover every variant?
+        options: [It lists what you missed, It runs faster]
+        answer: 0
+        why: Matches are exhaustive. When a new variant arrives, every match that misses it fails to build.
+      - q: A match ends with an underscore arm. You add a variant. What happens?
+        options: [The build fails, It builds silently]
+        answer: 1
+        why: The underscore arm catches the new variant, so the compiler has nothing to report.
+      - q: Only blocks have a hash. Where should the hash go?
+        options: [In the block variant, On every event]
+        answer: 0
+        why: Put data only where it belongs, and a tick with a hash cannot be written.
+
+  - recap:
+      points:
+        - title: Enums are choices.
+          text: Each variant has its own data.
+        - title: Every match is checked.
+          text: Miss a variant and the build fails.
+        - title: Name your variants.
+          text: Catch-all arms hide new cases.
+      tagline: Let the compiler keep the checklist.
