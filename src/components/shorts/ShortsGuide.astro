@@ -12,6 +12,12 @@
     <span class="t">Tap a bar to jump to a card</span><span class="d">Click a bar to jump to a card</span>
   </p>
 
+  <p class="sg-swipe sg-prev">
+    <svg class="sg-down t" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+    <svg class="sg-up d" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+    <span class="t">Swipe down for the previous short</span><span class="d">Scroll up or press <kbd>↑</kbd> for the previous short</span>
+  </p>
+
   <div class="sg-zones">
     <div class="sg-zone">
       <svg class="sg-icon sg-left" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -176,6 +182,11 @@
     font-size: 16px;
     font-weight: 600;
     text-wrap: balance;
+  }
+  .sg-prev {
+    margin-top: 14px;
+    padding: 0 16px;
+    text-align: center;
   }
   .sg-up,
   .sg-down {
