@@ -1,0 +1,68 @@
+title: Why Go?
+summary: What makes Go different, from one shippable file to one standard set of tools.
+draft: true                         # Go series part 1; the series is dated and published together
+music: chillhop
+date: 2026-12-10T19:00:00Z
+tags: [go]
+cover:
+  figure: go-why/cover
+  intro: Go is a small language with one standard set of tools. Here is what that means day to day.
+  size: 40
+sources:
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "The go command", url: "https://go.dev/cmd/go/" }
+  - { title: "Go blog: Errors are values", url: "https://go.dev/blog/errors-are-values" }
+
+cards:
+  - title: Go builds one file that just runs.
+    text: By default, Go links your program into one static file. The Go runtime is packed inside it. Copy that file to a server and run it.
+    figure: go-why/one-binary
+
+  - title: One command does the everyday jobs.
+    text: The go command builds, runs, tests and checks your code. It also manages your dependencies. Think of a workshop with a few tools, all of them standard.
+    figure: go-why/one-tool
+
+  - title: The formatter ends style arguments.
+    text: A program called gofmt rewrites code into one standard layout. Nobody debates spacing or indentation. The machine decides.
+    figure: go-why/gofmt
+
+  - title: Five commands cover a normal day.
+    text: Run builds and runs a program. Test runs the tests. Vet looks for suspicious code. Mod tidy cleans up the dependency list. Get adds a new dependency.
+    figure: go-why/five-commands
+
+  - title: Run the folder, not one file.
+    text: Naming one file builds only that file. If your program spans two files, the second one goes missing. Run the whole folder with a dot instead.
+    figure: go-why/run-the-folder
+
+  - title: Unused imports stop the build.
+    text: Importing a package you never use is an error, not a warning. Go's designers say unused imports slow down compiling as programs grow.
+    figure: go-why/unused-imports
+
+  - title: Errors are values you check.
+    text: Go has no exceptions. A function hands back an error, and you check it right there. The Go team found this check appears about once per page or two of code.
+    figure: go-why/errors-are-values
+
+  - quiz:
+      - q: What does Go build by default?
+        options: [One static file, A folder of scripts]
+        answer: 0
+        why: Go links statically by default, with the runtime inside.
+      - q: Your program has two files. What should you run?
+        options: [go run main.go, go run .]
+        answer: 1
+        why: Naming one file builds only that file. The dot runs the whole folder.
+      - q: What happens if you import a package and never use it?
+        options: [A warning, The build fails]
+        answer: 1
+        why: Unused imports are compile errors in Go.
+
+  - recap:
+      points:
+        - title: One file to ship.
+          text: Go builds a static binary with its runtime inside.
+        - title: One standard toolkit.
+          text: The go command and gofmt cover building, testing, checking and style.
+        - title: Strict on purpose.
+          text: Unused imports fail the build. Errors are checked where they happen.
+      tagline: Small language, standard tools.

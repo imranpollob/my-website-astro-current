@@ -495,6 +495,14 @@
   font-family: "Inter Tight", Inter, sans-serif;
   font-weight: 700;
 }
+/* Code in figures: class="code" on a text or a group (Fira Code, the site's code font). */
+.fig svg .code,
+.fig svg .code text {
+  font-family: "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+  /* No ligatures: show != and := as typed, not as single symbols. */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 .fig svg * {
   transform-box: fill-box;
   transform-origin: center;

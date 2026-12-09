@@ -43,5 +43,6 @@
   { "match": "^django", "flags": "", "say": "jango" },
   { "match": "^STRIDE", "flags": "", "say": "stride" },
   { "match": "^AI\\b", "flags": "", "say": "A I" },
+  { "match": "^gofmt", "flags": "", "say": "go format" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]

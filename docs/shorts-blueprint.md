@@ -235,6 +235,13 @@ Animations play once when the card becomes active, and the finished picture then
 - Groups animate together: put the class on a `<g>` to move a whole box with its text.
 - An element can't have two transform animations at once. Nest groups instead: `<g class="pop"><g class="shake">…</g></g>`.
 
+### Code in figures
+
+- Add `class="code"` to a `<text>` or a `<g>` of texts to set it in Fira Code, the site's code font. Ligatures are off, so `!=` and `:=` show as typed. Use 13 to 15px; at 14px a character is about 8.4px wide.
+- Write braces as `&#123;` and `&#125;`, `<` as `&lt;` and `&` as `&amp;`. Indent with the x position (16px per level), because SVG drops leading spaces.
+- Code window: a Panel rect with rx 10 to 12 and three dots in the corner. Keywords in Lime, identifiers in Lime-white, strings and comments in Muted, the bad line in Coral.
+- Compile and `go vet` every snippet you show (Go series: `docs/go-shorts-plan.md`). Example: `figures/go-why/`.
+
 ### Astro gotchas
 
 - **Never write `{` or `}` in a figure file.** Astro treats them as code. (This rules out inline `<style>` and CSS with braces.)
