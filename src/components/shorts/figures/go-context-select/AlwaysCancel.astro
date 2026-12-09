@@ -1,0 +1,25 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="98" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="22" y="38">ctx, cancel := context.WithTimeout(</text>
+<text x="38" y="62">ctx, 5*time.Second)</text>
+<text x="22" y="90"><tspan fill="#b9e769">defer</tspan> cancel()</text>
+</g>
+</g>
+<g class="pop" style="--d:.8s"><text x="326" y="92" text-anchor="middle" font-size="22" font-weight="600" fill="#b9e769">✓</text></g>
+<g class="up" style="--d:1.3s">
+<rect x="8" y="120" width="344" height="140" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<g class="code" font-size="13" fill="#ff6f59">
+<text x="22" y="144">ctx, _ = context.WithTimeout(</text>
+<text x="38" y="164">ctx, 5*time.Second)</text>
+</g>
+</g>
+<g class="fade" style="--d:2s">
+<g class="code" font-size="13" fill="#c4d8cc">
+<text x="22" y="192"><tspan fill="#b9e769">$ </tspan><tspan fill="#e6f5c8">go vet .</tspan></text>
+<text x="22" y="212">the cancel function returned by</text>
+<text x="22" y="230">context.WithTimeout should be called,</text>
+<text x="22" y="248">not discarded, to avoid a context leak</text>
+</g>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Defer cancel on the very next line</text>

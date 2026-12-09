@@ -1,0 +1,76 @@
+title: How do you test Go without a blockchain?
+summary: Fakes, table tests, test servers, benchmarks and fuzzing, so chain code is tested without a live node.
+draft: false
+music: lofi-house
+date: 2026-12-10T05:00:00Z
+tags: [go]
+playlist: { id: go, part: 15 }
+cover:
+  figure: go-testing/cover
+  intro: You do not rehearse a play with the real king. An understudy says the lines. Go tests work the same way, with fakes in place of a live node.
+  size: 36
+sources:
+  - { title: "Tutorial: Add a test", url: "https://go.dev/doc/tutorial/add-a-test" }
+  - { title: "Package testing", url: "https://pkg.go.dev/testing" }
+  - { title: "Package net/http/httptest", url: "https://pkg.go.dev/net/http/httptest" }
+  - { title: "Go Fuzzing", url: "https://go.dev/doc/security/fuzz/" }
+  - { title: "Go Code Review Comments", url: "https://go.dev/wiki/CodeReviewComments" }
+  - { title: "Go blog: Testing Time", url: "https://go.dev/blog/testing-time" }
+  - { title: "Package sync", url: "https://pkg.go.dev/sync" }
+
+cards:
+  - title: A fake is an understudy.
+    text: Your code asks for a small interface, not a real node. In the test file, a fake type fills that role. Go's review guide says the interface belongs with the code that uses it.
+    figure: go-testing/fake-understudy
+
+  - title: Table tests list cases as rows.
+    text: Write each case as one row, with a name, the inputs and the answer you want. A loop runs every row as its own subtest. A failure names the exact row that broke.
+    figure: go-testing/table-tests
+
+  - title: A real test server runs inside the test.
+    text: The HTTP test package starts a real server just for your test. Its handler answers like a node, with replies you script. The new test server function uses an in-memory network and shuts itself down.
+    figure: go-testing/test-server
+
+  - title: Script a reorg with a fake chain.
+    text: Build a fake chain you can change between calls. Serve branch A and let the follower copy it. Then switch to branch B, which forks at block 7. Check that the stored blocks now match branch B.
+    figure: go-testing/fake-reorg
+
+  - title: Benchmarks measure speed and memory.
+    text: A benchmark runs one call in a loop, and only the loop is timed. Go reports the time for each call. Ask it to report allocations too, and you also see the memory each call uses.
+    figure: go-testing/benchmarks
+
+  - title: Fuzzing throws random input at a parser.
+    text: A fuzz test starts from seed inputs and keeps changing them at random. Here the seed was a valid hex number. In under a second, the fuzzer found that an empty string crashes the parser. It saves that input, so the bug stays tested.
+    figure: go-testing/fuzzing
+
+  - title: Don't sleep to wait for goroutines.
+    text: A sleep is a guess. Wait too long and the test is slow. Wait too short and it is flaky. Wait for a real signal instead, like a wait group or a channel.
+    figure: go-testing/no-sleep
+
+  - title: Keep live node tests apart and labelled.
+    text: A test that calls a real node depends on a network you do not control. Give it a clear name, and skip it in short mode. Quick runs stay fast, and the full run still checks the real thing.
+    figure: go-testing/live-tests
+
+  - quiz:
+      - q: How does a test swap a real node for a fake?
+        options: [Through a small interface, By editing the node]
+        answer: 0
+        why: The code asks for an interface. In the test, a fake fills it.
+      - q: A test sleeps to wait for a goroutine. What goes wrong?
+        options: [Nothing at all, It is slow or flaky]
+        answer: 1
+        why: A sleep is a guess. Wait on a wait group or a channel instead.
+      - q: Which tool tries random inputs to find crashes?
+        options: [A benchmark, Fuzzing]
+        answer: 1
+        why: Fuzzing changes seed inputs at random and saves any input that fails.
+
+  - recap:
+      points:
+        - title: Fakes play the node.
+          text: A fake fills a small interface.
+        - title: Script every case.
+          text: Table rows, scripted replies and a fake chain you can switch.
+        - title: Measure and stress.
+          text: Benchmarks time each call. Fuzzing hunts for crashes.
+      tagline: Rehearse with an understudy.

@@ -1,0 +1,32 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="22" width="108" height="36" rx="8" fill="#e6f5c8"/>
+<text x="62" y="45" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">Storage.abi</text>
+</g>
+<path class="draw" style="--d:.5s" pathLength="1" d="M120 40 H138 m-7 -7 l7 7 l-7 7" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="pop" style="--d:.7s">
+<rect x="144" y="22" width="80" height="36" rx="18" fill="#b9e769"/>
+<text x="184" y="45" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">abigen</text>
+</g>
+<path class="draw" style="--d:1s" pathLength="1" d="M228 40 H246 m-7 -7 l7 7 l-7 7" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="up" style="--d:1.2s">
+<rect x="252" y="22" width="100" height="36" rx="8" fill="#e6f5c8"/>
+<text x="302" y="45" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">Storage.go</text>
+</g>
+<g class="up" style="--d:1.6s">
+<rect x="8" y="72" width="344" height="96" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="100">store, err := NewStorage(addr, conn)</text>
+<text x="20" y="126">v, err := store.Retrieve(nil)</text>
+</g>
+<text x="20" y="152" font-size="13" fill="#b9e769">v is already a *big.Int ✓</text>
+</g>
+<g class="up" style="--d:2.2s"><g class="shake" style="--d:2.6s">
+<rect x="8" y="178" width="344" height="76" rx="12" fill="#ff6f59"/>
+<g class="code" font-size="13" font-weight="600" fill="#2a0a05">
+<text x="20" y="200">store.Retrieve(nil, 1)</text>
+<text x="20" y="222" font-weight="400">too many arguments in call</text>
+<text x="20" y="242" font-weight="400">to store.Retrieve</text>
+</g>
+<text x="330" y="222" text-anchor="middle" font-size="20" font-weight="600" fill="#2a0a05">✗</text>
+</g></g>
+<text class="fade" style="--d:2.9s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Mistakes fail at compile time</text>

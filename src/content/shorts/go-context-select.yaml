@@ -1,0 +1,71 @@
+title: How do you stop Go code on time?
+summary: How a context carries a stop signal to every goroutine, and how select listens for it.
+draft: false
+music: focus
+date: 2026-12-10T09:00:00Z
+tags: [go, concurrency]
+playlist: { id: go, part: 11 }
+cover:
+  figure: go-context-select/cover
+  intro: Go code stops with a signal that travels along with the work. Here is how to send it, and how to listen for it.
+  size: 38
+sources:
+  - { title: "Go blog: Context", url: "https://go.dev/blog/context" }
+  - { title: "Package context", url: "https://pkg.go.dev/context" }
+  - { title: "os/signal", url: "https://pkg.go.dev/os/signal" }
+  - { title: "Server.Shutdown", url: "https://pkg.go.dev/net/http#Server.Shutdown" }
+  - { title: "Go spec: Select", url: "https://go.dev/ref/spec#Select_statements" }
+  - { title: "Go blog: Pipelines", url: "https://go.dev/blog/pipelines" }
+
+cards:
+  - title: A context carries a stop signal and a deadline.
+    text: Think of a closing bell in a kitchen. When it rings, every cook wraps up. A context rings when you cancel it, or when its deadline passes. Every context made from it hears the bell too.
+    figure: go-context-select/context-tree
+
+  - title: Always call cancel.
+    text: Making a context with a timeout also hands you a cancel function. Defer it on the very next line. It stops the timer and frees the context early. Throw it away, and go vet warns you.
+    figure: go-context-select/always-cancel
+
+  - title: Pass the context first, and never store it.
+    text: The context should be a function's first argument. Don't keep it inside a struct. Hand it to each call that needs it, like a baton in a relay.
+    figure: go-context-select/ctx-first
+
+  - title: Select waits on several channels at once.
+    text: A select statement blocks until one of its cases is ready, then runs it. If several are ready, Go picks one at random. Picture a cook watching two conveyor belts and a clock.
+    figure: go-context-select/select-waits
+
+  - title: Every blocking loop watches for done.
+    text: A loop that waits on a channel could wait forever. Give its select a case for the context's done channel. When the context is canceled, that channel closes and the loop returns. The error says why.
+    figure: go-context-select/watch-done
+
+  - title: Shut down gracefully on Control C.
+    text: By default, Control C ends a Go program at once. Notify context turns it into a canceled context instead. Then the server stops taking new connections, and lets the requests in flight finish. Give that wait its own timeout.
+    figure: go-context-select/graceful-shutdown
+
+  - title: Every goroutine needs an owner and an exit.
+    text: Before you start a goroutine, know who stops it and how. One stuck sending to a channel nobody reads waits forever. Goroutines are not garbage collected, so they must exit on their own. Watching the context gives them a way out.
+    figure: go-context-select/owner-and-exit
+
+  - quiz:
+      - q: Why call cancel after making a context with a timeout?
+        options: [It frees the timer and context early, It makes the timeout longer]
+        answer: 0
+        why: Cancel stops the timer and releases the context. Go vet warns if you throw it away.
+      - q: Where does the context go in a function's arguments?
+        options: [First, Last, In a struct]
+        answer: 0
+        why: Pass it as the first argument. Never store it in a struct.
+      - q: Two cases in a select are ready at once. Which one runs?
+        options: [The one written first, One picked at random]
+        answer: 1
+        why: Go picks one of the ready cases at random.
+
+  - recap:
+      points:
+        - title: Cancel flows down.
+          text: Cancel a context, and every context made from it stops.
+        - title: Defer cancel.
+          text: Call it right away. Pass the context first.
+        - title: Watch for done.
+          text: Every blocking loop selects on the done channel.
+      tagline: Every goroutine knows how it ends.

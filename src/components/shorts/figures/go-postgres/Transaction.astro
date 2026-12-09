@@ -1,0 +1,20 @@
+<rect x="8" y="12" width="344" height="236" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="22" y="40">tx, err := pool.Begin(ctx)</text>
+<g class="up" style="--d:.4s">
+<text x="22" y="61"><tspan fill="#b9e769">if</tspan> err != nil &#123;</text>
+<text x="38" y="82"><tspan fill="#b9e769">return</tspan> err</text>
+<text x="22" y="103">&#125;</text>
+</g>
+<text class="up" style="--d:.7s" x="22" y="124"><tspan fill="#b9e769">defer</tspan> tx.Rollback(ctx)</text>
+<g class="up" style="--d:1s">
+<text x="22" y="145">_, err = tx.Exec(ctx, del, n)</text>
+<text x="22" y="166"><tspan fill="#b9e769">if</tspan> err != nil &#123;</text>
+<text x="38" y="187"><tspan fill="#b9e769">return</tspan> err</text>
+<text x="22" y="208">&#125;</text>
+</g>
+<text class="up" style="--d:1.4s" x="22" y="229"><tspan fill="#b9e769">return</tspan> tx.Commit(ctx)</text>
+</g>
+<text class="fade" style="--d:1.9s" x="342" y="124" text-anchor="end" font-size="13" fill="#ff6f59">undo on failure</text>
+<text class="fade" style="--d:2.3s" x="342" y="229" text-anchor="end" font-size="13" font-weight="600" fill="#b9e769">all at once ✓</text>
+<text class="fade" style="--d:2.7s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Every clause, or none</text>

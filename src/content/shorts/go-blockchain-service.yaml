@@ -1,0 +1,94 @@
+title: What does a Go blockchain service look like?
+summary: How the pieces from the whole Go series fit together into one service that follows a chain.
+draft: false
+music: focus
+date: 2026-12-10T01:00:00Z
+tags: [go, blockchain]
+playlist: { id: go, part: 19 }
+cover:
+  figure: go-blockchain-service/cover
+  intro: This is the finale. Every part of this series becomes one piece of a real service that follows a blockchain.
+  size: 36
+sources:
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+  - { title: "os/signal", url: "https://pkg.go.dev/os/signal" }
+  - { title: "errgroup", url: "https://pkg.go.dev/golang.org/x/sync/errgroup" }
+  - { title: "Context blog", url: "https://go.dev/blog/context" }
+  - { title: "Ethereum JSON-RPC", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+  - { title: "pgx", url: "https://pkg.go.dev/github.com/jackc/pgx/v5" }
+  - { title: "Postgres transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" }
+  - { title: "Postgres locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+  - { title: "Postgres INSERT", url: "https://www.postgresql.org/docs/current/sql-insert.html" }
+  - { title: "Go routing", url: "https://go.dev/blog/routing-enhancements" }
+  - { title: "Server.Shutdown", url: "https://pkg.go.dev/net/http#Server.Shutdown" }
+  - { title: "slog blog", url: "https://go.dev/blog/slog" }
+  - { title: "Metric types", url: "https://prometheus.io/docs/concepts/metric_types/" }
+  - { title: "promhttp", url: "https://pkg.go.dev/github.com/prometheus/client_golang/prometheus/promhttp" }
+  - { title: "Prometheus alerting", url: "https://prometheus.io/docs/practices/alerting/" }
+  - { title: "cgo", url: "https://pkg.go.dev/cmd/cgo" }
+  - { title: "Docker multi-stage builds", url: "https://docs.docker.com/build/building/multi-stage/" }
+
+cards:
+  - title: Five parts make one service.
+    text: A follower watches the chain. Workers decode the blocks. Postgres stores the results, and an HTTP API serves them. Metrics and logs watch it all.
+    figure: go-blockchain-service/five-parts
+
+  - label: Parts 2, 11 and 12
+    title: Main starts every part with one shared stop.
+    text: Main makes a context that ends on Control C, then starts each part in an error group. If one part fails, every part stops together.
+    figure: go-blockchain-service/one-stop
+
+  - label: Parts 9, 11 and 17
+    title: A follower goroutine watches the chain head.
+    text: On every tick, one goroutine asks the node for new blocks. Near the head, a block can be replaced. So it keeps each block's hash, not just its number. It passes blocks to the workers on a channel.
+    figure: go-blockchain-service/follower
+
+  - label: Part 12
+    title: A worker pool decodes and filters.
+    text: Workers decode each block and keep only what you care about. An error group with a limit caps how many run at once. The first error cancels the rest.
+    figure: go-blockchain-service/workers
+
+  - label: Part 14
+    title: Writes are short, safe to repeat, and all or nothing.
+    text: Fetch from the node first, then open a short transaction. Postgres holds locks until it ends. If any step fails, nothing is saved. On conflict do nothing skips rows already saved, so a retry is harmless.
+    figure: go-blockchain-service/safe-writes
+
+  - label: Parts 11 and 13
+    title: An HTTP API serves the results.
+    text: The API answers from the database. Go's router matches the method and the path in one pattern, and hands you the block number. On shutdown, it stops taking new requests and lets open ones finish.
+    figure: go-blockchain-service/http-api
+
+  - label: Part 18
+    title: Metrics and logs show its health.
+    text: Each event is one log line of key value pairs. A gauge tracks how far the service is behind the chain head. Prometheus reads it from a metrics page. Page someone when the lag grows, not only when the process dies.
+    figure: go-blockchain-service/health
+
+  - label: Part 1
+    title: It ships as one file.
+    text: Go packs its runtime inside your program file. Build with cgo turned off, then copy that one file into an empty container image. The compiler and tools stay behind.
+    figure: go-blockchain-service/one-file
+
+  - quiz:
+      - q: Why does the follower keep each block's hash?
+        options: [Hashes are shorter to store, The newest blocks can be replaced]
+        answer: 1
+        why: Near the head, a block can be swapped out. The hash shows which block you saw.
+      - q: A crash makes a write run twice. What keeps just one copy?
+        options: [On conflict do nothing, A longer timeout]
+        answer: 0
+        why: The insert skips a row that already exists, so a retry is harmless.
+      - q: What should page someone at night?
+        options: [A log line was written, The service falls behind the chain]
+        answer: 1
+        why: Alert on symptoms. Lag means users see old data.
+
+  - recap:
+      points:
+        - title: One shared stop.
+          text: One context stops every part.
+        - title: Safe to repeat.
+          text: Short writes that skip saved rows.
+        - title: Seen and shipped.
+          text: Metrics watch it. One file ships it.
+      tagline: Nineteen parts, one service.

@@ -1,0 +1,17 @@
+<rect x="8" y="12" width="344" height="222" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<rect class="lit" style="--d:.9s" x="14" y="66" width="332" height="26" rx="6" fill="#0f5a4d"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="22" y="58">g, ctx := errgroup.WithContext(ctx)</text>
+<text class="up" style="--d:.6s" x="22" y="84">g.SetLimit(<tspan fill="#b9e769">8</tspan>)</text>
+<g class="up" style="--d:1.2s">
+<text x="22" y="110"><tspan fill="#b9e769">for</tspan> b := <tspan fill="#b9e769">range</tspan> blocks &#123;</text>
+<text x="38" y="134">g.Go(<tspan fill="#b9e769">func</tspan>() error &#123;</text>
+<text x="54" y="158"><tspan fill="#b9e769">return</tspan> handle(ctx, b)</text>
+<text x="38" y="182">&#125;)</text>
+<text x="22" y="206">&#125;</text>
+</g>
+<text class="up" style="--d:1.6s" x="22" y="226"><tspan fill="#b9e769">return</tspan> g.Wait()</text>
+</g>
+<text class="fade" style="--d:2.1s" x="180" y="262" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">At most eight at once</text>
+<text class="fade" style="--d:2.4s" x="180" y="286" text-anchor="middle" font-size="13" fill="#c4d8cc">The first error cancels the rest</text>

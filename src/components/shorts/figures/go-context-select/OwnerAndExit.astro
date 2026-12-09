@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="94" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="36"><tspan fill="#b9e769">go func</tspan>() &#123;</text>
+<text x="38" y="60" fill="#ff6f59">out &lt;- v</text>
+<text x="22" y="84">&#125;()</text>
+</g>
+</g>
+<g class="fade" style="--d:.8s"><g class="shake" style="--d:1s">
+<text x="336" y="62" text-anchor="end" font-size="13" font-weight="600" fill="#ff6f59">✗ waits forever</text>
+</g></g>
+<g class="up" style="--d:1.4s">
+<rect x="8" y="116" width="344" height="138" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="138"><tspan fill="#b9e769">go func</tspan>() &#123;</text>
+<text x="38" y="158"><tspan fill="#b9e769">select</tspan> &#123;</text>
+<text x="38" y="178"><tspan fill="#b9e769">case</tspan> out &lt;- v:</text>
+<text x="38" y="198"><tspan fill="#b9e769">case</tspan> <tspan fill="#b9e769">&lt;-ctx.Done():</tspan></text>
+<text x="38" y="218">&#125;</text>
+<text x="22" y="238">&#125;()</text>
+</g>
+</g>
+<g class="pop" style="--d:2s"><text x="336" y="200" text-anchor="end" font-size="13" font-weight="600" fill="#b9e769">✓ can exit</text></g>
+<text class="fade" style="--d:2.5s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Know how every goroutine ends</text>

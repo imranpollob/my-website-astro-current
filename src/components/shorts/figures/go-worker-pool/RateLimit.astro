@@ -1,0 +1,19 @@
+<rect x="8" y="12" width="344" height="140" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="24" y="40">lim := rate.NewLimiter(20, 5)</text>
+<text class="up" style="--d:.5s" x="24" y="64" fill="#c4d8cc">// in each worker:</text>
+<g class="up" style="--d:.8s">
+<text x="24" y="88"><tspan fill="#b9e769">if</tspan> err := lim.Wait(ctx); err != nil &#123;</text>
+<text x="40" y="112"><tspan fill="#b9e769">return</tspan> err</text>
+<text x="24" y="136">&#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1.2s" x="16" y="182" font-size="13" fill="#c4d8cc">requests over time</text>
+<path class="draw" style="--d:1.2s" pathLength="1" d="M16 216 H344" fill="none" stroke="#0f5a4d" stroke-width="2"/>
+<g fill="#b9e769">
+<circle class="pop" style="--d:1.4s" cx="28" cy="216" r="6"/><circle class="pop" style="--d:1.5s" cx="44" cy="216" r="6"/><circle class="pop" style="--d:1.6s" cx="60" cy="216" r="6"/><circle class="pop" style="--d:1.7s" cx="76" cy="216" r="6"/><circle class="pop" style="--d:1.8s" cx="92" cy="216" r="6"/>
+<circle class="pop" style="--d:2s" cx="132" cy="216" r="6"/><circle class="pop" style="--d:2.15s" cx="172" cy="216" r="6"/><circle class="pop" style="--d:2.3s" cx="212" cy="216" r="6"/><circle class="pop" style="--d:2.45s" cx="252" cy="216" r="6"/><circle class="pop" style="--d:2.6s" cx="292" cy="216" r="6"/><circle class="pop" style="--d:2.75s" cx="332" cy="216" r="6"/>
+</g>
+<text class="fade" style="--d:2s" x="60" y="242" text-anchor="middle" font-size="13" fill="#c4d8cc">burst of 5</text>
+<text class="fade" style="--d:2.6s" x="232" y="242" text-anchor="middle" font-size="13" fill="#c4d8cc">then a steady pace</text>
+<text class="fade" style="--d:3s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One shared limiter for all workers</text>

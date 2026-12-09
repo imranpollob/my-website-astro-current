@@ -1,0 +1,23 @@
+<rect x="8" y="12" width="344" height="206" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="fade" style="--d:1s" x="16" y="152" width="328" height="44" rx="8" fill="#0f5a4d"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="24" y="38">wait := time.Second</text>
+<g class="up" style="--d:.5s">
+<text x="24" y="62"><tspan fill="#b9e769">for range</tspan> 5 &#123;</text>
+<text x="40" y="86"><tspan fill="#b9e769">if</tspan> err = call(); err == nil &#123;</text>
+<text x="56" y="110"><tspan fill="#b9e769">return</tspan> nil</text>
+<text x="40" y="134">&#125;</text>
+</g>
+<g class="up" style="--d:1s">
+<text x="40" y="168">time.Sleep(wait + rand.N(wait/2))</text>
+<text x="40" y="190">wait *= 2</text>
+</g>
+<text class="up" style="--d:.2s" x="24" y="212">&#125;</text>
+</g>
+<path class="draw" style="--d:1.5s" pathLength="1" d="M24 244 H336" fill="none" stroke="#0f5a4d" stroke-width="3"/>
+<circle class="pop" style="--d:1.6s" cx="24" cy="244" r="6" fill="#ff6f59"/>
+<circle class="pop" style="--d:1.8s" cx="56" cy="244" r="6" fill="#ff6f59"/>
+<circle class="pop" style="--d:2s" cx="104" cy="244" r="6" fill="#ff6f59"/>
+<circle class="pop" style="--d:2.2s" cx="184" cy="244" r="6" fill="#ff6f59"/>
+<circle class="pop" style="--d:2.4s" cx="330" cy="244" r="7" fill="#b9e769"/>
+<text class="fade" style="--d:2.7s" x="180" y="282" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Wait longer after each failure</text>

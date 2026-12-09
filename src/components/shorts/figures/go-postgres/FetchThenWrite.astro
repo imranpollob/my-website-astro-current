@@ -1,0 +1,20 @@
+<text class="fade" style="--d:.1s" x="16" y="28" font-size="14" font-weight="600" fill="#ff6f59">✗ Waiting inside the transaction</text>
+<g class="up" style="--d:.3s" text-anchor="middle" font-size="13">
+<rect x="16" y="40" width="48" height="34" rx="6" fill="#e6f5c8"/><text x="40" y="62" fill="#00463c">begin</text>
+<rect x="66" y="40" width="50" height="34" rx="6" fill="#0f5a4d"/><text x="91" y="62" fill="#e6f5c8">write</text>
+<rect x="118" y="40" width="128" height="34" rx="6" fill="#ff6f59"/><text x="182" y="62" font-weight="600" fill="#2a0a05">wait on the node</text>
+<rect x="248" y="40" width="50" height="34" rx="6" fill="#0f5a4d"/><text x="273" y="62" fill="#e6f5c8">write</text>
+<rect x="300" y="40" width="52" height="34" rx="6" fill="#e6f5c8"/><text x="326" y="62" fill="#00463c">commit</text>
+</g>
+<rect class="grow" style="--d:.9s" x="66" y="82" width="286" height="8" rx="4" fill="#ff6f59"/>
+<text class="fade" style="--d:1.2s" x="66" y="108" font-size="13" fill="#c4d8cc">rows stay locked the whole time</text>
+<text class="fade" style="--d:1.6s" x="16" y="146" font-size="14" font-weight="600" fill="#b9e769">✓ Fetch first, then a short transaction</text>
+<g class="up" style="--d:1.8s" text-anchor="middle" font-size="13">
+<rect x="16" y="158" width="148" height="34" rx="6" fill="#003a32" stroke="#e6f5c8" stroke-width="2"/><text x="90" y="180" fill="#e6f5c8">fetch from the node</text>
+<rect x="196" y="158" width="48" height="34" rx="6" fill="#e6f5c8"/><text x="220" y="180" fill="#00463c">begin</text>
+<rect x="246" y="158" width="50" height="34" rx="6" fill="#0f5a4d"/><text x="271" y="180" fill="#e6f5c8">write</text>
+<rect x="298" y="158" width="54" height="34" rx="6" fill="#e6f5c8"/><text x="325" y="180" fill="#00463c">commit</text>
+</g>
+<rect class="grow" style="--d:2.4s" x="246" y="200" width="106" height="8" rx="4" fill="#b9e769"/>
+<text class="fade" style="--d:2.6s" x="352" y="226" text-anchor="end" font-size="13" fill="#c4d8cc">locked briefly</text>
+<text class="fade" style="--d:3s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Fetch first. Write fast.</text>

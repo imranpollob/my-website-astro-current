@@ -1,0 +1,73 @@
+title: How does Go code survive a reorg?
+summary: How a Go service stays correct when the newest blocks of a chain are swapped out.
+draft: false
+music: chillhop
+date: 2026-12-10T03:00:00Z
+tags: [go, blockchain]
+playlist: { id: go, part: 17 }
+cover:
+  figure: go-reorg-safe/cover
+  intro: Sometimes a chain swaps its newest blocks for different ones. That is a reorganization, or reorg. Here is how Go code stays correct when it happens.
+  size: 36
+sources:
+  - { title: ethclient, url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/ethclient" }
+  - { title: core/types, url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/core/types" }
+  - { title: rpc, url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/rpc" }
+  - { title: "JSON-RPC API", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+  - { title: "Proof-of-stake", url: "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Geth pubsub", url: "https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub" }
+  - { title: "Chainstack getLogs", url: "https://docs.chainstack.com/reference/ethereum-getlogs" }
+  - { title: "AWS: backoff and jitter", url: "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" }
+
+cards:
+  - title: Latest can be replaced. Money waits for finalized.
+    text: The latest block is the newest one, and a reorg can still replace it. Changing a finalized block would cost validators a huge share of their stake. So move money only on finalized blocks.
+    figure: go-reorg-safe/latest-vs-finalized
+
+  - title: Block numbers repeat during a reorg.
+    text: After a reorg, a new block can arrive with the same number as an old one. Only the hash tells them apart. So store the hash with the number.
+    figure: go-reorg-safe/hash-and-number
+
+  - title: A removed log was undone by a reorg.
+    text: Each log carries a removed flag. It is true when a reorg took the log's block away. Reverse whatever that log announced, like a deposit, instead of applying it.
+    figure: go-reorg-safe/removed-logs
+
+  - title: Subscriptions can miss blocks.
+    text: A subscription only sends new events, never past ones. It ends when its connection closes. So also poll the node on a timer, and fill any gaps.
+    figure: go-reorg-safe/subscriptions-miss
+
+  - title: Ask for logs in small ranges.
+    text: Providers cap how many blocks one log request may cover. Big ranges can also time out. Split the range into small chunks and ask for each in turn.
+    figure: go-reorg-safe/small-ranges
+
+  - title: Retry with backoff, not a tight loop.
+    text: When a call fails, don't retry at once. Wait, and double the wait after each failure. Add a little randomness, called jitter, so clients don't all retry together.
+    figure: go-reorg-safe/backoff
+
+  - title: Each piece comes from an earlier part.
+    text: Nothing here is new. Interfaces let a fake node stand in for tests. Error checks decide what to retry. Select waits on several events, and one database delete undoes a reorg.
+    figure: go-reorg-safe/earlier-parts
+
+  - quiz:
+      - q: Why does the follower treat removed logs specially?
+        options: [Undone by a reorg, Too old]
+        answer: 0
+        why: A removed log was in a block that a reorg took away. Reverse what it announced.
+      - q: What should a payment wait for?
+        options: [The latest block, A finalized block]
+        answer: 1
+        why: A reorg can replace the latest block. Finalized blocks are locked in.
+      - q: Two blocks share the same number. What tells them apart?
+        options: [The hash, The time]
+        answer: 0
+        why: Numbers repeat during a reorg. The hash is unique, so store both.
+
+  - recap:
+      points:
+        - title: Wait for finalized.
+          text: Latest can be replaced. Move money on finalized.
+        - title: Hash and number.
+          text: Numbers repeat. Reverse removed logs.
+        - title: Expect gaps.
+          text: Poll too, ask in small ranges, back off.
+      tagline: Assume the newest blocks can change.

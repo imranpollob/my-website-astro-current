@@ -1,0 +1,20 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="152" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="38"><tspan fill="#b9e769">func</tspan> TestLiveNode(t *testing.T) &#123;</text>
+<text x="38" y="60"><tspan fill="#b9e769">if</tspan> testing.Short() &#123;</text>
+<text x="54" y="82">t.Skip(<tspan fill="#c4d8cc">"needs a live node"</tspan>)</text>
+<text x="38" y="104">&#125;</text>
+<text x="38" y="126" fill="#c4d8cc">// dial a real node here</text>
+<text x="22" y="148">&#125;</text>
+</g>
+</g>
+<rect class="fade" style="--d:.8s" x="36" y="44" width="230" height="48" rx="6" fill="none" stroke="#b9e769" stroke-width="2"/>
+<g class="up" style="--d:1.4s">
+<rect x="8" y="178" width="344" height="66" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13">
+<text x="22" y="204" fill="#e6f5c8"><tspan fill="#b9e769">$ </tspan>go test -short -v</text>
+<text class="fade" style="--d:2s" x="22" y="230" fill="#b9e769">--- SKIP: TestLiveNode (0.00s)</text>
+</g>
+</g>
+<text class="fade" style="--d:2.5s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Quick runs skip the live node</text>

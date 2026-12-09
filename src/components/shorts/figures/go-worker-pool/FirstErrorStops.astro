@@ -1,0 +1,20 @@
+<rect x="8" y="12" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="fade" style="--d:1.2s" x="16" y="90" width="328" height="50" rx="8" fill="#0f5a4d"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="24" y="38"><tspan fill="#b9e769">for</tspan> r := <tspan fill="#b9e769">range</tspan> results &#123;</text>
+<text x="40" y="62"><tspan fill="#b9e769">if</tspan> r.err != nil &#123;</text>
+<text x="56" y="86"><tspan fill="#b9e769">if</tspan> firstErr == nil &#123;</text>
+</g>
+<g class="up" style="--d:.7s">
+<text x="72" y="110">firstErr = r.err</text>
+<text x="72" y="134" font-weight="600" fill="#b9e769">cancel()</text>
+</g>
+<g class="up" style="--d:1s">
+<text x="56" y="158">&#125;</text>
+<text x="56" y="182"><tspan fill="#b9e769">continue</tspan></text>
+<text x="40" y="206">&#125;</text>
+<text x="40" y="230">blocks = append(blocks, r.blk)</text>
+</g>
+</g>
+<text class="fade" style="--d:2s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One error cancels the shared context</text>

@@ -1,0 +1,71 @@
+title: How do you fetch a million blocks safely?
+summary: The worker pool shape in Go, with a cap on workers, one shared stop, sorted results and a rate limit.
+draft: false
+music: space-star-sequencer
+date: 2026-12-10T08:00:00Z
+tags: [go, concurrency]
+playlist: { id: go, part: 12 }
+cover:
+  figure: go-worker-pool/cover
+  intro: Fetching blocks in parallel is fast, until it runs out of control. Here is the shape Go code uses to keep it bounded.
+  size: 36
+sources:
+  - { title: "Go blog: Pipelines and cancellation", url: "https://go.dev/blog/pipelines" }
+  - { title: "errgroup package", url: "https://pkg.go.dev/golang.org/x/sync/errgroup" }
+  - { title: "rate package", url: "https://pkg.go.dev/golang.org/x/time/rate" }
+  - { title: "context package", url: "https://pkg.go.dev/context" }
+  - { title: "Go by Example: Worker Pools", url: "https://gobyexample.com/worker-pools" }
+  - { title: "Go by Example: Rate Limiting", url: "https://gobyexample.com/rate-limiting" }
+
+cards:
+  - title: One goroutine per block has no limit.
+    text: Starting a goroutine for every block feels easy. But a backfill of a million blocks starts a million at once. The Go blog warns this can need more memory than the machine has.
+    figure: go-worker-pool/unbounded
+
+  - title: A worker pool caps how many run at once.
+    text: A fixed number of workers share one jobs channel. Each takes the next block number, fetches it, and sends the result on. One collector gathers the results. Think of three cashiers serving one long queue.
+    figure: go-worker-pool/worker-pool
+
+  - title: The first error stops everyone.
+    text: When one fetch fails, the collector calls cancel on the shared context. That closes the context's done channel, so every worker sees it and stops. The collector keeps reading, so no worker is stuck sending.
+    figure: go-worker-pool/first-error-stops
+
+  - title: Results come back out of order.
+    text: Workers finish at different speeds. In this real run, a later block arrived before an earlier one. Collect everything first, then sort once at the end.
+    figure: go-worker-pool/out-of-order
+
+  - title: An error group packages the whole pattern.
+    text: The errgroup package waits for every task. With a context, its first error cancels that context, and Wait returns the error. Set limit caps how many tasks run at once.
+    figure: go-worker-pool/errgroup
+
+  - title: A goroutine stuck on an unread channel leaks.
+    text: If nobody reads the channel, the send waits forever. Goroutines are not garbage collected, so it never goes away. Give every send a way out, such as watching for the context to be cancelled.
+    figure: go-worker-pool/leak
+
+  - title: Add a rate limit to stay polite.
+    text: A pool caps how many requests run at once, not how many per second. A rate limiter hands out tokens at a steady rate, with room for a short burst. Share one limiter, and each worker waits for a token before every request.
+    figure: go-worker-pool/rate-limit
+
+  - quiz:
+      - q: A goroutine is stuck sending on an unread channel. Then what?
+        options: [It leaks, It gets freed]
+        answer: 0
+        why: Goroutines are not garbage collected. They must exit on their own.
+      - q: In an error group with a context, what does the first error do?
+        options: [Nothing yet, Cancels the context]
+        answer: 1
+        why: The first error cancels the context, and Wait returns that error.
+      - q: What does set limit on an error group cap?
+        options: [Tasks at once, Requests per second]
+        answer: 0
+        why: Set limit caps active goroutines. A rate limiter controls the pace.
+
+  - recap:
+      points:
+        - title: Cap the workers.
+          text: A fixed pool or an error group limit bounds goroutines.
+        - title: Stop on the first error.
+          text: Cancel the shared context. Every goroutine needs a way out.
+        - title: Sort and pace.
+          text: Sort at the end. One rate limiter for all workers.
+      tagline: Bounded workers, one shared stop.

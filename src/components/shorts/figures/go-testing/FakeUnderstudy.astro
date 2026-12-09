@@ -1,0 +1,22 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="100" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<text x="338" y="32" text-anchor="end" font-size="13" fill="#c4d8cc">follower.go</text>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="24" y="56"><tspan fill="#b9e769">type</tspan> Source <tspan fill="#b9e769">interface</tspan> &#123;</text>
+<text x="40" y="78">Head() (uint64, error)</text>
+<text x="24" y="100">&#125;</text>
+</g>
+</g>
+<g class="slide2" style="--d:1s">
+<rect x="8" y="126" width="344" height="124" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<circle cx="26" cy="144" r="4" fill="#ff6f59"/><circle cx="40" cy="144" r="4" fill="#c4d8cc"/><circle cx="54" cy="144" r="4" fill="#b9e769"/>
+<text x="338" y="148" text-anchor="end" font-size="13" fill="#c4d8cc">follower_test.go</text>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="24" y="172"><tspan fill="#b9e769">type</tspan> fake <tspan fill="#b9e769">struct</tspan>&#123; head uint64 &#125;</text>
+<text x="24" y="196"><tspan fill="#b9e769">func</tspan> (f fake) Head() (uint64, error) &#123;</text>
+<text x="40" y="220"><tspan fill="#b9e769">return</tspan> f.head, nil</text>
+<text x="24" y="242">&#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:2s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">The fake stands in for the node</text>

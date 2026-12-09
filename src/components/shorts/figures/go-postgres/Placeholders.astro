@@ -1,0 +1,21 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="80" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="42">q := <tspan fill="#c4d8cc">"SELECT * FROM users WHERE id = "</tspan></text>
+<text x="20" y="70">rows, err := pool.Query(ctx, <tspan fill="#ff6f59" font-weight="600">q+id</tspan>)</text>
+</g>
+</g>
+<g class="up" style="--d:.9s"><g class="shake" style="--d:1.4s">
+<rect x="8" y="102" width="344" height="38" rx="10" fill="#ff6f59"/>
+<text x="20" y="126" class="code" font-size="13" fill="#2a0a05">WHERE id = 1 OR 1=1</text>
+<text x="340" y="126" text-anchor="end" font-size="13" font-weight="600" fill="#2a0a05">every row ✗</text>
+</g></g>
+<g class="up" style="--d:1.9s">
+<rect x="8" y="154" width="344" height="80" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="184">q := <tspan fill="#c4d8cc">"SELECT * FROM users WHERE id = $1"</tspan></text>
+<text x="20" y="212">rows, err := pool.Query(ctx, <tspan fill="#b9e769" font-weight="600">q, id</tspan>)</text>
+</g>
+</g>
+<g class="pop" style="--d:2.4s"><text x="334" y="214" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.7s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Pass values. Never paste them.</text>

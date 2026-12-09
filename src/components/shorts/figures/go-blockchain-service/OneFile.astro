@@ -1,0 +1,18 @@
+<rect x="8" y="12" width="344" height="222" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="20" y="54"><tspan fill="#b9e769">FROM</tspan> golang:1.27 <tspan fill="#b9e769">AS</tspan> build</text>
+<text x="20" y="76"><tspan fill="#b9e769">WORKDIR</tspan> /src</text>
+<text x="20" y="98"><tspan fill="#b9e769">COPY</tspan> . .</text>
+<text x="20" y="120"><tspan fill="#b9e769">RUN</tspan> CGO_ENABLED=0 go build \</text>
+<text x="52" y="142">-o /bin/app ./cmd/app</text>
+</g>
+<rect class="fade" style="--d:1s" x="14" y="152" width="332" height="74" rx="6" fill="#0f5a4d"/>
+<g class="up" style="--d:1s">
+<text x="20" y="172"><tspan fill="#b9e769">FROM</tspan> scratch</text>
+<text x="20" y="194"><tspan fill="#b9e769">COPY</tspan> --from=build /bin/app /bin/app</text>
+<text x="20" y="216"><tspan fill="#b9e769">CMD</tspan> [<tspan fill="#c4d8cc">"/bin/app"</tspan>]</text>
+</g></g>
+<text class="fade" style="--d:1.6s" x="180" y="258" text-anchor="middle" font-size="13" fill="#c4d8cc">The compiler and tools stay behind</text>
+<text class="fade" style="--d:2s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One file in an empty image</text>

@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="44" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="20" y="37" class="code" font-size="13" fill="#e6f5c8">a, b := big.NewInt(5), big.NewInt(3)</text>
+</g>
+<g class="up" style="--d:.7s">
+<rect x="8" y="64" width="344" height="60" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="20" y="88" class="code" font-size="13" fill="#e6f5c8">sum := a.Add(a, b)</text>
+</g>
+<g class="fade" style="--d:1.2s"><g class="shake" style="--d:1.4s">
+<text x="20" y="112" font-size="13" fill="#ff6f59">sum is 8, and a is now 8 too</text>
+<text x="334" y="104" text-anchor="middle" font-size="20" font-weight="600" fill="#ff6f59">✗</text>
+</g></g>
+<g class="up" style="--d:1.8s">
+<rect x="8" y="134" width="344" height="60" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="20" y="158" class="code" font-size="13" fill="#e6f5c8">sum := <tspan fill="#b9e769">new</tspan>(big.Int).Add(a, b)</text>
+<text x="20" y="182" font-size="13" fill="#b9e769">sum is 8, and a stays 5</text>
+</g>
+<g class="pop" style="--d:2.2s"><text x="334" y="174" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+<g class="up" style="--d:2.5s">
+<rect x="8" y="204" width="344" height="40" rx="12" fill="#003a32"/>
+<text x="20" y="229" class="code" font-size="13" fill="#e6f5c8">a.Cmp(b)</text>
+<text x="104" y="229" font-size="13" fill="#c4d8cc">gives 1: a is bigger</text>
+</g>
+<text class="fade" style="--d:3s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">A new Int for each result</text>

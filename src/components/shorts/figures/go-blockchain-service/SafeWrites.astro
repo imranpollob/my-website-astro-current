@@ -1,0 +1,20 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="134" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="54">err := pgx.BeginFunc(ctx, db,</text>
+<text x="36" y="76"><tspan fill="#b9e769">func</tspan>(tx pgx.Tx) error &#123;</text>
+<text x="52" y="98">_, err := tx.Exec(ctx, q, n, h)</text>
+<text x="52" y="120"><tspan fill="#b9e769">return</tspan> err</text>
+<text x="36" y="140">&#125;)</text>
+</g></g>
+<g class="up" style="--d:.9s">
+<rect x="8" y="158" width="344" height="80" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="340" y="176" text-anchor="end" font-size="13" fill="#c4d8cc">q</text>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="182">INSERT INTO blocks (num, hash)</text>
+<text x="20" y="204">VALUES ($1, $2)</text>
+</g></g>
+<rect class="fade" style="--d:1.5s" x="14" y="212" width="216" height="22" rx="6" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.5s" x="20" y="228" font-size="13" fill="#b9e769">ON CONFLICT DO NOTHING</text>
+<text class="fade" style="--d:2s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">All or nothing, safe to repeat</text>

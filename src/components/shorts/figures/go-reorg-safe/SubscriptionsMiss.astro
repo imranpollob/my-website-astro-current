@@ -1,0 +1,22 @@
+<rect x="8" y="12" width="344" height="200" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="24" y="40"><tspan fill="#b9e769">select</tspan> &#123;</text>
+<g class="up" style="--d:.5s">
+<text x="24" y="64"><tspan fill="#b9e769">case</tspan> h := &lt;-heads:</text>
+<text x="40" y="86">handle(h)</text>
+</g>
+<g class="up" style="--d:.9s">
+<text x="24" y="110"><tspan fill="#b9e769">case</tspan> err := &lt;-sub.Err():</text>
+<text x="40" y="132" fill="#ff6f59"><tspan fill="#b9e769">return</tspan> err</text>
+</g>
+<g class="up" style="--d:1.3s">
+<text x="24" y="156"><tspan fill="#b9e769">case</tspan> &lt;-tick.C:</text>
+<text x="40" y="178" fill="#b9e769">catchUp()</text>
+</g>
+<text class="up" style="--d:.2s" x="24" y="202">&#125;</text>
+</g>
+<text class="fade" style="--d:.7s" x="340" y="64" text-anchor="end" font-size="13" fill="#c4d8cc">new block</text>
+<text class="fade" style="--d:1.1s" x="340" y="110" text-anchor="end" font-size="13" font-weight="600" fill="#ff6f59">dropped</text>
+<text class="fade" style="--d:1.5s" x="340" y="156" text-anchor="end" font-size="13" font-weight="600" fill="#b9e769">poll and fill gaps</text>
+<text class="fade" style="--d:1.9s" x="180" y="242" text-anchor="middle" font-size="13" fill="#c4d8cc">Subscriptions only send new events</text>
+<text class="fade" style="--d:2.3s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Subscribe, and also poll</text>

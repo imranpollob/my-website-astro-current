@@ -1,0 +1,76 @@
+title: What does go-ethereum give you?
+summary: The go-ethereum packages a Go developer uses for addresses, big numbers, contracts and block tags.
+draft: false
+music: marimba
+date: 2026-12-10T04:00:00Z
+tags: [go, blockchain]
+playlist: { id: go, part: 16 }
+cover:
+  figure: go-ethereum/cover
+  intro: Talking to Ethereum by hand means doing your own plumbing. go-ethereum hands you a ready-made toolkit instead.
+  size: 36
+sources:
+  - { title: "ethclient", url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/ethclient" }
+  - { title: "common", url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/common" }
+  - { title: "core/types", url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/core/types" }
+  - { title: "rpc", url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/rpc" }
+  - { title: "math/big", url: "https://pkg.go.dev/math/big" }
+  - { title: "Go contract bindings", url: "https://geth.ethereum.org/docs/developers/dapp-developer/native-bindings" }
+  - { title: "Nodes and clients", url: "https://ethereum.org/en/developers/docs/nodes-and-clients/" }
+  - { title: "Intro to ether", url: "https://ethereum.org/en/developers/docs/intro-to-ether/" }
+  - { title: "JSON-RPC API", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+  - { title: "Proof of stake", url: "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Engine API", url: "https://github.com/ethereum/execution-apis/blob/main/src/engine/paris.md" }
+
+cards:
+  - title: go-ethereum is a ready-made toolkit.
+    text: Go Ethereum is an Ethereum client written in Go, and you can import its packages. Hand-written calls to a node are slow plumbing, and their bugs show up only at run time. Its client package hands back typed headers, blocks and logs instead.
+    figure: go-ethereum/toolkit
+
+  - title: Addresses and hashes are fixed-size bytes.
+    text: An address is 20 bytes, and a hash is 32. The same address can be written in lowercase or in mixed case. As text, those two never match. As addresses they are equal, so compare the addresses directly.
+    figure: go-ethereum/fixed-bytes
+
+  - title: Check an address before you convert it.
+    text: The hex to address function never returns an error. Drop one character, and you get a different address that still looks valid. So call the is hex address function first, and reject bad input.
+    figure: go-ethereum/check-address
+
+  - title: Big integers change in place.
+    text: The add method on a big Int writes its answer into the value you call it on. Call it on one number, and that number changes too. Start from a new Int for each result. To compare two of them, use the compare method.
+    figure: go-ethereum/big-in-place
+
+  - title: Convert wei to ether without floats.
+    text: Balances come in wei, and one ether is ten to the eighteenth wei. A float runs out of digits, so the end gets rounded away. A big rational number keeps every digit.
+    figure: go-ethereum/wei-to-ether
+
+  - title: Generated bindings give you typed contracts.
+    text: A tool called abigen reads a contract's ABI, the file that describes its functions. It writes a Go package with a typed method for each one. Call one wrongly, and the compiler stops you before the chain ever sees it.
+    figure: go-ethereum/bindings
+
+  - title: Each block tag carries a different risk.
+    text: Latest is the newest block, and a short reorg can still replace it. Safe holds while the network is on time and most validators are honest. Finalized cannot be undone unless an attacker burns a huge amount of staked ether.
+    figure: go-ethereum/block-tags
+
+  - quiz:
+      - q: You convert an address string with a typo in it. What do you get?
+        options: [An error, A wrong address]
+        answer: 1
+        why: The converter never fails. Check with IsHexAddress first.
+      - q: You add two big integers by calling add on the first one. What happens to it?
+        options: [It changes, It stays the same]
+        answer: 0
+        why: The result is written into the receiver. Use a new Int instead.
+      - q: Which block tag can a short reorg still replace?
+        options: [Latest, Finalized]
+        answer: 0
+        why: Latest is the newest block. Undoing a finalized one would burn a huge stake.
+
+  - recap:
+      points:
+        - title: Types, not raw text.
+          text: Check an address, then compare it directly.
+        - title: A new Int per result.
+          text: Convert wei with a big rational number.
+        - title: Know your block tag.
+          text: Latest can change. Finalized is locked in.
+      tagline: Use the toolkit, skip the plumbing.

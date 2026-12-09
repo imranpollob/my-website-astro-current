@@ -1,0 +1,33 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="94" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="38">tag := rpc.FinalizedBlockNumber</text>
+<text x="20" y="64">n := big.NewInt(int64(tag))</text>
+<text x="20" y="90">h, err := c.HeaderByNumber(ctx, n)</text>
+</g>
+</g>
+<path class="draw" style="--d:.6s" pathLength="1" d="M54 135 H306" fill="none" stroke="#0f5a4d" stroke-width="3"/>
+<g class="up" style="--d:.8s">
+<rect x="18" y="120" width="36" height="30" rx="6" fill="#b9e769"/>
+<rect x="66" y="120" width="36" height="30" rx="6" fill="#b9e769"/>
+<rect x="114" y="120" width="36" height="30" rx="6" fill="#b9e769"/>
+</g>
+<g class="up" style="--d:1.1s">
+<rect x="162" y="120" width="36" height="30" rx="6" fill="#e6f5c8"/>
+<rect x="210" y="120" width="36" height="30" rx="6" fill="#e6f5c8"/>
+</g>
+<g class="up" style="--d:1.4s">
+<rect x="258" y="120" width="36" height="30" rx="6" fill="#0f5a4d" stroke="#e6f5c8" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="306" y="120" width="36" height="30" rx="6" fill="#0f5a4d" stroke="#e6f5c8" stroke-width="2" stroke-dasharray="4 3"/>
+</g>
+<g class="fade" style="--d:1.8s" font-size="13" font-weight="600" text-anchor="middle">
+<text x="132" y="170" fill="#b9e769">finalized</text>
+<text x="228" y="170" fill="#e6f5c8">safe</text>
+<text x="324" y="170" fill="#c4d8cc">latest</text>
+</g>
+<g font-size="13">
+<text class="fade" style="--d:2.1s" x="16" y="198" fill="#c4d8cc"><tspan font-weight="600" fill="#e6f5c8">latest </tspan>newest, a reorg can replace it</text>
+<text class="fade" style="--d:2.4s" x="16" y="220" fill="#c4d8cc"><tspan font-weight="600" fill="#e6f5c8">safe </tspan>holds if the network behaves</text>
+<text class="fade" style="--d:2.7s" x="16" y="242" fill="#c4d8cc"><tspan font-weight="600" fill="#b9e769">finalized </tspan>undoing it burns huge stake</text>
+</g>
+<text class="fade" style="--d:3.1s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Pick the tag that fits the risk</text>

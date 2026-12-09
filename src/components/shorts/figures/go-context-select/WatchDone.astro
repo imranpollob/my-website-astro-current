@@ -1,0 +1,25 @@
+<rect x="8" y="10" width="344" height="184" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="fade" style="--d:1.1s" x="16" y="102" width="328" height="44" rx="8" fill="#0f5a4d"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="22" y="34"><tspan fill="#b9e769">for</tspan> &#123;</text>
+<text x="38" y="55"><tspan fill="#b9e769">select</tspan> &#123;</text>
+<text x="38" y="76"><tspan fill="#b9e769">case</tspan> b := &lt;-blocks:</text>
+<text x="54" y="97">save(b)</text>
+</g>
+<g class="up" style="--d:.8s">
+<text x="38" y="118"><tspan fill="#b9e769">case</tspan> &lt;-ctx.Done():</text>
+<text x="54" y="139"><tspan fill="#b9e769">return</tspan> ctx.Err()</text>
+</g>
+<g class="up" style="--d:.2s">
+<text x="38" y="160">&#125;</text>
+<text x="22" y="181">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:1.8s">
+<text x="22" y="222" font-size="13" fill="#c4d8cc">canceled</text>
+<text x="112" y="222" class="code" font-size="13" fill="#e6f5c8">context canceled</text>
+<text x="22" y="246" font-size="13" fill="#c4d8cc">too slow</text>
+<text x="112" y="246" class="code" font-size="13" fill="#e6f5c8">context deadline exceeded</text>
+</g>
+<text class="fade" style="--d:2.5s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Done closes, the loop returns</text>

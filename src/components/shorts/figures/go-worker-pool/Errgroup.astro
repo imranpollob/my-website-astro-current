@@ -1,0 +1,16 @@
+<rect x="8" y="12" width="344" height="210" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="fade" style="--d:1s" x="16" y="45" width="328" height="24" rx="6" fill="#0f5a4d"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="24" y="38">g, ctx := errgroup.WithContext(ctx)</text>
+<text class="up" style="--d:.5s" x="24" y="62" font-weight="600" fill="#b9e769">g.SetLimit(8)</text>
+<g class="up" style="--d:.8s">
+<text x="24" y="86"><tspan fill="#b9e769">for</tspan> n := from; n &lt;= to; n++ &#123;</text>
+<text x="40" y="110">g.Go(<tspan fill="#b9e769">func</tspan>() error &#123;</text>
+<text x="56" y="134"><tspan fill="#b9e769">return</tspan> process(ctx, n)</text>
+<text x="40" y="158">&#125;)</text>
+<text x="24" y="182">&#125;</text>
+</g>
+<text class="up" style="--d:1.2s" x="24" y="206">err := g.Wait()</text>
+</g>
+<text class="fade" style="--d:1.7s" x="180" y="244" text-anchor="middle" font-size="13" fill="#c4d8cc">at most 8 at once, first error cancels context</text>
+<text class="fade" style="--d:2.1s" x="180" y="274" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">The whole pool in a few lines</text>

@@ -1,0 +1,16 @@
+<text class="fade" style="--d:.1s" x="180" y="26" text-anchor="middle" font-size="13" fill="#c4d8cc">Postgres limit: max_connections, often 100</text>
+<rect x="16" y="50" width="328" height="40" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="grow" style="--d:.5s" x="20" y="54" width="76" height="32" rx="5" fill="#b9e769"/>
+<rect class="grow" style="--d:.9s" x="98" y="54" width="76" height="32" rx="5" fill="#b9e769"/>
+<rect class="grow" style="--d:1.3s" x="176" y="54" width="76" height="32" rx="5" fill="#b9e769"/>
+<g class="fade" style="--d:1.9s"><g class="shake" style="--d:2.1s"><rect x="254" y="54" width="86" height="32" rx="5" fill="#ff6f59"/><text x="312" y="75" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">over ✗</text></g></g>
+<path d="M276 42 V98" fill="none" stroke="#e6f5c8" stroke-width="2.5" stroke-dasharray="5 4"/>
+<text x="276" y="114" text-anchor="middle" class="code" font-size="13" fill="#e6f5c8">100</text>
+<g text-anchor="middle">
+<g class="up" style="--d:.4s"><rect x="16" y="132" width="76" height="56" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="54" y="155" font-size="13" fill="#e6f5c8">copy 1</text><text x="54" y="177" class="code" font-size="13" fill="#b9e769">30</text></g>
+<g class="up" style="--d:.8s"><rect x="100" y="132" width="76" height="56" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="138" y="155" font-size="13" fill="#e6f5c8">copy 2</text><text x="138" y="177" class="code" font-size="13" fill="#b9e769">30</text></g>
+<g class="up" style="--d:1.2s"><rect x="184" y="132" width="76" height="56" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="222" y="155" font-size="13" fill="#e6f5c8">copy 3</text><text x="222" y="177" class="code" font-size="13" fill="#b9e769">30</text></g>
+<g class="up" style="--d:1.8s"><rect x="268" y="132" width="76" height="56" rx="10" fill="#003a32" stroke="#ff6f59" stroke-width="2"/><text x="306" y="155" font-size="13" fill="#e6f5c8">copy 4</text><text x="306" y="177" class="code" font-size="13" fill="#ff6f59">30</text></g>
+</g>
+<text class="fade code" style="--d:2.4s" x="180" y="222" text-anchor="middle" font-size="14" fill="#c4d8cc">?pool_max_conns=30</text>
+<text class="fade" style="--d:2.8s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">All pools share one limit</text>

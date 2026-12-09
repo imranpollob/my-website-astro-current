@@ -1,0 +1,19 @@
+<rect x="8" y="12" width="344" height="222" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="22" y="40">rows, err := pool.Query(ctx, q, n)</text>
+<g class="up" style="--d:.4s">
+<text x="22" y="63"><tspan fill="#b9e769">if</tspan> err != nil &#123;</text>
+<text x="38" y="86"><tspan fill="#b9e769">return</tspan> err</text>
+<text x="22" y="109">&#125;</text>
+</g>
+<text class="up" style="--d:.8s" x="22" y="132"><tspan fill="#b9e769">defer</tspan> rows.Close()</text>
+<g class="up" style="--d:1.1s">
+<text x="22" y="155"><tspan fill="#b9e769">for</tspan> rows.Next() &#123;</text>
+<text x="38" y="178" fill="#c4d8cc">// scan each row</text>
+<text x="22" y="201">&#125;</text>
+</g>
+<text class="up" style="--d:1.4s" x="22" y="224"><tspan fill="#b9e769">return</tspan> rows.Err()</text>
+</g>
+<text class="fade" style="--d:1.9s" x="342" y="132" text-anchor="end" font-size="13" font-weight="600" fill="#b9e769">gives the conn back</text>
+<text class="fade" style="--d:2.3s" x="342" y="224" text-anchor="end" font-size="13" font-weight="600" fill="#b9e769">late errors land here</text>
+<text class="fade" style="--d:2.7s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Close the rows. Check the error.</text>

@@ -1,0 +1,82 @@
+title: How do you see inside a Go service?
+summary: Structured logs with slog, Prometheus metrics, and alerts that fire on what users feel.
+draft: false
+music: deep-house
+date: 2026-12-10T02:00:00Z
+tags: [go]
+playlist: { id: go, part: 18 }
+cover:
+  figure: go-observability/cover
+  intro: A running service is a black box. Logs and metrics are how you look inside before something breaks.
+  size: 38
+sources:
+  - { title: "Go blog: Structured Logging with slog", url: "https://go.dev/blog/slog" }
+  - { title: "Go package log/slog", url: "https://pkg.go.dev/log/slog" }
+  - { title: "Prometheus Go client library", url: "https://pkg.go.dev/github.com/prometheus/client_golang/prometheus" }
+  - { title: "Prometheus: Metric types", url: "https://prometheus.io/docs/concepts/metric_types/" }
+  - { title: "Prometheus: Metric and label naming", url: "https://prometheus.io/docs/practices/naming/" }
+  - { title: "Prometheus: Instrumentation", url: "https://prometheus.io/docs/practices/instrumentation/" }
+  - { title: "Prometheus: Alerting", url: "https://prometheus.io/docs/practices/alerting/" }
+  - { title: "Google SRE book: Monitoring Distributed Systems", url: "https://sre.google/sre-book/monitoring-distributed-systems/" }
+  - { title: "Alchemy: Ethereum API quickstart", url: "https://www.alchemy.com/docs/reference/ethereum-api-quickstart" }
+
+cards:
+  - title: Logs are the black box. Metrics are the gauges.
+    text: Think of driving at night. Logs are the black box recorder, telling you what happened, in order. Metrics are the gauges, numbers you watch over time. A service needs both.
+    figure: go-observability/logs-vs-metrics
+
+  - title: Log key-value pairs, not sentences.
+    text: Write a short message plus named values. Go's slog package does this. With its JSON handler, each call prints one JSON object per line. Tools can then filter on any field.
+    figure: go-observability/key-value
+
+  - title: Add shared fields once.
+    text: Call With on a logger to attach fields, like the component and the chain. Every line from that logger carries them. The handler formats them only once, which also saves time.
+    figure: go-observability/shared-fields
+
+  - title: In a hot loop, count instead of logging.
+    text: Don't log every block in a loop over millions. A log call works out its arguments even when its level is switched off. Bump a counter for each block, and log only the unusual ones.
+    figure: go-observability/hot-loop
+
+  - title: Counters only go up. Gauges go both ways.
+    text: A counter counts things, like blocks ingested. It only rises, and resets to zero on restart. A gauge is a level, like lag behind the chain head. If the value can go down, use a gauge.
+    figure: go-observability/counter-gauge
+
+  - title: Histograms reveal the slow requests.
+    text: An average hides the slow tail. Google's example is a one hundred millisecond average, while one percent of requests could take five seconds. A histogram counts requests in time buckets, so the tail shows up.
+    figure: go-observability/histogram
+
+  - title: Labels must come from a small fixed set.
+    text: Every distinct label value creates a new time series, and each one costs memory. Label by something with a few values, like the RPC method. Never by a wallet address or a user ID.
+    figure: go-observability/labels
+
+  - title: Alert on lag, not on the process being up.
+    text: A process can be running and still fall behind. Alert on what users feel. For a block indexer, that is lag behind the chain head. Google also names four golden signals, latency, traffic, errors and saturation.
+    figure: go-observability/alert-on-lag
+
+  - title: Never log secrets.
+    text: Some node providers put your API key right in the RPC URL. Log that URL and the key lands in your logs. With slog, a type can choose how it is logged, so it prints redacted instead.
+    figure: go-observability/secrets
+
+  - quiz:
+      - q: Which metric type fits lag behind the chain head?
+        options: [Counter, Gauge]
+        answer: 1
+        why: Lag goes up and down. If a value can go down, it is a gauge.
+      - q: Which is a safe metric label?
+        options: [The RPC method, The wallet address]
+        answer: 0
+        why: Each label value is a new time series. Methods are few. Addresses are endless.
+      - q: What should page you about a block indexer?
+        options: [Growing lag, A restart]
+        answer: 0
+        why: A running process can still fall behind. Alert on the symptom users feel.
+
+  - recap:
+      points:
+        - title: Structured logs.
+          text: Key-value lines. No secrets.
+        - title: Three metric types.
+          text: Counters, gauges, histograms.
+        - title: Alert on symptoms.
+          text: Watch lag. Keep labels few.
+      tagline: Measure what users feel.

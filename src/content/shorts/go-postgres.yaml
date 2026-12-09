@@ -1,0 +1,91 @@
+title: How does a Go service store data safely?
+summary: Pools, transactions, placeholders and database rules that keep Postgres data right when Go code crashes.
+draft: false
+music: acoustic
+date: 2026-12-10T06:00:00Z
+tags: [go]
+playlist: { id: go, part: 14 }
+cover:
+  figure: go-postgres/cover
+  intro: Your Go code will crash and restart. The data in Postgres must still be right. Here is how a Go service makes sure of that.
+  size: 36
+sources:
+  - { title: pgx, url: "https://pkg.go.dev/github.com/jackc/pgx/v5" }
+  - { title: pgxpool, url: "https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool" }
+  - { title: "Go: connections", url: "https://go.dev/doc/database/manage-connections" }
+  - { title: "Go: querying", url: "https://go.dev/doc/database/querying" }
+  - { title: "Go: transactions", url: "https://go.dev/doc/database/execute-transactions" }
+  - { title: "Go: SQL injection", url: "https://go.dev/doc/database/sql-injection" }
+  - { title: "Postgres: connections", url: "https://www.postgresql.org/docs/current/runtime-config-connection.html" }
+  - { title: "Postgres: transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" }
+  - { title: "Postgres: INSERT", url: "https://www.postgresql.org/docs/current/sql-insert.html" }
+  - { title: "Postgres: numeric", url: "https://www.postgresql.org/docs/current/datatype-numeric.html" }
+  - { title: "Postgres: constraints", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }
+  - { title: "Postgres: locking", url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+  - { title: EIP-20, url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Go: math/big", url: "https://pkg.go.dev/math/big" }
+
+cards:
+  - title: A connection pool is a taxi rank.
+    text: You don't buy a car for every trip. A pool keeps database connections open and lends them out. Each query borrows one and gives it back. In Go, the pgx pool does this, and it is safe to share between goroutines.
+    figure: go-postgres/taxi-rank
+
+  - title: Keep the pool below the database limit.
+    text: Postgres accepts only so many connections at once, often one hundred. Every running copy of your service brings its own pool. Size each pool so the total stays under the limit. When a pool is full, new queries wait for a free connection.
+    figure: go-postgres/pool-limit
+
+  - title: A transaction signs every clause at once.
+    text: It is like signing a contract in one go. Every clause binds, or none does. Begin, then defer a rollback right away. If any step fails, nothing changes. Commit applies it all at once, and the deferred rollback then does nothing.
+    figure: go-postgres/transaction
+
+  - title: Placeholders stop SQL injection.
+    text: Never paste a value into the SQL text. A caller could send a piece of SQL that rewrites your query, and return every row. Put a numbered placeholder in the query, and pass the value as its own argument.
+    figure: go-postgres/placeholders
+
+  - title: Close every result set and check its error.
+    text: A query holds its connection until you close its rows. Forget, and the pool runs dry. Defer the close, loop over the rows, then check the rows error. Some failures only show up there, after the loop.
+    figure: go-postgres/close-rows
+
+  - title: Every write must be safe to run twice.
+    text: Your service will crash and handle the same block again. Give each row a natural key, like the transaction hash plus the log index. Insert with on conflict do nothing. The second run then adds no row.
+    figure: go-postgres/safe-twice
+
+  - title: Store token amounts as exact decimals.
+    text: Token amounts are whole numbers up to 256 bits. A floating point number rounds them, and a single unit vanishes. Postgres numeric stores them exactly. In Go, hold them in a big integer.
+    figure: go-postgres/exact-amounts
+
+  - title: One delete can undo a reorg.
+    text: Sometimes stored blocks must go, for example after a reorg. Give each transfer a foreign key to its block, set to cascade. Delete the blocks, and their transfers are deleted with them. One statement does the cleanup.
+    figure: go-postgres/cascade-delete
+
+  - title: Fetch first, then write quickly.
+    text: Locks taken in a transaction are held until it ends. So never wait on a slow network call inside one. Fetch the block from the node first. Then open a short transaction, write and commit.
+    figure: go-postgres/fetch-then-write
+
+  - title: Let the database enforce the rules.
+    text: Primary keys, foreign keys and not null rules live in Postgres itself. A row that breaks one is rejected with an error, whatever your Go code does. So even after a crash, bad data can't get in.
+    figure: go-postgres/db-enforces
+
+  - quiz:
+      - q: What makes saving a block safe to run twice?
+        options: [Key and on conflict, A retry loop]
+        answer: 0
+        why: A natural primary key with on conflict means a repeat run adds no new row.
+      - q: How should a user's value reach your SQL?
+        options: [Pasted in, As an argument]
+        answer: 1
+        why: Pasting lets the value rewrite the query. A placeholder keeps it a value.
+      - q: Should a slow node call go inside a transaction?
+        options: ["No, before it", "Yes, inside it"]
+        answer: 0
+        why: Locks are held until the transaction ends. Fetch first, then write quickly.
+
+  - recap:
+      points:
+        - title: Borrow, give back.
+          text: Size pools to fit. Close your rows.
+        - title: Safe to run twice.
+          text: Natural keys and on conflict.
+        - title: Postgres guards it.
+          text: Its rules hold through crashes.
+      tagline: Code crashes. Data stays right.

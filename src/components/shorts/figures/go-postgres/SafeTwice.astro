@@ -1,0 +1,22 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="154" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="38"><tspan fill="#b9e769">INSERT INTO</tspan> transfers</text>
+<text x="38" y="61">(block_number, tx_hash,</text>
+<text x="46" y="84">log_index, amount)</text>
+<text x="22" y="107"><tspan fill="#b9e769">VALUES</tspan> ($1, $2, $3, $4)</text>
+<text x="22" y="130"><tspan fill="#b9e769">ON CONFLICT</tspan> (tx_hash, log_index)</text>
+<text x="22" y="153" fill="#b9e769">DO NOTHING</text>
+</g>
+</g>
+<g class="up" style="--d:1s">
+<rect x="8" y="178" width="344" height="34" rx="8" fill="#0f5a4d"/>
+<text x="20" y="200" font-size="13" fill="#e6f5c8">first run</text>
+<text x="340" y="200" text-anchor="end" class="code" font-size="13" fill="#e6f5c8">INSERT 0 1</text>
+</g>
+<g class="up" style="--d:1.7s">
+<rect x="8" y="218" width="344" height="34" rx="8" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="20" y="240" font-size="13" fill="#e6f5c8">after a crash, again</text>
+<text x="340" y="240" text-anchor="end" class="code" font-size="13" font-weight="600" fill="#b9e769">INSERT 0 0 ✓</text>
+</g>
+<text class="fade" style="--d:2.4s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Run it twice, still one row</text>
