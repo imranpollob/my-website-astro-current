@@ -24,6 +24,13 @@ export const PLAYLISTS = {
     intro:
       "Learn the attacks that web apps face most and the defenses that stop them. The series starts with public key encryption, TLS and CORS, then walks through SQL injection, cross-site scripting, request forgery on both sides, IDOR, prompt injection and supply chain attacks. It ends with threat modeling, a way to find these risks before attackers do. Each short is a few animated, narrated cards with a quick quiz.",
   },
+  rust: {
+    title: "Rust",
+    seoTitle: "Learn Rust for Blockchain Protocol Engineering",
+    description: "Rust for protocol engineering, from ownership to a first pull request in a real client.",
+    intro:
+      "Learn the Rust programming language the way blockchain protocol teams use it. The series starts with ownership, borrowing and lifetimes, moves on to enums, errors, traits, iterators and crates, then covers async with tokio, serde and testing. It ends inside real codebases: alloy, reth, Lighthouse and Agave, and how to land a first pull request. Each short is a few animated, narrated cards with a quick quiz, and every code sample compiles.",
+  },
 } as const
 
 export type PlaylistId = keyof typeof PLAYLISTS
