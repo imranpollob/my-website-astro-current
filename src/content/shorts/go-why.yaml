@@ -1,6 +1,6 @@
 title: Why Go?
 summary: What makes Go different, from one shippable file to one standard set of tools.
-draft: true                         # Go series part 1; the series is dated and published together
+draft: false
 music: chillhop
 date: 2026-12-10T19:00:00Z
 tags: [go]
