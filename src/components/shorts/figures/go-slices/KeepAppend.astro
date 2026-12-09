@@ -1,0 +1,23 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="134" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="24" y="58">nums := []int&#123;1, 2, 3&#125;</text>
+<text x="24" y="82">more := append(nums, 4)</text>
+<text x="24" y="106">more[0] = 99</text>
+<text x="24" y="130">fmt.Println(nums, more)</text>
+</g>
+</g>
+<text class="fade" style="--d:.5s" x="336" y="58" text-anchor="end" font-size="13" fill="#c4d8cc">full</text>
+<text class="fade" style="--d:.8s" x="336" y="82" text-anchor="end" font-size="13" fill="#c4d8cc">new row</text>
+<g class="fade" style="--d:1.2s">
+<text x="24" y="170" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#ff6f59">[1 2 3]</tspan> [99 2 3 4]</text>
+<text x="336" y="170" text-anchor="end" font-size="13" fill="#c4d8cc">output</text>
+</g>
+<text class="fade" style="--d:1.6s" x="24" y="192" font-size="13" fill="#c4d8cc">nums still points at the old row</text>
+<g class="up" style="--d:2.1s">
+<rect x="8" y="204" width="344" height="42" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="24" y="230" class="code" font-size="14" fill="#e6f5c8">nums = append(nums, 4)</text>
+</g>
+<g class="pop" style="--d:2.5s"><text x="328" y="232" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.8s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Store what append returns</text>

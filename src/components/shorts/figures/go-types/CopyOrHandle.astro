@@ -1,0 +1,39 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="168" height="134" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="20" y="36" font-size="14" font-weight="600" fill="#b9e769">Struct: copy</text>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="20" y="66">c := b</text>
+<text x="20" y="92">c.Number = 7</text>
+</g>
+<text x="20" y="124" class="code" font-size="13" fill="#c4d8cc">// b is still 100</text>
+</g>
+<g class="up" style="--d:.6s">
+<rect x="184" y="10" width="168" height="134" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="196" y="36" font-size="14" font-weight="600" fill="#b9e769">Map: shared</text>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="196" y="66">m2 := m</text>
+<text x="196" y="92">m2["x"] = 7</text>
+</g>
+<text x="196" y="124" class="code" font-size="13" fill="#c4d8cc">// m["x"] is 7 too</text>
+</g>
+<g class="pop" style="--d:1.1s">
+<rect x="16" y="164" width="68" height="60" rx="10" fill="#e6f5c8"/>
+<text x="50" y="186" text-anchor="middle" class="code" font-size="13" fill="#00463c">b</text>
+<text x="50" y="212" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#00463c">100</text>
+</g>
+<g class="pop" style="--d:1.4s">
+<rect x="100" y="164" width="68" height="60" rx="10" fill="#e6f5c8"/>
+<text x="134" y="186" text-anchor="middle" class="code" font-size="13" fill="#00463c">c</text>
+<text x="134" y="212" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#00463c">7</text>
+</g>
+<g class="fade" style="--d:1.8s">
+<text x="196" y="182" class="code" font-size="14" fill="#e6f5c8">m</text>
+<text x="196" y="218" class="code" font-size="14" fill="#e6f5c8">m2</text>
+</g>
+<path class="draw" style="--d:2s" pathLength="1" d="M220 178 L274 190 m-9 -6 l9 6 l-8 7" fill="none" stroke="#e6f5c8" stroke-width="2.5" stroke-linecap="round"/>
+<path class="draw" style="--d:2.2s" pathLength="1" d="M226 214 L274 202 m-8 -7 l8 7 l-9 6" fill="none" stroke="#e6f5c8" stroke-width="2.5" stroke-linecap="round"/>
+<g class="pop" style="--d:2.4s">
+<rect x="280" y="166" width="66" height="60" rx="10" fill="#b9e769"/>
+<text x="313" y="202" text-anchor="middle" class="code" font-size="15" font-weight="600" fill="#00463c">x: 7</text>
+</g>
+<text class="fade" style="--d:2.9s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Structs copy. Maps share.</text>

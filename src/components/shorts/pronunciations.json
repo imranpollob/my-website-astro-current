@@ -58,5 +58,8 @@
   { "match": "^go-ethereum", "flags": "", "say": "go ethereum" },
   { "match": "^EVM", "flags": "", "say": "E V M" },
   { "match": "^CLI\\b", "flags": "", "say": "C L I" },
+  { "match": "^rpc\\b", "flags": "", "say": "R P C" },
+  { "match": "^util\\b", "flags": "", "say": "you till" },
+  { "match": "^cmd\\b", "flags": "", "say": "C M D" },
   { "match": "[·→]", "flags": "g", "say": "" }
 ]

@@ -1,0 +1,61 @@
+title: Why do Go slices surprise people?
+summary: A Go slice is a small window onto a shared array, and that explains append and sharing bugs.
+draft: false
+music: space-star-sequencer
+date: 2026-12-10T16:00:00Z
+tags: [go]
+playlist: { id: go, part: 4 }
+cover:
+  figure: go-slices/cover
+  intro: A slice looks like a list. It is really a window onto data that lives somewhere else.
+  size: 36
+sources:
+  - { title: "A Tour of Go: Slices", url: "https://go.dev/tour/moretypes/7" }
+  - { title: "Go blog: Go Slices, usage and internals", url: "https://go.dev/blog/slices-intro" }
+  - { title: "Go builtin package: append", url: "https://pkg.go.dev/builtin#append" }
+  - { title: "Go slices package", url: "https://pkg.go.dev/slices" }
+
+cards:
+  - title: A slice is a window onto a row of lockers.
+    text: A slice stores no data of its own. It describes a section of an array, like a window onto a row of lockers. The lockers exist once. Many slices can look at the same ones.
+    figure: go-slices/windows
+
+  - title: A slice is three small numbers.
+    text: It holds a pointer to its first locker, a length and a capacity. Length counts the lockers you can see. Capacity counts the lockers from your first one to the end of the row.
+    figure: go-slices/three-numbers
+
+  - title: Always keep what append returns.
+    text: Append adds items to the end. If the row is full, it copies everything to a bigger row and returns a slice that points there. The old slice still points at the old row. So store the result, usually in the same variable.
+    figure: go-slices/keep-append
+
+  - title: Sub-slices share the same lockers.
+    text: Slicing a slice does not copy anything. The new slice looks at the same lockers. Change an item through one, and the other sees the change.
+    figure: go-slices/shared-lockers
+
+  - title: Clone before you keep or change.
+    text: The Clone function in the slices package copies the items into a new row. Changes to the copy leave the original alone. Keeping a small copy also lets a large array be freed.
+    figure: go-slices/clone-first
+
+  - quiz:
+      - q: What three things does a slice hold?
+        options: ["Pointer, length, capacity", A copy of its items]
+        answer: 0
+        why: A slice describes part of an array. It holds no data of its own.
+      - q: Why should you store what append returns?
+        options: [It sorts the slice, It may be a new array]
+        answer: 1
+        why: When the row is full, append moves to a bigger array. The old slice still points at the old one.
+      - q: You change an item through a sub-slice. What happens to the original?
+        options: [It changes too, It stays the same]
+        answer: 0
+        why: Slicing does not copy. Both slices look at the same array.
+
+  - recap:
+      points:
+        - title: Just a window.
+          text: A slice is a pointer, a length and a capacity.
+        - title: Store the result.
+          text: Append may move a full slice to a new array.
+        - title: Clone to own it.
+          text: Sub-slices share lockers until you copy them.
+      tagline: Know your lockers.

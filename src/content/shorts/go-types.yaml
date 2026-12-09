@@ -1,0 +1,71 @@
+title: What does every Go value start as?
+summary: Zero values, short declarations, constants, structs, pointers and big numbers, the building blocks of Go data.
+draft: false
+music: focus
+date: 2026-12-10T17:00:00Z
+tags: [go]
+playlist: { id: go, part: 3 }
+cover:
+  figure: go-types/cover
+  intro: Go has no undefined. Every variable starts with a value you can predict.
+  size: 38
+sources:
+  - { title: "A Tour of Go: Basics", url: "https://go.dev/tour/basics/12" }
+  - { title: "A Tour of Go: Pointers and structs", url: "https://go.dev/tour/moretypes/1" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Package math/big", url: "https://pkg.go.dev/math/big" }
+  - { title: "go-ethereum ethclient package", url: "https://pkg.go.dev/github.com/ethereum/go-ethereum/ethclient" }
+  - { title: "ERC-20: Token Standard", url: "https://eips.ethereum.org/EIPS/eip-20" }
+
+cards:
+  - title: Every type has a zero value.
+    text: Declare a variable with no value, and Go fills in its zero. Numbers start at zero, text starts empty, and booleans start false. Pointers, slices and maps start as nil.
+    figure: go-types/zero-values
+
+  - title: A short declaration infers the type.
+    text: Write a name, colon equals, and a value. Go works out the type from the value. This short form works only inside functions.
+    figure: go-types/short-declaration
+
+  - title: Constants are fixed when you compile.
+    text: A constant gets its value when the program compiles. Nothing can change it while the program runs. Try to assign a new value, and the build fails.
+    figure: go-types/constants
+
+  - title: A struct is a form with named boxes.
+    text: A struct groups related values under one name. Each value sits in a named field. A block has a number, a hash and a parent hash.
+    figure: go-types/struct-form
+
+  - title: A pointer lets you change the original.
+    text: A pointer holds the address of a value. Change a field through the pointer, and the original changes. You write p dot Number, and Go follows the pointer for you.
+    figure: go-types/pointer
+
+  - title: Some numbers fit no built-in integer.
+    text: Go's biggest built-in integers have 64 bits. The go-ethereum client returns block numbers in that size. ERC-20 token balances are 256-bit numbers. They need the big package's Int type.
+    figure: go-types/big-numbers
+
+  - title: Know if you hold a copy or a handle.
+    text: Assigning a struct copies every field. Change the copy, and the original stays the same. Slices, maps and channels share their data. Change it through one name, and every name sees it.
+    figure: go-types/copy-or-handle
+
+  - quiz:
+      - q: What is the zero value of a string?
+        options: [Empty text, nil]
+        answer: 0
+        why: Strings start empty. Only pointers, slices, maps, channels, functions and interfaces start as nil.
+      - q: You copy a struct and change the copy. What happens to the original?
+        options: [It changes too, It stays the same]
+        answer: 1
+        why: Structs are copied in full. Maps and slices are the ones that share.
+      - q: Which type holds an ERC-20 token balance?
+        options: [uint64, big.Int]
+        answer: 1
+        why: Token balances are 256-bit numbers. No built-in integer is that big.
+
+  - recap:
+      points:
+        - title: Nothing is undefined.
+          text: Every type starts at its zero.
+        - title: Copy or handle?
+          text: Structs copy. Slices and maps share.
+        - title: Tokens need big Int.
+          text: Block numbers fit in 64 bits. Tokens do not.
+      tagline: Know what every value holds.

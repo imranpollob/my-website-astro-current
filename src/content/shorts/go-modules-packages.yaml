@@ -1,0 +1,80 @@
+title: How is a Go project organised?
+summary: How Go modules, packages, capital letters and one-way imports shape a project's layout.
+draft: false
+music: deep-house
+date: 2026-12-10T18:00:00Z
+tags: [go]
+playlist: { id: go, part: 2 }
+cover:
+  figure: go-modules-packages/cover
+  intro: A module is the house. Packages are its rooms. Here is how the rooms fit together.
+  size: 36
+sources:
+  - { title: "Organizing a Go module", url: "https://go.dev/doc/modules/layout" }
+  - { title: "Managing dependencies", url: "https://go.dev/doc/modules/managing-dependencies" }
+  - { title: "Go Modules Reference", url: "https://go.dev/ref/mod" }
+  - { title: "How to Write Go Code", url: "https://go.dev/doc/code" }
+  - { title: "Effective Go", url: "https://go.dev/doc/effective_go" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Go blog: Package names", url: "https://go.dev/blog/package-names" }
+
+cards:
+  - title: A module is a shopping list with versions.
+    text: The go mod init command creates a file called go mod. It names your module. Each time you add a dependency, Go writes it into that file with its version.
+    figure: go-modules-packages/go-mod
+
+  - title: A fingerprint file stops swapped ingredients.
+    text: Go also keeps a go sum file. It holds a checksum, like a fingerprint, for every module you use. If a download ever changes, the go command stops with a security error.
+    figure: go-modules-packages/go-sum
+
+  - title: The module path names where the code lives.
+    text: You pick the path when you create the module. It is usually the repository address, like a GitHub link. If you never publish, any name you control works. Every package inside starts its import path with it.
+    figure: go-modules-packages/module-path
+
+  - title: One folder is one package.
+    text: Every file in a folder declares the same package. By convention, the package name is the folder name. The files in a folder called store all say package store.
+    figure: go-modules-packages/one-folder
+
+  - title: A capital letter makes a name visible outside.
+    text: Go has no public or private keywords. A name that starts with a capital letter is exported. Other packages can call Save. A lowercase name like open stays inside its package.
+    figure: go-modules-packages/exported
+
+  - title: The internal folder is locked from outside.
+    text: Packages under a folder called internal can only be imported by your own module. Another module that tries gets a build error. So you can change them without breaking anyone.
+    figure: go-modules-packages/internal
+
+  - title: Programs go in cmd, logic goes in internal.
+    text: A server project keeps each program in its own folder under cmd. Its main function starts the program. The packages that do the real work live under internal.
+    figure: go-modules-packages/cmd-folder
+
+  - title: Imports must point one way.
+    text: A package may not import itself, directly or through others. So two packages that import each other fail to build. One fix is to move what both need into a third package.
+    figure: go-modules-packages/no-cycles
+
+  - title: Name a package for what it provides.
+    text: Names like util or common say nothing about what is inside. Such packages grow without limit and clash with other names. Names like store or rpc tell you the job.
+    figure: go-modules-packages/name-by-job
+
+  - quiz:
+      - q: What does the go sum file protect against?
+        options: [A swapped download, Slow builds]
+        answer: 0
+        why: It records a checksum for each module. A changed download is a security error.
+      - q: A function is named open, all lowercase. Who can call it?
+        options: [Any package, Only its own package]
+        answer: 1
+        why: Only names that start with a capital letter are exported.
+      - q: Two packages import each other. What happens?
+        options: [The build fails, Go picks an order]
+        answer: 0
+        why: Import cycles are not allowed. Move the shared part into a third package.
+
+  - recap:
+      points:
+        - title: Listed and checked.
+          text: Go mod lists versions. Go sum checks downloads.
+        - title: Capitals export.
+          text: Internal stays in your module.
+        - title: Imports go one way.
+          text: Cycles fail to build.
+      tagline: One house, many rooms.
