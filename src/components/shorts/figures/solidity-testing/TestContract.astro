@@ -1,0 +1,20 @@
+<rect x="8" y="10" width="344" height="240" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<rect class="fade" style="--d:.9s" x="16" y="88" width="328" height="74" rx="8" fill="#0f5a4d"/>
+<rect class="fade" style="--d:1.6s" x="16" y="164" width="328" height="74" rx="8" fill="#0f5a4d"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text class="up" style="--d:.2s" x="22" y="58"><tspan fill="#b9e769">contract</tspan> VaultTest <tspan fill="#b9e769">is</tspan> Test &#123;</text>
+<text class="up" style="--d:.4s" x="38" y="82">Vault vault;</text>
+<g class="up" style="--d:.8s">
+<text x="38" y="108"><tspan fill="#b9e769">function</tspan> setUp() <tspan fill="#b9e769">public</tspan> &#123;</text>
+<text x="54" y="132">vault = <tspan fill="#b9e769">new</tspan> Vault();</text>
+<text x="38" y="156">&#125;</text>
+</g>
+<g class="up" style="--d:1.5s">
+<text x="38" y="184"><tspan fill="#b9e769">function</tspan> <tspan fill="#b9e769" font-weight="600">test_</tspan>Deposit() <tspan fill="#b9e769">public</tspan> &#123;</text>
+<text x="54" y="208" fill="#c4d8cc">// act, then assert</text>
+<text x="38" y="232">&#125;</text>
+</g>
+</g>
+<text class="pop" style="--d:1.2s" x="334" y="156" text-anchor="end" font-size="13" font-weight="600" fill="#b9e769">runs first</text>
+<text class="fade" style="--d:2.4s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Fresh setUp, then each test</text>

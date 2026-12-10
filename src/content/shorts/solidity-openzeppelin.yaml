@@ -1,0 +1,74 @@
+title: Why build on OpenZeppelin?
+summary: How interfaces, inheritance and libraries let you build tokens from audited parts instead of from scratch.
+draft: false
+music: marimba
+date: 2026-09-28T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 16 }
+cover:
+  figure: solidity-openzeppelin/cover
+  intro: Nobody machines their own bolts for a bridge. Smart contract teams start from a catalogue of standard, tested parts.
+  size: 38
+sources:
+  - { title: "Solidity 0.8.39 docs: Inheritance, interfaces and libraries", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#inheritance" }
+  - { title: "Solidity 0.8.39 docs: External function calls", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#external-function-calls" }
+  - { title: "OpenZeppelin Contracts 5.x", url: "https://docs.openzeppelin.com/contracts/5.x/" }
+  - { title: "OpenZeppelin: Extending contracts", url: "https://docs.openzeppelin.com/contracts/5.x/extending-contracts" }
+  - { title: "OpenZeppelin: Access control", url: "https://docs.openzeppelin.com/contracts/5.x/access-control" }
+  - { title: "OpenZeppelin: ERC-20 API", url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20" }
+  - { title: "OpenZeppelin: Utilities API", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils" }
+  - { title: "OpenZeppelin Contracts v5.7.0", url: "https://github.com/OpenZeppelin/openzeppelin-contracts/releases/tag/v5.7.0" }
+  - { title: "OpenZeppelin Contracts v5.7.0: changelog", url: "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/CHANGELOG.md" }
+
+cards:
+  - title: OpenZeppelin is a catalogue of standard parts.
+    text: OpenZeppelin Contracts is a library of community-vetted building blocks. It covers tokens, access control, pausing, upgrades and math. Its default releases are audited. Your code is the glue between them.
+    figure: solidity-openzeppelin/parts-catalogue
+
+  - title: An interface lets you call any contract.
+    text: An interface lists function signatures and nothing else. Point it at a contract's address, and you can call that contract. One token interface works with any token that follows the standard.
+    figure: solidity-openzeppelin/interface-call
+
+  - title: Two parents? Name both, and super picks the next.
+    text: A parent marks a function virtual so a child may replace it. The child marks its version override. If two parents define it, the child names both. Super then runs the next parent in line, here contract B.
+    figure: solidity-openzeppelin/virtual-override
+
+  - title: Libraries share code but hold no state.
+    text: A library is a set of shared functions. It cannot have state variables. Math multiplies, then divides, at full precision. SafeERC20 handles a token's true or false reply for you.
+    figure: solidity-openzeppelin/no-storage
+
+  - title: An allowlist token fits in one screen.
+    text: Inherit the standard token, the pause switch and access control. Then add your own rules on top. Here, only an account with the minter role may mint new tokens.
+    figure: solidity-openzeppelin/one-screen
+
+  - title: Every balance change goes through one function.
+    text: In version five, transfers, mints and burns all call the update function. Override it to add your check, then call super. Older tutorials override the before token transfer hook. Version five deleted it.
+    figure: solidity-openzeppelin/one-hook
+
+  - title: The admin role can grant every role.
+    text: Whoever holds the default admin role can grant and revoke any role. That should not be one person's key. Use a multisig, so several people must sign. Or use a timelock, which gives users time to leave.
+    figure: solidity-openzeppelin/admin-role
+
+  - quiz:
+      - q: Two parents define the same function. What must the child list after override?
+        options: [Both parents, Only the first parent]
+        answer: 0
+        why: Name every parent that defines it. Super then calls the next one in line.
+      - q: In OpenZeppelin version five, where do you add a check to every transfer?
+        options: [The update function, The old hooks]
+        answer: 0
+        why: Version five deleted the old hooks. Transfers, mints and burns all go through the update function.
+      - q: Who should hold the default admin role?
+        options: [A multisig or timelock, One deployer key]
+        answer: 0
+        why: That role can grant every other role. Spread it across signers, or add a delay.
+
+  - recap:
+      points:
+        - title: Use standard parts.
+          text: Audited tokens, roles and math.
+        - title: Override, call super.
+          text: Customise the update function.
+        - title: Guard the admin role.
+          text: Give it to a multisig or timelock.
+      tagline: Reuse the bolts. Write the glue.

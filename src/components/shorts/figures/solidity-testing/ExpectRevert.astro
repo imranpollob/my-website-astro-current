@@ -1,0 +1,22 @@
+<rect x="8" y="10" width="344" height="196" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="fade" style="--d:.9s" x="16" y="72" width="328" height="76" rx="8" fill="#0f5a4d"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="22" y="38">vm.startPrank(alice);</text>
+<text x="22" y="62">vault.deposit&#123;value: 1 <tspan fill="#b9e769">ether</tspan>&#125;();</text>
+</g>
+<g class="up" style="--d:.8s">
+<text x="22" y="92"><tspan fill="#b9e769">vm.expectRevert</tspan>(abi.encodeWithSelector(</text>
+<text x="38" y="116">Vault.InsufficientBalance.selector,</text>
+<text x="38" y="140">2 <tspan fill="#b9e769">ether</tspan>, 1 <tspan fill="#b9e769">ether</tspan>));</text>
+</g>
+<g class="up" style="--d:1.4s">
+<text x="22" y="170">vault.withdraw(2 <tspan fill="#b9e769">ether</tspan>);</text>
+<text x="22" y="194">vm.stopPrank();</text>
+</g>
+</g>
+<g class="up" style="--d:2s">
+<rect x="8" y="216" width="344" height="40" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="20" y="241" class="code" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">[PASS]</tspan> test_RevertWhen_WithdrawTooMuch()</text>
+</g>
+<text class="fade" style="--d:2.5s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Name the error and its arguments</text>

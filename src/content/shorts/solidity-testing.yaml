@@ -1,0 +1,82 @@
+title: How do you test a smart contract?
+summary: Foundry tests in Solidity, with cheatcodes, exact reverts and events, the prank pitfall, fork tests and the everyday commands.
+draft: false
+music: zen-lullaby-gears
+date: 2026-09-23T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 11 }
+cover:
+  figure: solidity-testing/cover
+  intro: A chef checks each dish before it leaves the kitchen. A contract test checks each function the same way. In Foundry, you write tests in Solidity.
+  size: 36
+sources:
+  - { title: "Foundry testing", url: "https://getfoundry.sh/forge/testing" }
+  - { title: "Cheatcodes", url: "https://getfoundry.sh/reference/cheatcodes/overview" }
+  - { title: "prank", url: "https://getfoundry.sh/reference/cheatcodes/prank" }
+  - { title: "deal", url: "https://getfoundry.sh/reference/cheatcodes/deal" }
+  - { title: "warp", url: "https://getfoundry.sh/reference/cheatcodes/warp" }
+  - { title: "roll", url: "https://getfoundry.sh/reference/cheatcodes/roll" }
+  - { title: "expectRevert", url: "https://getfoundry.sh/reference/cheatcodes/expect-revert" }
+  - { title: "expectEmit", url: "https://getfoundry.sh/reference/cheatcodes/expect-emit" }
+  - { title: "Fork testing", url: "https://getfoundry.sh/guides/fork-testing" }
+  - { title: "Gas tracking", url: "https://getfoundry.sh/forge/gas-tracking" }
+  - { title: "forge coverage", url: "https://getfoundry.sh/reference/forge/coverage" }
+  - { title: "forge fmt", url: "https://getfoundry.sh/reference/forge/fmt" }
+  - { title: "ethereum.org testing", url: "https://ethereum.org/en/developers/docs/smart-contracts/testing/" }
+
+cards:
+  - title: A test is a Solidity contract.
+    text: A Foundry test contract inherits from Test. Its setup function runs before each test, so every test starts fresh. Each function whose name starts with test is one test.
+    figure: solidity-testing/test-contract
+
+  - title: Cheatcodes control the world.
+    text: Cheatcodes let a test change the chain around it. Prank picks who sends the next call. Deal sets a balance. Warp sets the time, and roll sets the block number.
+    figure: solidity-testing/cheatcodes
+
+  - title: Assert the state after a call.
+    text: Act first, then check. Alice deposits one ether. The test then checks her balance in the vault, and the ether the vault holds. Each assert compares the real value with the one you expect.
+    figure: solidity-testing/assert-state
+
+  - title: Expect the exact revert.
+    text: Expect revert says the next call must fail. Give it the custom error and its arguments. Here, Alice asks for two ether but has only one. Any other revert data fails the test.
+    figure: solidity-testing/expect-revert
+
+  - title: Expect the event.
+    text: Call expect emit, then emit the event you expect, then make the real call. Foundry compares the two. The four true or false flags pick what to check. Here, the indexed user and the data.
+    figure: solidity-testing/expect-emit
+
+  - title: A prank applies to the next call, even a hidden one.
+    text: Reading the minter role is a call too, so it uses up the prank. Mint then runs as the test contract, which may mint. It fails for another reason, and the test fails. Read the role first, then prank.
+    figure: solidity-testing/prank-pitfall
+
+  - title: Fork tests run against real chain state.
+    text: A fork test reads real network state from a node. Pin a block number, so every run sees the same state. Then prank as a real holder to act as them.
+    figure: solidity-testing/fork-tests
+
+  - title: The commands you will use.
+    text: Forge test runs every test. Match test runs only the names that match. Four v flags print every trace. Gas report shows gas per function. Coverage reports what your tests ran, and the format command tidies the code.
+    figure: solidity-testing/commands
+
+  - quiz:
+      - q: What does a prank affect?
+        options: [The next call, Every call]
+        answer: 0
+        why: One call, even one hidden in the arguments. Start prank covers many calls.
+      - q: When does the setup function run?
+        options: [Once per file, Before each test]
+        answer: 1
+        why: It runs before every test, so each test starts fresh.
+      - q: Why pin a block number in a fork test?
+        options: [So results repeat, To run faster]
+        answer: 0
+        why: The same block gives the same state on every run.
+
+  - recap:
+      points:
+        - title: Tests are contracts.
+          text: Setup runs before each test.
+        - title: Cheatcodes rule.
+          text: They set the sender, balance and time.
+        - title: Expect exact results.
+          text: Name the exact revert and event.
+      tagline: Check each dish.

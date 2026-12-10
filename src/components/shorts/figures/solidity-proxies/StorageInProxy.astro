@@ -1,0 +1,22 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="104" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="42">LogicV1(address(proxy)).setValue(42);</text>
+<text x="20" y="70">assertEq(proxy.value(), <tspan fill="#b9e769">42</tspan>);</text>
+<text x="20" y="98">assertEq(logic.value(), <tspan fill="#b9e769">0</tspan>);</text>
+</g>
+</g>
+<g class="pop" style="--d:1s">
+<rect x="8" y="132" width="166" height="66" rx="10" fill="#b9e769"/>
+<text x="91" y="155" text-anchor="middle" font-size="13" fill="#00463c">proxy storage</text>
+<text x="91" y="183" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#00463c">value = 42</text>
+</g>
+<g class="up" style="--d:1.4s">
+<rect x="186" y="132" width="166" height="66" rx="10" fill="#0f5a4d"/>
+<text x="269" y="155" text-anchor="middle" font-size="13" fill="#c4d8cc">logic storage</text>
+<text x="269" y="183" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#e6f5c8">value = 0</text>
+</g>
+<g class="fade" style="--d:2s">
+<text x="180" y="230" text-anchor="middle" class="code" font-size="14" fill="#b9e769">[PASS] test_Proxy()</text>
+</g>
+<text class="fade" style="--d:2.4s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">The write lands in the proxy</text>

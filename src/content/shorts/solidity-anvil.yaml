@@ -1,0 +1,74 @@
+title: How do you fake a reorg on your laptop?
+summary: Run a local chain with anvil, send a deposit, then take it back with a snapshot and a new block, the way a real reorg would.
+draft: false
+music: lofi-house
+date: 2026-09-21T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 9 }
+cover:
+  figure: solidity-anvil/cover
+  intro: Anvil is a flight simulator for your indexer. You control the blocks, so you can practise a reorg on the ground.
+  size: 36
+sources:
+  - { title: "Anvil overview", url: "https://getfoundry.sh/anvil/overview" }
+  - { title: "Anvil reference", url: "https://getfoundry.sh/anvil/reference" }
+  - { title: "Anvil mining", url: "https://getfoundry.sh/anvil/mining" }
+  - { title: "Anvil custom methods", url: "https://getfoundry.sh/anvil/custom-methods" }
+  - { title: "Anvil RPC methods", url: "https://getfoundry.sh/anvil/rpc-methods" }
+  - { title: "forge create", url: "https://getfoundry.sh/forge/reference/forge-create" }
+  - { title: "Cast overview", url: "https://getfoundry.sh/cast/overview" }
+  - { title: "cast logs", url: "https://getfoundry.sh/cast/reference/logs" }
+  - { title: "Ethereum JSON-RPC API", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+
+cards:
+  - title: Anvil is a local Ethereum node.
+    text: It starts with ten development accounts, each holding ten thousand test ether. By default, it mines a block as soon as a transaction arrives. It speaks normal JSON RPC, so your indexer can point at it instead of a public node.
+    figure: solidity-anvil/local-node
+
+  - title: Deploy a token in block one.
+    text: Forge create compiles a contract and sends it to the node. Here it deploys a small token with one million units. Anvil mines it straight away, so the chain now has block one.
+    figure: solidity-anvil/deploy-token
+
+  - title: Send a deposit in block two.
+    text: Cast send moves five tokens to a second account, Bob. That transaction lands in block two. Then cast logs reads the transfer events, the same way an indexer would.
+    figure: solidity-anvil/send-deposit
+
+  - title: Snapshot before, revert after.
+    text: Before the deposit, we asked anvil for a snapshot of the whole chain. It handed back an ID. Reverting to that ID jumps the chain back to that moment. A revert uses up the snapshot, so take a new one to repeat the test.
+    figure: solidity-anvil/snapshot-revert
+
+  - title: Mine a different block two.
+    text: Now mine one empty block. It gets number two again, but its hash is different. To anything following the chain, that is a reorganization, or reorg. Anvil also has a reorg method that does this in one call.
+    figure: solidity-anvil/mine-new-block
+
+  - title: The deposit is gone.
+    text: Ask for Bob's balance again and it is zero. The transfer event is gone from the logs too. Your indexer must notice that block two changed, and mark Bob's deposit as orphaned.
+    figure: solidity-anvil/deposit-gone
+
+  - title: Anvil has no real finality.
+    text: On a real chain, the finalized tag names the latest finalized block. On anvil it does not move the same way. In our run, it stayed at block zero while the newest block was five. Test confirmation depth on anvil, and test finality on a testnet or a mock.
+    figure: solidity-anvil/no-finality
+
+  - quiz:
+      - q: Can you revert to the same snapshot twice?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Reverting removes the snapshot. Take a new one to repeat the test.
+      - q: After the fake reorg, what stays the same about block two?
+        options: [Its number, Its hash]
+        answer: 0
+        why: The new block two has the same height but a different hash.
+      - q: Where should you test finality logic?
+        options: [On anvil, On a testnet]
+        answer: 1
+        why: The finalized tag on anvil does not move like on a real chain. A testnet or a mock is closer.
+
+  - recap:
+      points:
+        - title: Your own local chain.
+          text: Funded accounts and normal JSON RPC.
+        - title: Snapshot and revert.
+          text: Then mine a new block two. Undo the old one.
+        - title: Finality is fake here.
+          text: Test it on a testnet or a mock.
+      tagline: Practise the bad day on the ground.

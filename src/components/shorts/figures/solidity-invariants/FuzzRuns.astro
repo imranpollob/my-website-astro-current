@@ -1,0 +1,19 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="190" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="56"><tspan fill="#b9e769">function</tspan> testFuzz_Deposit(<tspan fill="#b9e769" font-weight="600">uint256 x</tspan>)</text>
+<text x="54" y="76"><tspan fill="#b9e769">public</tspan> &#123;</text>
+<text x="38" y="96">x = bound(x, 1, 100 ether);</text>
+<text x="38" y="116">vm.deal(alice, x);</text>
+<text x="38" y="136">vm.prank(alice);</text>
+<text x="38" y="156">vault.deposit&#123;value: x&#125;();</text>
+<text x="38" y="176">assertEq(vault.balanceOf(alice), x);</text>
+<text x="22" y="194">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:1s">
+<rect x="8" y="210" width="344" height="40" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="20" y="235" class="code" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769" font-weight="600">[PASS]</tspan> testFuzz_Deposit <tspan fill="#b9e769" font-weight="600">(runs: 256)</tspan></text>
+</g>
+<text class="fade" style="--d:1.8s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">One test, 256 random inputs</text>

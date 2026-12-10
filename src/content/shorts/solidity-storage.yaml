@@ -1,0 +1,73 @@
+title: Where does a contract keep its data?
+summary: Storage, memory, calldata and transient storage, how state variables fill numbered slots, and where a mapping hides its values.
+draft: false
+music: focus
+date: 2026-09-25T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 13 }
+cover:
+  figure: solidity-storage/cover
+  intro: A contract keeps data in a bank vault, on a desk, or on the paper order that came with the call. Here is which is which.
+  size: 38
+sources:
+  - { title: "Solidity: Data location", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#data-location" }
+  - { title: "Solidity: Storage and memory", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#storage-transient-storage-memory-and-the-stack" }
+  - { title: "Solidity: Storage layout", url: "https://docs.soliditylang.org/en/v0.8.39/internals/layout_in_storage.html" }
+  - { title: "Solidity: Transient storage", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#transient-storage" }
+  - { title: "EIP-1153", url: "https://eips.ethereum.org/EIPS/eip-1153" }
+  - { title: "Solidity: Immutables", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#constant-and-immutable-state-variables" }
+  - { title: "Solidity: Gas limit and loops", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#gas-limit-and-loops" }
+  - { title: "ethereum.org: Gas", url: "https://ethereum.org/en/developers/docs/gas/" }
+
+cards:
+  - title: Storage lasts, memory is scratch, calldata is input.
+    text: Storage is the bank vault. It lasts as long as the contract, and every trip in is costly. Memory is your desk, wiped clean for each call. Calldata is the customer's paper order, the call's input, and you can only read it.
+    figure: solidity-storage/vault-desk-paper
+
+  - title: Transient storage lasts one transaction.
+    text: Transient storage works like storage, but it resets to zero when the transaction ends. It costs much less. Its main use is a reentrancy lock. Still clear the lock at the end of each call.
+    figure: solidity-storage/transient-lock
+
+  - title: Storage is numbered 32-byte slots.
+    text: Storage is a long row of numbered boxes, each 32 bytes wide. State variables fill them in the order you declare them, starting at slot zero. Small values that fit side by side share one box.
+    figure: solidity-storage/numbered-slots
+
+  - title: Forge prints the real layout.
+    text: Foundry's inspect command shows where each variable lives. In the vault, the balance mapping takes slot zero, total deposits slot one, and the paused flag slot two. The flag uses one byte and leaves thirty-one free.
+    figure: solidity-storage/vault-layout
+
+  - title: Immutable values are not in storage.
+    text: The owner is declared first, yet it has no slot. It is immutable, so its value is copied into the contract's code at deploy time. Reading it costs much less than a storage read.
+    figure: solidity-storage/immutable-not-stored
+
+  - title: A mapping value lives at a hashed slot.
+    text: The mapping's own slot stays empty. Alice's balance sits at the hash of her address and the slot number, zero. Cast computes that slot for you. This rule is for address keys. Strings and bytes keys are hashed a little differently.
+    figure: solidity-storage/mapping-hashed-slot
+
+  - title: Make fewer trips to the vault.
+    text: Read a storage value into a local once, then use the local. Take read-only arrays as calldata, which avoids a copy. Pack small fields that are written together. Never loop over a list that keeps growing.
+    figure: solidity-storage/gas-habits
+
+  - quiz:
+      - q: A mapping is declared at slot zero. Where does Alice's balance live?
+        options: [In slot zero, At a hash of her address and zero]
+        answer: 1
+        why: The mapping's slot stays empty. Each value sits at the hash of its key and the slot.
+      - q: Why is the owner missing from the vault's storage layout?
+        options: [It is private, It is immutable]
+        answer: 1
+        why: Immutable values are copied into the contract's code, not into storage.
+      - q: What happens to transient storage when the transaction ends?
+        options: [It resets to zero, It is saved for later]
+        answer: 0
+        why: Transient storage only lasts for one transaction.
+
+  - recap:
+      points:
+        - title: Three places.
+          text: Only storage outlives the transaction.
+        - title: Slots fill in order.
+          text: Small values share a slot.
+        - title: Mappings hash keys.
+          text: A hash of key and slot.
+      tagline: Know where every byte lives.

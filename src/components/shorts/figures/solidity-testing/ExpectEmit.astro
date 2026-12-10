@@ -1,0 +1,22 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="116" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="38"><tspan fill="#b9e769">vm.expectEmit</tspan>(true, false, false, true);</text>
+<text x="22" y="62"><tspan fill="#b9e769">emit</tspan> Deposited(alice, 1 <tspan fill="#b9e769">ether</tspan>);</text>
+<text x="22" y="86">vm.prank(alice);</text>
+<text x="22" y="110">vault.deposit&#123;value: 1 <tspan fill="#b9e769">ether</tspan>&#125;();</text>
+</g>
+</g>
+<text class="fade" style="--d:.8s" x="180" y="146" text-anchor="middle" font-size="13" fill="#c4d8cc">checks the user topic and the data</text>
+<g class="up" style="--d:1.2s">
+<rect x="8" y="158" width="344" height="40" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="20" y="183" font-size="13" fill="#c4d8cc">expected</text>
+<text x="96" y="183" class="code" font-size="14" fill="#e6f5c8">Deposited(alice, 1 ether)</text>
+</g>
+<g class="up" style="--d:1.7s">
+<rect x="8" y="206" width="344" height="40" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="20" y="231" font-size="13" fill="#c4d8cc">emitted</text>
+<text x="96" y="231" class="code" font-size="14" fill="#e6f5c8">Deposited(alice, 1 ether)</text>
+</g>
+<g class="pop" style="--d:2.2s"><text x="330" y="233" text-anchor="middle" font-size="20" font-weight="600" fill="#b9e769">✓</text></g>
+<text class="fade" style="--d:2.5s" x="180" y="278" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Write the event you expect</text>

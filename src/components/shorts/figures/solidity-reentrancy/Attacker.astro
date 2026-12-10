@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="216" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="27" r="4" fill="#ff6f59"/><circle cx="40" cy="27" r="4" fill="#c4d8cc"/><circle cx="54" cy="27" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="54"><tspan fill="#b9e769">function</tspan> attack() <tspan fill="#b9e769">external payable</tspan> &#123;</text>
+<text x="36" y="74">bank.deposit&#123;value: msg.value&#125;();</text>
+<text x="36" y="94">bank.withdraw();</text>
+<text x="20" y="114">&#125;</text>
+</g>
+</g>
+<g class="up" style="--d:.9s">
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="140"><tspan fill="#b9e769">receive</tspan>() <tspan fill="#b9e769">external payable</tspan> &#123;</text>
+<text x="36" y="160"><tspan fill="#b9e769">if</tspan> (address(bank).balance &gt;= 1 ether) &#123;</text>
+<text x="52" y="180" fill="#ff6f59" font-weight="600">bank.withdraw();</text>
+<text x="36" y="200">&#125;</text>
+<text x="20" y="218">&#125;</text>
+</g>
+</g>
+<g class="pop" style="--d:1.6s">
+<rect x="200" y="166" width="140" height="24" rx="12" fill="#ff6f59"/>
+<text x="270" y="183" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">calls back in</text>
+</g>
+<text class="fade" style="--d:2.2s" x="180" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Each payment asks for another</text>

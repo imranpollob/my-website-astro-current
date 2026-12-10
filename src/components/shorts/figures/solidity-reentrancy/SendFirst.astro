@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="216" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="27" r="4" fill="#ff6f59"/><circle cx="40" cy="27" r="4" fill="#c4d8cc"/><circle cx="54" cy="27" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="56"><tspan fill="#b9e769">function</tspan> withdraw() <tspan fill="#b9e769">external</tspan> &#123;</text>
+<text x="36" y="76"><tspan fill="#b9e769">uint256</tspan> bal = balanceOf[msg.sender];</text>
+<text x="36" y="96">require(bal &gt; 0,</text>
+<text x="52" y="116" fill="#c4d8cc">"nothing to withdraw");</text>
+<text x="36" y="136" fill="#ff6f59">(bool ok, ) = msg.sender</text>
+<text x="52" y="156" fill="#ff6f59">.call&#123;value: bal&#125;("");</text>
+<text x="36" y="176">require(ok, <tspan fill="#c4d8cc">"send failed"</tspan>);</text>
+<text x="36" y="196">balanceOf[msg.sender] = 0;</text>
+<text x="20" y="216">&#125;</text>
+</g>
+</g>
+<g class="pop" style="--d:1s">
+<rect x="256" y="124" width="88" height="24" rx="12" fill="#ff6f59"/>
+<text x="300" y="141" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">1 pay</text>
+</g>
+<g class="pop" style="--d:1.5s">
+<rect x="256" y="182" width="88" height="24" rx="12" fill="#ff6f59"/>
+<text x="300" y="199" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">2 too late</text>
+</g>
+<text class="fade" style="--d:2.1s" x="180" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Money leaves before the books change</text>

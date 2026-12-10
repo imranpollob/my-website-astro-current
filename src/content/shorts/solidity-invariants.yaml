@@ -1,0 +1,74 @@
+title: What is an invariant test?
+summary: How Forge fuzzes inputs and random call sequences, and checks that a vault's books always balance.
+draft: false
+music: space-star-sequencer
+date: 2026-09-24T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 12 }
+cover:
+  figure: solidity-invariants/cover
+  intro: Unit tests check the cases you thought of. An invariant test is a health inspector. After every random call, it checks that the books still balance.
+  size: 38
+sources:
+  - { title: "Foundry: Testing", url: "https://getfoundry.sh/forge/testing" }
+  - { title: "Foundry: Invariant testing", url: "https://getfoundry.sh/guides/invariant-testing" }
+  - { title: "Foundry: assume", url: "https://getfoundry.sh/reference/cheatcodes/assume" }
+  - { title: "Foundry: Testing config", url: "https://getfoundry.sh/config/testing" }
+  - { title: "Foundry: Testing config reference", url: "https://getfoundry.sh/config/reference/testing" }
+
+cards:
+  - title: Fuzz tests take parameters.
+    text: Give a test function a parameter, and Forge fills it with random values. By default, it runs the test 256 times. One test now covers many inputs.
+    figure: solidity-invariants/fuzz-runs
+
+  - title: For a range, bound beats assume.
+    text: Assume throws away inputs that miss your rule. Ask for a narrow range, and Forge gives up after 65,536 rejected inputs. Bound moves every input into the range instead, so no run is wasted.
+    figure: solidity-invariants/bound-beats-assume
+
+  - title: An invariant must hold after any sequence.
+    text: An invariant is a rule that is always true, whatever order things happen in. For the vault, the ether it holds equals what it owes its users. Forge calls functions in random order and checks the rule as it goes.
+    figure: solidity-invariants/any-sequence
+
+  - title: Without a handler, almost every call reverts.
+    text: Point Forge straight at the vault, and it calls with random senders and amounts. In our run, 127,981 of 128,000 calls reverted. The test passed, but it explored almost nothing.
+    figure: solidity-invariants/no-handler
+
+  - title: A handler keeps the calls valid.
+    text: A handler is a test contract that sits in front of the vault. It picks one of three users, and bounds each withdrawal to that user's balance. Forge now calls the handler instead of the vault.
+    figure: solidity-invariants/handler
+
+  - title: The vault invariant has two checks.
+    text: First, the ether the vault holds equals its recorded total. Second, that total equals the sum of every user's balance. If either one breaks, the test fails.
+    figure: solidity-invariants/vault-invariant
+
+  - title: 128,000 random calls, zero reverts.
+    text: By default, Forge makes 256 runs of 500 calls each. Through the handler, the calls split about evenly between deposit and withdraw. None reverted, and the invariant held.
+    figure: solidity-invariants/many-calls
+
+  - title: Forge shrinks a failing sequence.
+    text: We broke the vault, so withdraw no longer lowers the total. Forge found a failing sequence of four calls. Then it shrank it to the two that matter, a deposit and a withdraw.
+    figure: solidity-invariants/shrinking
+
+  - quiz:
+      - q: What does an invariant test check?
+        options: [One input you picked, A rule after any sequence of calls]
+        answer: 1
+        why: It checks a property after random sequences of calls, in orders you never planned.
+      - q: Why put a handler in front of the vault?
+        options: [To keep random calls valid, To make the test run faster]
+        answer: 0
+        why: Without one, nearly every random call reverts, and the test explores almost nothing.
+      - q: You need an input between one and two ether. What do you use?
+        options: [assume, bound]
+        answer: 1
+        why: Bound clamps every input into the range. Assume throws inputs away and can give up.
+
+  - recap:
+      points:
+        - title: Fuzz with bound.
+          text: Random inputs, clamped into range.
+        - title: Invariants always hold.
+          text: Checked after random calls.
+        - title: Handlers make calls count.
+          text: Bounded inputs, valid calls.
+      tagline: Test the rule, not just the case.

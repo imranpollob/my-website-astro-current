@@ -1,0 +1,19 @@
+<g class="code" font-size="13" text-anchor="middle">
+<g class="drop" style="--d:.2s"><rect x="8" y="10" width="76" height="30" rx="8" fill="#e6f5c8"/><text x="46" y="30" fill="#00463c">ERC20</text></g>
+<g class="drop" style="--d:.4s"><rect x="90" y="10" width="132" height="30" rx="8" fill="#e6f5c8"/><text x="156" y="30" fill="#00463c">ERC20Pausable</text></g>
+<g class="drop" style="--d:.6s"><rect x="228" y="10" width="124" height="30" rx="8" fill="#e6f5c8"/><text x="290" y="30" fill="#00463c">AccessControl</text></g>
+</g>
+<g class="up" style="--d:.9s">
+<rect x="8" y="50" width="344" height="196" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="76"><tspan fill="#b9e769">contract</tspan> AllowlistToken <tspan fill="#b9e769">is</tspan></text>
+<text x="36" y="98">ERC20, ERC20Pausable, AccessControl &#123;</text>
+<text x="36" y="126"><tspan fill="#b9e769">function</tspan> mint(address to,</text>
+<text x="68" y="148">uint256 amount) <tspan fill="#b9e769">external</tspan></text>
+<text x="68" y="170" fill="#b9e769">onlyRole(MINTER_ROLE) <tspan fill="#e6f5c8">&#123;</tspan></text>
+<text x="52" y="192">_mint(to, amount);</text>
+<text x="36" y="214">&#125;</text>
+<text x="36" y="236" fill="#c4d8cc">// pause, allowlist, roles...</text>
+</g>
+</g>
+<text class="fade" style="--d:1.8s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Three parents, a few lines of rules</text>

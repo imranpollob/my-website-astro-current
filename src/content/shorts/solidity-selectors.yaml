@@ -1,0 +1,69 @@
+title: How does a contract know which function you called?
+summary: How a four-byte selector picks the function, and how the arguments and errors that follow it are encoded.
+draft: false
+music: focus
+date: 2026-09-17T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 5 }
+cover:
+  figure: solidity-selectors/cover
+  intro: A call does not carry the function's name. It carries a four-byte code, like an item code on a menu.
+  size: 34
+sources:
+  - { title: "Solidity 0.8.39: Contract ABI Specification", url: "https://docs.soliditylang.org/en/v0.8.39/abi-spec.html" }
+  - { title: "Solidity 0.8.39: Errors and the revert statement", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#errors" }
+  - { title: "Foundry: Cast overview", url: "https://getfoundry.sh/cast/overview" }
+  - { title: "Foundry: ABI encoding with cast", url: "https://getfoundry.sh/cast/abi-encoding" }
+
+cards:
+  - title: The ABI is a menu with item codes.
+    text: The application binary interface lists a contract's functions and their types. A caller does not send a function's name. It sends a short item code. The contract reads that code and jumps to the matching function.
+    figure: solidity-selectors/menu-codes
+
+  - title: A selector is four bytes of a hash.
+    text: Write the function name and its parameter types, with no spaces and no parameter names. Hash that text with keccak. The first four bytes are the selector. One extra space gives a different hash.
+    figure: solidity-selectors/four-bytes-of-hash
+
+  - title: Transfer is always the same four bytes.
+    text: Foundry's cast tool computes selectors for you. Transfer with an address and an amount always gives the same code. Any function with the same name and types gets the same selector.
+    figure: solidity-selectors/cast-sig
+
+  - title: Arguments follow in 32-byte words.
+    text: After the selector, each argument fills one word of thirty-two bytes. An address is padded with zeros on the left. A number is written biggest byte first, and also padded on the left.
+    figure: solidity-selectors/thirty-two-byte-words
+
+  - title: Calldata, byte by byte.
+    text: Here is a real transfer call, encoded by cast. First the selector, then the address word, then the amount word. That is sixty-eight bytes in total.
+    figure: solidity-selectors/calldata-rows
+
+  - title: Dynamic types use an offset and a length.
+    text: A string, bytes, or an array has no fixed size. Its word holds an offset, which points to where the data starts. There you find the length, then the data itself, padded on the right.
+    figure: solidity-selectors/offset-and-length
+
+  - title: Custom errors are encoded the same way.
+    text: When a contract reverts with a custom error, the error is packed like a function call. Four bytes of its own selector come first, then its arguments in words. Tests and tools can match the exact error.
+    figure: solidity-selectors/errors-too
+
+  - quiz:
+      - q: How is a function's selector computed?
+        options: [First four bytes of a keccak hash, The name written in hex]
+        answer: 0
+        why: For balanceOf(address) it is 0x70a08231, the start of the keccak hash of that text.
+      - q: Does renaming a parameter change the selector?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Only the function name and parameter types are hashed. Parameter names are left out.
+      - q: Where does a string argument's data go?
+        options: [In its own word, After an offset]
+        answer: 1
+        why: Its word holds an offset. The length and the data come later.
+
+  - recap:
+      points:
+        - title: Four bytes pick it.
+          text: The start of a keccak hash of the name and types.
+        - title: Then 32-byte words.
+          text: Dynamic values add an offset and a length.
+        - title: Errors look the same.
+          text: A selector, then encoded arguments.
+      tagline: Read the code, then the extras.

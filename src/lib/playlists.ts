@@ -22,6 +22,11 @@ export const PLAYLISTS = {
     seoTitle: "Learn Rust for Blockchain Protocol Engineering",
     description: "Rust for protocol engineering, from ownership to a first pull request in a real client.",
   },
+  solidity: {
+    title: "Solidity",
+    seoTitle: "Learn Solidity for Smart Contracts and Security",
+    description: "Solidity for engineers, from reading contracts and their events to testing them and finding the bugs.",
+  },
 } as const
 
 export type PlaylistId = keyof typeof PLAYLISTS

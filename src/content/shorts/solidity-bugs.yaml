@@ -1,0 +1,81 @@
+title: What breaks smart contracts?
+summary: The bug classes behind real smart contract exploits, from missing access checks and movable prices to rounding, replayed signatures and stuck loops.
+draft: false
+music: chillhop
+date: 2026-09-27T12:00:00Z
+tags: [solidity, blockchain, security]
+playlist: { id: solidity, part: 15 }
+cover:
+  figure: solidity-bugs/cover
+  intro: Picture a bank whose blueprints are public, and robbers can practise as often as they like. That is a smart contract.
+  size: 38
+sources:
+  - { title: "Solidity: Security", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html" }
+  - { title: "Solidity: Division", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#division" }
+  - { title: "ethereum.org: Security", url: "https://ethereum.org/en/developers/docs/smart-contracts/security/" }
+  - { title: "ERC-3156", url: "https://eips.ethereum.org/EIPS/eip-3156" }
+  - { title: "EIP-712", url: "https://eips.ethereum.org/EIPS/eip-712" }
+  - { title: "ERC-2612", url: "https://eips.ethereum.org/EIPS/eip-2612" }
+  - { title: "ERC-4626", url: "https://eips.ethereum.org/EIPS/eip-4626" }
+  - { title: "Uniswap: Oracle", url: "https://docs.uniswap.org/concepts/protocol/oracle" }
+  - { title: "Chainlink: Selecting feeds", url: "https://docs.chain.link/data-feeds/selecting-data-feeds" }
+  - { title: "OpenZeppelin: Math", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils" }
+  - { title: "Ethernaut", url: "https://ethernaut.openzeppelin.com/" }
+  - { title: "Damn Vulnerable DeFi", url: "https://www.damnvulnerabledefi.xyz/" }
+
+cards:
+  - title: Assume the worst caller.
+    text: Any public or external function can be called by any wallet or contract. The caller picks the arguments, and the order of the calls. Assume they are hostile.
+    figure: solidity-bugs/worst-caller
+
+  - title: A missing check lets anyone in.
+    text: A function that mints tokens or sets the price oracle must not be open to all. Guard every privileged function with an owner or a role. Then write a test that a stranger is turned away.
+    figure: solidity-bugs/access-control
+
+  - title: Spot prices can be moved.
+    text: An app that reads its price from one exchange pool can be fooled. One huge buy pushes the price up, and the attacker borrows too much. Use an oracle network or a time-weighted average, with sane bounds.
+    figure: solidity-bugs/spot-price
+
+  - title: Flash loans hand anyone a fortune.
+    text: A flash loan lends tokens with no collateral, if they come back in the same transaction. So anyone can act with a fortune, briefly. A small accounting bug then pays out at full scale.
+    figure: solidity-bugs/flash-loan
+
+  - title: Round against the user.
+    text: Integer division rounds down, so dividing first can wipe a value out. Multiply first, then divide. Round in favor of the contract, down for what users get, up for what they pay. OpenZeppelin's mul div takes the direction.
+    figure: solidity-bugs/rounding
+
+  - title: Signatures can be replayed.
+    text: A signed message can be sent again, on another chain, to another contract, or twice. The typed data standard binds a signature to one chain and one contract. Add a nonce that gets used up, and a deadline.
+    figure: solidity-bugs/replay
+
+  - title: Loops can lock a contract.
+    text: A loop over a growing list can outgrow the block gas limit. Paying everyone in one loop is worse. One receiver that refuses the payment blocks everyone. Let each user withdraw instead.
+    figure: solidity-bugs/loop-lock
+
+  - title: Look for the wrong assumption.
+    text: None of these bugs needs a clever language trick. Each one is a wrong guess about who can call, which price is true, or what order things happen in. Write down the rules that must always hold, and test them.
+    figure: solidity-bugs/wrong-assumptions
+
+  - quiz:
+      - q: A lending app prices collateral from one pool. What can an attacker do?
+        options: ["Pump the price, borrow too much", "Nothing"]
+        answer: 0
+        why: A flash loan pays for one huge trade that moves the pool's price, all in one transaction.
+      - q: A withdrawal works out to 2.3 shares. How many should it burn?
+        options: ["2", "3"]
+        answer: 1
+        why: Round in favor of the contract. What the user pays rounds up.
+      - q: What stops a signed message from being used twice?
+        options: [A nonce, A longer signature]
+        answer: 0
+        why: Each nonce works once, so the same signature fails the second time.
+
+  - recap:
+      points:
+        - title: Guard every door.
+          text: Check who may call each one.
+        - title: Doubt every price.
+          text: Robust prices, careful rounding.
+        - title: Go break things.
+          text: Ethernaut, Damn Vulnerable DeFi.
+      tagline: Find the wrong assumption first.

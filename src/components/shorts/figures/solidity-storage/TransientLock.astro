@@ -1,0 +1,16 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="204" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="56"><tspan fill="#b9e769">bool transient</tspan> locked;</text>
+<text x="20" y="80"><tspan fill="#b9e769">modifier</tspan> nonReentrant() &#123;</text>
+<text x="36" y="104"><tspan fill="#b9e769">if</tspan> (locked) <tspan fill="#b9e769">revert</tspan> Reentered();</text>
+<text x="36" y="128">locked = <tspan fill="#b9e769">true</tspan>;</text>
+<text x="36" y="152">_;</text>
+<text x="36" y="176">locked = <tspan fill="#b9e769">false</tspan>; <tspan fill="#c4d8cc">// clear it anyway</tspan></text>
+<text x="20" y="200">&#125;</text>
+</g>
+</g>
+<rect class="fade" style="--d:.9s" x="14" y="40" width="186" height="24" rx="6" fill="none" stroke="#b9e769" stroke-width="2"/>
+<text class="fade" style="--d:1.5s" x="180" y="244" text-anchor="middle" font-size="13" fill="#c4d8cc">Reset to zero when the transaction ends</text>
+<text class="fade" style="--d:1.9s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">A cheaper reentrancy lock</text>

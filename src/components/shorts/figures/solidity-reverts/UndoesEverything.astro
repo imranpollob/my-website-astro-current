@@ -1,0 +1,23 @@
+<rect x="8" y="10" width="236" height="190" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="22" y="36" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">call </tspan>withdraw(1 ETH)</text>
+<g class="up" style="--d:.3s">
+<rect x="20" y="50" width="212" height="38" rx="8" fill="#0f5a4d"/>
+<text x="32" y="74" class="code" font-size="13" fill="#e6f5c8">balance 1 ETH → 0</text>
+</g>
+<g class="up" style="--d:.8s">
+<rect x="20" y="98" width="212" height="38" rx="8" fill="#0f5a4d"/>
+<text x="32" y="122" class="code" font-size="13" fill="#e6f5c8">send 1 ETH <tspan fill="#ff6f59">fails</tspan></text>
+</g>
+<g class="pop" style="--d:1.3s">
+<rect x="20" y="146" width="212" height="40" rx="8" fill="#ff6f59"/>
+<text x="126" y="172" text-anchor="middle" class="h" font-size="16" fill="#2a0a05">REVERT</text>
+</g>
+<path class="draw" style="--d:1.7s" pathLength="1" d="M238 166 C292 166 292 69 238 69 m9 -7 l-9 7 l9 7" fill="none" stroke="#ff6f59" stroke-width="3" stroke-linecap="round"/>
+<text class="fade" style="--d:1.9s" x="300" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#ff6f59">undo</text>
+<g class="up" style="--d:2.2s">
+<rect x="8" y="212" width="196" height="36" rx="8" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="106" y="235" text-anchor="middle" class="code" font-size="13" fill="#b9e769">balance 1 ETH ✓</text>
+<rect x="214" y="212" width="138" height="36" rx="8" fill="#003a32" stroke="#c4d8cc" stroke-width="2"/>
+<text x="283" y="235" text-anchor="middle" font-size="13" fill="#c4d8cc">gas still paid</text>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Every change of the call is undone</text>

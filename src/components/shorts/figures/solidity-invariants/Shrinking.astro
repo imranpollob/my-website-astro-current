@@ -1,0 +1,18 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="58" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="22" y="36" font-size="13" fill="#c4d8cc">a broken vault's withdraw:</text>
+<text x="22" y="56" class="code" font-size="13" fill="#ff6f59">// bug: totalDeposits never reduced</text>
+</g>
+<g class="up" style="--d:.8s"><g class="shake" style="--d:1.2s">
+<rect x="8" y="80" width="344" height="40" rx="10" fill="#ff6f59"/>
+<text x="20" y="105" class="code" font-size="13" font-weight="600" fill="#2a0a05">[FAIL: assertion failed: 8610 != 11113]</text>
+</g></g>
+<g class="up" style="--d:1.6s">
+<rect x="8" y="132" width="344" height="100" rx="12" fill="#003a32" stroke="#e6f5c8" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="158">[Sequence] (original: 4, <tspan fill="#b9e769" font-weight="600">shrunk: 2</tspan>)</text>
+<text x="38" y="186"><tspan fill="#b9e769">1</tspan> deposit(5619, 5404)</text>
+<text x="38" y="212"><tspan fill="#b9e769">2</tspan> withdraw(1.424e63, 9.907e53)</text>
+</g>
+</g>
+<text class="fade" style="--d:2.4s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">The shortest way to break it</text>

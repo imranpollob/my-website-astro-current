@@ -1,0 +1,31 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="14" width="96" height="62" rx="10" fill="#e6f5c8"/>
+<text x="56" y="50" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">owner</text>
+</g>
+<path class="draw" style="--d:.5s" pathLength="1" d="M108 45 H126 m-7 -7 l7 7 l-7 7" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="up" style="--d:.7s">
+<rect x="132" y="14" width="96" height="62" rx="10" fill="#ff6f59"/>
+<text x="180" y="41" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">phishing</text>
+<text x="180" y="59" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">contract</text>
+</g>
+<path class="draw" style="--d:1s" pathLength="1" d="M232 45 H250 m-7 -7 l7 7 l-7 7" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="up" style="--d:1.2s">
+<rect x="256" y="14" width="96" height="62" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="304" y="41" text-anchor="middle" font-size="14" font-weight="600" fill="#e6f5c8">wallet</text>
+<text x="304" y="61" text-anchor="middle" font-size="13" fill="#c4d8cc">10 ETH</text>
+</g>
+<g class="up" style="--d:1.5s">
+<rect x="8" y="90" width="344" height="80" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="14" fill="#e6f5c8">
+<text x="22" y="122"><tspan fill="#b9e769">if</tspan> (<tspan fill="#b9e769" font-weight="600">msg.sender</tspan> != owner)</text>
+<text x="38" y="150"><tspan fill="#b9e769">revert</tspan> NotOwner();</text>
+</g>
+</g>
+<text class="fade code" style="--d:2s" x="22" y="196" font-size="14" fill="#e6f5c8">msg.sender = phishing</text>
+<text class="fade" style="--d:2s" x="338" y="196" text-anchor="end" font-size="13" fill="#c4d8cc">not the owner</text>
+<g class="up" style="--d:2.4s">
+<rect x="8" y="210" width="344" height="40" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="22" y="235" class="code" font-size="14" fill="#e6f5c8">← [Revert] NotOwner()</text>
+</g>
+<g class="pop" style="--d:2.8s"><circle cx="330" cy="230" r="12" fill="#b9e769"/><text x="330" y="236" text-anchor="middle" font-size="15" font-weight="600" fill="#00463c">✓</text></g>
+<text class="fade" style="--d:3.1s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">The funds stay in the wallet</text>

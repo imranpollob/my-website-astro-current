@@ -1,0 +1,72 @@
+title: What happens when a contract reverts?
+summary: How Solidity undoes a failed call, which tool to use for which failure, and the calls that do not revert for you.
+draft: false
+music: acoustic
+date: 2026-09-22T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 10 }
+cover:
+  figure: solidity-reverts/cover
+  intro: A revert is a cancel button that also refunds everything. Here is how Solidity uses it.
+  size: 36
+sources:
+  - { title: "Solidity docs: Error handling", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#error-handling-assert-require-revert-and-exceptions" }
+  - { title: "Solidity docs: try/catch", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#try-catch" }
+  - { title: "Solidity docs: Errors", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#errors" }
+  - { title: "Solidity docs: Checked arithmetic", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#checked-or-unchecked-arithmetic" }
+  - { title: "Solidity 0.8.0 changes", url: "https://docs.soliditylang.org/en/v0.8.39/080-breaking-changes.html" }
+  - { title: "Solidity docs: Security", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html" }
+  - { title: "ethereum.org: Gas", url: "https://ethereum.org/en/developers/docs/gas/" }
+
+cards:
+  - title: A revert undoes every change of the call.
+    text: Think of cancelling an order for a full refund. If a withdraw fails halfway, the balance it lowered comes back. Sub-calls are undone too. The gas fee is still paid.
+    figure: solidity-reverts/undoes-everything
+
+  - title: Custom errors beat text messages.
+    text: A custom error is encoded like a function call. Four bytes name the error, and its arguments follow. That is usually much cheaper than a message string. Tests and callers can match it exactly.
+    figure: solidity-reverts/custom-errors
+
+  - title: Revert for inputs, assert for bugs.
+    text: Revert with a custom error when the input or the caller is wrong. Require is a shorter way to write the same check. Assert is for things that can never happen. If an assert fails, your code has a bug.
+    figure: solidity-reverts/require-assert-revert
+
+  - title: Arithmetic checks itself since version 0.8.
+    text: Adding, subtracting or multiplying past a type's limits now reverts. Two minus three fails with a panic. Before version 0.8, it silently wrapped around to a huge number.
+    figure: solidity-reverts/checked-math
+
+  - title: Use unchecked only after a proof.
+    text: An unchecked block turns the overflow check off. The MiniToken checks the balance first and reverts if it is too small. After that, the subtraction cannot go below zero, so skipping the check is safe.
+    figure: solidity-reverts/unchecked-proof
+
+  - title: Low-level calls do not revert.
+    text: When the callee fails, a low-level call returns false. Your contract carries on as if the payment went through. The compiler warns you. Check the success flag every time.
+    figure: solidity-reverts/low-level-call
+
+  - title: Try and catch handles failing calls.
+    text: Wrap an external call in try. If the oracle reverts, its changes are undone, and your catch block runs instead. Here it falls back to the last known price. This works only for external calls.
+    figure: solidity-reverts/try-catch
+
+  - quiz:
+      - q: A low-level call hits a contract that reverts. What does the call do?
+        options: [Returns false, Reverts too]
+        answer: 0
+        why: Low-level calls return false instead of bubbling up. You must check the flag.
+      - q: What happens when a sum overflows in Solidity 0.8?
+        options: [Wraps around, Reverts]
+        answer: 1
+        why: Since version 0.8, arithmetic reverts on overflow and underflow, unless it is in an unchecked block.
+      - q: An assert fails. What does that tell you?
+        options: [Bad input, A bug]
+        answer: 1
+        why: Assert is for things that can never happen. Bad input gets a custom error.
+
+  - recap:
+      points:
+        - title: All or nothing.
+          text: Every change is undone. Gas is still paid.
+        - title: Errors for inputs.
+          text: Assert only for bugs.
+        - title: Check low-level calls.
+          text: They return false instead of reverting.
+      tagline: If any check fails, revert.

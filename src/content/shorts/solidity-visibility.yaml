@@ -1,0 +1,66 @@
+title: Who can call a Solidity function?
+summary: The four visibility keywords, free getters, view and pure, and why access checks use the message sender.
+draft: false
+music: space-star-sequencer
+date: 2026-09-16T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 4 }
+cover:
+  figure: solidity-visibility/cover
+  intro: A contract is a vending machine in a public square. Four keywords decide who may press each button.
+  size: 38
+sources:
+  - { title: "Solidity: Visibility and getters", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#visibility-and-getters" }
+  - { title: "Solidity: State mutability", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#state-mutability" }
+  - { title: "Solidity: Security considerations", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html" }
+  - { title: "Solidity: Global variables", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html#block-and-transaction-properties" }
+  - { title: "Ethereum: JSON-RPC API", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+
+cards:
+  - title: Four keywords decide who can call.
+    text: External functions answer only outside callers. Public ones answer outside and inside. Internal ones also reach child contracts. Private ones stay inside the contract itself.
+    figure: solidity-visibility/four-keywords
+
+  - title: Public variables get a free getter.
+    text: Mark a state variable public, and the compiler writes a read function for it. A mapping's getter takes the key. No setter is made, so other contracts can only read.
+    figure: solidity-visibility/free-getter
+
+  - title: View reads state. Pure does not touch it.
+    text: A view function reads state but never changes it. A pure function does not even read it. Call either one off the chain, and no transaction is made, so nobody pays a fee.
+    figure: solidity-visibility/view-pure
+
+  - title: Private is not secret.
+    text: Private only stops other contracts from reading a value. The value still sits in storage, visible to the whole world. Here the getter call fails, but reading slot zero shows 42.
+    figure: solidity-visibility/private-not-secret
+
+  - title: Never authorise with the transaction origin.
+    text: The transaction origin is the account that signed the whole transaction. Say the owner is tricked into calling a phishing contract. It calls the wallet, and the origin is still the owner. The check passes, and the funds are gone.
+    figure: solidity-visibility/tx-origin
+
+  - title: Check the message sender instead.
+    text: The message sender is the immediate caller, a person's account or a contract. Here it is the phishing contract, not the owner. So the wallet reverts, and the funds stay put.
+    figure: solidity-visibility/msg-sender
+
+  - quiz:
+      - q: What can a public function do that an external one cannot?
+        options: [Be called inside, Be called by contracts]
+        answer: 0
+        why: Both answer callers from outside. Only public also works inside without a real external call.
+      - q: A state variable is marked private. Who can read its value?
+        options: [Only the contract, Anyone]
+        answer: 1
+        why: Private only blocks other contracts. Every storage slot can be read from outside the chain.
+      - q: Which should an access check compare against the owner?
+        options: [The transaction origin, The message sender]
+        answer: 1
+        why: The message sender is the immediate caller, so a phishing contract cannot pose as the owner.
+
+  - recap:
+      points:
+        - title: Three kinds of caller.
+          text: External and public face outside. The rest stay inside.
+        - title: Private is not secret.
+          text: Anyone can read any slot.
+        - title: Check the message sender.
+          text: Not the transaction origin.
+      tagline: Visibility controls calls, not secrets.

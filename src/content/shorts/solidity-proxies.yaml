@@ -1,0 +1,77 @@
+title: How do you upgrade an immutable contract?
+summary: How proxies use delegate call to swap a contract's code while keeping its address and storage, and what can go wrong.
+draft: false
+music: lofi-house
+date: 2026-09-29T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 17 }
+cover:
+  figure: solidity-proxies/cover
+  intro: Deployed code can never change. A proxy keeps the house and its contents, and swaps the contractor who does the work.
+  size: 36
+sources:
+  - { title: "Solidity docs: Delegatecall", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#delegatecall-and-libraries" }
+  - { title: "EIP-1967", url: "https://eips.ethereum.org/EIPS/eip-1967" }
+  - { title: "EIP-7201", url: "https://eips.ethereum.org/EIPS/eip-7201" }
+  - { title: "OpenZeppelin: Upgrades", url: "https://docs.openzeppelin.com/contracts/5.x/upgradeable" }
+  - { title: "OpenZeppelin: Proxy API", url: "https://docs.openzeppelin.com/contracts/5.x/api/proxy" }
+  - { title: "OpenZeppelin: Proxies", url: "https://docs.openzeppelin.com/upgrades-plugins/proxies" }
+  - { title: "OpenZeppelin: Writing upgradeable", url: "https://docs.openzeppelin.com/upgrades-plugins/writing-upgradeable" }
+  - { title: "ethereum.org: Upgrading", url: "https://ethereum.org/en/developers/docs/smart-contracts/upgrading/" }
+
+cards:
+  - title: Delegate call runs their code in your house.
+    text: A delegate call borrows another contract's code. That code runs against your storage and your balance. The message sender stays the original caller. Think of a contractor working in your house, with your tools.
+    figure: solidity-proxies/delegatecall-your-house
+
+  - title: A proxy keeps the storage and forwards calls.
+    text: The proxy holds the state but has almost no functions. Any call it does not know lands in its fallback function. The fallback hands the call data to the logic contract with a delegate call.
+    figure: solidity-proxies/proxy-forwards
+
+  - title: Storage changes in the proxy, not the logic.
+    text: This test sets the value to forty two through the proxy. The proxy now reads forty two. The logic contract still reads zero. The code ran, but the write landed in the proxy.
+    figure: solidity-proxies/storage-in-proxy
+
+  - title: Slots are found by position, not by name.
+    text: The new code finds variables by slot number. Here version two adds an owner first, so the owner now sits in slot zero. It reads the old forty two as an address. This is a storage collision.
+    figure: solidity-proxies/slots-by-position
+
+  - title: ERC 1967 hides the implementation address.
+    text: The proxy must store its logic address somewhere. ERC 1967 puts it in one standard slot, taken from a hash minus one. No normal variable will land there, and block explorers know where to look.
+    figure: solidity-proxies/implementation-slot
+
+  - title: Transparent, UUPS and beacon proxies differ.
+    text: The question is where the upgrade function lives. A transparent proxy keeps it in the proxy, for the admin only. UUPS puts it in the logic contract, and a later version can remove it. A beacon upgrades many proxies at once.
+    figure: solidity-proxies/where-upgrade-lives
+
+  - title: Initializers replace constructors.
+    text: The logic contract's constructor never runs in the proxy's storage. So setup moves into an initialize function that runs only once. Lock the logic contract in its constructor too, or an attacker can initialize it and take it over.
+    figure: solidity-proxies/initializers-replace
+
+  - title: Only add new variables at the end.
+    text: Never reorder, remove or change the type of a stored variable. Add new ones at the end. Namespaced storage goes further. Each contract keeps its variables in its own hashed space, so parents never shift each other.
+    figure: solidity-proxies/append-only
+
+  - quiz:
+      - q: A proxy delegate calls into logic code. Whose storage changes?
+        options: [The proxy's, The logic contract's]
+        answer: 0
+        why: The code runs in the proxy's context, so the proxy's storage changes.
+      - q: Version two adds a new variable before the old ones. What happens?
+        options: [Nothing, Old data is read under new names]
+        answer: 1
+        why: Slots are found by position. Shifting them is a storage collision.
+      - q: Where does a UUPS proxy keep its upgrade function?
+        options: [In the logic contract, In the proxy]
+        answer: 0
+        why: UUPS puts the upgrade code in the logic contract. Transparent proxies keep it in the proxy.
+
+  - recap:
+      points:
+        - title: Proxy holds state.
+          text: Logic code runs on its storage.
+        - title: Append only.
+          text: And lock the logic contract.
+        - title: Who can upgrade?
+          text: Ask first, and how fast.
+      tagline: Immutable code, upgradeable systems.

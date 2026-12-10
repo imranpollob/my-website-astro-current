@@ -1,0 +1,23 @@
+<text class="fade" style="--d:.1s" x="180" y="24" text-anchor="middle" font-size="13" fill="#c4d8cc">One lock, shared by every guarded function</text>
+<g class="up" style="--d:.3s">
+<rect x="8" y="36" width="344" height="56" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="22" y="60" class="code" font-size="14" fill="#e6f5c8">withdraw()</text>
+<text x="22" y="80" font-size="13" fill="#c4d8cc">the way in</text>
+<rect x="206" y="50" width="138" height="28" rx="14" fill="#b9e769"/>
+<text x="275" y="69" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">nonReentrant</text>
+</g>
+<g class="up" style="--d:.9s">
+<rect x="8" y="100" width="344" height="56" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="22" y="124" class="code" font-size="14" fill="#e6f5c8">transfer()</text>
+<text x="22" y="144" font-size="13" fill="#c4d8cc">a different function</text>
+<rect x="206" y="114" width="138" height="28" rx="14" fill="#b9e769"/>
+<text x="275" y="133" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">nonReentrant</text>
+</g>
+<g class="up" style="--d:1.5s">
+<rect x="8" y="164" width="344" height="56" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="22" y="188" class="code" font-size="14" fill="#e6f5c8">sharePrice()</text>
+<text x="22" y="208" font-size="13" fill="#c4d8cc">a view, read mid-call</text>
+<rect x="206" y="178" width="138" height="28" rx="14" fill="#b9e769"/>
+<text x="275" y="197" text-anchor="middle" class="code" font-size="13" font-weight="600" fill="#00463c">nonReentrantView</text>
+</g>
+<text class="fade" style="--d:2.2s" x="180" y="260" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Guard every door, even the reads</text>

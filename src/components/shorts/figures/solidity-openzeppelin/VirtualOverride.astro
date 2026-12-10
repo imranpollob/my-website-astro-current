@@ -1,0 +1,28 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="164" height="52" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="90" y="32" text-anchor="middle" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">contract</tspan> A</text>
+<text x="90" y="52" text-anchor="middle" font-size="13" fill="#c4d8cc">virtual f gives 1</text>
+</g>
+<g class="up" style="--d:.4s">
+<rect x="188" y="10" width="164" height="52" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<text x="270" y="32" text-anchor="middle" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">contract</tspan> B</text>
+<text x="270" y="52" text-anchor="middle" font-size="13" fill="#c4d8cc">virtual f gives 2</text>
+</g>
+<path class="draw" style="--d:.7s" pathLength="1" d="M90 64 L150 82" fill="none" stroke="#0f5a4d" stroke-width="3" stroke-linecap="round"/>
+<path class="draw" style="--d:.7s" pathLength="1" d="M270 64 L210 82" fill="none" stroke="#e6f5c8" stroke-width="3" stroke-linecap="round"/>
+<g class="up" style="--d:1s">
+<rect x="8" y="86" width="344" height="146" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="110"><tspan fill="#b9e769">contract</tspan> C <tspan fill="#b9e769">is</tspan> A, B &#123;</text>
+<text x="36" y="132"><tspan fill="#b9e769">function</tspan> f() <tspan fill="#b9e769">public pure</tspan></text>
+<text x="68" y="154"><tspan fill="#b9e769">override</tspan>(A, B) <tspan fill="#b9e769">returns</tspan> (uint) &#123;</text>
+<text x="52" y="176"><tspan fill="#b9e769">return</tspan> super.f();</text>
+<text x="36" y="198">&#125;</text>
+<text x="20" y="220">&#125;</text>
+</g>
+</g>
+<g class="pop" style="--d:1.8s">
+<rect x="196" y="160" width="140" height="24" rx="8" fill="#b9e769"/>
+<text x="266" y="177" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">runs B: returns 2</text>
+</g>
+<text class="fade" style="--d:2.3s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Name both. Super calls the next.</text>

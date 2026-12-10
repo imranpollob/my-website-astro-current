@@ -1,0 +1,74 @@
+title: How does a reentrancy attack work?
+summary: How a contract that pays before it updates its books gets drained by a caller that calls back in, and the two standard fixes.
+draft: false
+music: deep-house
+date: 2026-09-26T12:00:00Z
+tags: [solidity, blockchain, security]
+playlist: { id: solidity, part: 14 }
+cover:
+  figure: solidity-reentrancy/cover
+  intro: A bank pays you before it updates your balance. Your code asks again, and gets paid again. That is reentrancy.
+  size: 36
+sources:
+  - { title: "Solidity 0.8.39: Reentrancy", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#reentrancy" }
+  - { title: "Solidity 0.8.39: Checks-Effects-Interactions", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#use-the-checks-effects-interactions-pattern" }
+  - { title: "Solidity 0.8.39: Transient storage", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#transient-storage" }
+  - { title: "OpenZeppelin: ReentrancyGuard", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils#ReentrancyGuard" }
+  - { title: "ethereum.org: Smart contract security", url: "https://ethereum.org/en/developers/docs/smart-contracts/security/" }
+
+cards:
+  - title: A contract can call you back mid-function.
+    text: Sending ether, or calling any other contract, hands it control. Its code runs before your function finishes. Picture a vending machine that pays out while your hand is still inside. You can reach in again.
+    figure: solidity-reentrancy/call-back
+
+  - title: "The bug: send first, update later."
+    text: This bank's withdraw function sends the ether first. Only after that does it set the balance to zero. Between those two lines, the receiver's code runs.
+    figure: solidity-reentrancy/send-first
+
+  - title: The attacker calls withdraw again.
+    text: The attacker is a contract. It deposits one ether, then withdraws. When the ether arrives, its receive function runs and calls withdraw again, while its balance still reads one.
+    figure: solidity-reentrancy/attacker
+
+  - title: The loop repeats until the bank is empty.
+    text: Each call back passes the check, because the balance was never zeroed. The bank pays one ether every time. The zero is written only after the bank is empty.
+    figure: solidity-reentrancy/drain-loop
+
+  - title: Deposit one ether, leave with six.
+    text: In the test, five honest users deposit one ether each. The attacker deposits one, then withdraws six times. The test passes. The bank is empty, and the attacker holds six ether.
+    figure: solidity-reentrancy/one-in-six
+
+  - title: "Fix one: checks, effects, interactions."
+    text: Check the inputs first. Then update your own state. Call other contracts last. Now the balance is zero before the ether leaves, so the call back fails and the whole attack reverts. The honest users keep their ether.
+    figure: solidity-reentrancy/checks-effects
+
+  - title: "Fix two: a reentrancy guard."
+    text: A guard is a lock on the function. The first call locks it, and a call back in hits the lock and reverts. OpenZeppelin's transient guard keeps the lock in transient storage, which resets after each transaction.
+    figure: solidity-reentrancy/guard
+
+  - title: Guard every door, even the reads.
+    text: The attacker may come back through a different function. One guard is shared by every function marked with it. A view function read mid-call can show a half-updated state to another contract. OpenZeppelin's view guard blocks those reads too.
+    figure: solidity-reentrancy/every-door
+
+  - quiz:
+      - q: A bank sends ether, then zeroes the balance. What goes wrong?
+        options: [The caller withdraws again, The send fails]
+        answer: 0
+        why: The receiver's code runs mid-function, while the old balance still stands.
+      - q: When should a function update its own balances?
+        options: [Before it calls out, After it calls out]
+        answer: 0
+        why: Checks, effects, interactions. Update your own state before you call anyone else.
+      - q: Why put a guard on a view function too?
+        options: [Others may read it mid-attack, Views cost gas]
+        answer: 0
+        why: A read during the attack can see a half-updated state.
+
+  - recap:
+      points:
+        - title: Calls give control.
+          text: The callee can call you back.
+        - title: Update, then pay.
+          text: Checks, effects, interactions.
+        - title: Lock every door.
+          text: Guard functions and reads.
+      tagline: Fix the books, then pay.

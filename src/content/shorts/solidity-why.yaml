@@ -1,0 +1,78 @@
+title: Is Solidity the language of blockchain?
+summary: Where Solidity fits, what a smart contract is, and why its bugs cost so much.
+draft: false
+music: lofi-house
+date: 2026-09-13T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 1 }
+cover:
+  figure: solidity-why/cover
+  intro: Solidity is the main way to write smart contracts on Ethereum. The chains themselves are built in other languages.
+  size: 36
+sources:
+  - { title: "Solidity docs", url: "https://docs.soliditylang.org/en/v0.8.39/index.html" }
+  - { title: "Solidity: Intro to contracts", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html" }
+  - { title: "Solidity: Types", url: "https://docs.soliditylang.org/en/v0.8.39/types.html" }
+  - { title: "Smart contracts", url: "https://ethereum.org/en/developers/docs/smart-contracts/" }
+  - { title: "Contract languages", url: "https://ethereum.org/en/developers/docs/smart-contracts/languages/" }
+  - { title: "The EVM", url: "https://ethereum.org/en/developers/docs/evm/" }
+  - { title: "Optimistic rollups", url: "https://ethereum.org/en/developers/docs/scaling/optimistic-rollups/" }
+  - { title: "Nodes and clients", url: "https://ethereum.org/en/developers/docs/nodes-and-clients/" }
+  - { title: "Programming languages", url: "https://ethereum.org/en/developers/docs/programming-languages/" }
+  - { title: "Contract security", url: "https://ethereum.org/en/developers/docs/smart-contracts/security/" }
+  - { title: "Solana: Programs", url: "https://solana.com/docs/core/programs" }
+  - { title: "Sui: Move concepts", url: "https://docs.sui.io/concepts/sui-move-concepts" }
+  - { title: "Aptos: Smart contracts", url: "https://aptos.dev/build/smart-contracts" }
+
+cards:
+  - title: A smart contract is a vending machine in a public square.
+    text: Anyone can walk up and press its buttons. Its rules are on show for all to read. Each press costs a small fee called gas, and leaves a receipt anyone can read.
+    figure: solidity-why/vending-machine
+
+  - title: A contract is an account with code and storage.
+    text: On Ethereum, a contract is a kind of account. It lives at an address and holds its code and its saved data. A call arrives as call data, a string of bytes that names the function and its inputs.
+    figure: solidity-why/account-box
+
+  - title: Solidity writes contracts for the Ethereum Virtual Machine.
+    text: Solidity was designed for the Ethereum Virtual Machine, or EVM. Many layer two rollups run the same EVM, so contracts move over unchanged. Vyper is the other actively maintained contract language.
+    figure: solidity-why/evm-chains
+
+  - title: The chains themselves use other languages.
+    text: Major Ethereum clients, the software that runs the network, are written in Go, C sharp, Java and Rust. Solana programs are written in Rust. Sui and Aptos use a language called Move.
+    figure: solidity-why/other-languages
+
+  - title: Pick the language for the job.
+    text: To write contracts, use Solidity. To build apps that talk to the chain, use Go, Rust or JavaScript, and learn to read Solidity. To build the chain itself, use a client language like Go or Rust.
+    figure: solidity-why/which-job
+
+  - title: Bugs cost money, not uptime.
+    text: Anyone can call a contract, and attackers hunt for flaws they can profit from. Deployed code usually cannot be patched. Stolen funds are mostly gone for good.
+    figure: solidity-why/bugs-cost-money
+
+  - title: Small language, hard environment.
+    text: Integers are 256 bits wide, and division rounds toward zero. Fractions are not supported yet. Every step the machine runs costs gas.
+    figure: solidity-why/small-language
+
+  - quiz:
+      - q: What is a smart contract on Ethereum?
+        options: [An account with code, A program on one server]
+        answer: 0
+        why: A contract is a kind of account. It lives at an address with its code and storage.
+      - q: What are Ethereum clients written in?
+        options: [Solidity, "Go, Rust and others"]
+        answer: 1
+        why: Solidity writes contracts. The clients that run the chain use other languages.
+      - q: A deployed contract has a bug. What usually happens?
+        options: [You patch it fast, The bug stays]
+        answer: 1
+        why: Deployed code usually cannot be patched, and stolen funds rarely come back.
+
+  - recap:
+      points:
+        - title: Not the chain itself.
+          text: Clients use Go, Rust and more.
+        - title: Code plus storage.
+          text: A contract is an account.
+        - title: Costly mistakes.
+          text: Hard to patch once deployed.
+      tagline: A small language in a hard place.

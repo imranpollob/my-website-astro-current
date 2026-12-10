@@ -1,0 +1,27 @@
+<g class="up" style="--d:.2s">
+<rect x="20" y="26" width="64" height="50" rx="10" fill="#e6f5c8"/>
+<text x="52" y="57" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#00463c">1</text>
+</g>
+<g class="pop" style="--d:.5s">
+<path d="M112 22 V82" fill="none" stroke="#b9e769" stroke-width="3"/>
+<path d="M112 22 H140 L132 31 L140 40 H112 Z" fill="#b9e769"/>
+<text x="112" y="100" text-anchor="middle" class="code" font-size="13" fill="#b9e769">0x0</text>
+</g>
+<path class="draw" style="--d:.8s" pathLength="1" d="M84 51 H180" fill="none" stroke="#e6f5c8" stroke-width="3"/>
+<g class="fade" style="--d:.9s"><g class="gone" style="--d:2.2s">
+<rect x="180" y="26" width="76" height="50" rx="10" fill="#ff6f59"/>
+<text x="218" y="57" text-anchor="middle" class="code" font-size="16" font-weight="600" fill="#2a0a05">2</text>
+</g></g>
+<path class="draw" style="--d:1.8s" pathLength="1" d="M218 82 C218 108 112 112 112 104" fill="none" stroke="#e6f5c8" stroke-width="2"/>
+<text class="fade" style="--d:1.9s" x="270" y="108" text-anchor="middle" font-size="13" fill="#c4d8cc">jump back</text>
+<g class="up" style="--d:1s">
+<rect x="8" y="124" width="344" height="122" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="148"><tspan fill="#b9e769">$ </tspan>cast rpc evm_snapshot</text>
+<text x="22" y="168" fill="#c4d8cc">"0x0"</text>
+<text x="22" y="194"><tspan fill="#b9e769">$ </tspan>cast rpc evm_revert 0x0</text>
+<text x="22" y="214" fill="#b9e769">true</text>
+<text x="22" y="236" fill="#c4d8cc">again: <tspan fill="#ff6f59">false</tspan></text>
+</g>
+</g>
+<text class="fade" style="--d:2.6s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">A snapshot works once</text>

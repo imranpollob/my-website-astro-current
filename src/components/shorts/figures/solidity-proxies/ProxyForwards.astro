@@ -1,0 +1,19 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="244" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="27" r="4" fill="#ff6f59"/><circle cx="40" cy="27" r="4" fill="#c4d8cc"/><circle cx="54" cy="27" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="52"><tspan fill="#b9e769">contract</tspan> ToyProxy &#123;</text>
+<text x="36" y="73"><tspan fill="#b9e769">uint256 public</tspan> value; <tspan fill="#c4d8cc">// slot 0</tspan></text>
+<text x="36" y="94"><tspan fill="#b9e769">address immutable</tspan> impl;</text>
+<text x="36" y="115"><tspan fill="#b9e769">constructor</tspan>(<tspan fill="#b9e769">address</tspan> i) &#123; impl = i; &#125;</text>
+</g>
+</g>
+<g class="up code" style="--d:.9s" font-size="13" fill="#e6f5c8">
+<text x="36" y="136"><tspan fill="#b9e769">fallback</tspan>() <tspan fill="#b9e769">external</tspan> &#123;</text>
+<text x="52" y="157">(<tspan fill="#b9e769">bool</tspan> ok,) =</text>
+<text x="68" y="178" font-weight="600" fill="#b9e769">impl.delegatecall(msg.data);</text>
+<text x="52" y="199"><tspan fill="#b9e769">require</tspan>(ok);</text>
+<text x="36" y="220">&#125;</text>
+<text x="20" y="241">&#125;</text>
+</g>
+<text class="fade" style="--d:1.8s" x="180" y="282" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Every unknown call goes to impl</text>

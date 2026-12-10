@@ -1,0 +1,70 @@
+title: What is an ERC-20 token?
+summary: How a token keeps balances, moves them, and lets a contract spend them for you.
+draft: false
+music: chillhop
+date: 2026-09-19T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 7 }
+cover:
+  figure: solidity-erc20/cover
+  intro: A token is a table of balances plus a few rules. ERC-20 is the standard that says what those rules look like.
+  size: 38
+sources:
+  - { title: "EIP-20: Token Standard", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "ethereum.org: ERC-20 Token Standard", url: "https://ethereum.org/en/developers/docs/standards/tokens/erc-20/" }
+  - { title: "OpenZeppelin: ERC-20 guide", url: "https://docs.openzeppelin.com/contracts/5.x/erc20" }
+  - { title: "OpenZeppelin: ERC-20 API", url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20" }
+  - { title: "OpenZeppelin Contracts v5.7.0: ERC20.sol", url: "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/token/ERC20/ERC20.sol" }
+
+cards:
+  - title: ERC-20 is a shared interface.
+    text: The standard names six functions and two events. Name, symbol and decimals are optional extras. Any wallet or exchange can use any token that follows it.
+    figure: solidity-erc20/shared-interface
+
+  - title: Balances live in a mapping.
+    text: A typical token maps each address to an amount. Think of a ledger with one line per account. Balance of just reads that line.
+    figure: solidity-erc20/balances-mapping
+
+  - title: Transfer moves, then emits.
+    text: Check that the sender has enough. Subtract from the sender and add to the receiver. Then emit the transfer event. The standard requires it, even for a zero amount.
+    figure: solidity-erc20/transfer-moves
+
+  - title: Amounts are whole numbers.
+    text: Tokens store only whole numbers in the smallest unit. Decimals tells wallets where to put the dot. With two decimals, five hundred and five shows as five point zero five. Most tokens use eighteen, like ether.
+    figure: solidity-erc20/whole-numbers
+
+  - title: A mint is a transfer from address zero.
+    text: New tokens come from nowhere, so the transfer event names the zero address as the sender. The standard recommends this. OpenZeppelin's mint function does it for you.
+    figure: solidity-erc20/mint-from-zero
+
+  - title: Approve, then transfer from.
+    text: A contract cannot take your tokens on its own. First you approve it for an amount. Then it calls transfer from and pulls up to that amount. Uniswap pools take deposits this way.
+    figure: solidity-erc20/approve-then-pull
+
+  - title: Infinite approval is a convention.
+    text: Approving the largest possible number means never count down. OpenZeppelin's token skips the allowance update in that case. It saves a step, but the spender can pull your whole balance until you set it back to zero.
+    figure: solidity-erc20/infinite-approval
+
+  - quiz:
+      - q: A contract wants to pull your tokens. What must you do first?
+        options: [Approve it, Send it ether]
+        answer: 0
+        why: Transfer from only spends an allowance you set with approve.
+      - q: A token has eighteen decimals. How is one token stored?
+        options: [The number one, One then 18 zeros]
+        answer: 1
+        why: Balances are whole numbers in the smallest unit. Decimals only moves the dot.
+      - q: A transfer event comes from the zero address. What happened?
+        options: [New tokens were minted, Tokens were burned]
+        answer: 0
+        why: A mint is recorded as a transfer from the zero address.
+
+  - recap:
+      points:
+        - title: A shared interface.
+          text: Every app can use every token.
+        - title: Whole numbers only.
+          text: Decimals only moves the dot.
+        - title: Approve, then pull.
+          text: Transfer from spends your allowance.
+      tagline: In production, inherit OpenZeppelin's ERC-20.

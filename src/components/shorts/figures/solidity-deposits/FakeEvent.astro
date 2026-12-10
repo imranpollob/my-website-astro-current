@@ -1,0 +1,23 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="158" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="27" r="4" fill="#ff6f59"/><circle cx="40" cy="27" r="4" fill="#c4d8cc"/><circle cx="54" cy="27" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="54"><tspan fill="#b9e769">contract</tspan> FakeToken &#123;</text>
+<text x="36" y="72"><tspan fill="#b9e769">event</tspan> Transfer(address indexed from,</text>
+<text x="52" y="90">address indexed to, uint256 value);</text>
+<text x="36" y="108"><tspan fill="#b9e769">function</tspan> fake(address to) external &#123;</text>
+<text x="52" y="126" fill="#ff6f59">emit Transfer(msg.sender, to, 1e24);</text>
+<text x="36" y="144">&#125;</text>
+<text x="20" y="160">&#125;</text>
+</g>
+</g>
+<text class="fade" style="--d:1s" x="180" y="192" text-anchor="middle" font-size="13" fill="#c4d8cc">Both logs carry topic <tspan class="code" fill="#e6f5c8">0xddf252ad…b3ef</tspan></text>
+<g class="up" style="--d:1.4s">
+<rect x="8" y="204" width="168" height="38" rx="10" fill="#b9e769"/>
+<text x="92" y="228" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">token on your list ✓</text>
+</g>
+<g class="up" style="--d:1.7s"><g class="shake" style="--d:2.2s">
+<rect x="184" y="204" width="168" height="38" rx="10" fill="#ff6f59"/>
+<text x="268" y="228" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05"><tspan class="code">0x2e23…470b</tspan> ✗</text>
+</g></g>
+<text class="fade" style="--d:2.6s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Trust the address, not the event</text>

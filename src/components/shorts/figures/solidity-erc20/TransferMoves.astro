@@ -1,0 +1,20 @@
+<rect x="8" y="10" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect class="fade" style="--d:1.6s" x="14" y="172" width="332" height="30" rx="6" fill="#0f5a4d"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<g class="up" style="--d:.2s">
+<text x="20" y="34"><tspan fill="#b9e769">function</tspan> transfer(address to, uint256 v)</text>
+<text x="36" y="58"><tspan fill="#b9e769">external returns</tspan> (bool) &#123;</text>
+</g>
+<g class="up" style="--d:.6s">
+<text x="36" y="82"><tspan fill="#b9e769">if</tspan> (balanceOf[msg.sender] &lt; v)</text>
+<text x="52" y="106"><tspan fill="#b9e769">revert</tspan> InsufficientBalance();</text>
+</g>
+<g class="up" style="--d:1s">
+<text x="36" y="130">balanceOf[msg.sender] -= v;</text>
+<text x="36" y="154">balanceOf[to] += v;</text>
+</g>
+<text class="up" style="--d:1.4s" x="36" y="192"><tspan fill="#b9e769">emit</tspan> Transfer(msg.sender, to, v);</text>
+<text class="up" style="--d:1.4s" x="36" y="216"><tspan fill="#b9e769">return</tspan> true;</text>
+<text x="20" y="236">&#125;</text>
+</g>
+<text class="fade" style="--d:2.2s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Check, subtract, add, emit</text>

@@ -1,0 +1,68 @@
+title: What is an event log?
+summary: How Solidity events become logs with topics and data, and how indexers find them.
+draft: false
+music: deep-house
+date: 2026-09-18T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 6 }
+cover:
+  figure: solidity-events/cover
+  intro: An event is a receipt a contract prints for the public. Apps and indexers read it. The contract itself cannot.
+  size: 40
+sources:
+  - { title: "Solidity 0.8.39 docs: Events", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#events" }
+  - { title: "Solidity 0.8.39 docs: ABI spec, events", url: "https://docs.soliditylang.org/en/v0.8.39/abi-spec.html#events" }
+  - { title: "Ethereum JSON-RPC API", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+
+cards:
+  - title: Events are public receipts.
+    text: A contract emits an event to record what happened. The node keeps it as a log in the transaction receipt. Apps outside the chain can read it. No contract can, not even the one that wrote it.
+    figure: solidity-events/public-receipts
+
+  - title: A log has an address, topics and data.
+    text: The address is the contract that emitted the log. Topics are fixed-size values, 32 bytes each, that you can search by. Data holds everything else.
+    figure: solidity-events/log-parts
+
+  - title: Topic zero is the event's signature hash.
+    text: Write the event name and its parameter types, with no spaces. Hash that text with Keccak 256. Every transfer event with those types gets the same topic zero.
+    figure: solidity-events/topic-zero
+
+  - title: Indexed fields become topics.
+    text: Mark a parameter as indexed, and it gets its own topic. A normal event can index up to three. In a transfer, the sender and the receiver are indexed, so you can search by either one.
+    figure: solidity-events/indexed-topics
+
+  - title: Other fields go in data.
+    text: Fields that are not indexed are packed into the data part, with the normal ABI encoding. In a transfer, that is the amount. You can decode data, but you cannot filter on it.
+    figure: solidity-events/data-field
+
+  - title: An indexed string is stored as its hash.
+    text: A topic holds only 32 bytes, so an indexed string is hashed first. You can search for a name you already know. You cannot read the text back. To do both, index one copy and put another in data.
+    figure: solidity-events/indexed-string
+
+  - title: Indexers filter logs, not contracts.
+    text: An indexer asks a node for logs with the get logs call. It filters by contract address and by topics. An empty topic matches anything. That is how a deposit watcher finds every transfer to one address.
+    figure: solidity-events/indexers-filter
+
+  - quiz:
+      - q: How many indexed parameters can a normal event have?
+        options: [Up to three, Up to ten]
+        answer: 0
+        why: Three indexed fields, plus topic zero for the signature hash.
+      - q: Can a contract read the logs it emitted?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Logs are for readers outside the chain. No contract can read them.
+      - q: You index a string. What does its topic hold?
+        options: [The text, Its hash]
+        answer: 1
+        why: A topic holds 32 bytes, so the string is hashed. The text cannot be read back.
+
+  - recap:
+      points:
+        - title: For outsiders.
+          text: Apps and indexers read logs. Contracts cannot.
+        - title: Search topics.
+          text: Topic zero is the signature hash. Three indexed fields can follow.
+        - title: Decode data.
+          text: You can read it, but you cannot filter on it.
+      tagline: Index what you need to search.

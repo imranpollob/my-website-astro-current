@@ -1,0 +1,21 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="344" height="54" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="20" y="34" font-size="15" font-weight="600" fill="#e6f5c8"><tspan fill="#b9e769">✓ </tspan>Read storage once</text>
+<text x="20" y="56" class="code" font-size="13" fill="#c4d8cc">uint256 bal = balanceOf[msg.sender];</text>
+</g>
+<g class="up" style="--d:.6s">
+<rect x="8" y="74" width="344" height="54" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="20" y="96" font-size="15" font-weight="600" fill="#e6f5c8"><tspan fill="#b9e769">✓ </tspan>Take read-only arrays as calldata</text>
+<text x="20" y="118" class="code" font-size="13" fill="#c4d8cc">uint256[] calldata xs</text>
+</g>
+<g class="up" style="--d:1s">
+<rect x="8" y="136" width="344" height="54" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="20" y="158" font-size="15" font-weight="600" fill="#e6f5c8"><tspan fill="#b9e769">✓ </tspan>Pack fields written together</text>
+<text x="20" y="180" class="code" font-size="13" fill="#c4d8cc">uint128 a; uint64 b; uint64 c;</text>
+</g>
+<g class="up" style="--d:1.4s">
+<rect x="8" y="198" width="344" height="54" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="20" y="220" font-size="15" font-weight="600" fill="#e6f5c8"><tspan fill="#ff6f59">✗ </tspan>Loop over a list that keeps growing</text>
+<text x="20" y="242" font-size="13" fill="#c4d8cc">it can outgrow the block gas limit</text>
+</g>
+<text class="fade" style="--d:1.9s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Fewer vault trips, less gas</text>

@@ -1,0 +1,24 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="12" width="164" height="78" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="90" y="40" text-anchor="middle" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">library</tspan> Math</text>
+<text x="90" y="66" text-anchor="middle" font-size="13" fill="#c4d8cc">full precision</text>
+</g>
+<g class="up" style="--d:.4s">
+<rect x="188" y="12" width="164" height="78" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<text x="270" y="40" text-anchor="middle" class="code" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">library</tspan> SafeERC20</text>
+<text x="270" y="66" text-anchor="middle" font-size="13" fill="#c4d8cc">checked transfers</text>
+</g>
+<g class="pop" style="--d:.8s">
+<rect x="104" y="96" width="152" height="26" rx="8" fill="#ff6f59"/>
+<text x="180" y="114" text-anchor="middle" font-size="13" font-weight="600" fill="#2a0a05">✗ no state variables</text>
+</g>
+<g class="up" style="--d:1.1s">
+<rect x="8" y="132" width="344" height="96" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="158"><tspan fill="#b9e769">using</tspan> SafeERC20 <tspan fill="#b9e769">for</tspan> IERC20;</text>
+<text x="20" y="184"><tspan fill="#b9e769">uint256</tspan> fee = Math.mulDiv(v, 3, 1000);</text>
+<text x="20" y="210">token.safeTransfer(to, v - fee);</text>
+</g>
+</g>
+<text class="fade" style="--d:1.8s" x="180" y="250" text-anchor="middle" font-size="13" fill="#c4d8cc">pay 1000: fee 3, receiver gets 997</text>
+<text class="fade" style="--d:2.2s" x="180" y="280" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Shared code, nothing stored</text>

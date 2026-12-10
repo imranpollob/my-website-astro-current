@@ -1,0 +1,72 @@
+title: What is Foundry?
+summary: The toolkit for building, testing and tracing Solidity contracts, from install to your first trace.
+draft: false
+music: acoustic
+date: 2026-09-14T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 2 }
+cover:
+  figure: solidity-foundry/cover
+  intro: Foundry is a toolkit for building and testing smart contracts. Think of it as a workshop with four tools.
+  size: 40
+sources:
+  - { title: "Foundry install", url: "https://getfoundry.sh/introduction/installation" }
+  - { title: "Getting started", url: "https://getfoundry.sh/introduction/getting-started" }
+  - { title: "Project setup", url: "https://getfoundry.sh/projects/creating-a-new-project" }
+  - { title: "Building", url: "https://getfoundry.sh/forge/build" }
+  - { title: "Compiler config", url: "https://getfoundry.sh/config/reference/solidity-compiler" }
+  - { title: Forge, url: "https://getfoundry.sh/forge/overview" }
+  - { title: Cast, url: "https://getfoundry.sh/cast/overview" }
+  - { title: Anvil, url: "https://getfoundry.sh/anvil/overview" }
+  - { title: Chisel, url: "https://getfoundry.sh/chisel/overview" }
+  - { title: Testing, url: "https://getfoundry.sh/forge/testing" }
+  - { title: Hardhat, url: "https://hardhat.org/docs" }
+
+cards:
+  - title: Foundry is a workshop.
+    text: Forge is the workbench. It builds and tests your contracts. Cast is the multimeter. It reads and pokes a live chain. Anvil is a test bench chain on your laptop, and chisel is a scratch pad for single lines of Solidity.
+    figure: solidity-foundry/workshop
+
+  - title: Tests are written in Solidity.
+    text: In Foundry, a test is just another Solidity contract. It calls your contract and checks the result. Hardhat, the other big toolkit, takes tests in TypeScript or in Solidity.
+    figure: solidity-foundry/tests-in-solidity
+
+  - title: One installer, then a project.
+    text: An installer called foundryup installs and updates all four tools. Then forge init creates a project. Contracts go in the source folder, tests in test, deploy scripts in script, and libraries in lib.
+    figure: solidity-foundry/install-and-init
+
+  - title: Pin the compiler.
+    text: Without a pin, forge picks a compiler from each file's version line. Name one exact version in the config file instead. Forge downloads it if it is missing, so every machine builds with the same compiler.
+    figure: solidity-foundry/pin-compiler
+
+  - title: Build it, then test it.
+    text: Forge build compiles your contracts. Forge test runs every test and prints a pass or fail line for each. A test that takes an input is a fuzz test. Forge runs it 256 times with random values.
+    figure: solidity-foundry/build-and-test
+
+  - title: More v's show more of the trace.
+    text: Add the verbose flag to see inside a test. Two v's show logs. Three show traces for failing tests. Four show a trace for every test, with each call nested under its caller and what it returned.
+    figure: solidity-foundry/read-trace
+
+  - quiz:
+      - q: Which tool runs a local chain on your laptop?
+        options: [anvil, chisel]
+        answer: 0
+        why: Anvil is the test bench. Chisel is the scratch pad for single lines.
+      - q: In Foundry, what language are tests written in?
+        options: [TypeScript, Solidity]
+        answer: 1
+        why: A Foundry test is a Solidity contract that calls yours.
+      - q: Which flag shows a trace for passing tests too?
+        options: [-vvv, -vvvv]
+        answer: 1
+        why: Three v's trace failing tests. Four trace every test.
+
+  - recap:
+      points:
+        - title: One kit, four tools.
+          text: Each tool has one job.
+        - title: Pin one compiler.
+          text: Same version, same build.
+        - title: Read the trace.
+          text: Four v's show every call.
+      tagline: Build, test and trace, all in Solidity.

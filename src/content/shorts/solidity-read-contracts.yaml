@@ -1,0 +1,80 @@
+title: How do you read real DeFi code?
+summary: A routine for reading any big contract codebase, four codebases to practise on, and where to go from there.
+draft: false
+music: acoustic
+date: 2026-09-30T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 18 }
+cover:
+  figure: solidity-read-contracts/cover
+  intro: Big DeFi protocols publish their code. Here is a routine for reading it. Follow the money and the permissions.
+  size: 36
+sources:
+  - { title: "OpenZeppelin Contracts", url: "https://github.com/OpenZeppelin/openzeppelin-contracts" }
+  - { title: "Morpho Blue", url: "https://github.com/morpho-org/morpho-blue" }
+  - { title: "Uniswap v4-core", url: "https://github.com/Uniswap/v4-core" }
+  - { title: "PoolManager.sol", url: "https://github.com/Uniswap/v4-core/blob/main/src/PoolManager.sol" }
+  - { title: "v4-core audits", url: "https://github.com/Uniswap/v4-core/tree/main/docs/security/audits" }
+  - { title: "Aave v3 origin", url: "https://github.com/aave-dao/aave-v3-origin" }
+  - { title: "forge inspect", url: "https://getfoundry.sh/reference/forge/inspect" }
+  - { title: "Invariant testing", url: "https://getfoundry.sh/guides/invariant-testing" }
+  - { title: "The Ethernaut", url: "https://ethernaut.openzeppelin.com/" }
+  - { title: "Damn Vulnerable DeFi", url: "https://www.damnvulnerabledefi.xyz/" }
+  - { title: "Code4rena", url: "https://code4rena.com/" }
+  - { title: "Code4rena reports", url: "https://code4rena.com/reports" }
+  - { title: "Cantina competitions", url: "https://cantina.xyz/opportunities/competitions" }
+
+cards:
+  - title: Four codebases are worth reading.
+    text: OpenZeppelin is a library of standard contracts. Morpho Blue is a lending protocol built around one core contract. Uniswap keeps every pool in one pool manager. Aave is big, and has been upgraded many times.
+    figure: solidity-read-contracts/four-codebases
+
+  - title: Start with the docs, not the code.
+    text: Morpho, Uniswap and Aave each publish a paper that explains the design. Read it first, like a map before a hike. Find the actors and where the money flows. In our vault, users move money and the owner can pause.
+    figure: solidity-read-contracts/start-with-docs
+
+  - label: For developers
+    title: List the functions anyone can call.
+    text: Forge inspect prints each callable function with its selector. Mark the ones that move funds or change permissions. Read those first.
+    figure: solidity-read-contracts/list-functions
+
+  - title: Ask four questions about each one.
+    text: Who may call it? What does it check? What does it change? What does it call, and in which order? The vault's withdraw checks first, updates balances, and sends the ether last.
+    figure: solidity-read-contracts/four-questions
+
+  - label: For developers
+    title: Read the invariant tests.
+    text: An invariant is a rule that must hold after any sequence of calls. These tests show what the authors think can never break. Aave keeps a whole suite of them. Our vault's rule is simple. The ether it holds equals total deposits.
+    figure: solidity-read-contracts/invariant-tests
+
+  - title: Read the audit reports.
+    text: All four codebases keep their audit reports in the repository. For each finding, look for the fix in the code. Code4rena has closed, but its past contest reports stay online.
+    figure: solidity-read-contracts/audit-reports
+
+  - title: Practice, then compete.
+    text: In Ethernaut, each level is a contract you must hack. Damn Vulnerable DeFi has challenges on flash loans, price oracles and lending pools. Then try a security competition on real code, like the ones Cantina runs.
+    figure: solidity-read-contracts/practice-then-compete
+
+  - quiz:
+      - q: Which functions do you read first?
+        options: [Funds or permissions, Read-only ones]
+        answer: 0
+        why: Money and power are where bugs cost the most.
+      - q: What does an invariant test tell you?
+        options: [What must always hold, Gas cost]
+        answer: 0
+        why: It checks a rule after any sequence of calls.
+      - q: Where do these codebases keep their audits?
+        options: [In the repository, A blog post]
+        answer: 0
+        why: Each repo has an audits folder of reports.
+
+  - recap:
+      points:
+        - title: Follow the money.
+          text: Mark funds and permissions.
+        - title: Tests show intent.
+          text: Invariants say what must hold.
+        - title: Train, then compete.
+          text: Toy hacks, then real code.
+      tagline: Series done. Go read real code.

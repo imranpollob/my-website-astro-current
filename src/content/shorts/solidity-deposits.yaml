@@ -1,0 +1,69 @@
+title: Why can't you trust a Transfer event?
+summary: Why a deposit watcher checks the token address, the balance and finality before it credits a token Transfer event.
+draft: false
+music: marimba
+date: 2026-09-20T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 8 }
+cover:
+  figure: solidity-deposits/cover
+  intro: A deposit watcher reads Transfer events to credit users. But the token writes its own receipts, and a receipt can lie.
+  size: 36
+sources:
+  - { title: "EIP-20", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "OpenZeppelin: ERC-20 API", url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20" }
+  - { title: "Weird ERC20 Tokens", url: "https://github.com/d-xo/weird-erc20" }
+  - { title: "Solidity 0.8.39: Events", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#events" }
+  - { title: "Geth: Built-in tracers", url: "https://geth.ethereum.org/docs/developers/evm-tracing/built-in-tracers" }
+  - { title: "Geth: EVM tracing", url: "https://geth.ethereum.org/docs/developers/evm-tracing" }
+  - { title: "ethereum.org: JSON-RPC", url: "https://ethereum.org/en/developers/docs/apis/json-rpc/" }
+  - { title: "ethereum.org: Proof of stake", url: "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/" }
+
+cards:
+  - title: Anyone can emit a Transfer event.
+    text: The event is written by the token's own code. A fake token can announce a transfer that never happened, with the very same event signature. So only watch an allowlist of token addresses.
+    figure: solidity-deposits/fake-event
+
+  - title: Balances can change without a matching event.
+    text: Some tokens take a fee on each transfer, so less arrives than was sent. Rebasing tokens change balances with no transfer at all. For large deposits, check the balance too.
+    figure: solidity-deposits/balance-drift
+
+  - title: Mints and burns are not deposits.
+    text: New tokens are sent from the zero address. Burned tokens are sent to it. Neither one is a user paying you, so tag them separately.
+    figure: solidity-deposits/mint-burn
+
+  - title: Ether paid by a contract writes no log.
+    text: Plain ether moves without any event. A wallet's payment is its own transaction, so you can see it. A payment made inside a contract is only an internal call. Find it with a call trace, or the receiver's own events.
+    figure: solidity-deposits/contract-eth
+
+  - title: A reorg can take the event back.
+    text: A block can be replaced, and its logs vanish with it. The node marks those logs as removed. Credit a deposit once its block is finalized. Key each one by transaction hash and log index, so a replay never pays twice.
+    figure: solidity-deposits/reorg
+
+  - title: Some old tokens return nothing.
+    text: The standard says transfer returns true or false. Some old tokens, like USDT, return nothing at all. A contract that expects true or false then reverts. OpenZeppelin's SafeERC20 accepts both kinds.
+    figure: solidity-deposits/old-token
+
+  - quiz:
+      - q: An unknown token emits a Transfer to your deposit address. Do you credit it?
+        options: ["Yes, the event proves it", Only if the token is on your allowlist]
+        answer: 1
+        why: Any contract can emit a Transfer event. Only trust tokens you listed.
+      - q: A contract pays your user one ether. Where do you see it?
+        options: [In a call trace, In a Transfer event]
+        answer: 0
+        why: Ether sent inside a contract writes no log. A call trace shows the internal call.
+      - q: What should each deposit be keyed by?
+        options: [Block number alone, Transaction hash and log index]
+        answer: 1
+        why: Hash and log index pick out one log, so replaying a block never pays twice.
+
+  - recap:
+      points:
+        - title: Allowlist the token.
+          text: Events come from its own code.
+        - title: Check the balance.
+          text: Fees and rebases skew events.
+        - title: Wait, then key by log.
+          text: Finality, then hash and log index.
+      tagline: An event is a receipt, not money.

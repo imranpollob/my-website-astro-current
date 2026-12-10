@@ -1,0 +1,70 @@
+title: What is inside a smart contract?
+summary: The parts of a Solidity contract, from storage and mappings to modifiers, the constructor, receive and fallback.
+draft: false
+music: zen-lullaby-gears
+date: 2026-09-15T12:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 3 }
+cover:
+  figure: solidity-anatomy/cover
+  intro: Think of a contract as a struct with methods, saved to a database after every call. Here are the parts inside one.
+  size: 38
+sources:
+  - { title: "Solidity docs: Structure of a contract", url: "https://docs.soliditylang.org/en/v0.8.39/structure-of-a-contract.html" }
+  - { title: "Solidity docs: Storage and memory", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#storage-transient-storage-memory-and-the-stack" }
+  - { title: "Solidity docs: Mapping types", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#mapping-types" }
+  - { title: "Solidity docs: Global variables", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html" }
+  - { title: "Solidity docs: Contracts", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html" }
+
+cards:
+  - title: State variables live in storage.
+    text: State variables are the contract's saved fields. They stay in storage between calls, like columns in a database. Changing storage is costly, so keep only what the contract needs.
+    figure: solidity-anatomy/state-in-storage
+
+  - title: A mapping has every key.
+    text: A mapping is a lookup table where every possible key already exists. A key nobody wrote returns zero. Mappings have no length, and you cannot loop over their keys.
+    figure: solidity-anatomy/mapping-every-key
+
+  - title: The message sender is the caller.
+    text: Every call carries the message sender, the address that made this call. It is passed in for you, like the logged-in user on a website. The vault uses it to credit the right balance.
+    figure: solidity-anatomy/sender-is-caller
+
+  - title: Payable functions accept Ether.
+    text: Mark a function payable and it can receive Ether. The message value says how much, counted in wei. One Ether is ten to the eighteenth wei. Send Ether to a function that is not payable, and the call reverts.
+    figure: solidity-anatomy/payable-accepts-eth
+
+  - title: Modifiers wrap a function.
+    text: A modifier is a check you attach to functions, like middleware on a web route. The underscore marks where the function body runs. Here, the owner check runs first, then the body.
+    figure: solidity-anatomy/modifier-wraps
+
+  - title: The constructor runs once.
+    text: The constructor runs a single time, when the contract is deployed. Its own code is not kept afterwards. An immutable value is set there, then copied into the contract's code, not into storage.
+    figure: solidity-anatomy/constructor-once
+
+  - title: Receive catches plain Ether.
+    text: Ether sent with no data runs the receive function. A call to a function that does not exist runs the fallback function. With no receive function, a payable fallback also takes plain Ether.
+    figure: solidity-anatomy/receive-fallback
+
+  - quiz:
+      - q: What does a mapping return for a key nobody set?
+        options: [An error, Zero]
+        answer: 1
+        why: Every key exists in a mapping. Unset keys hold the default value, zero.
+      - q: Where does the function body run inside a modifier?
+        options: [At the underscore, At the top]
+        answer: 0
+        why: The underscore is the placeholder for the function body.
+      - q: You send Ether to a function that is not payable. What happens?
+        options: [It is kept, The call reverts]
+        answer: 1
+        why: A function that is not payable rejects Ether, so the call fails.
+
+  - recap:
+      points:
+        - title: Storage lasts.
+          text: It survives calls. Writes cost gas.
+        - title: Sender and value.
+          text: Every call brings the caller and its Ether.
+        - title: Special functions.
+          text: The constructor runs once. Receive and fallback catch calls.
+      tagline: A struct that saves itself.

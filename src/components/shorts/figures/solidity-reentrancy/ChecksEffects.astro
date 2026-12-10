@@ -1,0 +1,31 @@
+<g class="up" style="--d:.1s">
+<rect x="8" y="12" width="108" height="28" rx="14" fill="#0f5a4d"/>
+<text x="62" y="31" text-anchor="middle" font-size="13" font-weight="600" fill="#e6f5c8">Checks</text>
+</g>
+<g class="up" style="--d:.3s">
+<rect x="126" y="12" width="108" height="28" rx="14" fill="#b9e769"/>
+<text x="180" y="31" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">Effects</text>
+</g>
+<g class="up" style="--d:.5s">
+<rect x="244" y="12" width="108" height="28" rx="14" fill="#e6f5c8"/>
+<text x="298" y="31" text-anchor="middle" font-size="13" font-weight="600" fill="#00463c">Interactions</text>
+</g>
+<g class="up" style="--d:.8s">
+<rect x="8" y="50" width="344" height="160" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<rect x="14" y="62" width="4" height="42" rx="2" fill="#c4d8cc"/>
+<rect x="14" y="116" width="4" height="22" rx="2" fill="#b9e769"/>
+<rect x="14" y="148" width="4" height="54" rx="2" fill="#e6f5c8"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="26" y="76"><tspan fill="#b9e769">uint256</tspan> bal = balanceOf[msg.sender];</text>
+<text x="26" y="98">require(bal &gt; 0, <tspan fill="#c4d8cc">"nothing to withdraw"</tspan>);</text>
+<text x="26" y="132" fill="#b9e769" font-weight="600">balanceOf[msg.sender] = 0;</text>
+<text x="26" y="162">(bool ok, ) = msg.sender</text>
+<text x="42" y="180">.call&#123;value: bal&#125;("");</text>
+<text x="26" y="198">require(ok, <tspan fill="#c4d8cc">"send failed"</tspan>);</text>
+</g>
+</g>
+<g class="fade" style="--d:1.6s"><g class="shake" style="--d:1.8s">
+<text x="20" y="234" font-size="13" fill="#c4d8cc">call back in</text>
+<text x="110" y="234" class="code" font-size="13" font-weight="600" fill="#ff6f59">← [Revert] nothing to withdraw</text>
+</g></g>
+<text class="fade" style="--d:2.4s" x="180" y="270" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Zero the balance before you pay</text>

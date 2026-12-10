@@ -1,0 +1,18 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="100" rx="12" fill="#003a32" stroke="#ff6f59" stroke-width="2"/>
+<text x="20" y="38" class="code" font-size="14" fill="#ff6f59">to.call&#123;value: amt&#125;("");</text>
+<g class="code" font-size="13" fill="#c4d8cc">
+<text x="20" y="70">Warning: Return value of</text>
+<text x="20" y="92">low-level calls not used.</text>
+</g>
+<g class="pop" style="--d:.8s"><circle cx="330" cy="32" r="13" fill="#ff6f59"/><text x="330" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#2a0a05">✗</text></g>
+</g>
+<text class="fade" style="--d:1.1s" x="180" y="134" text-anchor="middle" font-size="13" fill="#c4d8cc">On failure it returns false. No revert.</text>
+<g class="up" style="--d:1.5s">
+<rect x="8" y="148" width="344" height="80" rx="12" fill="#003a32" stroke="#b9e769" stroke-width="2"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="20" y="178">(<tspan fill="#b9e769">bool </tspan>ok, ) = to.call&#123;value: amt&#125;("");</text>
+<text x="20" y="208"><tspan fill="#b9e769">if </tspan>(!ok) <tspan fill="#b9e769">revert </tspan>TransferFailed();</text>
+</g>
+</g>
+<text class="fade" style="--d:2.2s" x="180" y="266" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Check the bool every time</text>

@@ -1,0 +1,18 @@
+<g class="up" style="--d:.2s">
+<rect x="8" y="10" width="344" height="216" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<g class="code" font-size="13" fill="#e6f5c8">
+<text x="22" y="56"><tspan fill="#b9e769">function</tspan> withdraw(<tspan fill="#b9e769">uint256</tspan> seed,</text>
+<text x="54" y="76"><tspan fill="#b9e769">uint256</tspan> amount) <tspan fill="#b9e769">external</tspan> &#123;</text>
+<text x="38" y="96"><tspan fill="#b9e769">address</tspan> user = actors[seed % 3];</text>
+<text x="38" y="116"><tspan fill="#b9e769">uint256</tspan> bal = vault.balanceOf(user);</text>
+<text x="38" y="136"><tspan fill="#b9e769">if</tspan> (bal == 0) <tspan fill="#b9e769">return</tspan>;</text>
+<text x="38" y="156">amount = bound(amount, 1, bal);</text>
+<text x="38" y="176">vm.prank(user);</text>
+<text x="38" y="196">vault.withdraw(amount);</text>
+<text x="22" y="216">&#125;</text>
+</g>
+</g>
+<rect class="fade" style="--d:.9s" x="16" y="122" width="328" height="42" rx="6" fill="none" stroke="#b9e769" stroke-width="2"/>
+<text class="fade" style="--d:1.4s" x="180" y="248" text-anchor="middle" font-size="13" fill="#c4d8cc">never more than the user holds</text>
+<text class="fade" style="--d:1.9s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Random, but always valid</text>
