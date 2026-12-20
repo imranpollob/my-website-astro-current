@@ -21,7 +21,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 10 | Two Heaps | `two-heaps` | Published 2026-12-20, 22 cards |
 | 11 | Subsets | `subsets` | Published 2026-12-20, 19 cards |
 | 12 | Modified Binary Search | `binary-search` | Published 2026-12-20, 20 cards |
-| 13 | Bitwise XOR | | |
+| 13 | Bitwise XOR | `bitwise-xor` | Published 2026-12-20, 20 cards |
 | 14 | Top K Elements | `top-k-elements` | Published 2026-12-20, 19 cards |
 | 15 | K-way Merge | `k-way-merge` | Published 2026-12-20, 18 cards |
 | 16 | Topological Sort | `topological-sort` | Published 2026-12-20, 19 cards |

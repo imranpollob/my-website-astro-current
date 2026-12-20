@@ -1,0 +1,128 @@
+title: What is the bitwise XOR pattern?
+summary: XOR compares numbers bit by bit, and a number cancels itself. Combine a whole list in one pass, and the number without a partner is all that is left.
+music: focus
+date: 2026-12-20T14:00:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 13 }
+cover:
+  figure: bitwise-xor/cover
+  intro: Under XOR, a number cancels itself. Combine a whole list, and only the odd one out is left.
+  size: 36
+sources:
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Wikipedia: Exclusive or", url: "https://en.wikipedia.org/wiki/Exclusive_or" }
+  - { title: "Wikipedia: XOR swap algorithm", url: "https://en.wikipedia.org/wiki/XOR_swap_algorithm" }
+  - { title: "GeeksforGeeks: Unique Number I", url: "https://www.geeksforgeeks.org/dsa/find-element-appears-array-every-element-appears-twice/" }
+  - { title: "GeeksforGeeks: Find the Missing Number", url: "https://www.geeksforgeeks.org/dsa/find-the-missing-number/" }
+
+cards:
+  - label: The problem
+    title: Find the number without a partner.
+    text: Here are five numbers. Every number shows up twice, except one. Which one is alone? Try to keep just one extra number in memory. We will solve it the slow way first.
+    figure: bitwise-xor/the-question
+
+  - label: The obvious way
+    title: Counting each number works, but slowly.
+    text: Take each number and count it across the whole list. Five numbers take twenty five looks. A hundred thousand numbers take ten billion. A table of counts is faster, but it can grow as big as the list.
+    figure: bitwise-xor/count-each
+
+  - label: Think first
+    title: What if equal numbers could cancel out?
+    text: Plus five and minus five add up to nothing. Suppose every number could cancel its own twin. Then you could combine the whole list, and the pairs would vanish. What would be left?
+    figure: bitwise-xor/cancel-clue
+
+  - label: The idea
+    title: XOR compares two bits.
+    text: XOR is short for exclusive or. It gives one when two bits differ, and zero when they are the same. In Python, it is written as a caret.
+    figure: bitwise-xor/truth-table
+
+  - label: The idea
+    title: Numbers are XORed one column at a time.
+    text: Write six and three as bits, one above the other. Compare each column on its own. Where the bits differ, write a one. Where they match, write a zero. So six XOR three is five.
+    figure: bitwise-xor/columns
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What is six XOR six?
+        options: [Zero, Twelve]
+        answer: 0
+        why: Every bit meets an equal bit, so every column gives zero.
+
+  - label: Why it works
+    title: A number XOR itself is zero.
+    text: Every bit meets an equal bit, so every column gives zero. And a number XOR zero is the number itself, because zero changes no bit. So a pair cancels, and zero leaves the rest alone.
+    figure: bitwise-xor/self-zero
+
+  - label: Why it works
+    title: Order does not matter.
+    text: XOR lets you swap its two inputs, and group them any way you like. So slide each number next to its twin. Three meets three, and six meets six. Both pairs become zero, and five is left.
+    figure: bitwise-xor/regroup
+
+  - label: The walk
+    title: One pass leaves the single number.
+    text: Start with zero. XOR in three, and you get three. Then six makes five. Three again makes six. Five makes three. And six again makes five. The value wanders, but the pairs cancel by the end.
+    figure: bitwise-xor/walk
+
+  - label: Why it works
+    title: Each column keeps its odd one out.
+    text: Stack the five numbers as bits. In each column, the ones pair up and cancel. The first column has three ones, so one is left. The middle column has four, so none is left. The last has three, so one is left. That spells five.
+    figure: bitwise-xor/column-cancel
+
+  - label: The cost
+    title: Linear time, and one number of memory.
+    text: For a hundred thousand numbers, counting each one takes ten billion looks. A table of counts takes a hundred thousand steps, plus a slot for each number. XOR takes a hundred thousand steps, and keeps one number.
+    figure: bitwise-xor/cost
+
+  - label: The code
+    title: The whole pattern is one loop.
+    text: Start the result at zero. XOR in every number. The pairs cancel, so the result is the single number.
+    figure: bitwise-xor/code-single
+
+  - label: A second shape
+    title: XOR also finds a missing number.
+    text: Here are five numbers from one to six, so one is missing. XOR the list together with every number from one to six. Five meets five, two meets two, then six, one and three. Each pair cancels. Only four is left, the missing number.
+    figure: bitwise-xor/missing
+
+  - label: The code
+    title: Two loops feed one result.
+    text: First XOR in every number from one to n. Then XOR in every number in the list. Each number that is present cancels, so what is left is the missing one.
+    figure: bitwise-xor/code-missing
+
+  - label: A third shape
+    title: XOR can swap two numbers without a spare.
+    text: Let x be six and y be three. Set x to x XOR y, which is five. Then y XOR x gives six, the old x. Then x XOR y gives three, the old y. It is a neat trick. In practice, a spare variable is clearer and can be faster.
+    figure: bitwise-xor/swap
+
+  - label: Where it shows up
+    title: XOR marks where bits differ.
+    text: The ones in x XOR y mark the bits where the two numbers differ. XOR with a one flips a bit, so XOR with all ones flips every bit. And XOR across many bits tells you if the count of ones is odd.
+    figure: bitwise-xor/variants
+
+  - label: Spot it
+    title: Ask what cancels out in pairs.
+    text: Look for every number showing up twice but one. Look for one missing number in a known range. Look for a limit of constant memory, or for comparing and flipping bits. Then ask the pattern's question. What cancels out in pairs?
+    figure: bitwise-xor/spot-it
+
+  - quiz:
+      - q: Does the order of a list change its XOR?
+        options: ["No", "Yes"]
+        answer: 0
+        why: XOR lets you swap and regroup its inputs, so every order gives the same result.
+      - q: What do you get when you XOR a number with zero?
+        options: [The same number, Zero]
+        answer: 0
+        why: Zero changes no bit, so the number stays as it is.
+      - q: How much extra memory does the single number loop need?
+        options: [One number, A table as big as the list]
+        answer: 0
+        why: The loop keeps one running result. The pairs cancel inside it.
+
+  - recap:
+      points:
+        - title: Pairs cancel.
+          text: A number XOR itself is zero.
+        - title: Order is free.
+          text: Twins cancel wherever they sit.
+        - title: One pass.
+          text: Linear time, one number of memory.
+      tagline: All in pairs but one? XOR it all.
