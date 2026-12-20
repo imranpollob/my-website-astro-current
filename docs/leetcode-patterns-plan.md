@@ -23,7 +23,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 12 | Modified Binary Search | `binary-search` | Published 2026-12-20, 20 cards |
 | 13 | Bitwise XOR | | |
 | 14 | Top K Elements | | |
-| 15 | K-way Merge | | |
+| 15 | K-way Merge | `k-way-merge` | Published 2026-12-20, 18 cards |
 | 16 | Topological Sort | | |
 | 17 | Trie | | |
 | 18 | Backtracking | | |

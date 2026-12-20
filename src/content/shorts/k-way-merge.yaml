@@ -1,0 +1,119 @@
+title: What is the K-way merge pattern?
+summary: Merge many sorted lists by keeping only the front of each list in a min-heap. Pop the smallest, push the next number from its list, and repeat.
+music: chillhop
+date: 2026-12-20T14:20:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 15 }
+cover:
+  figure: k-way-merge/cover
+  intro: Many sorted lists, one sorted result. Keep just the front of each list in a heap, and the next number is always on top.
+  size: 34
+sources:
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Wikipedia: K-way merge algorithm", url: "https://en.wikipedia.org/wiki/K-way_merge_algorithm" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "GeeksforGeeks: Merge k sorted linked lists", url: "https://www.geeksforgeeks.org/dsa/merge-k-sorted-linked-lists/" }
+  - { title: "GeeksforGeeks: Smallest range from k lists", url: "https://www.geeksforgeeks.org/dsa/find-smallest-range-containing-elements-from-k-lists/" }
+  - { title: "GeeksforGeeks: M-th smallest in k sorted arrays", url: "https://www.geeksforgeeks.org/dsa/find-m-th-smallest-value-in-k-sorted-arrays/" }
+
+cards:
+  - label: The problem
+    title: Merge three sorted lists into one.
+    text: Here are three lists, A, B and C. Each is already sorted. Combine them into a single sorted list of all nine numbers. Then picture a thousand lists.
+    figure: k-way-merge/the-question
+
+  - label: The obvious way
+    title: Checking every front works, but slowly.
+    text: The smallest number left must be at the front of some list. So look at all the fronts, take the smallest, and repeat. Three lists means three looks per number. A thousand lists means a thousand looks for every number.
+    figure: k-way-merge/every-front
+
+  - label: Think first
+    title: What changes after one pick?
+    text: You took one from list B. Now B's front is seven. The fronts of A and C did not change at all. Do you really need to look at them all again?
+    figure: k-way-merge/what-changed
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: After you take a number, how many fronts change?
+        options: [Only one, All of them]
+        answer: 0
+        why: Only the list you took from moves forward. The other fronts stay as they were, so there is no need to compare them all again.
+
+  - label: The idea
+    title: Keep the fronts in a min-heap.
+    text: A min-heap always keeps its smallest item on top. Adding or removing an item takes about log k steps, for k items. Push in the three fronts, two, one and three. One ends up on top.
+    figure: k-way-merge/heap-idea
+
+  - label: Why it works
+    title: Pop the top, then push from the same list.
+    text: Pop the top, one, and add it to the merged list. It came from list B, so push B's next number, seven. Now the heap's smallest, two, is on top.
+    figure: k-way-merge/pop-push
+
+  - label: Why it works
+    title: Nothing smaller hides behind a front.
+    text: Each list is sorted, so every number behind a front is at least as big. So the smallest number left is always one of the fronts. The heap holds every front, so its top is the right next pick.
+    figure: k-way-merge/fronts-only
+
+  - label: The walk
+    title: Nine pops build the merged list.
+    text: Pop one, push seven. Pop two, push six. Pop three, push four. Pop four, push ten. Pop six, push nine. Pop seven, push eight. Then the lists run out, so pop eight, nine and ten with nothing to push.
+    figure: k-way-merge/walk
+
+  - label: The cost
+    title: The heap makes each pick cheap.
+    text: Say a hundred thousand numbers sit in a thousand lists. Looking at every front costs about a hundred million looks. The heap needs about twenty comparisons per number, so about two million. And it holds just one number per list.
+    figure: k-way-merge/cost
+
+  - label: The code
+    title: Pop the smallest, push its list's next.
+    text: Push the first number of each list, along with its list and position. While the heap is not empty, pop the smallest and append it. If its list has a next number, push that one.
+    figure: k-way-merge/code-merge
+
+  - label: A second shape
+    title: Find the tightest range that touches every list.
+    text: Now find the shortest stretch of numbers that holds at least one number from each list. Here, one to eight works, because it holds one, five and eight. Can you find a tighter one?
+    figure: k-way-merge/range-question
+
+  - label: The walk
+    title: Each pop moves the low end up.
+    text: The heap gives the smallest front, and we track the largest. Pop one, and the range is one to eight. Pop five, five to nine. Pop eight, eight to ten, the best so far. Then nine to twelve, ten to fourteen, twelve to twenty, and fourteen to twenty. Fourteen was the last of its list, so stop. The answer is eight to ten.
+    figure: k-way-merge/range-walk
+
+  - label: The code
+    title: Keep the best range, and stop when a list ends.
+    text: Start with every front in the heap, and high as the largest front. Each round, pop the smallest. If high minus it beats the best width, keep that range. Stop when the popped list has nothing left. Otherwise, push its next number and raise high if needed.
+    figure: k-way-merge/code-range
+
+  - label: Where it shows up
+    title: Many problems merge sorted streams.
+    text: To find the fourth smallest number across sorted lists, stop the merge after four pops. To merge sorted linked lists, push nodes instead of numbers. To sort a file too big for memory, sort pieces that fit, then merge them.
+    figure: k-way-merge/variants
+
+  - label: Spot it
+    title: Ask which front comes next.
+    text: Look for several sorted lists or files that must be read together in order, or a range or rank across them. Then ask the pattern's question. Which front is the smallest right now?
+    figure: k-way-merge/spot-it
+
+  - quiz:
+      - q: You pop a number that came from list B. What goes into the heap?
+        options: ["B's next number", "Every list's next number"]
+        answer: 0
+        why: Only B's front moved forward. The other fronts are still in the heap.
+      - q: How many numbers does the heap hold at once?
+        options: [At most one per list, All of them]
+        answer: 0
+        why: It holds one front per list, so its size is at most the number of lists.
+      - q: With a thousand lists, about how much work is each pick?
+        options: [About twenty comparisons, About a thousand looks]
+        answer: 0
+        why: A heap of a thousand fronts needs about twenty comparisons per pick. Scanning every front needs a thousand looks.
+
+  - recap:
+      points:
+        - title: One front per list.
+          text: The heap holds k numbers.
+        - title: Pop, then push.
+          text: Refill from the same list.
+        - title: Cheap picks.
+          text: About log k work, not k.
+      tagline: Sorted lists? Heap their fronts.
