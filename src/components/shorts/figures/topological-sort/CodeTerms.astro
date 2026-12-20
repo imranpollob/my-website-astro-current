@@ -1,0 +1,15 @@
+<rect x="8" y="10" width="344" height="248" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">rounds = taken = 0</tspan></text>
+<text class="fade code" style="--d:0.30s" x="22" y="73" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> ready:</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">rounds += 1</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="111" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">taken += len(ready)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nxt = []</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="149" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> v </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> ready:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="168" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> w </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> after[v]:</tspan></text>
+<text class="fade code" style="--d:0.90s" x="70" y="187" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">need[w] -= 1</tspan></text>
+<text class="fade code" style="--d:1.00s" x="70" y="206" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> need[w] == 0:</tspan></text>
+<text class="fade code" style="--d:1.10s" x="86" y="225" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nxt.append(w)</tspan></text>
+<rect class="fade" style="--d:1.60s" x="14" y="230" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="38" y="244" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ready = nxt</tspan></text>
+<text class="fade" style="--d:2.00s" x="180" y="286" text-anchor="middle" font-size="15" font-weight="600" fill="#c4d8cc">The courses that reach zero form the next term.</text>

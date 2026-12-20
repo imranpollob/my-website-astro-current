@@ -1,0 +1,122 @@
+title: What is topological sort?
+summary: Order tasks so every prerequisite comes first. Count the arrows coming into each task, start with those at zero, and a leftover task means a cycle.
+music: marimba
+date: 2026-12-20T14:30:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 16 }
+cover:
+  figure: topological-sort/cover
+  intro: Some tasks have to wait for others. This pattern finds an order where every task comes after the tasks it needs.
+  size: 34
+sources:
+  - { title: "Wikipedia: Topological sorting", url: "https://en.wikipedia.org/wiki/Topological_sorting" }
+  - { title: "USACO Guide: Topological Sort", url: "https://usaco.guide/gold/toposort" }
+  - { title: "Python docs: graphlib", url: "https://docs.python.org/3/library/graphlib.html" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+
+cards:
+  - label: The problem
+    title: Put six courses in a workable order.
+    text: Here are six courses. An arrow means the first course must come before the second. Math comes before Data, for example. In what order can you take all six?
+    figure: topological-sort/the-question
+
+  - label: The obvious way
+    title: Guessing an order is wrong or slow.
+    text: Taking them alphabetically fails, because Data would come before Math. Trying every order does work. But six courses have seven hundred twenty orders, and fifteen courses have over a trillion.
+    figure: topological-sort/guess-orders
+
+  - label: Think first
+    title: Which course can you take first?
+    text: Look for a course with no arrows pointing into it. It waits for nothing. Code and Math are like that. Now imagine you finish them. What changes for the others?
+    figure: topological-sort/start-free
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You finish Code and Math. Which course is free to take now?
+        options: [Data, Graphs]
+        answer: 0
+        why: Data needed only Code and Math. Graphs still waits for Data.
+
+  - label: The idea
+    title: Count the arrows coming into each course.
+    text: Each count is how many prerequisites a course still waits for. Data, Graphs and Project have two, and Web has one. Code and Math have zero, so they go into a queue of ready courses. This is Kahn's method.
+    figure: topological-sort/count-in
+
+  - label: Why it works
+    title: Finishing a course lowers the counts it points to.
+    text: Take Code from the queue and add it to the order. Its arrows are done, so remove them. Data drops to one, because it still waits for Math. Web drops to zero, so it joins the queue.
+    figure: topological-sort/take-code
+
+  - label: Why it works
+    title: Zero means every prerequisite is done.
+    text: Take Math next. Data drops to zero, so both its prerequisites are already in the order. Graphs drops to one and keeps waiting for Data. A course joins only at zero, so it never comes too early.
+    figure: topological-sort/take-math
+
+  - label: The walk
+    title: Six takes give a valid order.
+    text: Take Code, and Web joins. Take Math, and Data joins. Take Web, and Project drops to one. Take Data, and Graphs joins. Take Graphs, and Project joins. Take Project, and the queue is empty. Every arrow points forward.
+    figure: topological-sort/walk
+
+  - label: Why it works
+    title: A leftover course means a cycle.
+    text: Change the arrows so Data needs Web, Web needs Graphs, and Graphs needs Data. Take Code, and Data drops to one. Now the queue is empty, with three courses left. They wait for each other in a loop, called a cycle. If the order is shorter than the list, no valid order exists.
+    figure: topological-sort/cycle
+
+  - label: The cost
+    title: Each course and each arrow is handled once.
+    text: Every course joins the queue once and leaves once. Every arrow lowers one count, once. So six courses and seven arrows take thirteen steps, not seven hundred twenty orders. The work grows with courses plus arrows.
+    figure: topological-sort/cost
+
+  - label: The code
+    title: First, count the arrows coming in.
+    text: Go through the arrows once. For each one, note which course it points to, and add one to that course's count. Each course gets a list of the courses after it, and a count.
+    figure: topological-sort/code-count
+
+  - label: The code
+    title: Then take from the queue until it is empty.
+    text: Start the queue with every course at zero. Take from the front, and add it to the order. Lower the count of each course it points to, and add any that reach zero. If the order comes back short, there is a cycle.
+    figure: topological-sort/code-order
+
+  - label: A second shape
+    title: Take every ready course in the same term.
+    text: Now you may take any number of courses in a term. Each term, take all the ready courses at once. Code and Math, then Web and Data, then Graphs, then Project. That is four terms, one for each course in the longest chain.
+    figure: topological-sort/terms
+
+  - label: The code
+    title: Each pass of the loop is one term.
+    text: Count the arrows as before. In each pass, take the whole ready list and lower the counts. The courses that reach zero make the next term's list.
+    figure: topological-sort/code-terms
+
+  - label: Where it shows up
+    title: Anything with prerequisites needs this order.
+    text: Build tools compile the files a program needs first. Spreadsheets recompute a cell after the cells it uses. A database loads a table before the tables that refer to it.
+    figure: topological-sort/variants
+
+  - label: Spot it
+    title: Ask what must come before what.
+    text: Look for tasks with prerequisites, dependencies, a build order, or a question about a cycle. Then ask the pattern's question. Which items have nothing left to wait for?
+    figure: topological-sort/spot-it
+
+  - quiz:
+      - q: When does a course join the queue?
+        options: [When its count reaches zero, When one prerequisite is done]
+        answer: 0
+        why: Zero means all its prerequisites are already in the order.
+      - q: The queue empties with two courses left over. What does that mean?
+        options: [There is a cycle, The order is finished]
+        answer: 0
+        why: The leftover courses wait for each other in a loop, so no valid order exists.
+      - q: Code and Math are both ready. Which must go first?
+        options: [Either one, Always Code]
+        answer: 0
+        why: Neither waits for the other. A graph can have many valid orders.
+
+  - recap:
+      points:
+        - title: Count arrows in.
+          text: Zero means ready to take.
+        - title: Take, then lower.
+          text: A course joins at zero.
+        - title: Leftovers? A cycle.
+          text: They wait for each other.
+      tagline: Prerequisites? Start with what waits for nothing.

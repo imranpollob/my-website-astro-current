@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> topo_order(nodes, edges):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="70" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">after, need = count_needs(nodes, edges)</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="88" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ready = deque(v </tspan><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> v </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> nodes</tspan></text>
+<text class="fade code" style="--d:0.50s" x="147.9" y="106" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> need[v] == 0)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">order = []</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="142" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> ready:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="160" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">v = ready.popleft()</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="178" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">order.append(v)</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="196" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> w </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> after[v]:</tspan></text>
+<rect class="fade" style="--d:1.80s" x="14" y="200" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="70" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">need[w] -= 1</tspan></text>
+<rect class="fade" style="--d:1.80s" x="14" y="218" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="70" y="232" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> need[w] == 0:</tspan></text>
+<rect class="fade" style="--d:1.80s" x="14" y="236" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.30s" x="86" y="250" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ready.append(w)</tspan></text>
+<text class="fade code" style="--d:1.40s" x="38" y="268" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> order</tspan></text>

@@ -24,7 +24,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 13 | Bitwise XOR | | |
 | 14 | Top K Elements | `top-k-elements` | Published 2026-12-20, 19 cards |
 | 15 | K-way Merge | `k-way-merge` | Published 2026-12-20, 18 cards |
-| 16 | Topological Sort | | |
+| 16 | Topological Sort | `topological-sort` | Published 2026-12-20, 19 cards |
 | 17 | Trie | | |
 | 18 | Backtracking | | |
 | 19 | Monotonic Stack | | |
