@@ -1,0 +1,16 @@
+<rect x="8" y="10" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">max_capital(k, w, profits, capital):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">locked = list(zip(capital, profits))</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="94" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heapify(locked)</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="114" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ready = []</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">_ </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(k):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="154" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">locked </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">locked[0][0] &lt;= w:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="70" y="174" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cost, profit = heappop(locked)</tspan></text>
+<rect class="fade" style="--d:1.94s" x="14" y="179" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="70" y="194" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">heappush(ready, -profit)</tspan></text>
+<text class="fade code" style="--d:1.16s" x="54" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">ready:</tspan></text>
+<text class="fade code" style="--d:1.28s" x="70" y="234" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">break</tspan></text>
+<rect class="fade" style="--d:1.94s" x="14" y="239" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.40s" x="54" y="254" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">w -= heappop(ready)</tspan></text>
+<text class="fade code" style="--d:1.52s" x="38" y="274" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">w</tspan></text>

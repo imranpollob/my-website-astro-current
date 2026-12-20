@@ -1,0 +1,137 @@
+title: What is the two heaps pattern?
+summary: Keep the smaller half of a stream in a max heap and the larger half in a min heap. The median is always waiting at the two tops.
+music: acoustic
+date: 2026-12-20T13:30:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 10 }
+cover:
+  figure: two-heaps/cover
+  intro: Numbers keep arriving, and you need the middle one after each. Two heaps, one for each half, keep the middle within reach.
+  size: 36
+sources:
+  - { title: "GeeksforGeeks: Median of a running stream", url: "https://www.geeksforgeeks.org/dsa/median-of-stream-of-integers-running-integers/" }
+  - { title: "20 Essential Coding Patterns", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Tech Interview Handbook: Heap", url: "https://www.techinterviewhandbook.org/algorithms/heap/" }
+  - { title: "walkccc: LeetCode 502, IPO", url: "https://walkccc.me/LeetCode/problems/502/" }
+
+cards:
+  - label: The problem
+    title: Find the middle of a stream.
+    text: Numbers arrive one at a time. Five, nine, two, three, seven, eight. After each one, report the median of all the numbers so far. We will solve it the slow way first, then the smart way.
+    figure: two-heaps/the-question
+
+  - label: The median
+    title: The median is the middle number in sorted order.
+    text: Five, nine and two sort to two, five, nine. The middle one, five, is the median. Add three, and there are two middles, three and five. Then the median is their average, four.
+    figure: two-heaps/median
+
+  - label: The obvious way
+    title: A sorted list works, but slowly.
+    text: Keep every number in a sorted list. A new number slides into its place, and each bigger number shifts one step right. Then read the middle. One insert can shift every number, so a hundred thousand numbers can take five billion shifts.
+    figure: two-heaps/sorted-list
+
+  - label: Think first
+    title: Which numbers does the median need?
+    text: Split the sorted list into a smaller half and a larger half. The median is six. Now shuffle the numbers inside each half. Does the median change? So which numbers does it really need?
+    figure: two-heaps/two-halves
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: After the shuffle, what do you still need from the smaller half?
+        options: [Its largest number, All of it in order]
+        answer: 0
+        why: The median sits where the halves meet. It needs the largest on the left and the smallest on the right. The order inside each half does not matter.
+
+  - label: The idea
+    title: A heap always shows you its top.
+    text: A heap is a structure that keeps one number on top. A max heap keeps the largest there, and a min heap keeps the smallest. Seeing the top costs one step. Adding a number or removing the top costs about log n steps.
+    figure: two-heaps/heap-top
+
+  - label: The idea
+    title: Put each half in its own heap.
+    text: Keep the smaller half in a max heap, so its top is its largest number. Keep the larger half in a min heap, so its top is its smallest number. The two tops face each other, right where the median is.
+    figure: two-heaps/split
+
+  - label: Rule one
+    title: A new number joins the half it belongs to.
+    text: Compare it with the top of the smaller half. If it is not bigger, it joins the smaller half. Otherwise it joins the larger half. Here two is below five, so two goes left.
+    figure: two-heaps/join
+
+  - label: Rule two
+    title: Keep the two halves balanced.
+    text: Three is below five, so it goes left too. Now the left has three numbers, and the right only one. When one heap has two extra, move its top across. Five is the largest small number, so the halves stay in order.
+    figure: two-heaps/rebalance
+
+  - label: Rule three
+    title: Read the median from the tops.
+    text: With equal sizes, take the average of the two tops. Three and five give four. Then seven arrives and goes right. The right has one extra now, so its top, five, is the median.
+    figure: two-heaps/read-tops
+
+  - label: The walk
+    title: Six numbers, six medians.
+    text: Five goes left, so five. Nine goes right, so seven. Two goes left, so five. Three goes left, and five moves across, so four. Seven goes right, so five. Eight goes right, and five moves back, so six.
+    figure: two-heaps/trace
+
+  - label: The cost
+    title: Each number costs a few heap steps.
+    text: A new number needs at most two pushes and one pop, each about log n steps. Reading the median only looks at the tops. For a hundred thousand numbers, that is about five million steps instead of five billion.
+    figure: two-heaps/cost
+
+  - label: The code
+    title: Push to a side, then rebalance.
+    text: Python's heap functions work on min heaps by default. So the smaller half stores each number with its sign flipped, and its smallest flipped value is the largest real one. Push the number to its side. If one heap has two extra, pop its top and push it to the other.
+    figure: two-heaps/code-add
+
+  - label: The code
+    title: The median comes from the tops.
+    text: If the smaller half has one extra, its top is the median. Flip its sign back. If the larger half has one extra, its top is the median. Otherwise, take the average of the two tops.
+    figure: two-heaps/code-median
+
+  - label: A second shape
+    title: One heap can feed the other.
+    text: Each project needs some coins to start, and pays a profit. A min heap keeps the locked projects by cost, so the cheapest is on top. A max heap will keep the ones you can afford, by profit. You start with two coins, and can do three projects.
+    figure: two-heaps/capital-setup
+
+  - label: The walk
+    title: Unlock what you can afford, then take the best.
+    text: Two coins unlock two projects. Take the best, plus four, so six coins. Six unlocks two more. Take plus six, so twelve. Twelve unlocks the last one. Take plus eight, so twenty.
+    figure: two-heaps/capital
+
+  - label: The code
+    title: Each round is one loop, then one pop.
+    text: Locked is a min heap of cost and profit pairs. Each round, pop every project you can now afford, and push its profit, sign flipped, into ready. If nothing is ready, stop. Otherwise add the best profit to your coins.
+    figure: two-heaps/code-capital
+
+  - label: Where it shows up
+    title: The same split solves other problems.
+    text: For the median of a sliding window, numbers also leave, so each must be removed from its half as well. And if you only need one end, such as the k largest numbers, a single min heap of size k is enough.
+    figure: two-heaps/variants
+
+  - label: Spot it
+    title: Ask what sits at the edge of each half.
+    text: Look for numbers arriving over time, a median or a middle, or the best choice among what is open to you now. Then ask the pattern's question. What is the largest of the small ones, and the smallest of the big ones?
+    figure: two-heaps/spot-it
+
+  - quiz:
+      - q: A new number is bigger than the top of the smaller half. Where does it go?
+        options: [The larger half, The smaller half]
+        answer: 0
+        why: It is bigger than every number in the smaller half, so it belongs with the large ones.
+      - q: The left heap has two more numbers than the right. What moves?
+        options: [The left top, The newest number]
+        answer: 0
+        why: The left top is the largest small number. Moving it keeps every left number below every right number.
+      - q: Why is the smaller half kept in a max heap?
+        options: [Its largest is on top, It keeps it sorted]
+        answer: 0
+        why: The median needs the largest small number, and a max heap keeps it on top. The rest is not sorted.
+
+  - recap:
+      points:
+        - title: Split the numbers.
+          text: Max heap low, min heap high.
+        - title: Keep them balanced.
+          text: Two extra? Move a top across.
+        - title: Read the tops.
+          text: The median sits between them.
+      tagline: Middle of a stream? Two heaps.
