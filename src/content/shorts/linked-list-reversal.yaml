@@ -1,0 +1,118 @@
+title: How do you reverse a linked list in place?
+summary: Turn a linked list around by flipping one arrow at a time with three pointers. No stack, no second list, and the same moves reverse just a piece of it.
+music: chillhop
+date: 2026-12-20T13:00:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 7 }
+cover:
+  figure: linked-list-reversal/cover
+  intro: You never move a value. You flip the arrows, one at a time, and three pointers make sure nothing gets lost.
+  size: 36
+sources:
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "GeeksforGeeks: Reverse a Linked List", url: "https://www.geeksforgeeks.org/dsa/reverse-a-linked-list/" }
+  - { title: "GeeksforGeeks: Reverse a sublist of linked list", url: "https://www.geeksforgeeks.org/dsa/reverse-sublist-linked-list/" }
+  - { title: "GeeksforGeeks: Check if a linked list is a palindrome", url: "https://www.geeksforgeeks.org/dsa/function-to-check-if-a-singly-linked-list-is-palindrome/" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+
+cards:
+  - label: The problem
+    title: Turn this chain around.
+    text: A linked list is a chain of nodes. Each node holds a value and an arrow to the next node, so you can only walk forward. Here the list starts at three. Can you make it read five, nine, two, seven, three, without building a new list?
+    figure: linked-list-reversal/the-question
+
+  - label: The obvious way
+    title: Pile the nodes on a stack, then pop them.
+    text: Walk the list and push every node onto a stack. Then pop them off and link them in that order. The last node in comes out first, so the order flips. It works, but the stack holds every node. A hundred thousand nodes means a hundred thousand entries.
+    figure: linked-list-reversal/stack-way
+
+  - label: Think first
+    title: What if you just turned each arrow around?
+    text: The values never have to move. If every arrow pointed back instead of forward, the list would be reversed. But watch. Point three back at nothing, and seven is cut off. No arrow leads to it anymore.
+    figure: linked-list-reversal/flip-one
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Before you turn the arrow out of three around, what must you remember?
+        options: [The node after it, The value three]
+        answer: 0
+        why: Once the arrow turns, nothing leads to seven. Save it first, and the rest of the list is safe.
+
+  - label: The idea
+    title: Keep three pointers, previous, current and next.
+    text: Current is the node you are fixing. Previous is the node behind it, and it starts at none, because nothing comes before the head. Next remembers the node ahead, so the rest of the list is never lost.
+    figure: linked-list-reversal/three-pointers
+
+  - label: The idea
+    title: One step is save, flip, move, move.
+    text: First, save the node after current in next. Then turn current's arrow to point at previous. Move previous up to current. Then move current up to next. One arrow is flipped, and both pointers are one node further on.
+    figure: linked-list-reversal/one-step
+
+  - label: The walk
+    title: Five steps turn the whole list around.
+    text: Each step flips one arrow. Three points to none. Seven points to three. Two points to seven. Nine points to two. Five points to nine. Now current is none, so the loop stops. Previous is on five, the new head.
+    figure: linked-list-reversal/trace
+
+  - label: Why it works
+    title: Behind current, the list is already reversed.
+    text: Picture two lists. Previous starts a reversed list, and current starts the rest. Each step moves one node from the front of the rest to the front of the reversed list. When the rest is empty, every node has moved across.
+    figure: linked-list-reversal/two-lists
+
+  - label: The cost
+    title: n steps, and only three pointers.
+    text: Each node is visited once, so the walk takes n steps. The stack way also takes about n steps, but it stores every node. A recursive version keeps a call open for every node too. Here you store three pointers, however long the list is.
+    figure: linked-list-reversal/cost
+
+  - label: The code
+    title: The whole pattern is four lines in a loop.
+    text: Start previous at none and current at the head. While current exists, save next, flip the arrow, and move both pointers on. When current runs out, return previous, the new head.
+    figure: linked-list-reversal/code-reverse
+
+  - label: A second shape
+    title: Reverse only positions two to four.
+    text: Count positions from one. Walk a pointer called before to the node just in front of the piece, here three. Then run the same flips three times, starting at seven. Seven points to none, two points to seven, and nine points to two.
+    figure: linked-list-reversal/sub-walk
+
+  - label: A second shape
+    title: Two links stitch the piece back in.
+    text: Now previous is on nine and current is on five. Seven, the old front of the piece, points on to five. Then three, the node before it, points to nine. The list reads three, nine, two, seven, five.
+    figure: linked-list-reversal/stitch
+
+  - label: The code
+    title: Walk to the piece, flip it, stitch the ends.
+    text: A dummy node in front of the head means before always exists, even when the piece starts at position one. The middle loop is the same four lines, run once per node in the piece. The last two lines stitch the ends.
+    figure: linked-list-reversal/code-between
+
+  - label: Where it shows up
+    title: The same flips solve bigger problems.
+    text: To reverse every three nodes, flip each group of three and stitch the groups together. To check if a list reads the same both ways, find the middle with fast and slow pointers. Reverse the second half, then compare the two halves.
+    figure: linked-list-reversal/variants
+
+  - label: Spot it
+    title: Ask which arrow to flip, and what to save first.
+    text: Look for a linked list to turn around, in whole or in part, often with no extra memory allowed. Then ask the pattern's question. Which arrow do I flip next, and what must I save before I flip it?
+    figure: linked-list-reversal/spot-it
+
+  - quiz:
+      - q: What do you save before you flip current's arrow?
+        options: [The next node, The previous node]
+        answer: 0
+        why: The flip erases the only arrow to the next node, so next must hold it first.
+      - q: When the loop ends, which pointer holds the new head?
+        options: [Previous, Current]
+        answer: 0
+        why: Current has run off the end to none. Previous is on the old last node, which is now the head.
+      - q: How much extra memory does the in place reversal need?
+        options: [Three pointers, One entry per node]
+        answer: 0
+        why: It only relinks the nodes it already has. The stack way stores every node.
+
+  - recap:
+      points:
+        - title: Save, flip, move.
+          text: Save next, then flip.
+        - title: Previous is the new head.
+          text: Current ends at none.
+        - title: Stitch both ends.
+          text: A piece needs two new links.
+      tagline: Save first, then flip.

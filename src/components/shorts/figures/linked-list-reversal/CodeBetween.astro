@@ -1,0 +1,27 @@
+<rect x="8" y="6" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">reverse_between(head, left, right):</tspan></text>
+<rect class="fade" style="--d:3.30s" x="14" y="54" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.30s" x="38" y="68" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dummy = Node(0, head)</tspan></text>
+<text class="fade" style="--d:3.40s" x="342" y="68" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">dummy</text>
+<rect class="fade" style="--d:3.30s" x="14" y="72" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.40s" x="38" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">before = dummy</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="104" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">_ </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(left - 1):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="122" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">before = before.next</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">prev, curr = </tspan><tspan fill="#b9e769">None</tspan><tspan fill="#e6f5c8">, before.next</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="158" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">_ </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(right - left + 1):</tspan></text>
+<rect class="fade" style="--d:9.40s" x="14" y="162" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.90s" x="54" y="176" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">nxt = curr.next</tspan></text>
+<text class="fade" style="--d:9.50s" x="342" y="176" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">same 4</text>
+<rect class="fade" style="--d:9.40s" x="14" y="180" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.00s" x="54" y="194" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">curr.next = prev</tspan></text>
+<rect class="fade" style="--d:9.40s" x="14" y="198" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="54" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">prev = curr</tspan></text>
+<rect class="fade" style="--d:9.40s" x="14" y="216" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="54" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">curr = nxt</tspan></text>
+<rect class="fade" style="--d:13.80s" x="14" y="234" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.30s" x="38" y="248" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">before.next.next = curr</tspan></text>
+<text class="fade" style="--d:13.90s" x="342" y="248" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">stitch</text>
+<rect class="fade" style="--d:13.80s" x="14" y="252" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.40s" x="38" y="266" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">before.next = prev</tspan></text>
+<text class="fade code" style="--d:1.50s" x="38" y="284" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">dummy.next</tspan></text>
