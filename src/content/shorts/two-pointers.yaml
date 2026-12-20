@@ -1,0 +1,116 @@
+title: What is the two pointers pattern?
+summary: Two positions walk through a list together, and each step rules something out. It turns a check of every pair into one pass.
+music: lofi-house
+date: 2026-12-20T12:00:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 1 }
+cover:
+  figure: two-pointers/cover
+  intro: Two markers walk through the same list, guided by what they see. Many slow problems become one fast pass.
+  size: 36
+sources:
+  - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Python wiki: Time Complexity", url: "https://wiki.python.org/moin/TimeComplexity" }
+
+cards:
+  - label: The problem
+    title: Find two numbers that add up to ten.
+    text: Here is a sorted list of six numbers. Which two of them add up to ten? Keep this question in mind. We will solve it the slow way first, then the smart way.
+    figure: two-pointers/the-question
+
+  - label: The obvious way
+    title: Checking every pair works, but slowly.
+    text: Try the first number with every other one, then the second, and so on. Six numbers make fifteen pairs. A hundred thousand numbers make about five billion.
+    figure: two-pointers/every-pair
+
+  - label: Think first
+    title: What does sorted order tell you?
+    text: The smallest number sits on the left and the largest on the right. Swap in a bigger number and the sum goes up. Swap in a smaller one and it goes down. That is a lever you can pull.
+    figure: two-pointers/sorted-clue
+
+  - label: The idea
+    title: Put one pointer at each end.
+    text: A pointer just marks a position. Left points at one, the smallest. Right points at eleven, the largest. Their sum is twelve, which is too big.
+    figure: two-pointers/both-ends
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The sum is twelve, and we want ten. Which number can never be part of the answer?
+        options: [Eleven, One]
+        answer: 0
+        why: Eleven plus the smallest number is already too big. Every other partner is bigger, so eleven is out.
+
+  - label: Why it works
+    title: Too big means the right number is out.
+    text: Eleven plus the smallest number is already too big. So eleven plus anything else is too big as well. Drop it, and move the right pointer one step in.
+    figure: two-pointers/too-big
+
+  - label: Why it works
+    title: Too small means the left number is out.
+    text: Now one plus eight is nine, too small. Eight is the largest number left, so no partner can lift one up to ten. Drop it, and move the left pointer one step in.
+    figure: two-pointers/too-small
+
+  - label: The walk
+    title: Five steps find the pair.
+    text: Compare, then drop one number. Twelve is too big, nine too small, eleven too big, nine too small. Then four plus six makes ten. Found.
+    figure: two-pointers/trace
+
+  - label: Why it works
+    title: Every step rules out a number for good.
+    text: A dropped number could never be part of an answer, so the pair is never skipped. And each step removes one number, so the walk ends after at most n steps.
+    figure: two-pointers/rule-out
+
+  - label: The cost
+    title: One pass instead of every pair.
+    text: For a hundred thousand numbers, that is under a hundred thousand steps instead of five billion. If the list is not sorted yet, sort it first. Sorting costs n log n, still far below n squared.
+    figure: two-pointers/cost
+
+  - label: The code
+    title: The whole pattern is one short loop.
+    text: Start left at the first index and right at the last. While they have not met, add the two numbers. Return on a match, move left up when the sum is small, and move right down when it is big.
+    figure: two-pointers/code-pair
+
+  - label: A second shape
+    title: Pointers can also move the same way.
+    text: Remove repeats from a sorted list, in place. A reader pointer visits every number. A writer pointer marks where the next new number goes. The reader runs ahead, and the writer only moves on a new value.
+    figure: two-pointers/read-write
+
+  - label: The code
+    title: The writer only moves for new values.
+    text: The writer starts at one, because the first number is always kept. When the reader finds a value different from the last kept one, copy it to the writer's spot and move the writer on.
+    figure: two-pointers/code-dedupe
+
+  - label: Where it shows up
+    title: The same moves solve many problems.
+    text: To check a palindrome, compare the two ends and walk inward. To find three numbers that make a target, fix one and use two pointers on the rest. To square a sorted list, the largest square is always at one of the ends.
+    figure: two-pointers/variants
+
+  - label: Spot it
+    title: Ask which number you can safely drop.
+    text: Look for sorted input, pairs or triplets with a target, comparing from both ends, or rearranging in place. Then ask the pattern's question. After this comparison, which item can never be part of the answer?
+    figure: two-pointers/spot-it
+
+  - quiz:
+      - q: The sum is bigger than the target. Which pointer moves?
+        options: [The right one, The left one]
+        answer: 0
+        why: The right number is too big even with the smallest partner, so it is dropped.
+      - q: Why does the list need to be sorted?
+        options: [So each move rules one out, So the code is shorter]
+        answer: 0
+        why: Sorted order means moving left raises the sum and moving right lowers it. That is what makes dropping safe.
+      - q: How many steps can the walk take for n numbers?
+        options: [About n, About n squared]
+        answer: 0
+        why: Every step drops one number, so there can be at most n steps.
+
+  - recap:
+      points:
+        - title: Start at both ends.
+          text: Compare, then move one in.
+        - title: Every move rules out.
+          text: A dropped number is never the answer.
+        - title: One pass.
+          text: Linear time, not every pair.
+      tagline: Sorted list? Put a finger at each end.

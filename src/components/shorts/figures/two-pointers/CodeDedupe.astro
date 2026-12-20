@@ -1,0 +1,14 @@
+<rect x="8" y="26" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="42" r="4" fill="#ff6f59"/><circle cx="40" cy="42" r="4" fill="#c4d8cc"/><circle cx="54" cy="42" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="70" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">dedupe(nums):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">nums:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="114" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">0</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="136" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">write = 1</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="158" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">read </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(1, len(nums)):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="180" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">nums[read] != nums[write - 1]:</tspan></text>
+<rect class="fade" style="--d:1.85s" x="14" y="187" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.92s" x="70" y="202" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">nums[write] = nums[read]</tspan></text>
+<rect class="fade" style="--d:1.85s" x="14" y="209" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="70" y="224" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">write += 1</tspan></text>
+<text class="fade code" style="--d:1.16s" x="38" y="246" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">write</tspan></text>
+<text class="fade" style="--d:2.4s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#c4d8cc">Returns how many values were kept.</text>

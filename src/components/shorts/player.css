@@ -569,6 +569,14 @@
 @keyframes sp-knob { from { transform: translateX(-26px); } }
 .short-player .on .lit { animation: sp-lit 0.5s ease var(--d, 0s) both; }
 @keyframes sp-lit { from { fill: #0f5a4d; } }
+/* Step-by-step walks. move: slides in from an offset of --dx, --dy (default 0) to its own place.
+   Nest moves to walk an element through several positions, one step per layer.
+   out: fades to nothing and stays gone, so a value can be replaced by the next one. */
+.short-player .on .move { animation: sp-move 0.45s ease-in-out var(--d, 0s) both; }
+@keyframes sp-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+.fig .out { opacity: 0; }
+.short-player .on .out { animation: sp-out 0.3s ease var(--d, 0s) both; }
+@keyframes sp-out { from { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .short-player *,

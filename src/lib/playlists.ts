@@ -27,6 +27,11 @@ export const PLAYLISTS = {
     seoTitle: "Learn Solidity for Smart Contracts and Security",
     description: "Solidity for engineers, from reading contracts and their events to testing them and finding the bugs.",
   },
+  patterns: {
+    title: "Coding Patterns",
+    seoTitle: "Coding Interview Patterns: How to Solve Problems",
+    description: "The problem-solving patterns behind coding interview questions, one at a time, with the reasoning and tested code.",
+  },
 } as const
 
 export type PlaylistId = keyof typeof PLAYLISTS

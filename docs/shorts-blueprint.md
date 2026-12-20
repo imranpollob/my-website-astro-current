@@ -230,6 +230,8 @@ Animations play once when the card becomes active, and the finished picture then
 | `needle` | Swings from -85° to 5° (a gauge) |
 | `drain` | Undraws a path over 3s. Needs `pathLength="1"`. |
 | `sweep` | Moves down 54px and back, twice (a scanner) |
+| `move` | Slides in from an offset set with `--dx` and `--dy`, for example `style="--d:2s;--dx:56px"`. Nest one `move` group per step to walk a pointer through several positions. |
+| `out` | Fades to nothing and stays gone. Wrap a value in `out` and show the next value with `fade` to swap one number for another. |
 | `tok`, `a1`, `a2`, `arm` | A token passing through two gates whose arms lift. Used in the authn-vs-authz short; copy from there. |
 | `spin`, `zip`, `crawl` | **Loop forever.** Use rarely: constant motion distracts from reading. |
 
