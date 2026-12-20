@@ -17,7 +17,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 6 | Cyclic Sort | `cyclic-sort` | Built 2026-12-20 by a parallel builder, 19 cards |
 | 7 | In-place Reversal of a Linked List | `linked-list-reversal` | Published 2026-12-20, 18 cards |
 | 8 | Tree Breadth-First Search | `tree-bfs` | Published 2026-12-20, 18 cards |
-| 9 | Tree Depth-First Search | | |
+| 9 | Tree Depth-First Search | `tree-dfs` | Published 2026-12-20, 18 cards |
 | 10 | Two Heaps | `two-heaps` | Published 2026-12-20, 22 cards |
 | 11 | Subsets | | |
 | 12 | Modified Binary Search | | |

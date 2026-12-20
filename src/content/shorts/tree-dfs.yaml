@@ -1,0 +1,120 @@
+title: What is tree depth-first search?
+summary: Walk down one branch of a tree to the very end, then back up and try the next. The call stack remembers the way back.
+music: lofi-house
+date: 2026-12-20T13:20:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 9 }
+cover:
+  figure: tree-dfs/cover
+  intro: Go all the way down one branch before you try the next. A stack of calls remembers the way back up.
+  size: 34
+sources:
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "USACO Guide: Introduction to Tree Algorithms", url: "https://usaco.guide/silver/intro-tree" }
+  - { title: "Wikipedia: Call stack", url: "https://en.wikipedia.org/wiki/Call_stack" }
+  - { title: "Wikipedia: Binary tree", url: "https://en.wikipedia.org/wiki/Binary_tree" }
+  - { title: "Wikipedia: Self-balancing binary search tree", url: "https://en.wikipedia.org/wiki/Self-balancing_binary_search_tree" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+
+cards:
+  - label: The problem
+    title: Find a path that adds up to sixteen.
+    text: In a binary tree, each node has at most two children. A path starts at the top node, the root, and goes down to a leaf, a node with no children. Does any such path add up to sixteen?
+    figure: tree-dfs/the-question
+
+  - label: The obvious way
+    title: Following the bigger child gets it wrong.
+    text: Sixteen is big, so always step to the bigger child. Four, then seven, then nine makes twenty. Too big, so this shortcut says no. But four, seven and five make sixteen. It never looked back.
+    figure: tree-dfs/bigger-child
+
+  - label: Think first
+    title: A dead end only rules out the last step.
+    text: Say you go four, two, one, and the sum is seven, not sixteen. Four and two can still start a good path. Only the last choice failed. What is the cheapest way to try another path?
+    figure: tree-dfs/dead-end
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The path four, two, one makes seven, not sixteen. Where do you try next?
+        options: ["Back up to two, try three", Start over at the root]
+        answer: 0
+        why: Four and two are still on the path. Only the last step failed, so back up one level and take the other branch.
+
+  - label: The idea
+    title: Go all the way down one branch first.
+    text: This is depth-first search. From a node, go to its left child, and keep going down until you reach a leaf. Then back up to the last fork, and take the branch you have not tried. Every node is visited once.
+    figure: tree-dfs/go-deep
+
+  - label: Why it works
+    title: The call stack remembers the way back.
+    text: In code, each node is one function call. A call for a child sits on top of its parent's call. When the child returns, it pops off, and the parent carries on where it left off.
+    figure: tree-dfs/call-stack
+
+  - label: The walk
+    title: Down, back up, and down again.
+    text: Call four, needing sixteen. Then two, needing twelve. Then one, needing ten. One is a leaf, and one is not ten, so it pops. Three is not ten either, so it pops, and so does two. Seven needs twelve, and leaf five needs five. Found.
+    figure: tree-dfs/walk
+
+  - label: The cost
+    title: Each node is visited at most once.
+    text: So a tree of a million nodes takes at most a million visits. The stack only holds the current path. In a balanced tree, that is about twenty calls. In a tree shaped like one long line, it is a million.
+    figure: tree-dfs/cost
+
+  - label: The code
+    title: Each call passes down what is left.
+    text: An empty spot has no path. Subtract the node's value from what you need. At a leaf, check that nothing is left. Otherwise ask the left child, and only if that fails, the right child.
+    figure: tree-dfs/code-path-sum
+
+  - label: Three orders
+    title: When you write a node down sets the order.
+    text: The walk passes each node three times. On the way down, between its children, and on the way back up. Write it down on the first pass for pre-order, the middle for in-order, and the last for post-order.
+    figure: tree-dfs/three-orders
+
+  - label: The code
+    title: Move one line to change the order.
+    text: In-order writes the node between its two calls. This is a binary search tree, with smaller values on the left, so in-order comes out sorted. Pre-order writes parents first, which copies a tree. Post-order writes children first, which deletes one.
+    figure: tree-dfs/code-orders
+
+  - label: A second shape
+    title: Your own stack can replace the calls.
+    text: A very deep tree can overflow the call stack, so Python limits how deep calls can go. Instead, keep a list as a stack. Pop a node and write it down. Push its right child, then its left. The left is on top, so it goes next. Then one and three come out. Seven pushes nine, then five. So five comes out before nine.
+    figure: tree-dfs/own-stack
+
+  - label: The code
+    title: Push right first, so left comes out first.
+    text: Start with the root on the stack. While the stack is not empty, pop a node and record it. Then push its children, right before left. The output is the same pre-order as the recursive walk.
+    figure: tree-dfs/code-stack
+
+  - label: Where it shows up
+    title: The same walk answers many tree questions.
+    text: To list every path with a sum, write down the current path each time a leaf matches. To find the size of each subtree, add one to its children's sizes, children first. Pre-order of a formula tree writes it with no brackets.
+    figure: tree-dfs/variants
+
+  - label: Spot it
+    title: Ask what each call needs from its children.
+    text: Look for a tree, paths from the root to a leaf, or an answer built from the children's answers. Then ask the pattern's question. What does this call pass down, and what does it hand back up?
+    figure: tree-dfs/spot-it
+
+  - quiz:
+      - q: The search reaches a leaf that does not match. What happens next?
+        options: [The parent tries its next child, It starts again at the root]
+        answer: 0
+        why: Everything above the leaf is still on the stack. Only the last step is undone.
+      - q: Which order lists a binary search tree from smallest to largest?
+        options: [In-order, Pre-order]
+        answer: 0
+        why: In-order writes the smaller left side first, then the node, then the larger right side.
+      - q: What decides how tall the call stack gets?
+        options: [The height of the tree, The number of leaves]
+        answer: 0
+        why: The stack holds one call per node on the current path, so it grows with the tree's height.
+
+  - recap:
+      points:
+        - title: Go deep first.
+          text: Down to a leaf, then back up.
+        - title: The stack is the path.
+          text: Push going down, pop going up.
+        - title: Pick the moment.
+          text: Pre-order, in-order or post-order.
+      tagline: Ask the children, then answer.
