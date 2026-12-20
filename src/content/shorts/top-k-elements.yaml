@@ -1,0 +1,126 @@
+title: What is the top K elements pattern?
+summary: Keep the best K numbers in a small heap whose top is the weakest of them. Each new number only has to beat the top.
+music: deep-house
+date: 2026-12-20T14:10:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 14 }
+cover:
+  figure: top-k-elements/cover
+  intro: You need only the best few out of many numbers. Keep them in a small heap, and let the weakest one guard the door.
+  size: 36
+sources:
+  - { title: "20 Essential Coding Patterns", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Wikipedia: Partial sorting", url: "https://en.wikipedia.org/wiki/Partial_sorting" }
+  - { title: "Wikipedia: Heap (data structure)", url: "https://en.wikipedia.org/wiki/Heap_(data_structure)" }
+  - { title: "GeeksforGeeks: K largest elements", url: "https://www.geeksforgeeks.org/dsa/k-largestor-smallest-elements-in-an-array/" }
+  - { title: "GeeksforGeeks: K closest points", url: "https://www.geeksforgeeks.org/dsa/find-k-closest-points-to-the-origin/" }
+  - { title: "GeeksforGeeks: Top K frequent elements", url: "https://www.geeksforgeeks.org/dsa/find-k-numbers-occurrences-given-array/" }
+  - { title: "GeeksforGeeks: K'th Smallest Element", url: "https://www.geeksforgeeks.org/dsa/kth-smallest-largest-element-in-unsorted-array/" }
+
+cards:
+  - label: The problem
+    title: Find the three largest numbers.
+    text: Eight numbers arrive one at a time. Four, nine, two, seven, three, five, eight, one. Which three are the largest? We will solve it the slow way first, then the smart way.
+    figure: top-k-elements/the-question
+
+  - label: The obvious way
+    title: Sorting everything works, but does extra work.
+    text: Sort all eight numbers, then take the last three. But sorting puts every number in order, even the five you throw away. It costs n log n steps, and it needs all the numbers at once.
+    figure: top-k-elements/sort-all
+
+  - label: Think first
+    title: Which of your best three is in danger?
+    text: Say you hold nine, seven and four. A new number arrives. Which of the three must it beat to get in? And which one would it push out?
+    figure: top-k-elements/in-danger
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You hold nine, seven and four. Eight arrives. Which number leaves?
+        options: [Four, Nine]
+        answer: 0
+        why: Four is the weakest of the three. Eight beats it, so four drops to fourth place, out of the top three.
+
+  - label: The idea
+    title: A min heap keeps the smallest on top.
+    text: A heap is a small tree of numbers. In a min heap, every parent is no bigger than its children, so the smallest sits on top. Reading the top costs one step. Adding a number or removing the top costs about log K steps, for a heap of K numbers.
+    figure: top-k-elements/min-heap
+
+  - label: The idea
+    title: Keep the best K in a min heap of size K.
+    text: It sounds backwards. To find the largest numbers, use a min heap. Its top is the smallest of your best three, the weakest one. A new number only has to beat the top.
+    figure: top-k-elements/guard
+
+  - label: Why it works
+    title: Beat the top, and the top is pushed out.
+    text: The heap holds five, nine and seven. Eight arrives and beats five. Now three numbers beat five, so five can never be in the top three. Push it out and let eight in. Eight sinks, and seven, the new weakest, rises to the top.
+    figure: top-k-elements/beat-top
+
+  - label: Why it works
+    title: Lose to the top, and you are skipped.
+    text: Now the heap holds seven, nine and eight. One arrives. It is smaller than seven, so all three already beat it. One can never get in. Skip it, with no heap work at all.
+    figure: top-k-elements/skip
+
+  - label: The walk
+    title: Eight numbers, three left standing.
+    text: Four, nine and two fill the heap, and two rises to the top. Seven beats two, so two is pushed out. Three loses to four, so skip it. Five beats four, so four is out. Eight beats five, so five is out. One loses to seven. Seven, eight and nine are left.
+    figure: top-k-elements/walk
+
+  - label: The cost
+    title: Each number costs at most log K steps.
+    text: Every number gets one look at the top, plus at most one heap step of about log K. So the walk costs n log K, not n log n. The heap holds only K numbers, so it even works on an endless stream. When K is close to n, just sort.
+    figure: top-k-elements/cost
+
+  - label: The code
+    title: Push until full, then replace the top.
+    text: Python's heap functions keep a min heap in a plain list, with the smallest at index zero. Push numbers until the heap holds K. After that, if a number beats the top, one call pops the top and pushes the number in.
+    figure: top-k-elements/code-largest
+
+  - label: A second shape
+    title: For the closest points, flip the heap.
+    text: Find the two points closest to the center. Now the weakest keeper is the farthest one, so use a max heap, with the farthest on top. Compare squared distances, x times x plus y times y. That skips the square root and keeps the same order.
+    figure: top-k-elements/closest-setup
+
+  - label: The walk
+    title: A closer point pushes the farthest out.
+    text: Points at ten and five fill the heap, with ten on top. Eight is closer than ten, so ten is out. One is closer than eight, so eight is out. Eighteen is farther than five, so skip it. The points at five and one are the closest two.
+    figure: top-k-elements/closest-walk
+
+  - label: The code
+    title: Flip the sign to get a max heap.
+    text: Python's heap is a min heap, so push each distance with its sign flipped. Then the top holds the farthest point. Fill the heap to K, then replace the top whenever a point is closer.
+    figure: top-k-elements/code-closest
+
+  - label: Where it shows up
+    title: The same heap answers many top K questions.
+    text: For the K smallest numbers, flip it, and keep a max heap whose top is the largest keeper. For the K most frequent, count each value first, then keep a min heap of counts. To find just the third smallest, keep the three smallest, and the answer is the top.
+    figure: top-k-elements/variants
+
+  - label: Spot it
+    title: Ask which keeper you would throw out first.
+    text: Look for words like top K, K largest, K smallest, K closest or K most frequent, often over a long list or a stream. Then ask the pattern's question. Which keeper would I throw out first? Put it on top of the heap.
+    figure: top-k-elements/spot-it
+
+  - quiz:
+      - q: To keep the K largest numbers, which heap do you use?
+        options: [A min heap, A max heap]
+        answer: 0
+        why: Its top is the smallest keeper, the one a new number must beat.
+      - q: A new number is smaller than the top. What happens?
+        options: [It is skipped, It gets in]
+        answer: 0
+        why: K numbers already beat it, so it can never get in.
+      - q: How many numbers does the heap hold?
+        options: [At most K, All n]
+        answer: 0
+        why: It never grows past K, however long the stream is.
+
+  - recap:
+      points:
+        - title: The weakest on top.
+          text: A min heap of the best K.
+        - title: Beat it or skip.
+          text: A winner pushes the top out.
+        - title: n log K.
+          text: And only K numbers kept.
+      tagline: Best K? Let a heap guard the door.
