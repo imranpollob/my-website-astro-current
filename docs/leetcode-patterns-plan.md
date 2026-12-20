@@ -19,7 +19,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 8 | Tree Breadth-First Search | `tree-bfs` | Published 2026-12-20, 18 cards |
 | 9 | Tree Depth-First Search | `tree-dfs` | Published 2026-12-20, 18 cards |
 | 10 | Two Heaps | `two-heaps` | Published 2026-12-20, 22 cards |
-| 11 | Subsets | | |
+| 11 | Subsets | `subsets` | Published 2026-12-20, 19 cards |
 | 12 | Modified Binary Search | | |
 | 13 | Bitwise XOR | | |
 | 14 | Top K Elements | | |

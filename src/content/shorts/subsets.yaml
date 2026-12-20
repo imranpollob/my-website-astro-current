@@ -1,0 +1,124 @@
+title: What is the subsets pattern?
+summary: To list every subset, start with the empty one. Each new number copies the whole list and joins every copy, so the list doubles.
+music: zen-lullaby-gears
+date: 2026-12-20T13:40:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 11 }
+cover:
+  figure: subsets/cover
+  intro: Start with the empty subset. Each new number copies the whole list and joins every copy, so the list doubles.
+  size: 36
+sources:
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Wikipedia: Power set", url: "https://en.wikipedia.org/wiki/Power_set" }
+  - { title: "GeeksforGeeks: Distinct subsets", url: "https://www.geeksforgeeks.org/dsa/find-distinct-subsets-given-set/" }
+  - { title: "USACO Guide: Complete Search", url: "https://usaco.guide/bronze/complete-rec" }
+  - { title: "Wikipedia: Steinhaus-Johnson-Trotter", url: "https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm" }
+  - { title: "Python docs: itertools", url: "https://docs.python.org/3/library/itertools.html" }
+
+cards:
+  - label: The problem
+    title: List every subset of three numbers.
+    text: Here are three numbers, two, five and eight. A subset picks some of them, or all, or none at all. How many subsets are there? And how do you list them all, with none missing and none twice?
+    figure: subsets/the-question
+
+  - label: The obvious way
+    title: Picking by size needs a loop for each size.
+    text: Pick the single numbers with one loop. Pick the pairs with two loops, one inside the other. Triples need three. With n numbers you need n loops, one inside the next, and you cannot write that before you know n.
+    figure: subsets/by-size
+
+  - label: Think first
+    title: What does one more number change?
+    text: Say you already have every subset of two and five. There are four. Now eight arrives. The four old subsets are still subsets. What new ones can eight make?
+    figure: subsets/one-more
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two and five give four subsets. How many are there once eight joins?
+        options: [Eight, Five]
+        answer: 0
+        why: The four old subsets stay. Each one also gets a copy with eight added. Four plus four is eight.
+
+  - label: The idea
+    title: Copy every subset and add the new number.
+    text: Keep the four old subsets as they are. Copy each one, and put eight into the copy. The list doubles, from four to eight.
+    figure: subsets/copy-add
+
+  - label: Why it works
+    title: A subset either has eight or it does not.
+    text: A subset without eight is one of the old ones. A subset with eight is an old one with eight added. So the copies make every new subset, each one exactly once.
+    figure: subsets/with-without
+
+  - label: The walk
+    title: Three numbers, three doublings.
+    text: Start with just the empty subset. Two copies it, so there are two. Five copies both, so there are four. Eight copies all four, so there are eight. Every subset, none twice.
+    figure: subsets/trace
+
+  - label: The cost
+    title: Each new number doubles the list.
+    text: With n numbers there are two to the n subsets. Ten numbers give over a thousand. Twenty give over a million. The answer itself is that big, so no method can list it faster.
+    figure: subsets/cost
+
+  - label: The code
+    title: One loop copies the list it already has.
+    text: Start with a list that holds the empty subset. For each number, note how long the list is. Then copy each of those subsets, add the number, and append the copy.
+    figure: subsets/code-subsets
+
+  - label: A second shape
+    title: Repeated numbers make repeated subsets.
+    text: Now the numbers are five, two and five. Sort them first, so the fives sit side by side. Copying everything gives eight subsets, but five alone shows up twice, and so does two with five.
+    figure: subsets/repeats
+
+  - label: The fix
+    title: The second five copies only the newest subsets.
+    text: The first five copies every subset, as usual. The second five copies only the two subsets the first five just made. An older subset already got its five.
+    figure: subsets/newest-only
+
+  - label: Why it works
+    title: Older copies would repeat what is there.
+    text: Copy two and add a five, and you get two with five. The first five already made that. The newest subsets already hold one five. Add the second five to them, and you get two fives, and two with two fives. Both are new.
+    figure: subsets/why-newest
+
+  - label: The walk
+    title: Six subsets, and no repeats.
+    text: Start with the empty subset. Two doubles it to two. The first five doubles it to four. The second five copies only the two newest, so there are six.
+    figure: subsets/trace-dups
+
+  - label: The code
+    title: A start index skips the older subsets.
+    text: Sort the numbers first. When a number repeats the one before it, start copying where the last round's new subsets begin. Otherwise start at zero, and copy them all.
+    figure: subsets/code-dups
+
+  - label: Where it shows up
+    title: The same growth solves other problems.
+    text: To list every order of some numbers, place each new number into every position of each shorter order. To list subsets with a counter, let each bit of a number say in or out. And Python's power set recipe picks every size in turn.
+    figure: subsets/variants
+
+  - label: Spot it
+    title: Ask what one more number adds.
+    text: Look for every subset, every combination, or every order. The numbers are usually few, like twenty or less, because the answer doubles each time. Then ask the pattern's question. What does one more number add to what I have?
+    figure: subsets/spot-it
+
+  - quiz:
+      - q: You have six subsets, and a new number arrives. How many subsets are there now?
+        options: [Twelve, Seven]
+        answer: 0
+        why: Every old subset stays, and each gets a copy with the new number. The list doubles.
+      - q: A number repeats the one before it. Which subsets does it copy?
+        options: [Only the newest, All of them]
+        answer: 0
+        why: Older subsets already got that number from the first copy. Copying them again would make repeats.
+      - q: Why sort the numbers first?
+        options: [To group repeats, To save memory]
+        answer: 0
+        why: Sorting puts equal numbers next to each other, so a repeat is spotted by comparing with the number before it.
+
+  - recap:
+      points:
+        - title: Start empty.
+          text: The list begins with one subset.
+        - title: Copy and add.
+          text: Each number doubles it.
+        - title: Repeats copy the newest.
+          text: Sort, then skip older subsets.
+      tagline: Every subset? Copy and add.
