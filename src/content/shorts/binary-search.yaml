@@ -1,0 +1,129 @@
+title: What is the modified binary search pattern?
+summary: Look at the middle of a sorted range and drop the half that cannot hold the answer. It finds a number, the first spot at or after a value, and even a number in a turned sorted list.
+music: space-star-sequencer
+date: 2026-12-20T13:50:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 12 }
+cover:
+  figure: binary-search/cover
+  intro: Look at the middle of a sorted list, and throw away the half that cannot hold the answer. Each look halves the search.
+  size: 34
+sources:
+  - { title: "Wikipedia: Binary search", url: "https://en.wikipedia.org/wiki/Binary_search" }
+  - { title: "cp-algorithms: Binary search", url: "https://cp-algorithms.com/num_methods/binary_search.html" }
+  - { title: "USACO Guide: Binary Search", url: "https://usaco.guide/silver/binary-search" }
+  - { title: "Python docs: bisect", url: "https://docs.python.org/3/library/bisect.html" }
+  - { title: "GeeksforGeeks: Search in a sorted and rotated array", url: "https://www.geeksforgeeks.org/dsa/search-an-element-in-a-sorted-and-pivoted-array/" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+
+cards:
+  - label: The problem
+    title: Find thirty five in a sorted list.
+    text: Here are eleven numbers, sorted from smallest to largest. Where is thirty five? Keep this question in mind. We will solve it the slow way first, then the smart way.
+    figure: binary-search/the-question
+
+  - label: The obvious way
+    title: Checking each number works, but slowly.
+    text: Start at the left and look at each number in turn. Thirty five is the seventh, so that takes seven looks. In a hundred thousand numbers, it can take a hundred thousand.
+    figure: binary-search/scan-each
+
+  - label: Think first
+    title: What can one look tell you?
+    text: In a sorted list, every number to the left of a spot is smaller. Every number to the right is bigger. So one look tells you something about all the others.
+    figure: binary-search/sorted-clue
+
+  - label: The idea
+    title: Look at the middle first.
+    text: Mark the two ends of the list as low and high. The middle sits halfway between them. Here the middle number is twenty eight, but we want thirty five.
+    figure: binary-search/look-middle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The middle is twenty eight, and we want thirty five. Which part can never hold it?
+        options: [The left half, The right half]
+        answer: 0
+        why: Every number left of twenty eight is even smaller, so thirty five cannot be there.
+
+  - label: Why it works
+    title: Too small means the left half is out.
+    text: Twenty eight is smaller than thirty five, and so is every number to its left. So drop the middle and everything left of it. Low moves to just past the middle.
+    figure: binary-search/too-small
+
+  - label: Why it works
+    title: Too big means the right half is out.
+    text: Now five numbers are left. The new middle is forty seven, bigger than thirty five. So forty seven and everything right of it are out. High moves to just before the middle.
+    figure: binary-search/too-big
+
+  - label: The walk
+    title: Three looks find thirty five.
+    text: Look at the middle, then drop half. Twenty eight is too small, so the left half goes. Forty seven is too big, so the right part goes. Now the middle is thirty five. Found.
+    figure: binary-search/trace
+
+  - label: The cost
+    title: Each look halves what is left.
+    text: Every look drops at least half of the numbers still in play. Eleven became five, then two. For a hundred thousand numbers, that is at most seventeen looks, not a hundred thousand.
+    figure: binary-search/cost
+
+  - label: The code
+    title: The whole search is one short loop.
+    text: Low starts at the first index and high at the last. While low has not passed high, look at the middle. Return it on a match. If it is too small, move low past it. If it is too big, move high before it.
+    figure: binary-search/code-search
+
+  - label: A second shape
+    title: Find the first number at or after a value.
+    text: Now the list has repeats. Where is the first seven? Any seven is not enough. If the middle is seven or more, the answer is there or to its left, so high moves onto it. Seven, then seven again. Five is smaller, so low moves past it. Low and high meet at the first seven.
+    figure: binary-search/first-at-least
+
+  - label: The code
+    title: High moves onto the middle, not past it.
+    text: High starts one past the end, because every number might be smaller. A middle at or after the value stays in the range. The loop stops when low meets high. Python's bisect left function does the same search.
+    figure: binary-search/code-first
+
+  - label: A third shape
+    title: In a turned list, one half is always in order.
+    text: Take a sorted list, cut it, and swap the two pieces. Now the plain search fails. But split it at the middle, and one half is still sorted. If the low number is no bigger than the middle one, it is the left half. Otherwise it is the right.
+    figure: binary-search/rotated
+
+  - label: The walk
+    title: Check the sorted half, then pick a side.
+    text: We want fifty one, and the middle is eight. The right half, eight to thirty three, is in order, and fifty one is not in it. Drop it. Now the left half, forty to forty six, is in order. Fifty one is not there either. Drop it. The middle is fifty one. Found.
+    figure: binary-search/rotated-walk
+
+  - label: The code
+    title: Keep the sorted half only if it holds the target.
+    text: Inside the loop, after the match check, find the sorted half. If the target lies between its two ends, keep that half. Otherwise keep the other one. This works when no number repeats.
+    figure: binary-search/code-rotated
+
+  - label: Where it shows up
+    title: The same halving solves many problems.
+    text: The ceiling of a number is the smallest number at or above it, so it is the first at or after search. For the next letter after a key, find the first letter bigger than it. And when a yes or no answer flips only once, binary search finds the flip.
+    figure: binary-search/variants
+
+  - label: Spot it
+    title: Ask which half cannot hold the answer.
+    text: Look for a sorted list, even one sorted in pieces. Look for a first or last position, or the point where something changes. Then ask the pattern's question. After this look, which half can never hold the answer?
+    figure: binary-search/spot-it
+
+  - quiz:
+      - q: The middle number is bigger than the target. Which pointer moves?
+        options: [High, Low]
+        answer: 0
+        why: The middle and everything right of it are too big, so high moves to just before the middle.
+      - q: You want the first seven, and the middle is a seven. What next?
+        options: [Move high onto it, Stop and return it]
+        answer: 0
+        why: Another seven may sit to its left. Keep this one in the range and search left.
+      - q: How many looks can binary search need for a hundred thousand numbers?
+        options: [At most seventeen, About fifty thousand]
+        answer: 0
+        why: Each look halves what is left. Seventeen halvings bring a hundred thousand down to one.
+
+  - recap:
+      points:
+        - title: Look at the middle.
+          text: Compare, then drop half.
+        - title: Sorted order decides.
+          text: It says which half to drop.
+        - title: Log n looks.
+          text: A hundred thousand numbers, seventeen looks.
+      tagline: Sorted list? Look in the middle.

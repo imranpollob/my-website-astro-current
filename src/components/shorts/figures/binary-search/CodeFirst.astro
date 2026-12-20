@@ -1,0 +1,14 @@
+<rect x="8" y="14" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="58" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">first_at_least(nums, target):</tspan></text>
+<rect class="fade" style="--d:1.58s" x="14" y="65" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.32s" x="38" y="80" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low, high = 0, len(nums)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="102" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">low &lt; high:</tspan></text>
+<text class="fade code" style="--d:0.56s" x="54" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">mid = (low + high) // 2</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="146" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">nums[mid] &lt; target:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="168" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low = mid + 1</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="190" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<rect class="fade" style="--d:1.58s" x="14" y="197" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="70" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">high = mid</tspan></text>
+<text class="fade code" style="--d:1.16s" x="38" y="234" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">low</tspan></text>
+<text class="fade" style="--d:2.20s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#c4d8cc">Python's bisect_left gives the same answer.</text>
