@@ -1,0 +1,117 @@
+title: What is the merge intervals pattern?
+summary: Sort time ranges by their start, then one sweep merges the ones that overlap. No need to compare every pair.
+music: focus
+date: 2026-12-20T12:40:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 5 }
+cover:
+  figure: merge-intervals/cover
+  intro: Meetings, bookings and time ranges often overlap. Sort them by start, and one sweep merges them into clean blocks.
+  size: 36
+sources:
+  - { title: "Tech Interview Handbook: Interval", url: "https://www.techinterviewhandbook.org/algorithms/interval/" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "USACO Guide: Greedy Algorithms with Sorting", url: "https://usaco.guide/silver/greedy-sorting" }
+  - { title: "cp-algorithms: Length of the union of segments", url: "https://cp-algorithms.com/geometry/length-of-segments-union.html" }
+
+cards:
+  - label: The problem
+    title: Merge the meetings that overlap.
+    text: Here are five meetings, each with a start hour and an end hour. Some of them overlap. Merge those into blocks, so you can see when the room is busy. We will do it the slow way first, then the smart way.
+    figure: merge-intervals/the-question
+
+  - label: What overlap means
+    title: The later meeting starts before the earlier one ends.
+    text: One to four and three to six overlap, because three comes before four. Merged, they cover one to six. Seven to ten starts after six, so there is a gap. If two meetings only touch, we merge them too.
+    figure: merge-intervals/overlap
+
+  - label: The obvious way
+    title: Checking every pair works, but slowly.
+    text: Compare each meeting with every other one, and merge the pairs that overlap. Five meetings make ten pairs. A hundred thousand meetings make about five billion.
+    figure: merge-intervals/every-pair
+
+  - label: Think first
+    title: What if the meetings were in start order?
+    text: Sort the five meetings by their start hour. Now meetings that overlap sit next to each other. So which meeting does each new one need to check?
+    figure: merge-intervals/sort-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In start order, a meeting does not overlap the last block. Can it overlap an earlier block?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Earlier blocks end before the last block starts. This meeting starts even later, so it cannot reach them.
+
+  - label: The idea
+    title: Check only the last block.
+    text: Keep a list of merged blocks. In start order, the earlier blocks all end before the last one begins. So a new meeting can only touch the last block. Ask one thing. Does it start before that block ends?
+    figure: merge-intervals/last-block
+
+  - label: Why it works
+    title: Overlap stretches the block. A gap starts a new one.
+    text: Three starts before four, the end of the last block. So stretch that block to six. Seven starts after six, so one to six is finished. Seven to ten starts a new block.
+    figure: merge-intervals/two-moves
+
+  - label: A careful case
+    title: Keep the larger end.
+    text: Eight to nine sits inside seven to ten. If you copy the new end, the block shrinks to nine, and an hour is lost. So keep the larger of the two ends, and the block stays at ten.
+    figure: merge-intervals/larger-end
+
+  - label: The walk
+    title: One sweep merges all five.
+    text: Start a block with one to four. Three is before four, so stretch to six. Seven is after six, so start a new block. Eight is before ten, and ten stays. Twelve is after ten, a third block. Three blocks are left.
+    figure: merge-intervals/trace
+
+  - label: The cost
+    title: Sorting is the biggest cost.
+    text: The sweep looks at each meeting once, so it takes n steps. Sorting first costs n log n. For a hundred thousand meetings, that is under two million steps instead of five billion.
+    figure: merge-intervals/cost
+
+  - label: The code
+    title: Sort, then one loop.
+    text: Walk the meetings in sorted order. The list out holds the blocks. If a meeting starts at or before the last block's end, stretch that end to the larger one. Otherwise, add the meeting as a new block.
+    figure: merge-intervals/code-merge
+
+  - label: A second shape
+    title: Insert a new meeting into a sorted list.
+    text: The blocks are already sorted, with no overlaps. A new meeting, five to ten, arrives. Copy the blocks that end before it starts. Absorb the ones that overlap it, keeping the smallest start and the largest end. Then copy the rest.
+    figure: merge-intervals/insert-walk
+
+  - label: The code
+    title: Three phases in one pass.
+    text: The first loop copies the blocks that end before the new start. The second absorbs the blocks that start before the new end, widening it with min and max. Then add the new block, and everything after it.
+    figure: merge-intervals/code-insert
+
+  - label: Where it shows up
+    title: The same sweep solves many problems.
+    text: To intersect two sorted lists of intervals, walk both at once. To measure the total time covered, sort the end points and count the open intervals. To attend the most events, sort by end time instead.
+    figure: merge-intervals/variants
+
+  - label: Spot it
+    title: Ask if the next one starts before this one ends.
+    text: Look for start and end pairs, schedules, bookings, or the word overlap. Then sort by start, and ask the pattern's question. Does the next interval start before the current block ends?
+    figure: merge-intervals/spot-it
+
+  - quiz:
+      - q: The next meeting starts after the last block ends. What do you do?
+        options: [Start a new block, Stretch the last block]
+        answer: 0
+        why: There is a gap, so the last block is finished. The meeting starts a new one.
+      - q: Why keep the larger end when merging?
+        options: [Meetings can nest, Shorter code]
+        answer: 0
+        why: If the new meeting ends earlier, copying its end would shrink the block.
+      - q: For n meetings, which step costs the most?
+        options: [Sorting them, The sweep]
+        answer: 0
+        why: The sweep is one pass of n steps. Sorting costs n log n, which grows faster.
+
+  - recap:
+      points:
+        - title: Sort by start.
+          text: Overlaps end up side by side.
+        - title: Check the last block.
+          text: Starts before it ends? Stretch it.
+        - title: Keep the larger end.
+          text: A meeting can sit inside another.
+      tagline: Overlapping ranges? Sort by start, then sweep once.

@@ -1,0 +1,122 @@
+title: What is the cyclic sort pattern?
+summary: When a list holds the numbers one to n, every number has a home cell. Swap each one home, and the cells that stay wrong show what is missing or repeated.
+music: deep-house
+date: 2026-12-20T12:50:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 6 }
+cover:
+  figure: cyclic-sort/cover
+  intro: In a list of the numbers one to n, every number has its own cell. Swap each one home, and the gaps show what is missing.
+  size: 36
+sources:
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "GeeksforGeeks: Cycle Sort", url: "https://www.geeksforgeeks.org/dsa/cycle-sort/" }
+  - { title: "Wikipedia: Cycle sort", url: "https://en.wikipedia.org/wiki/Cycle_sort" }
+  - { title: "Wikipedia: Comparison sort", url: "https://en.wikipedia.org/wiki/Comparison_sort" }
+
+cards:
+  - label: The problem
+    title: Find the missing number and the repeat.
+    text: Here are six numbers, each from one to six. One number shows up twice, so another one is missing. Which two? We will solve it the slow way first.
+    figure: cyclic-sort/the-question
+
+  - label: The obvious way
+    title: Counting each number works, but slowly.
+    text: Count the ones in the list, then the twos, then the threes. Each count reads all six cells, so that is thirty six looks. A hundred thousand numbers take ten billion. A set of seen numbers is faster, but it needs a second table as big as the list.
+    figure: cyclic-sort/search-each
+
+  - label: Think first
+    title: What if every number had its own seat?
+    text: There are six cells, and the numbers run from one to six. That is exactly one cell per number. Could a number's value tell you where it should sit?
+    figure: cyclic-sort/one-per-cell
+
+  - label: The idea
+    title: Every number has a home cell.
+    text: Number three belongs in cell three, and six belongs in cell six. The value is the address. So send each number home, by swapping it into its cell.
+    figure: cyclic-sort/home-cells
+
+  - label: The idea
+    title: Swap a number into its home.
+    text: Cell one holds two. Two's home is cell two, so swap those two cells. Now two is home for good. But three has just landed in cell one.
+    figure: cyclic-sort/one-swap
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Cell one now holds three. What do you do next?
+        options: [Swap three home too, Move on to cell two]
+        answer: 0
+        why: Cell one is not settled yet. Keep swapping until it holds its own number, or a repeat.
+
+  - label: Why it works
+    title: A repeat ends the swapping.
+    text: Later, cell four holds five. Swap five home, and two lands in cell four. But cell two already holds a two. This two is the repeat, so leave it and step on.
+    figure: cyclic-sort/repeat
+
+  - label: The walk
+    title: Four swaps put every number home.
+    text: Two goes home, then three, then six. One lands home, so step on. Cells two and three are fine. In cell four, five goes home. Two is a repeat, so step on. Five and six are home.
+    figure: cyclic-sort/trace
+
+  - label: The scan
+    title: One more pass reads the answer.
+    text: Now walk the cells from the left. One, two and three are home. Cell four should hold four, but it holds two. So four is missing, and two is the repeat.
+    figure: cyclic-sort/scan
+
+  - label: Why it works
+    title: Every swap sends one number home for good.
+    text: A number at home never moves again. So there are fewer than n swaps, and the walk steps forward n times. That is fewer than two n steps in all.
+    figure: cyclic-sort/count
+
+  - label: The cost
+    title: Linear time, and no extra list.
+    text: For a hundred thousand numbers, counting each one takes ten billion looks. Any sort that compares needs over a million comparisons. Cyclic sort needs under two hundred thousand steps, in place.
+    figure: cyclic-sort/cost
+
+  - label: The code
+    title: Swap until home, then scan.
+    text: In code, cells count from zero, so number k lives at index k minus one. If that cell holds a different number, swap. Otherwise step forward. Then return the first cell that holds the wrong number.
+    figure: cyclic-sort/code-error
+
+  - label: A second shape
+    title: Numbers from zero to n, with one missing.
+    text: Here are four numbers from zero to four, so one is missing. Now the cells start at zero, and each number lives in its own cell. Four has no cell, so step past it. Zero goes home. Then three goes home, and one. Four is skipped again. Cell two holds four, so two is missing.
+    figure: cyclic-sort/zero-to-n
+
+  - label: The code
+    title: Two lines change.
+    text: The home is now the number itself. And a number with no cell is skipped. The scan returns the first cell whose number does not match. If every cell matches, n is the missing one.
+    figure: cyclic-sort/code-missing
+
+  - label: Where it shows up
+    title: The same swaps solve many problems.
+    text: To find every missing number, list each cell that holds the wrong number. To find every repeat, list the wrong numbers themselves. To sort the numbers one to n in place, run only the swap loop.
+    figure: cyclic-sort/variants
+
+  - label: Spot it
+    title: Ask where each number lives.
+    text: Look for numbers in a known range, like one to n. Look for missing or repeated numbers, with no extra memory allowed. Then ask the pattern's question. Where does this number belong?
+    figure: cyclic-sort/spot-it
+
+  - quiz:
+      - q: Cell one holds five. Where does five go?
+        options: [Cell five, Cell one]
+        answer: 0
+        why: The value is the address. Five lives in cell five.
+      - q: A number's home already holds the same number. What does that mean?
+        options: [It is a repeat, The list is sorted]
+        answer: 0
+        why: Two equal numbers cannot share one home. The extra one is the repeat, so you step on.
+      - q: How many swaps can cyclic sort make on n numbers?
+        options: [Fewer than n, About n squared]
+        answer: 0
+        why: Every swap sends one number home for good, and a home number never moves again.
+
+  - recap:
+      points:
+        - title: The value is the address.
+          text: Number k lives in cell k.
+        - title: Swap until home.
+          text: Each swap settles one number for good.
+        - title: Then scan.
+          text: A wrong cell shows the missing and the repeat.
+      tagline: Numbers one to n? Send each one home.

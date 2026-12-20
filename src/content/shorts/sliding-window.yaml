@@ -1,0 +1,117 @@
+title: What is the sliding window pattern?
+summary: A frame slides along a list, taking in one item on the right and letting one go on the left. Every stretch gets checked in one pass.
+music: space-star-sequencer
+date: 2026-12-20T12:30:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 4 }
+cover:
+  figure: sliding-window/cover
+  intro: A frame slides along a list. One item comes in on the right, and one goes out on the left. Every stretch gets checked in one pass.
+  size: 36
+sources:
+  - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+  - { title: "USACO Guide: Sliding Window", url: "https://usaco.guide/gold/sliding-window" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html" }
+
+cards:
+  - label: The problem
+    title: Find the three in a row with the biggest sum.
+    text: Here are seven numbers. Which three neighbours, side by side, add up to the most? Keep this question in mind. We will solve it the slow way first, then the smart way.
+    figure: sliding-window/the-question
+
+  - label: The obvious way
+    title: Adding up every window works, but slowly.
+    text: Start at each position and add up three numbers. Seven numbers give five windows and fifteen additions. A hundred thousand numbers with a window of a thousand need about a hundred million.
+    figure: sliding-window/every-window
+
+  - label: Think first
+    title: What do two neighbouring windows share?
+    text: Put the first window next to the second. They overlap in two numbers. Only one number leaves, and only one comes in. Do you really need to add everything again?
+    figure: sliding-window/overlap
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The window slides one step to the right. Which numbers change its sum?
+        options: [The one out and the one in, All three again]
+        answer: 0
+        why: The two numbers in the middle are already in the sum. Subtract the one that leaves, and add the one that enters.
+
+  - label: The idea
+    title: Slide by adding one and subtracting one.
+    text: Keep a running sum of the window. To slide one step, add the number that enters on the right, and subtract the number that leaves on the left. Eight, plus six, minus three, makes eleven.
+    figure: sliding-window/slide
+
+  - label: The walk
+    title: Four slides check every window.
+    text: Start with the first three. Their sum is eight. Slide, and it becomes eleven. Slide again, twelve. Again, thirteen. Each time, the best so far goes up. The last slide gives eight, so the answer stays thirteen.
+    figure: sliding-window/trace
+
+  - label: The cost
+    title: Each slide costs two steps, whatever the size.
+    text: Every number enters the window once and leaves at most once. So the work grows with the length of the list, not the window. A hundred thousand numbers take under two hundred thousand steps, not a hundred million.
+    figure: sliding-window/cost
+
+  - label: The code
+    title: The slide is two lines in a loop.
+    text: Add up the first window. Then move the right edge one step at a time. Add the number that enters, subtract the one that falls out, and keep the biggest sum seen.
+    figure: sliding-window/code-sum
+
+  - label: A second shape
+    title: Some windows grow and shrink.
+    text: Now find the longest stretch of letters with no repeats. This window has no fixed size. The right edge grows it, one letter at a time. When a repeat comes in, the left edge shrinks it until the repeat is gone.
+    figure: sliding-window/grow-shrink
+
+  - label: Why it works
+    title: Shrinking never skips an answer.
+    text: Any window that still holds the old copy also holds the new one, so it has a repeat. Those starting points can never win again. Drop them, and the left edge never has to move back.
+    figure: sliding-window/rule-out
+
+  - label: The walk
+    title: Seven letters, one pass.
+    text: The right edge takes the letters one by one, and the window grows to one, two, three. The fourth letter is a repeat. The left edge drops letters until the repeat is gone. Then the window grows again, to three, four, five. The longest stretch has five letters.
+    figure: sliding-window/trace-letters
+
+  - label: Why it works
+    title: Both edges only move right.
+    text: Each letter enters the window once and leaves at most once. So for n letters, the two edges make at most two n moves. Checking every stretch instead means about five billion stretches for a hundred thousand letters.
+    figure: sliding-window/edges
+
+  - label: The code
+    title: A set holds the letters in the window.
+    text: For each new letter, while it is already in the set, remove the leftmost letter and move the left edge on. Then add the new letter, and keep the longest length seen.
+    figure: sliding-window/code-unique
+
+  - label: Where it shows up
+    title: The same frame fits many problems.
+    text: A moving average adds the newest value and drops the oldest. The longest stretch with at most two kinds of letter shrinks when a third kind arrives. The biggest number in every window uses a double ended queue.
+    figure: sliding-window/variants
+
+  - label: Spot it
+    title: Ask what changes when the window moves.
+    text: Look for a stretch of neighbours, in a list or a string. Look for a fixed size, or the longest or shortest stretch that follows a rule. Then ask the pattern's question. When one item comes in and one goes out, how does the answer change?
+    figure: sliding-window/spot-it
+
+  - quiz:
+      - q: A window of three slides one step. How many numbers change the running sum?
+        options: [Two, Three]
+        answer: 0
+        why: One number enters and one leaves. The two in the middle stay in the sum.
+      - q: In the longest stretch with no repeats, a repeat comes in. Which edge moves?
+        options: [The left one, The right one]
+        answer: 0
+        why: The left edge drops letters until the old copy is gone.
+      - q: Why does the walk take about n steps, not n squared?
+        options: [Both edges only move right, The window stays small]
+        answer: 0
+        why: Both edges only move right, so each item is added once and removed at most once.
+
+  - recap:
+      points:
+        - title: Slide, don't restart.
+          text: Add the new, drop the old.
+        - title: Grow, then shrink.
+          text: Right grows, left shrinks.
+        - title: One pass.
+          text: In once, out at most once.
+      tagline: Neighbours in a row? Slide a window.

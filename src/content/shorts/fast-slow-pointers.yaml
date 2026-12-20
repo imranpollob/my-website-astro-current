@@ -1,0 +1,117 @@
+title: What are fast and slow pointers?
+summary: Two pointers walk a linked list at different speeds. They find the middle in one pass, and they meet if the list loops.
+music: zen-lullaby-gears
+date: 2026-12-20T12:20:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 3 }
+cover:
+  figure: fast-slow-pointers/cover
+  intro: Two pointers walk the same list, one twice as fast as the other. If the list loops, the fast one catches the slow one.
+  size: 36
+sources:
+  - { title: "Wikipedia: Cycle detection", url: "https://en.wikipedia.org/wiki/Cycle_detection" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+  - { title: "USACO Guide: Introduction to Functional Graphs", url: "https://usaco.guide/silver/func-graphs" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+
+cards:
+  - label: The problem
+    title: Does this list ever end?
+    text: A linked list is a chain of nodes, and each node knows only the next one. You start at the first node, the head. Here the last node points back into the chain. Just walking, you can never tell a loop from a very long list.
+    figure: fast-slow-pointers/the-question
+
+  - label: The obvious way
+    title: Remember every node you visit.
+    text: Walk the chain and put each node in a set. If you reach a node that is already in the set, there is a loop. This works, but the set grows with the list. A hundred thousand nodes means a hundred thousand entries.
+    figure: fast-slow-pointers/seen-set
+
+  - label: Think first
+    title: What if two runners go at different speeds?
+    text: On a straight road, the faster runner just reaches the end first. On a circular track, the faster runner comes round and catches the slower one from behind. A loop in a list is a track.
+    figure: fast-slow-pointers/runners
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Fast moves two nodes per step, slow moves one. The list has no loop. What happens?
+        options: [Fast reaches the end, They meet]
+        answer: 0
+        why: With no loop, nothing brings fast back. It runs off the end, and that proves there is no loop.
+
+  - label: The idea
+    title: Slow moves one node, fast moves two.
+    text: Both pointers start at the head. Each step, slow follows one arrow and fast follows two. Then compare them. This is Floyd's method, also called the tortoise and the hare.
+    figure: fast-slow-pointers/one-and-two
+
+  - label: Why it works
+    title: No loop means fast falls off the end.
+    text: Here the last node points to nothing. After three steps, fast is on the last node, with nothing after it. Fast can only stop if the chain ends, so there is no loop. Notice where slow stopped.
+    figure: fast-slow-pointers/no-loop
+
+  - label: The walk
+    title: Inside the loop, fast catches slow.
+    text: Step one, slow is on B and fast on C. Step two, C and E. Step three, D and G. Step four, fast wraps round to D, right behind slow. Step five, both land on F. They met, so there is a loop.
+    figure: fast-slow-pointers/trace
+
+  - label: Why it works
+    title: The gap shrinks by one every step.
+    text: Once both are in the loop, count how far fast is behind slow. Here it is three nodes. Each step, slow moves one and fast moves two, so the gap shrinks by one. Two. One. Zero. Fast can never jump over slow.
+    figure: fast-slow-pointers/gap
+
+  - label: The cost
+    title: About n steps, and only two pointers.
+    text: Slow takes at most n steps before they meet or fast hits the end. The set method also walks about n steps, but it stores every node. Here you store two pointers, however long the list is.
+    figure: fast-slow-pointers/cost
+
+  - label: The code
+    title: One loop with two speeds.
+    text: Start both at the head. While fast and the node after it exist, move slow once and fast twice. If they are the same node, there is a loop. If the loop ends, fast reached the end.
+    figure: fast-slow-pointers/code-cycle
+
+  - label: A second shape
+    title: When fast ends, slow is in the middle.
+    text: Fast covers twice the ground of slow. So when fast has crossed the whole list, slow has crossed half. Seven nodes, three steps, and slow stands on D. With an even count, slow stops on the second of the two middle nodes.
+    figure: fast-slow-pointers/middle
+
+  - label: The code
+    title: The same loop, without the check.
+    text: Finding the middle uses the very same loop. Leave out the comparison, and return slow when fast runs out. One pass, and you never count the nodes first.
+    figure: fast-slow-pointers/code-middle
+
+  - label: Going further
+    title: A second walk finds where the loop starts.
+    text: After they meet, move slow back to the head. Now step both one node at a time. They meet again right where the loop begins. Here that is C, after two steps.
+    figure: fast-slow-pointers/loop-start
+
+  - label: Where it shows up
+    title: The same race solves many problems.
+    text: To check if a linked list reads the same both ways, find the middle, then compare the halves. To find where a loop begins, add the second walk. And it works on any sequence where each value gives the next, like testing a random number generator for repeats.
+    figure: fast-slow-pointers/variants
+
+  - label: Spot it
+    title: Ask what two speeds would show.
+    text: Look for a linked list or a chain of next values, a question about loops or repeats, or the middle in one pass, often with little extra memory. Then ask the pattern's question. What if one pointer moves twice as fast?
+    figure: fast-slow-pointers/spot-it
+
+  - quiz:
+      - q: In a loop, why can't fast skip over slow?
+        options: [The gap shrinks by one, Fast slows down]
+        answer: 0
+        why: Fast gains exactly one node per step, so the gap reaches zero instead of skipping past it.
+      - q: The list has no loop. Where is slow when fast reaches the end?
+        options: [In the middle, At the end]
+        answer: 0
+        why: Slow moves half as far as fast, so it has crossed half the list.
+      - q: How much extra memory does Floyd's method need?
+        options: [Two pointers, One per node]
+        answer: 0
+        why: It never stores the nodes it visits. The set method does.
+
+  - recap:
+      points:
+        - title: Two speeds, one list.
+          text: Slow moves one node, fast moves two.
+        - title: They meet in a loop.
+          text: Fast gains one node per step.
+        - title: Slow ends halfway.
+          text: Fast ends, slow is in the middle.
+      tagline: Linked list? Send a tortoise and a hare.

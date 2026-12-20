@@ -1,0 +1,16 @@
+<rect x="8" y="8" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">is_land(grid, r, c):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="71" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">0 &lt;= r &lt; len(grid):</tspan></text>
+<text class="fade code" style="--d:0.40s" x="54" y="90" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">False</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="109" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">0 &lt;= c &lt; len(grid[0]):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="128" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">False</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="147" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">grid[r][c] == 1</tspan></text>
+<text class="fade code" style="--d:0.90s" x="22" y="185" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">flood(grid, r, c):</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="204" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">is_land(grid, r, c):</tspan></text>
+<text class="fade code" style="--d:1.10s" x="54" y="223" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan></text>
+<rect class="fade" style="--d:9.55s" x="14" y="228" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="38" y="242" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">grid[r][c] = 2</tspan></text>
+<text class="fade code" style="--d:1.30s" x="38" y="261" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">nr, nc </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">neighbours(r, c):</tspan></text>
+<rect class="fade" style="--d:9.55s" x="14" y="266" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.40s" x="54" y="280" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">flood(grid, nr, nc)</tspan></text>

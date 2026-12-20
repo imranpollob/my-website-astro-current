@@ -1,0 +1,113 @@
+title: What is the island pattern?
+summary: Treat a grid as a graph. Flood each island from one cell, mark what you visit, and count the floods in one pass.
+music: acoustic
+date: 2026-12-20T12:10:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 2 }
+cover:
+  figure: island-matrix/cover
+  intro: A grid of land and water hides a graph. Flood each island from one cell, and counting them takes a single pass.
+  size: 36
+sources:
+  - { title: "USACO Guide: Flood Fill", url: "https://usaco.guide/silver/flood-fill" }
+  - { title: "cp-algorithms: Connected components", url: "https://cp-algorithms.com/graph/search-for-connected-components.html" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "Wikipedia: Flood fill", url: "https://en.wikipedia.org/wiki/Flood_fill" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+
+cards:
+  - label: The problem
+    title: Count the islands in this grid.
+    text: The ones are land and the zeros are water. Land cells that touch up, down, left or right are one island. Touching only at a corner does not count. How many islands are there?
+    figure: island-matrix/the-question
+
+  - label: The obvious way
+    title: A quick local check gets it wrong.
+    text: Scan row by row. Call a land cell new when the cells above it and to its left are water. Here that finds five new cells. But two of them are one island, and the land that joins them comes later.
+    figure: island-matrix/local-rule
+
+  - label: Think first
+    title: A grid is a graph in disguise.
+    text: Picture each land cell as a dot. Link it to the land dots above, below, left and right. An island is then a group of linked dots. Starting from one dot, how would you find its whole group?
+    figure: island-matrix/grid-graph
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You stand on one land cell. How do you find the rest of its island?
+        options: [Follow land neighbours, Check its row and column]
+        answer: 0
+        why: An island can bend any way. Going from neighbour to neighbour reaches every cell in it.
+
+  - label: The idea
+    title: Flood the whole island from one cell.
+    text: Mark the land cell you stand on. Step to a land neighbour with no mark, and repeat from there. At a dead end, back up and try another neighbour. This depth-first flood fill marks the whole island.
+    figure: island-matrix/flood-one
+
+  - label: Why it works
+    title: Marks stop an island being counted twice.
+    text: Back to the island that fooled the quick check. Flooding from its first cell marks all three of its cells. Later the scan reaches its second cell, finds a mark, and skips it.
+    figure: island-matrix/marks-skip
+
+  - label: The walk
+    title: Scan, flood, count.
+    text: Visit the cells in reading order. At land with no mark, flood the island and count it. Top left is island one. Top right is two. Bottom left is three, and the last makes four.
+    figure: island-matrix/walk
+
+  - label: The cost
+    title: Each cell is marked at most once.
+    text: The scan looks at each cell once. Each marked cell checks its four neighbours. So a grid of a million cells needs at most about five million checks. The work grows in step with the size of the grid.
+    figure: island-matrix/cost
+
+  - label: The code
+    title: Flood stops, or marks and spreads.
+    text: The helper checks that the cell is on the grid and is land with no mark. If not, flood stops. Otherwise it marks the cell with a two, then floods its four neighbours.
+    figure: island-matrix/code-flood
+
+  - label: The code
+    title: The scan counts one per flood.
+    text: Loop over every row and column. At land with no mark, call flood and add one to the count. Flood marks the whole island, so the loop never counts it again.
+    figure: island-matrix/code-count
+
+  - label: A second shape
+    title: A queue makes the flood spread in rings.
+    text: Depth first runs down one long path. Breadth first keeps a queue. It takes the oldest cell and adds its new neighbours to the back, so the flood grows in rings. With no deep recursion, a huge grid cannot overflow the call stack.
+    figure: island-matrix/rings
+
+  - label: The code
+    title: Mark a cell when it joins the queue.
+    text: Put the first cell in the queue and mark it. While the queue has cells, take one from the front. Mark each land neighbour with no mark, and add it to the back. Marking on entry means no cell joins twice.
+    figure: island-matrix/code-queue
+
+  - label: Where it shows up
+    title: One flood answers many grid questions.
+    text: For the biggest island, count cells during each flood and keep the largest. A paint bucket tool floods one coloured area with a new colour. Minesweeper uses flood fill to decide which squares to clear.
+    figure: island-matrix/variants
+
+  - label: Spot it
+    title: Ask which cells you can reach from here.
+    text: Look for a grid, cells that touch, and regions to count, measure or fill. Then ask the pattern's question. From this cell, which cells can I reach, and have I been here before?
+    figure: island-matrix/spot-it
+
+  - quiz:
+      - q: Two land cells touch only at a corner. How many islands are they?
+        options: [Two, One]
+        answer: 0
+        why: Only up, down, left and right link cells. A corner touch is not a link.
+      - q: Why does flood mark each cell it visits?
+        options: [So none counts twice, So it looks nicer]
+        answer: 0
+        why: The scan skips marked land, so each island is counted once. Marks also stop the flood from going back and forth forever.
+      - q: How does the work grow with the grid?
+        options: [In step with cells, With cells squared]
+        answer: 0
+        why: Each cell is marked at most once and checks four neighbours.
+
+  - recap:
+      points:
+        - title: A grid is a graph.
+          text: Cells link to their four neighbours.
+        - title: Flood and mark.
+          text: One flood, one whole island.
+        - title: Count the floods.
+          text: Linear in the number of cells.
+      tagline: New land? Flood it, count one.

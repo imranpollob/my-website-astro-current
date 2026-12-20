@@ -9,12 +9,12 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 
 | Part | Pattern | Slug | Status |
 |---|---|---|---|
-| 1 | Two Pointers | `two-pointers` | Built 2026-12-20, awaiting review |
-| 2 | Island (Matrix Traversal) | | |
-| 3 | Fast and Slow Pointers | | |
-| 4 | Sliding Window | | |
-| 5 | Merge Intervals | | |
-| 6 | Cyclic Sort | | |
+| 1 | Two Pointers | `two-pointers` | Published 2026-12-20 (template) |
+| 2 | Island (Matrix Traversal) | `island-matrix` | Built 2026-12-20 by a parallel builder, 17 cards |
+| 3 | Fast and Slow Pointers | `fast-slow-pointers` | Built 2026-12-20 by a parallel builder, 18 cards |
+| 4 | Sliding Window | `sliding-window` | Built 2026-12-20 by a parallel builder, 18 cards |
+| 5 | Merge Intervals | `merge-intervals` | Built 2026-12-20 by a parallel builder, 18 cards |
+| 6 | Cyclic Sort | `cyclic-sort` | Built 2026-12-20 by a parallel builder, 19 cards |
 | 7 | In-place Reversal of a Linked List | | |
 | 8 | Tree Breadth-First Search | | |
 | 9 | Tree Depth-First Search | | |
@@ -50,6 +50,9 @@ The order may change after review. The NeetCode 150 problems come after this pla
 10. Quiz (3 questions) and recap.
 
 ## How a short is made
+
+Parts 2 to 6 were built by five parallel builders following `docs/patterns-builder-brief.md`, with one shared dev server and the lead doing the final review, build and share images.
+
 
 - `scripts/patterns/<slug>/`: the template code (`<name>.py`), its pytest tests (examples, edge cases, and a random comparison with brute force), and `figures.py`, which writes every figure into `src/components/shorts/figures/<slug>/` (`python3 -I figures.py <dir>`).
 - The code figures are checked line by line against the tested file.

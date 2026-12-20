@@ -572,6 +572,9 @@
 /* Step-by-step walks. move: slides in from an offset of --dx, --dy (default 0) to its own place.
    Nest moves to walk an element through several positions, one step per layer.
    out: fades to nothing and stays gone, so a value can be replaced by the next one. */
+/* Registered so they do not inherit: a nested move layer that sets only --dx gets --dy 0, not its parent's. */
+@property --dx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --dy { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .short-player .on .move { animation: sp-move 0.45s ease-in-out var(--d, 0s) both; }
 @keyframes sp-move { from { transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
 .fig .out { opacity: 0; }
