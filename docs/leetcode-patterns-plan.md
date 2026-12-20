@@ -16,7 +16,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 5 | Merge Intervals | `merge-intervals` | Built 2026-12-20 by a parallel builder, 18 cards |
 | 6 | Cyclic Sort | `cyclic-sort` | Built 2026-12-20 by a parallel builder, 19 cards |
 | 7 | In-place Reversal of a Linked List | `linked-list-reversal` | Published 2026-12-20, 18 cards |
-| 8 | Tree Breadth-First Search | | |
+| 8 | Tree Breadth-First Search | `tree-bfs` | Published 2026-12-20, 18 cards |
 | 9 | Tree Depth-First Search | | |
 | 10 | Two Heaps | | |
 | 11 | Subsets | | |

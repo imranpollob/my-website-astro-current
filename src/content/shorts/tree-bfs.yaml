@@ -1,0 +1,120 @@
+title: What is tree breadth-first search?
+summary: Visit a tree one level at a time with a queue. Take from the front, add children to the back, and each level comes out in order.
+music: marimba
+date: 2026-12-20T13:10:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 8 }
+cover:
+  figure: tree-bfs/cover
+  intro: Visit a tree one level at a time, from the top down. A simple line of waiting nodes keeps the order for you.
+  size: 34
+sources:
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "GeeksforGeeks: Level Order Traversal", url: "https://www.geeksforgeeks.org/dsa/level-order-tree-traversal/" }
+  - { title: "GeeksforGeeks: Right View of a Binary Tree", url: "https://www.geeksforgeeks.org/dsa/print-right-view-binary-tree-2/" }
+  - { title: "GeeksforGeeks: Averages of Levels in Binary Tree", url: "https://www.geeksforgeeks.org/dsa/averages-levels-binary-tree/" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html" }
+  - { title: "GeeksforGeeks: ZigZag Tree Traversal of a Binary Tree", url: "https://www.geeksforgeeks.org/dsa/zigzag-tree-traversal/" }
+
+cards:
+  - label: The problem
+    title: List this tree level by level.
+    text: Here is a tree of nine numbers on four levels. Write down the top level first, then each level below it, left to right. How would a program do that?
+    figure: tree-bfs/the-question
+
+  - label: The obvious way
+    title: Going deep first mixes the levels.
+    text: The usual tree walk visits a node, then its whole left side, then its right side. This is called pre-order. It reaches seven, on level three, before nine, on level two. The levels come out mixed.
+    figure: tree-bfs/deep-first
+
+  - label: Think first
+    title: Who should go next?
+    text: You have written five, then two. Two's children, seven and four, are now in sight. But nine has been waiting since the level above. Think of a line at a shop counter.
+    figure: tree-bfs/who-next
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two's children just showed up, but nine was already waiting. Who goes next?
+        options: [Nine, Seven]
+        answer: 0
+        why: Nine was waiting first, and it sits on a higher level. First come, first served keeps the levels in order.
+
+  - label: The idea
+    title: Put the waiting nodes in a queue.
+    text: A queue is a line. You take from the front and add to the back. Start with five in the queue. Take it out and write it down. Then add its children, two and nine, to the back.
+    figure: tree-bfs/queue-idea
+
+  - label: Why it works
+    title: Older nodes always leave first.
+    text: Now take two, and add seven and four to the back. They join behind nine. So nine leaves before them, and level two is done before level three starts.
+    figure: tree-bfs/older-first
+
+  - label: Why it works
+    title: The queue's size marks where a level ends.
+    text: When a level starts, the queue holds exactly that level. Two and nine make two nodes, so take two. Their children wait behind them. Then the queue holds four nodes, which is all of level three.
+    figure: tree-bfs/level-size
+
+  - label: The walk
+    title: The queue visits every level in order.
+    text: Five goes in first. Take it out, and add two and nine. Take two, adding seven and four. Take nine, adding six and one. Take seven and four. Take six, adding three. Take one, adding eight. Take three and eight, and the queue is empty.
+    figure: tree-bfs/walk
+
+  - label: The cost
+    title: Each node joins once and leaves once.
+    text: So the work grows in step with the number of nodes. The queue holds about one level at a time, so its size depends on the widest level. In a full tree, the bottom level is about half of all the nodes.
+    figure: tree-bfs/cost
+
+  - label: The code
+    title: One round of the loop per level.
+    text: Put the root in the queue. While it has nodes, take as many as its current size, which is one level. Write each value into the level's list, and add its children to the back. Python's double-ended queue takes from the front quickly, where a plain list would shift every item.
+    figure: tree-bfs/code-levels
+
+  - label: A second shape
+    title: See the tree from its right side.
+    text: Standing to the right, you see one node on each level. Why not just follow right children? That gives five, nine and one, then stops. It misses eight, the last node on level four.
+    figure: tree-bfs/right-side
+
+  - label: The walk
+    title: Keep the last node of each level.
+    text: Run the same level loop. When the count reaches the level's size, that node is the last one, so add it to the view. Level by level, that gives five, nine, one and eight.
+    figure: tree-bfs/right-walk
+
+  - label: The code
+    title: One check builds the view.
+    text: The loop is the same, but it keeps the level's size. When the index reaches the last place in the level, that node goes into the view.
+    figure: tree-bfs/code-right
+
+  - label: Where it shows up
+    title: Many tree questions are level questions.
+    text: To average each level, add up its values and divide by its size. For the minimum depth, stop at the first leaf you take. For a zigzag order, flip every other level.
+    figure: tree-bfs/variants
+
+  - label: Spot it
+    title: Ask whether the answer comes level by level.
+    text: Look for a tree and words like level, row, depth, nearest or side view. Then ask the pattern's question. Do I need every node on one level before the next?
+    figure: tree-bfs/spot-it
+
+  - quiz:
+      - q: Where does a newly found child go?
+        options: [The back of the queue, The front of the queue]
+        answer: 0
+        why: It waits behind every node already in line, so its level comes later.
+      - q: How do you know where a level ends?
+        options: [Count the queue first, Wait for a leaf]
+        answer: 0
+        why: At the start of a level, the queue holds exactly that level.
+      - q: How many times does each node join the queue?
+        options: [Once, Once per level]
+        answer: 0
+        why: Each node joins once and leaves once, so the work grows with the number of nodes.
+
+  - recap:
+      points:
+        - title: Use a queue.
+          text: Out the front, in at the back.
+        - title: Count to find a level.
+          text: The size at the start is the level.
+        - title: Once in, once out.
+          text: Linear in the number of nodes.
+      tagline: Level by level? Reach for a queue.
