@@ -1,0 +1,108 @@
+title: Best Time to Buy and Sell Stock
+summary: Buy on one day, sell on a later day, and make the most profit. See why trying every pair of days is slow, and the one rule that makes it fast.
+music: chillhop
+date: 2026-12-21T07:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-sliding-window, part: 1 }
+cover:
+  figure: lc-best-time-to-buy-and-sell-stock/cover
+  intro: A stock has a price for each day. Buy on one day, then sell on a later day. What is the most you can make?
+  size: 32
+sources:
+  - { title: "LeetCode 121: Best Time to Buy and Sell Stock", url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" }
+  - { title: "NeetCode: Best Time to Buy and Sell Stock", url: "https://neetcode.io/problems/buy-and-sell-crypto/question" }
+  - { title: "NeetCode solution: Best Time to Buy and Sell Stock", url: "https://neetcode.io/solutions/best-time-to-buy-and-sell-stock" }
+  - { title: "Coding Patterns, Part 4: Sliding Window", url: "https://imranpollob.com/shorts/sliding-window/" }
+  - { title: "USACO Guide: Sliding Window", url: "https://usaco.guide/gold/sliding-window" }
+
+cards:
+  - label: The problem
+    title: Buy on one day, sell on a later day.
+    text: Each number is the price of a stock on one day. Pick one day to buy, and a later day to sell. The profit is the sell price minus the buy price. Buy at three on day two, sell at nine on day five, and the profit is six.
+    figure: lc-best-time-to-buy-and-sell-stock/the-problem
+
+  - label: The problem
+    title: You cannot sell before you buy.
+    text: The lowest price is one, on day six. The highest is nine, on day five. But day five comes before day six. So those two days cannot be a trade. A sale always comes after its purchase.
+    figure: lc-best-time-to-buy-and-sell-stock/order
+
+  - label: The rules
+    title: Up to a hundred thousand days.
+    text: There is at least one day, and at most a hundred thousand. Checking every pair of days would mean about five billion pairs. Prices can also fall every day. Then no trade makes money, and the answer is zero, not a negative number.
+    figure: lc-best-time-to-buy-and-sell-stock/rules
+
+  - label: Think first
+    title: Pick a sell day. Which buy day is best?
+    text: Say you sell on day five, at nine. The earlier days cost six, three, eight and five. You can buy on only one of them. Which one makes the most profit, and why?
+    figure: lc-best-time-to-buy-and-sell-stock/pick-buy
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You sell on day seven, at four. The earlier days cost six, three, eight, five, nine and one. Which buy day makes the most profit?
+        options: [The day at one, The day at nine]
+        answer: 0
+        why: The sale price is fixed, so the cheapest earlier day leaves the most profit. Four minus one is three.
+
+  - label: The obvious way
+    title: Try every buy day with every later day.
+    text: Take day one as the buy day, and pair it with each later day. Then do the same for day two, and so on. Seven days make twenty one pairs. Measure every profit, and keep the largest. The best is six.
+    figure: lc-best-time-to-buy-and-sell-stock/every-pair
+
+  - label: The obvious way
+    title: Each sell day searches the earlier days again.
+    text: Look at what repeats. Selling on day four checks days one to three. Selling on day five checks those same three, and one more. Every sell day starts its search from scratch. For a hundred thousand days, that is about five billion pairs.
+    figure: lc-best-time-to-buy-and-sell-stock/repeat-cost
+
+  - label: The key idea
+    title: A window from the buy day to today.
+    text: This is the sliding window pattern, part four of Coding Patterns. The left edge is the buy day. The right edge is today, the sell day. Each day, the right edge steps forward. If today is cheaper, the left edge jumps to today. Otherwise, measure the profit.
+    figure: lc-best-time-to-buy-and-sell-stock/key-idea
+
+  - label: Why it works
+    title: A cheaper day is a better buy from then on.
+    text: Say the buy day costs three, and today costs one. A later sale at four earns three from today, but only one from the old buy day. Every later sale prefers today. Sales before today were already measured. So the old buy day is finished. Jump to today.
+    figure: lc-best-time-to-buy-and-sell-stock/why-jump
+
+  - label: The walk
+    title: Six days, two jumps, best six.
+    text: The buy day starts at day one, price six. Day two costs three, which is cheaper, so the buy day jumps there. Day three sells at eight, a profit of five. Day four gives two. Day five gives six, the new best. Day six costs one, cheaper again, so the buy day jumps. Day seven gives three, not a new best. The answer is six.
+    figure: lc-best-time-to-buy-and-sell-stock/walk
+
+  - label: The code
+    title: One loop, a left and a right.
+    text: Start with left at day one, and a best of zero. Move right along the days. Find the profit if you sell at right. A negative profit means today is cheaper, so left jumps to right. Otherwise, keep the larger best. Return the best at the end.
+    figure: lc-best-time-to-buy-and-sell-stock/code
+
+  - label: The cost
+    title: One pass instead of every pair.
+    text: The right edge visits each day once, and the left edge only jumps forward. A hundred thousand days take about a hundred thousand steps, not five billion pairs. And the extra memory is just two numbers, left and best.
+    figure: lc-best-time-to-buy-and-sell-stock/cost
+
+  - label: Watch out
+    title: Biggest minus smallest can sell before it buys.
+    text: A tempting shortcut subtracts the lowest price from the highest. Here that is nine minus one, which is eight. But the nine comes first, so nobody can make eight. The real answer is six. Also start the best at zero, so falling prices give zero.
+    figure: lc-best-time-to-buy-and-sell-stock/watch-out
+
+  - quiz:
+      - q: Why is trying every pair of days slow?
+        options: [Earlier days are searched again, Subtracting is expensive]
+        answer: 0
+        why: Every sell day goes back over the earlier days to find a buy day. That is about n squared pairs.
+      - q: Today costs less than the buy day. What happens?
+        options: [The buy day jumps, The best resets]
+        answer: 0
+        why: Today is a better buy for every later sale. The best so far stays, because those earlier trades were real.
+      - q: The prices are nine, seven, five, three. What is the answer?
+        options: [Zero, Six]
+        answer: 0
+        why: The prices only fall, so no trade makes money. The buy day jumps every day, and the best stays at zero.
+
+  - recap:
+      points:
+        - title: Buy before you sell.
+          text: A sale comes after its purchase.
+        - title: Cheaper? Jump.
+          text: Left moves to a lower price.
+        - title: One pass.
+          text: Linear time, constant memory.
+      tagline: A cheaper day is a better start.
