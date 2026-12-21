@@ -1,0 +1,114 @@
+title: Word Break
+summary: Can a string be cut into words from a list? Trying every first word repeats the same leftovers, so we answer each leftover once, from the end.
+music: zen-lullaby-gears
+date: 2026-12-21T12:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 9 }
+cover:
+  figure: lc-word-break/cover
+  intro: Given a string and a list of words, can the string be cut into words from the list? A word can be used again and again.
+  size: 40
+sources:
+  - { title: "LeetCode 139: Word Break", url: "https://leetcode.com/problems/word-break/" }
+  - { title: "NeetCode: Word Break", url: "https://neetcode.io/problems/word-break/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+  - { title: "Python docs: str.startswith", url: "https://docs.python.org/3/library/stdtypes.html#str.startswith" }
+
+cards:
+  - label: The problem
+    title: Cut the string into words from the list.
+    text: You get a string and a list of words. Cut the string so every piece is a word from the list. The string carpets can be cut into car and pets. The answer is only true or false.
+    figure: lc-word-break/the-question
+
+  - label: The problem
+    title: Words can repeat, and no letter is left over.
+    text: A word can be used again, so two cars in a row is car and car. But every letter must belong to a word. Put a stray letter c after carpet, and it is left alone. It is not a word, so no cut works.
+    figure: lc-word-break/reuse-and-leftovers
+
+  - label: The rules
+    title: Three hundred letters are too many to try every cut.
+    text: The string has up to three hundred letters. The list has up to a thousand words, each at most twenty letters long. Every gap between two letters is cut or not. That is far too many cuts to try one by one.
+    figure: lc-word-break/rules
+
+  - label: Think first
+    title: What could the first word be?
+    text: Any cut starts with a first word. It has to match the front of the string. Once you cut one off, what is left is a shorter string, and the same question again.
+    figure: lc-word-break/first-word
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You cut car off the front of carpets. What is left to solve?
+        options: [The string pets, The whole string again]
+        answer: 0
+        why: Cut off car and pets is left. It is the same question on a shorter string.
+
+  - label: The obvious way
+    title: Try every first word, then ask again.
+    text: Try each word that fits at the front. Then ask the same question about what is left. Carpet leaves the lone letter s, and no word fits it, so that way fails. Car leaves pets. There, pet leaves the letter s again and fails. But pets leaves nothing, and nothing is always fine. So the answer is true.
+    figure: lc-word-break/plain-recursion
+
+  - label: The cost
+    title: The same leftover is checked again and again.
+    text: Take a string of five x's, then a z. The list has two words, x and double x. No cut can use the z, but the plain way keeps trying. The leftover that is only the z is asked eight times. Thirty x's take over three and a half million calls. Forty take over four hundred million.
+    figure: lc-word-break/repeat-cost
+
+  - label: The key idea
+    title: Each leftover has one answer, so save it.
+    text: A leftover is just a place to start in the string. Its answer never changes, so work it out once and save it. Here that drops twenty calls to ten. For forty x's, over four hundred million drops to eighty. This is dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-word-break/save-it
+
+  - label: Bottom up
+    title: Fill the answers in order, from the end.
+    text: A leftover needs the answers for the leftovers after it. So fill them from the end of the string backwards, and a plain loop does it. Keep one cell for every place a cut can go. The very end is true, because nothing left is fine. A cell is true if a word fits there, and the cell just past that word is true.
+    figure: lc-word-break/look-ahead
+
+  - label: The walk
+    title: Fill the row from the right.
+    text: The end, cell seven, starts true. Cells six, five and four have no word that fits, so they stay false. At cell three, pet leads to cell six, which is false. But pets leads to cell seven, which is true. So cell three is true. Cells two and one are false too. At cell zero, carpet leads to cell six, false. Car leads to cell three, true. So the answer is true.
+    figure: lc-word-break/row-walk
+
+  - label: Edge case
+    title: A stray letter leaves the first cell false.
+    text: Now put a stray letter c after carpet. Cell six is that lone letter, and no word fits it, so it stays false. Cell three can only lead to cell six, so it is false too. At cell zero, carpet leads to cell six, and car leads to cell three. Both are false, so the answer is false.
+    figure: lc-word-break/stray-letter
+
+  - label: The code
+    title: One loop over the starts, one over the words.
+    text: Make a row of false, with one true at the end. Go through the starts, from the last letter back to the first. For each word that fits, check the cell just past it. One true is enough, so stop. The answer is cell zero.
+    figure: lc-word-break/code
+
+  - label: The cost
+    title: From millions of calls to a few hundred thousand checks.
+    text: For forty x's, plain recursion makes over four hundred million calls. The row needs eighty two checks. At the limits, three hundred starts times a thousand words is three hundred thousand checks, each reading at most twenty letters.
+    figure: lc-word-break/cost
+
+  - label: Watch out
+    title: Matching a word is not enough.
+    text: A tempting shortcut takes the first word that fits and never looks back. On carpets, carpet fits first. It leaves the letter s, so the shortcut gives up. But car and pets works. Always check the cell after the word, then try the next word.
+    figure: lc-word-break/matching-trap
+
+  - quiz:
+      - q: Why is the plain way slow?
+        options: [It repeats leftovers, The words are too long]
+        answer: 0
+        why: The leftover that is only the z was asked eight times for five x's. Saving each answer once removes the repeats.
+      - q: At cell zero of carpets, the word car fits. Which cell does it read?
+        options: [Cell three, Cell zero]
+        answer: 0
+        why: Car has three letters, so what is left starts at cell three.
+      - q: What does the cell at the very end hold?
+        options: ["True", "False"]
+        answer: 0
+        why: Nothing left to cut is fine, so the end is true. Every other cell starts false.
+
+  - recap:
+      points:
+        - title: A leftover is a start.
+          text: Its answer never changes.
+        - title: Fill from the end.
+          text: A word fits, and the cell past it is true.
+        - title: The end is true.
+          text: Nothing left is fine.
+      tagline: Many cuts, few leftovers. Answer each once.
