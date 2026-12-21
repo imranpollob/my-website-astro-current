@@ -1,0 +1,109 @@
+title: Maximum Depth of Binary Tree
+summary: Find how many nodes lie on the longest path from the top of a tree down to a leaf. We start with the plain way, writing down every path, and end with a way that visits each node once.
+music: space-star-sequencer
+date: 2026-12-21T08:45:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 2 }
+cover:
+  figure: lc-maximum-depth-of-binary-tree/cover
+  intro: Count the nodes on the longest path from the top of a tree down to a leaf.
+  size: 34
+sources:
+  - { title: "LeetCode 104: Maximum Depth of Binary Tree", url: "https://leetcode.com/problems/maximum-depth-of-binary-tree/" }
+  - { title: "NeetCode: Maximum Depth of Binary Tree", url: "https://neetcode.io/problems/depth-of-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Coding Patterns, Part 8: Tree Breadth-First Search", url: "https://imranpollob.com/shorts/tree-bfs/" }
+  - { title: "Wikipedia: Tree (abstract data type)", url: "https://en.wikipedia.org/wiki/Tree_(abstract_data_type)" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Count the nodes on the longest path down.
+    text: A binary tree starts at a root, and each node has at most two children. A node with none is a leaf. Walk from the root down to a leaf, and count the nodes you pass. The longest walk here passes four, so the depth is four.
+    figure: lc-maximum-depth-of-binary-tree/the-problem
+
+  - label: The rules
+    title: Up to ten thousand nodes, and values never matter.
+    text: The tree has between zero and ten thousand nodes. A value can be negative, but it never changes the depth. An empty tree has depth zero, and one lone node has depth one. A tree that is one long line is as deep as it has nodes.
+    figure: lc-maximum-depth-of-binary-tree/the-rules
+
+  - label: Think first
+    title: Every node tops a smaller tree.
+    text: Pick any node. Everything below it is a smaller tree. The tree under five is one, and so is the tree under twelve. Even a single leaf is one. Suppose each of them could tell you its own depth.
+    figure: lc-maximum-depth-of-binary-tree/smaller-trees
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A leaf is the top of its own tiny tree. What is that tree's depth?
+        options: [One, Zero]
+        answer: 0
+        why: A leaf is one node, so its tree has depth one. Only an empty spot, with no node at all, has depth zero.
+
+  - label: The obvious way
+    title: Write down every path, then pick the longest.
+    text: Walk from the root to each leaf, and write the path down. Eight, five, two has three nodes. Eight, five, six, four has four. Eight, twelve, nine has three. Keep the biggest count, which is four.
+    figure: lc-maximum-depth-of-binary-tree/every-path
+
+  - label: The cost
+    title: The top of the tree is written again and again.
+    text: Every path starts at the root, so eight is written three times. Five is written twice. Picture a long spine with a leaf hanging off every spine node. With ten thousand nodes, the paths hold over twelve million written values. Each node is needed once, but written many times.
+    figure: lc-maximum-depth-of-binary-tree/repeats
+
+  - label: The key idea
+    title: Ask each node how deep its own tree is.
+    text: This is the tree depth-first search pattern, part nine of Coding Patterns. A node asks its left child and its right child how deep they are. It takes the larger answer and adds one for itself. An empty spot answers zero.
+    figure: lc-maximum-depth-of-binary-tree/ask-children
+
+  - label: The walk
+    title: Go down the left side, and the answers climb back up.
+    text: Call eight, then five, then two. Two has two empty spots, and each answers zero. So two returns one. Back at five, ask the right side. Call six, then four. Four returns one. Six has no right child, which answers zero, so six returns two. Five has one and two, so it returns three.
+    figure: lc-maximum-depth-of-binary-tree/walk-left
+
+  - label: The walk
+    title: Then the right side, and the root decides.
+    text: Now eight asks its right side. Call twelve. Its left spot is empty, so zero. Call nine, a leaf, which returns one. Twelve takes one, adds itself, and returns two. Eight now has three on the left and two on the right. The larger is three, and one more makes four.
+    figure: lc-maximum-depth-of-binary-tree/walk-right
+
+  - label: Another way
+    title: Or count the levels, one row at a time.
+    text: Put the root alone in level one. Its children make level two. Their children make level three. Keep going until a level has no children. The number of levels is the depth. This is the tree breadth-first search pattern, part eight. It never nests calls, so a very long line cannot overflow the call stack.
+    figure: lc-maximum-depth-of-binary-tree/by-levels
+
+  - label: The code
+    title: One small function does it all.
+    text: An empty spot returns zero. Otherwise, ask the left child, then the right child. Return one plus the larger answer. Each call does one small job, and the tree does the rest.
+    figure: lc-maximum-depth-of-binary-tree/code
+
+  - label: The cost
+    title: Each node is visited once.
+    text: The recursive way visits every node once, so ten thousand nodes means ten thousand visits. Writing out every path took over twelve million values on the spine tree. The calls stack up as deep as the tree is tall. That is fourteen for the shortest tree of ten thousand nodes, and ten thousand for one long line.
+    figure: lc-maximum-depth-of-binary-tree/cost
+
+  - label: Watch out
+    title: An empty spot is zero, not one.
+    text: A common slip is returning one for an empty spot. Then every leaf returns two, and the whole answer comes out one too big. Even an empty tree would say one. Also, this problem counts nodes. Some books count links, and would call a lone node zero.
+    figure: lc-maximum-depth-of-binary-tree/watch-out
+
+  - quiz:
+      - q: Why is writing down every path wasteful?
+        options: [Nodes repeat across paths, Leaves are visited twice]
+        answer: 0
+        why: Every path starts at the root, so the top of the tree is written again and again. Asking each node once avoids that.
+      - q: A node has a left tree of depth five and a right tree of depth two. What does it return?
+        options: [Six, Seven]
+        answer: 0
+        why: The larger side is five, and the node itself adds one. Six. The smaller side never matters.
+      - q: What is the depth of an empty tree?
+        options: [Zero, One]
+        answer: 0
+        why: There is no node to count. An empty spot answers zero, and that is where every call stops.
+
+  - recap:
+      points:
+        - title: Ask both children.
+          text: Each node asks both sides.
+        - title: Larger plus one.
+          text: An empty spot answers zero.
+        - title: One visit per node.
+          text: Or count the levels.
+      tagline: Depth is one plus the deeper child.
