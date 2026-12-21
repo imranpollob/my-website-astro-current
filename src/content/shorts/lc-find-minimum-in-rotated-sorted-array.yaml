@@ -1,0 +1,133 @@
+title: Find Minimum in Rotated Sorted Array
+summary: Find the smallest number in a sorted list that was rotated. First by looking at everything, then by following the order, then with far fewer looks.
+music: deep-house
+date: 2026-12-21T09:35:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-binary-search, part: 4 }
+cover:
+  figure: lc-find-minimum-in-rotated-sorted-array/cover
+  intro: A sorted list was rotated, so its smallest number moved. Where is it now, and how fast can you find it?
+  size: 30
+sources:
+  - { title: "LeetCode 153: Find Minimum in Rotated Sorted Array", url: "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" }
+  - { title: "NeetCode: Find Minimum in Rotated Sorted Array", url: "https://neetcode.io/problems/find-minimum-in-rotated-sorted-array/question" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "GeeksforGeeks: Minimum in a sorted and rotated array", url: "https://www.geeksforgeeks.org/dsa/find-minimum-element-in-a-sorted-and-rotated-array/" }
+  - { title: "Wikipedia: Binary search", url: "https://en.wikipedia.org/wiki/Binary_search" }
+
+cards:
+  - label: The problem
+    title: A sorted list gets turned around.
+    text: Take a sorted list. Move its last four numbers to the front. That is called rotating the list. Now the smallest number, two, is no longer first.
+    figure: lc-find-minimum-in-rotated-sorted-array/turning
+
+  - label: The problem
+    title: Find the smallest number.
+    text: You get only the rotated list, not how far it turned. The same numbers could be turned any amount. Return the smallest. It is two, wherever it lands.
+    figure: lc-find-minimum-in-rotated-sorted-array/the-task
+
+  - label: The rules
+    title: Up to five thousand numbers, all different.
+    text: The numbers are all different, so there are no ties. The list may have turned all the way round, back to sorted. And the answer must take about log n steps. That rules out looking at every number.
+    figure: lc-find-minimum-in-rotated-sorted-array/the-rules
+
+  - label: Think first
+    title: Where does the order break?
+    text: Read the rotated list from left to right. The numbers climb, then suddenly drop, then climb again. The smallest number sits right after the drop.
+    figure: lc-find-minimum-in-rotated-sorted-array/drop-spot
+
+  - label: Think first
+    title: Which piece is a number in?
+    text: The drop splits the list into two sorted pieces. Look at the last number, nine. Everything in the front piece is bigger than nine. Everything in the back piece is nine or smaller.
+    figure: lc-find-minimum-in-rotated-sorted-array/which-piece
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The last number is nine. You look at fifteen. Which piece is it in?
+        options: [The front piece, The back piece]
+        answer: 0
+        why: Fifteen is bigger than nine, and only the front piece holds numbers bigger than the last one.
+
+  - label: The obvious way
+    title: Look at every number, keep the smallest.
+    text: Start with the first number as the best so far. Look at each number in turn. Whenever one is smaller, it becomes the best. At the end, the best is the answer.
+    figure: lc-find-minimum-in-rotated-sorted-array/scan-all
+
+  - label: The cost
+    title: It works, but it ignores the order.
+    text: Eight numbers took eight looks. Five thousand numbers would take five thousand. But the list is two rising runs, and in a rising run only the first number can be the smallest. The other looks are wasted.
+    figure: lc-find-minimum-in-rotated-sorted-array/scan-cost
+
+  - label: A better rung
+    title: Stop at the drop.
+    text: Use the order. Compare each number with the next one. They climb, climb, climb. Then twenty three drops to two. Stop there, because the number after the drop is the smallest.
+    figure: lc-find-minimum-in-rotated-sorted-array/drop-walk
+
+  - label: The cost
+    title: It still reads the numbers one by one.
+    text: This stops early when the drop is near the front. But when the drop is near the end, it reads almost every number. And a list that never turned has no drop, so it reads them all. It is still one look per number.
+    figure: lc-find-minimum-in-rotated-sorted-array/drop-cost
+
+  - label: The key idea
+    title: Compare the middle with the last number.
+    text: This is the modified binary search pattern, part twelve of Coding Patterns. That short searched a rotated list for a target. Here there is no target, so we hunt for the drop. One look at the middle says which piece it is in, and half the list can go.
+    figure: lc-find-minimum-in-rotated-sorted-array/key-idea
+
+  - label: Why it works
+    title: Bigger than the last means the drop is ahead.
+    text: If the middle is bigger than the last number, it is in the front piece. The drop lies to its right, so the smallest does too. The middle is not the smallest, so low moves just past it.
+    figure: lc-find-minimum-in-rotated-sorted-array/why-bigger
+
+  - label: Why it works
+    title: Not bigger means the answer is here or left.
+    text: If the middle is not bigger than the last number, the numbers from the middle to the last only climb. The smallest is the middle itself, or to its left. So high moves onto the middle, not before it.
+    figure: lc-find-minimum-in-rotated-sorted-array/why-not-bigger
+
+  - label: The walk
+    title: Three looks find the smallest.
+    text: Low is the first spot, and high is the last. The middle is twenty three, bigger than the last number, nine. So low moves past it. Now the middle is four, not bigger than nine. High moves onto it. The middle is two, not bigger than four. High moves onto it. Low meets high, and the answer is two.
+    figure: lc-find-minimum-in-rotated-sorted-array/walk
+
+  - label: The walk
+    title: A list turned all the way round works too.
+    text: Try five, eight, twelve, sixteen. It turned all the way round, so it is sorted. The middle is eight, not bigger than sixteen, so high moves onto it. Then the middle is five, not bigger than eight, so high moves onto it. Low meets high at the first number. Five is the answer.
+    figure: lc-find-minimum-in-rotated-sorted-array/walk-in-order
+
+  - label: The code
+    title: The whole search is one short loop.
+    text: Low is the first spot, and high is the last. While low is before high, find the middle. If it is bigger than the last number of the range, low moves past it. Otherwise high moves onto it. When they meet, that spot holds the smallest.
+    figure: lc-find-minimum-in-rotated-sorted-array/code
+
+  - label: The cost
+    title: Each look halves the range.
+    text: The scan and the drop walk both took up to five thousand looks. Each look here halves the range. So five thousand numbers need at most thirteen looks. The only extra memory is low, high and the middle.
+    figure: lc-find-minimum-in-rotated-sorted-array/cost
+
+  - label: Watch out
+    title: Move high onto the middle, not before it.
+    text: Take fourteen, three, six, nine. The middle is three, and it is not bigger than nine. So it might be the answer. If high jumps before it, three is thrown away, and the search returns fourteen.
+    figure: lc-find-minimum-in-rotated-sorted-array/watch-out
+
+  - quiz:
+      - q: What does looking at every number waste?
+        options: [Looks inside rising runs, Too much memory]
+        answer: 0
+        why: In a rising run only the first number can be the smallest. Memory is not the problem.
+      - q: The middle is bigger than the last number. Where is the smallest?
+        options: [To the right of the middle, At the middle or to its left]
+        answer: 0
+        why: The middle is in the front piece, so the drop, and the smallest, are further right.
+      - q: The list turned all the way round, so it is sorted. Where is the smallest?
+        options: [The first number, The last number]
+        answer: 0
+        why: A sorted list starts with its smallest. High keeps moving onto the middle until low and high meet at the first spot.
+
+  - recap:
+      points:
+        - title: Find the drop.
+          text: The smallest follows it.
+        - title: Compare with the last.
+          text: Bigger means look right.
+        - title: Halve the range.
+          text: Thirteen looks, not five thousand.
+      tagline: Compare, then drop half.
