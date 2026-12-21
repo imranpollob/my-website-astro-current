@@ -1,0 +1,134 @@
+title: Search in Rotated Sorted Array
+summary: Find a number in a sorted list that was turned around, or say it is missing. First by looking at every number, then with two searches, then in one pass.
+music: chillhop
+date: 2026-12-21T09:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-binary-search, part: 5 }
+cover:
+  figure: lc-search-in-rotated-sorted-array/cover
+  intro: A sorted list was turned around. Say where a number sits, or that it is missing, and do it fast.
+  size: 32
+sources:
+  - { title: "LeetCode 33: Search in Rotated Sorted Array", url: "https://leetcode.com/problems/search-in-rotated-sorted-array/" }
+  - { title: "NeetCode: Find Target in Rotated Sorted Array", url: "https://neetcode.io/problems/find-target-in-rotated-sorted-array/question" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "GeeksforGeeks: Search in a sorted and rotated array", url: "https://www.geeksforgeeks.org/dsa/search-an-element-in-a-sorted-and-pivoted-array/" }
+  - { title: "GeeksforGeeks: Minimum in a sorted and rotated array", url: "https://www.geeksforgeeks.org/dsa/find-minimum-element-in-a-sorted-and-rotated-array/" }
+  - { title: "Wikipedia: Binary search", url: "https://en.wikipedia.org/wiki/Binary_search" }
+
+cards:
+  - label: The problem
+    title: Find a number in a turned list.
+    text: A sorted list was turned, so some numbers from its end moved to the front. Look for nine. It sits at spot six, counting from zero. If the number is not there, the answer is minus one.
+    figure: lc-search-in-rotated-sorted-array/the-problem
+
+  - label: The rules
+    title: Up to five thousand numbers, all different.
+    text: No number repeats, so a match sits at one spot only. The list may not be turned at all. And the answer must take about log n steps, so we cannot look at every number.
+    figure: lc-search-in-rotated-sorted-array/the-rules
+
+  - label: Think first
+    title: Which piece could hold the number?
+    text: The turn cuts the list into two pieces, and each piece is in order. The front piece runs from sixteen up to thirty two. The back piece runs from six up to thirteen. Nine is smaller than sixteen, so it cannot be in the front piece.
+    figure: lc-search-in-rotated-sorted-array/which-piece
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The front piece runs from sixteen up to thirty two. Where could twenty be?
+        options: [In the front piece, In the back piece]
+        answer: 0
+        why: Twenty sits between sixteen and thirty two, and that piece is in order. The back piece stops at thirteen.
+
+  - label: The obvious way
+    title: Look at each number until one matches.
+    text: Start at the first spot and check each number against nine. Keep going until one matches. Nine sits at spot six, so that takes seven looks. If the number is missing, every spot gets a look.
+    figure: lc-search-in-rotated-sorted-array/scan-all
+
+  - label: The cost
+    title: It works, but it ignores the order.
+    text: Seven looks here. In five thousand numbers it could take five thousand. The list is two pieces in order, and a piece in order should not need a look at every number.
+    figure: lc-search-in-rotated-sorted-array/scan-cost
+
+  - label: The key idea
+    title: Use the order to drop half at a time.
+    text: This is the modified binary search pattern, part twelve of Coding Patterns. That short already searched a turned list in one pass, so here we build it up step by step. One look at the middle of a sorted range drops half of it. A turned list is two sorted pieces, so the question is which piece we are in.
+    figure: lc-search-in-rotated-sorted-array/key-idea
+
+  - label: A shortcut that fails
+    title: Halving by size alone gets lost.
+    text: Try it on nine. The middle is twenty eight, and nine is smaller, so go left. But the left side holds the big numbers, and nine sits on the right. The search walks away from it, and ends with minus one. That is wrong.
+    figure: lc-search-in-rotated-sorted-array/plain-lost
+
+  - label: A better rung
+    title: Find the turn first.
+    text: Part four found the smallest number, where the order turns. Do that first. It takes three looks here. The smallest is six, at spot five.
+    figure: lc-search-in-rotated-sorted-array/find-turn
+
+  - label: A better rung
+    title: Then search the piece that can hold it.
+    text: The smallest is six, and the last is thirteen. Nine is between them, so it can only be in the back piece. That piece is in order, so ordinary halving works. One look at its middle finds nine.
+    figure: lc-search-in-rotated-sorted-array/pick-piece
+
+  - label: The cost
+    title: It works, but it looks twice.
+    text: Finding the turn takes about log n looks, and searching the piece takes about log n more. For five thousand numbers, that is at most twenty six looks. We learn where the turn is, then use it only to pick a piece.
+    figure: lc-search-in-rotated-sorted-array/two-pass-cost
+
+  - label: The best rung
+    title: One half is always in order.
+    text: Skip the turn. Look at the middle of the range. The turn can only be in one half, so the other half is in order. If the first number is not bigger than the middle one, the left half is in order. If it is bigger, the right half is.
+    figure: lc-search-in-rotated-sorted-array/half-in-order
+
+  - label: Why it works
+    title: Keep the sorted half only if it holds the target.
+    text: Now check the two ends of the half that is in order. If the target is between them, it can only be in that half, so keep it. If not, it must be in the other half. Then look at the middle again.
+    figure: lc-search-in-rotated-sorted-array/keep-rule
+
+  - label: The walk
+    title: Three looks find nine.
+    text: Low is the first spot, and high is the last. The middle is twenty eight, and sixteen is not bigger, so the left half is in order. Nine is not between sixteen and twenty eight, so low moves past the middle. Now the middle is six, and thirty two is bigger, so the right half is in order. Nine is between six and thirteen, so low moves past the middle. The middle is nine. Found, at spot six.
+    figure: lc-search-in-rotated-sorted-array/walk
+
+  - label: The walk
+    title: A missing number empties the range.
+    text: Now look for twenty nine. The middle is twenty eight, so the left half is in order, and twenty nine is not in it. Low moves past the middle. Next the middle is six, so the right half is in order, and twenty nine is not in it. High moves before the middle. One spot is left, thirty two, and it is not a match. Low passes high, so the answer is minus one.
+    figure: lc-search-in-rotated-sorted-array/walk-missing
+
+  - label: The code
+    title: One test finds the sorted half.
+    text: Low and high start at the ends, and the loop runs while low has not passed high. Find the middle and return it on a match. If the first number is not bigger than the middle one, the left half is in order. Keep it if the target is in its range, otherwise drop it. The right half works the same way. At the end, return minus one.
+    figure: lc-search-in-rotated-sorted-array/code
+
+  - label: The cost
+    title: One pass beats both older ways.
+    text: Looking at every number took up to five thousand looks. Finding the turn and then searching took at most twenty six. One pass needs at most thirteen, and only low, high and the middle in memory.
+    figure: lc-search-in-rotated-sorted-array/cost
+
+  - label: Watch out
+    title: Test the sorted half with less than or equal.
+    text: Take six and two, and look for two. Low and middle are the same spot, six. A strict test says the left half is not in order. Then the search trusts the right half, decides two is not between six and two, and throws it away.
+    figure: lc-search-in-rotated-sorted-array/watch-out
+
+  - quiz:
+      - q: Why is looking at every number slow?
+        options: [It ignores that the pieces are in order, It uses too much memory]
+        answer: 0
+        why: Each piece is in order, so most looks tell us nothing new. Memory is not the problem.
+      - q: The first number is not bigger than the middle one. Which half is in order?
+        options: [The left half, The right half]
+        answer: 0
+        why: The turn cannot sit inside the left half, so the left half has no drop.
+      - q: Low and middle are the same spot. Which test keeps the search right?
+        options: [First is at most the middle, First is below the middle]
+        answer: 0
+        why: With one spot, the first number equals the middle one. Only the at most test calls that half in order.
+
+  - recap:
+      points:
+        - title: Two sorted pieces.
+          text: Each piece is in order.
+        - title: One half is in order.
+          text: Compare first and middle.
+        - title: Keep it or drop it.
+          text: Check the target's ends.
+      tagline: Find the sorted half, then decide.
