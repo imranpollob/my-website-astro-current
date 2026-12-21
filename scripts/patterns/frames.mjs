@@ -4,13 +4,25 @@
 // Prints the blueprint overflow check for every card. Needs a running server (the shared dev server).
 // Also prints the blueprint overflow check for the whole short.
 import { spawn } from "node:child_process"
-import { writeFileSync, mkdtempSync } from "node:fs"
+import { writeFileSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 const [port, base, out, ...specs] = process.argv.slice(2)
 const PORT = Number(port)
 const profile = mkdtempSync(join(tmpdir(), "cdp-"))
+// The profile is about 200 MB: remove it when this script exits, however it exits.
+// Stop Chrome, wait until it has exited (it writes to the profile until then), then delete the profile.
+async function quit(code) {
+  try { chrome.kill() } catch {}
+  if (chrome.exitCode === null && chrome.signalCode === null) await new Promise(r => { chrome.once("exit", r); setTimeout(r, 5000) })
+  rmSync(profile, { recursive: true, force: true })
+  process.exit(code)
+}
+process.on("uncaughtException", e => { console.error(e); quit(1) })
+process.on("unhandledRejection", e => { console.error(e); quit(1) })
+process.on("SIGINT", () => quit(130))
+process.on("SIGTERM", () => quit(143))
 const chrome = spawn("google-chrome", ["--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run", "--mute-audio", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 let v
@@ -46,4 +58,4 @@ const check = `(() => { const slug = location.pathname.split("/").filter(Boolean
 const r = await send("Runtime.evaluate", { expression: check, returnByValue: true })
 console.log(r.result.result.value)
 ws.close()
-chrome.kill()
+await quit(0)
