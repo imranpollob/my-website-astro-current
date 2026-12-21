@@ -7,6 +7,7 @@
   { "match": "^Kth\\b", "flags": "", "say": "kayth" },
   { "match": "^[kK]\\b", "flags": "", "say": "kay" },
   { "match": "^BSTs?\\b", "flags": "", "say": "B S T" },
+  { "match": "^II$", "flags": "", "say": "two" },
   { "match": "^OAuth", "flags": "", "say": "oh auth" },
   { "match": "^OpenID", "flags": "", "say": "Open I D" },
   { "match": "^openid", "flags": "", "say": "open I D" },
