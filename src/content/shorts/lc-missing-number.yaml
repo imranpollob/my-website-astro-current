@@ -1,0 +1,111 @@
+title: Missing Number
+summary: Find the one number missing from a list that should hold every number from zero up to its length. First by hunting for each number in turn, then in one pass with almost no memory.
+music: zen-lullaby-gears
+date: 2026-12-21T10:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-bit-manipulation, part: 5 }
+cover:
+  figure: lc-missing-number/cover
+  intro: A list holds different numbers from zero up to its length, so exactly one number in that range is missing. Find it.
+  size: 40
+sources:
+  - { title: "LeetCode 268: Missing Number", url: "https://leetcode.com/problems/missing-number/" }
+  - { title: "NeetCode: Missing Number", url: "https://neetcode.io/problems/missing-number/question" }
+  - { title: "Coding Patterns, Part 13: Bitwise XOR", url: "https://imranpollob.com/shorts/bitwise-xor/" }
+  - { title: "Wikipedia: Exclusive or", url: "https://en.wikipedia.org/wiki/Exclusive_or" }
+  - { title: "GeeksforGeeks: Find the Missing Number", url: "https://www.geeksforgeeks.org/dsa/find-the-missing-number/" }
+  - { title: "Wikipedia: Triangular number", url: "https://en.wikipedia.org/wiki/Triangular_number" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: Set types", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" }
+
+cards:
+  - label: The problem
+    title: One number from the range is missing.
+    text: Here the list holds five numbers. They come from the range zero to five, which has six values. So exactly one value is left out. Check each value in the range. Two is never in the list.
+    figure: lc-missing-number/the-problem
+
+  - label: The rules
+    title: Up to ten thousand numbers, all different.
+    text: The list can hold ten thousand numbers, so a slow search can cost millions of looks. No number repeats, and each one is between zero and the length. Exactly one is missing. The order is not promised, so you cannot jump to a spot.
+    figure: lc-missing-number/the-rules
+
+  - label: Think first
+    title: What if nothing were missing?
+    text: Then the list would hold every number from zero to five, once each. So the full range is known before you look. The real list is that range with one number taken out. How could you compare the two, and spot the gap?
+    figure: lc-missing-number/nothing-missing
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The range is zero to four, and the list is two, four, zero, one. Which number has no match in the list?
+        options: [Three, Four]
+        answer: 0
+        why: Zero, one, two and four all appear in the list. Three does not, so it has no match.
+
+  - label: The obvious way
+    title: Look for each number, one at a time.
+    text: Try zero first. Scan the list for it. It turns up at position one, after two looks. Then one, found after four looks. Then two. All five positions are scanned, and two is not there. So two is the missing number.
+    figure: lc-missing-number/scan-way
+
+  - label: The cost
+    title: Every number rescans the same list.
+    text: Count the looks. Zero took two, one took four, and two took five. That is eleven looks, for just three values. Each value starts again at the front of the same list. For ten thousand numbers, that can reach fifty million looks.
+    figure: lc-missing-number/scan-cost
+
+  - label: A step up
+    title: Write the list down first.
+    text: Put every number into a set, a collection that can tell whether it holds a value in one step, on average. Then count up from zero, and ask the set. The first number it lacks is the answer. For ten thousand numbers, that is about twenty thousand steps. But the set holds all ten thousand numbers, so its memory grows with the list.
+    figure: lc-missing-number/set-way
+
+  - label: The key idea
+    title: Let matching numbers cancel.
+    text: The full range is known, so combine it with the list using XOR. A number XOR itself is zero. So a number in both the range and the list cancels itself. Only the missing number is left. This is the bitwise XOR pattern, part thirteen of Coding Patterns. It introduced this trick, and here we take it further.
+    figure: lc-missing-number/key-idea
+
+  - label: Why it works
+    title: Every number in the list has a twin.
+    text: Write the range zero to five, and slide each number of the list under its twin. XOR lets us regroup in any order, so the pairs need not sit together. Each pair makes zero, and zero changes nothing. Two has no twin, so two is what remains.
+    figure: lc-missing-number/twins
+
+  - label: The walk
+    title: Update one result.
+    text: The positions supply zero to four, so only the length, five, is missing. Start the result at five, and at each step XOR in the position and the number standing there. Position zero holds three, so five becomes six. Position one holds zero, so six becomes seven. Position two holds five, so seven becomes zero. Position three holds one, so zero becomes two. Position four holds four, and two stays two. The result is two, the missing number.
+    figure: lc-missing-number/walk
+
+  - label: The code
+    title: The whole solution is one loop.
+    text: Start the result at the length. For each position and number, XOR both into the result. Then return the result. The positions and the numbers together supply the range, so the matching ones cancel.
+    figure: lc-missing-number/code
+
+  - label: The cost
+    title: From fifty million looks to ten thousand steps.
+    text: Scanning for each value can take fifty million looks for ten thousand numbers. The set takes about twenty thousand steps, but keeps ten thousand numbers. The XOR loop takes ten thousand steps, and keeps one number. Subtracting the list's total from the total of zero to the length costs the same.
+    figure: lc-missing-number/cost
+
+  - label: Watch out
+    title: Start at the length, not zero.
+    text: The positions only reach one less than the length. If the result starts at zero, the length is never combined in. Take zero, one and two. The missing number is three. Starting at zero gives zero. Starting at three gives three.
+    figure: lc-missing-number/start-at-length
+
+  - quiz:
+      - q: Why is scanning for each number slow?
+        options: [Each number rescans the whole list, The list must be sorted first]
+        answer: 0
+        why: Every value is searched for from the front again. For ten thousand numbers, that is about fifty million looks.
+      - q: What happens to a number found in both the range and the list?
+        options: [It cancels to zero, It is counted twice]
+        answer: 0
+        why: A number XOR itself is zero, so the pair cancels.
+      - q: The list holds only the number one. What is the missing number?
+        options: [Zero, Two]
+        answer: 0
+        why: The range is zero to one, and one is in the list. So zero is missing. The loop starts at one, then XORs in zero and one, which leaves zero.
+
+  - recap:
+      points:
+        - title: The range is known.
+          text: Compare it with the list.
+        - title: Twins cancel.
+          text: A number XOR itself is zero.
+        - title: Start at the length.
+          text: One pass, one number.
+      tagline: Cancel the twins, keep the gap.
