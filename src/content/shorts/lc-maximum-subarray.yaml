@@ -1,0 +1,117 @@
+title: Maximum Subarray
+summary: Find the run of neighbouring numbers with the biggest total. See why adding up every run repeats work, and the one rule that keeps a single running total.
+music: lofi-house
+date: 2026-12-21T11:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-greedy, part: 1 }
+cover:
+  figure: lc-maximum-subarray/cover
+  intro: A row of numbers, and some are negative. Pick a run of neighbours with the largest total. What is that total?
+  size: 36
+sources:
+  - { title: "LeetCode 53: Maximum Subarray", url: "https://leetcode.com/problems/maximum-subarray/" }
+  - { title: "NeetCode: Maximum Subarray", url: "https://neetcode.io/problems/maximum-subarray/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Maximum subarray problem", url: "https://en.wikipedia.org/wiki/Maximum_subarray_problem" }
+
+cards:
+  - label: The problem
+    title: Pick neighbours with the biggest total.
+    text: Here are eight numbers, and some are below zero. Choose a run of neighbours, and add it up. Three, four, minus two and six add up to eleven. No other run beats that. The answer is eleven.
+    figure: lc-maximum-subarray/the-run
+
+  - label: The problem
+    title: A run has no gaps.
+    text: You cannot skip a number. Three, four and six add up to thirteen. But the minus two between them is skipped. That is not a run of neighbours, so it does not count. And a run needs at least one number.
+    figure: lc-maximum-subarray/no-gaps
+
+  - label: The rules
+    title: Up to a hundred thousand numbers.
+    text: There is at least one number, and at most a hundred thousand. Counting every run would mean about five billion runs. And every number can be negative, so the answer can be negative too. If every number is negative, the best run is the single number closest to zero.
+    figure: lc-maximum-subarray/rules
+
+  - label: Think first
+    title: What does a front part do to a run?
+    text: Take a run, and split off its first few numbers. That front part has a total of its own. Say the front adds up to minus four, and the rest adds up to nine. What does the whole run add up to? Is the front helping?
+    figure: lc-maximum-subarray/front-and-rest
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A run's front totals minus four. The rest totals nine. What is the whole run's total?
+        options: [Five, Thirteen]
+        answer: 0
+        why: The front takes four away. Without it, the run totals nine, which is more.
+
+  - label: The obvious way
+    title: Add up every run, from every start to every end.
+    text: Pick a start and an end, then add up every number between them. Eight numbers make thirty six runs. Each one is added from scratch, and the largest total is kept. The best is eleven.
+    figure: lc-maximum-subarray/every-run
+
+  - label: The obvious way
+    title: Keep a running total for each start.
+    text: Adding from scratch repeats work. A run that ends one number later is the same run plus one number. So pick a start, and keep a running total as the end moves right. Thirty six runs now need thirty six additions, not a hundred and twenty.
+    figure: lc-maximum-subarray/running-total
+
+  - label: The obvious way
+    title: Every start walks the same road again.
+    text: Look at what repeats. The start at the first number and the start at the second both walk over two, minus five, three, four, minus two and six. Every start walks the rest of the row again. For a hundred thousand numbers, that is about five billion runs.
+    figure: lc-maximum-subarray/same-road
+
+  - label: The key idea
+    title: Throw away a total below zero.
+    text: This is the greedy pattern, part twenty two of Coding Patterns. Walk the row once, and keep one running total. If the total is below zero, it can only hurt, so throw it away. Start fresh at this number.
+    figure: lc-maximum-subarray/key-idea
+
+  - label: Why it works
+    title: A front below zero never belongs in a best run.
+    text: Take the run from the first number to the seventh. It totals five. Its front, minus three, two and minus five, adds up to minus six. Cut that front off. What is left totals eleven, six more. Cutting never hurts, which is the swap argument again.
+    figure: lc-maximum-subarray/cut-the-front
+
+  - label: The walk
+    title: The total restarts twice in four numbers.
+    text: First is minus three. The total is minus three, and so is the best. Next is two. Below zero, so drop it. Start fresh. The total is two, and the best is two. Next is minus five. Two minus five leaves minus three, and the best stays two. Next is three. Below zero again, so drop it again. The total is three, and the best is three.
+    figure: lc-maximum-subarray/walk-first
+
+  - label: The walk
+    title: The total climbs to eleven, then falls.
+    text: Next is four. Three plus four is seven, a new best. Next is minus two. Seven minus two is five, and the best stays seven. Next is six. Five plus six is eleven, a new best. Last is minus eight. Eleven minus eight is three, and the best stays eleven. The answer is eleven.
+    figure: lc-maximum-subarray/walk-second
+
+  - label: The code
+    title: One loop, a total and a best.
+    text: Start the best at the first number, and the total at zero. For each number, if the total is below zero, reset it to zero. Add the number to the total. Keep the larger of best and total. Return the best at the end.
+    figure: lc-maximum-subarray/code
+
+  - label: The cost
+    title: One pass instead of every run.
+    text: Each number is looked at once. A hundred thousand numbers take about a hundred thousand steps. The plain way needs about a hundred and sixty seven trillion additions. Keeping a running total per start still needs five billion. The extra memory is two numbers, best and total.
+    figure: lc-maximum-subarray/cost
+
+  - label: Watch out
+    title: Starting the best at zero gives a wrong answer.
+    text: A common slip is to start the best at zero. Then a row of minus four, minus two and minus seven gives zero. But a run needs a number, so the answer is minus two, the number nearest zero. Start the best at the first number.
+    figure: lc-maximum-subarray/watch-out
+
+  - quiz:
+      - q: Why is adding up every run slow?
+        options: [Starts repeat the same numbers, Adding is expensive]
+        answer: 0
+        why: Each start walks the rest of the row again. That is about n squared runs.
+      - q: The total is below zero. What next?
+        options: [Keep it for later, Throw it away]
+        answer: 1
+        why: A total below zero only pulls the next number down. Starting fresh is at least as good.
+      - q: Every number is negative. The answer?
+        options: [Nearest zero, Zero]
+        answer: 0
+        why: A run needs a number, so zero is not allowed. The best single number is nearest zero.
+
+  - recap:
+      points:
+        - title: A run has no gaps.
+          text: Neighbours only, at least one number.
+        - title: Throw away a negative total.
+          text: It can only hurt the next number.
+        - title: Keep the best apart.
+          text: The total dips, the best stays.
+      tagline: A negative start only drags you down.

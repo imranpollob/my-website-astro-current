@@ -1,0 +1,17 @@
+<rect x="8" y="8" width="344" height="250" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.94s"><rect class="fade" style="--d:2.77s" x="14" y="59" width="332" height="46" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:6.90s"><rect class="fade" style="--d:5.99s" x="14" y="107" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:10.12s"><rect class="fade" style="--d:6.95s" x="14" y="131" width="332" height="46" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:11.79s"><rect class="fade" style="--d:10.18s" x="14" y="179" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:14.09s"><rect class="fade" style="--d:11.84s" x="14" y="203" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:14.14s" x="14" y="227" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> max_subarray(nums):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = nums[0]</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="100" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = 0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> x </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> nums:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> total &lt; 0:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = 0</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="196" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total += x</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, total)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="244" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> best</tspan></text>
