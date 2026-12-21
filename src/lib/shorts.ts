@@ -17,6 +17,10 @@ export function playlistShorts(short: Short, shorts: Short[]): Short[] | undefin
   return shorts.filter(s => s.data.playlist?.id === id).sort((a, b) => a.data.playlist!.part - b.data.playlist!.part)
 }
 
+/** Search text for the /shorts/ search box: each lowercase word once, separated by spaces.
+ *  The box's script splits the query the same way. */
+export const searchWords = (text: string) => [...new Set(text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean))].join(" ")
+
 export const shortUrl = (short: Short) => `/shorts/${short.id}/`
 export const playlistUrl = (id: string) => `/shorts/playlists/${id}/`
 
