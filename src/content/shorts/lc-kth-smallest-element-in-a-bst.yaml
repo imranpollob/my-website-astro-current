@@ -1,0 +1,130 @@
+title: Kth Smallest Element in a BST
+summary: Find the kth smallest number in a search tree. We start by sorting every number, then use the order the tree already keeps, stop as soon as we reach k, and finish with the follow up for a tree that keeps changing.
+music: lofi-house
+date: 2026-12-21T09:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 10 }
+cover:
+  figure: lc-kth-smallest-element-in-a-bst/cover
+  intro: You get a search tree of numbers, and a number k. Find the kth smallest number in the tree.
+  size: 34
+sources:
+  - { title: "LeetCode 230: Kth Smallest Element in a BST", url: "https://leetcode.com/problems/kth-smallest-element-in-a-bst/" }
+  - { title: "NeetCode: Kth Smallest Integer in BST", url: "https://neetcode.io/problems/kth-smallest-integer-in-bst/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Wikipedia: Binary search tree", url: "https://en.wikipedia.org/wiki/Binary_search_tree" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Wikipedia: Order statistic tree", url: "https://en.wikipedia.org/wiki/Order_statistic_tree" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Find the third smallest number.
+    text: A binary search tree keeps smaller numbers on the left, and bigger ones on the right. You get its top node, and a number k. Return the kth smallest, counting from one. Here k is three. Two is the smallest. Five is next. Ten is third.
+    figure: lc-kth-smallest-element-in-a-bst/the-problem
+
+  - label: The rules
+    title: Up to ten thousand nodes, and k always fits.
+    text: The tree has up to ten thousand nodes. Each holds a number from zero to ten thousand. K is at least one, and at most the number of nodes, so the answer always exists. And the tree can be one long line.
+    figure: lc-kth-smallest-element-in-a-bst/the-rules
+
+  - label: Think first
+    title: Where does the smallest number sit?
+    text: Start at the top, twenty. Smaller numbers are on the left. So keep going left until you cannot. That is the smallest. Now, which number is the next smallest after it?
+    figure: lc-kth-smallest-element-in-a-bst/think-smallest
+
+  - label: Think first
+    title: How many numbers come before the top?
+    text: Look at the top node again. Everything on its left side is smaller. So how many numbers come before twenty? And where does twenty rank?
+    figure: lc-kth-smallest-element-in-a-bst/think-rank
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The top node has six numbers on its left side. Counting from one, where does it rank?
+        options: [Seventh, Sixth]
+        answer: 0
+        why: Six numbers are smaller, and they all come before it. So the top node is seventh.
+
+  - label: The obvious way
+    title: Write them all down, sort, and count.
+    text: Forget the tree for a moment. Visit every node, and write its number in a list. That goes twenty, ten, five, two, fifteen, thirty, forty. Then sort the list. It becomes two, five, ten, fifteen, twenty, thirty, forty. Count in to the third. That is ten.
+    figure: lc-kth-smallest-element-in-a-bst/sort-walk
+
+  - label: The obvious way
+    title: It sorts what was already in order.
+    text: Every number is visited, even when k is one. Then the sort puts them in order. But the tree already kept them in order. With ten thousand nodes, sorting takes about a hundred and thirty thousand steps. All that work rebuilds what the tree already knows.
+    figure: lc-kth-smallest-element-in-a-bst/sort-cost
+
+  - label: The key idea
+    title: Read left, node, right, and it comes out sorted.
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. It showed that reading a search tree in order lists it from smallest to biggest. Read the left side, then the node, then the right side. No sort is needed.
+    figure: lc-kth-smallest-element-in-a-bst/key-idea
+
+  - label: Why it works
+    title: Everything on the left comes first.
+    text: Take the top node. Its whole left side is smaller, so all of it comes before the top. Its whole right side is bigger, so all of it comes after. The same holds inside each side. So reading left, node, right goes from smallest to biggest.
+    figure: lc-kth-smallest-element-in-a-bst/why-it-works
+
+  - label: The walk
+    title: Read in order, then take the third.
+    text: Go left as far as you can, down to two. Write down two, then five, then ten. Ten has fifteen on its right, so write fifteen next. Then twenty, thirty and forty. The list is sorted, so the third is ten.
+    figure: lc-kth-smallest-element-in-a-bst/collect-walk
+
+  - label: A better rung
+    title: Why read past the third?
+    text: We only need the third number. Reading the rest is wasted work. So count as you go. Each time you read a number, count down from k. When the count reaches zero, that number is the answer. Stop right there.
+    figure: lc-kth-smallest-element-in-a-bst/stop-idea
+
+  - label: The walk
+    title: Your own stack, and stop at zero.
+    text: Keep a stack of nodes waiting for their turn. Go left, pushing twenty, ten, five and two. Pop two. The count drops to two. Pop five. It drops to one. Pop ten. It drops to zero, so ten is the answer. Fifteen, thirty and forty are never read.
+    figure: lc-kth-smallest-element-in-a-bst/stop-walk
+
+  - label: The code
+    title: Count down, and return at zero.
+    text: Keep a stack, and a current node. Go left as far as you can, pushing each node. Pop one. Count down by one. If the count is zero, return its number. Otherwise move to its right child, and go again.
+    figure: lc-kth-smallest-element-in-a-bst/code
+
+  - label: The cost
+    title: Seventeen steps instead of thousands.
+    text: With ten thousand nodes, sorting costs about a hundred and forty three thousand steps. Reading in order costs ten thousand. Stopping at three costs seventeen. A very deep tree overflows the recursive version, but your own stack does not.
+    figure: lc-kth-smallest-element-in-a-bst/cost
+
+  - label: The follow up
+    title: When the tree keeps changing, keep a count.
+    text: What if numbers keep being added and removed, and you ask for the kth often? Reading k numbers each time is slow when k is big. So let every node remember how many numbers sit in its subtree. Adding or removing a number only changes the counts on its way down.
+    figure: lc-kth-smallest-element-in-a-bst/sizes-idea
+
+  - label: The follow up
+    title: Walk down by the counts.
+    text: Say k is four. At twenty, four numbers are on the left. Four fits there, so go left. At ten, two are on the left. Ten is third, and four is past it. Drop three from k, leaving one, and go right. At fifteen, none are on the left, and k is one. So fifteen is the answer.
+    figure: lc-kth-smallest-element-in-a-bst/sizes-walk
+
+  - label: Watch out
+    title: K counts from one, not zero.
+    text: A list counts from zero, but k counts from one. In the sorted list, index three holds fifteen, the fourth smallest. The third smallest is at index two. So use k minus one. And index k runs off the end when k is the node count.
+    figure: lc-kth-smallest-element-in-a-bst/off-by-one
+
+  - quiz:
+      - q: Why is sorting wasteful here?
+        options: [The tree already keeps them in order, It is too slow for ten thousand]
+        answer: 0
+        why: Reading left, node, right already lists the numbers from smallest to biggest. A sort repeats that work.
+      - q: What does reading a search tree left, node, right give?
+        options: [Smallest to biggest, The order they were added]
+        answer: 0
+        why: The left side is smaller and the right side is bigger, at every node. So the numbers come out sorted.
+      - q: A sorted list holds seven numbers. Which index holds the seventh smallest?
+        options: [Index six, Index seven]
+        answer: 0
+        why: A list counts from zero, but k counts from one. The seventh smallest sits at index k minus one, which is six.
+
+  - recap:
+      points:
+        - title: Read in order.
+          text: Left, node, right is sorted.
+        - title: Stop at k.
+          text: Count down to zero.
+        - title: Keep counts.
+          text: Subtree sizes find it fast.
+      tagline: The tree already knows the order.
