@@ -1,0 +1,118 @@
+title: Decode Ways
+summary: Count the ways to read a string of digits as letters, where one to twenty six are the codes. Listing every cut is hopeless and plain recursion repeats itself, so we climb from the plain way to a much faster count.
+music: lofi-house
+date: 2026-12-21T11:50:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 7 }
+cover:
+  figure: lc-decode-ways/cover
+  intro: Each letter has a number, one to twenty six. Count the ways a string of digits can be read as letters.
+  size: 40
+sources:
+  - { title: "LeetCode 91: Decode Ways", url: "https://leetcode.com/problems/decode-ways/" }
+  - { title: "NeetCode: Decode Ways", url: "https://neetcode.io/problems/decode-ways/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "USACO Guide: Introduction to DP", url: "https://usaco.guide/gold/intro-dp" }
+  - { title: "Wikipedia: Fibonacci sequence", url: "https://en.wikipedia.org/wiki/Fibonacci_sequence" }
+
+cards:
+  - label: The problem
+    title: Count the ways to read a string of digits.
+    text: Each letter has a number, from one for the first letter up to twenty six for the last. A string of digits can be cut into codes in different ways. The string one one six can be cut three ways. Count the ways for any string.
+    figure: lc-decode-ways/the-question
+
+  - label: The rules
+    title: Up to a hundred digits, and zero is tricky.
+    text: There are one to a hundred digits, and the ways grow fast. Forty five ones have about one point eight billion ways. So count them, do not list them. A code is one to twenty six. Zero alone is not a code, and neither is zero six. Ten and twenty work. Thirty does not. If nothing works, the answer is zero.
+    figure: lc-decode-ways/rules
+
+  - label: Think first
+    title: How does every decoding finish?
+    text: Take one one six. Each of its three decodings ends with a code of one digit or two. Cut that last code off. What is left? It is a decoding of a shorter string.
+    figure: lc-decode-ways/last-code
+
+  - label: Think first
+    title: When can that last code be cut off?
+    text: A last digit can stand alone, unless it is zero. A last pair must be ten to twenty six. So each cut has a gate. Zero shuts the first gate. Twenty seven shuts the second.
+    figure: lc-decode-ways/two-gates
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A string ends with the digits three, zero. Which last code could work?
+        options: [Neither one, The pair thirty]
+        answer: 0
+        why: Zero alone is not a code, and thirty is above twenty six. Both gates are shut.
+
+  - label: The obvious way
+    title: Cut off the last code and ask again.
+    text: Let ways of n be the ways to decode the first n digits. If the last digit is not zero, add ways of n minus one. If the last two digits make ten to twenty six, add ways of n minus two. With no digits left, there is one way, the empty message.
+    figure: lc-decode-ways/plain-recursion
+
+  - label: The cost
+    title: The same prefixes are asked again and again.
+    text: On our seven digits, nineteen calls ask about only seven different prefixes. The empty prefix is asked six times. Prefixes one and two are asked three times each. Prefix three is never asked, because seventy two is shut. On forty five ones, it is over four billion calls.
+    figure: lc-decode-ways/repeats
+
+  - label: The key idea
+    title: Fill in each prefix once, shortest first.
+    text: Ways of n reads only two smaller answers. So start with no digits, and fill each count once, going up. A shut gate just skips its cell. This is the dynamic programming pattern, part twenty four of Coding Patterns. It is climbing stairs, with a gate on each move.
+    figure: lc-decode-ways/fill-once
+
+  - label: Why it works
+    title: Every decoding ends one way or the other.
+    text: Take the first six digits, one seven two zero two one. Each decoding ends with the code one, or the code twenty one. Never both, so nothing is counted twice. Two end with one, and two end with twenty one. Two plus two makes four. A shut gate adds nothing, because no decoding can end that way.
+    figure: lc-decode-ways/ends-one-way
+
+  - label: The walk
+    title: The counts fill in, digit by digit.
+    text: No digits has one way. The first digit is one. It stands alone, so one. The second digit is seven. Seven alone adds one, and seventeen is a code, so that adds one more. Two. The third digit is two. Two alone adds two, but seventy two is shut. Still two. The fourth digit is zero. Zero alone is shut, but twenty is a code. It adds the two from two digits back. Still two.
+    figure: lc-decode-ways/walk-start
+
+  - label: The walk
+    title: The walk ends at six ways.
+    text: The fifth digit is two. Two alone adds two, but zero two is shut. Still two. The sixth digit is one. One alone adds two, and twenty one is a code, which adds two more. That makes four. The seventh digit is seven. Seven alone adds four, and seventeen adds two. Six ways in all.
+    figure: lc-decode-ways/walk-finish
+
+  - label: Save space
+    title: Only the last two counts are ever read.
+    text: Each digit reads only the two counts before it. Older ones are never needed. So keep two numbers, the one before and the latest. Each digit makes a new pair. One and one, one and two, two and two, two and two, two and two, two and four, four and six.
+    figure: lc-decode-ways/two-numbers
+
+  - label: The code
+    title: Two numbers and a short loop.
+    text: A leading zero means no way, so return zero. Otherwise, start both numbers at one. For each later digit, start the new count at zero. If the digit is not zero, add the latest. If the last two digits make ten to twenty six, add the one before. Then the pair shifts along. The answer is the latest.
+    figure: lc-decode-ways/code
+
+  - label: The cost
+    title: From billions of calls to forty four steps.
+    text: On forty five ones, plain recursion makes over four billion calls. The loop makes forty four steps, and keeps just two numbers. Even at a hundred digits, it takes only ninety nine steps. The work grows in a straight line with the length.
+    figure: lc-decode-ways/cost
+
+  - label: Watch out
+    title: A pair must be at least ten.
+    text: A common slip is checking only that the pair is at most twenty six. Then zero six passes as a code, six. On three zero six, that gives one way. The right answer is zero. Thirty is shut, and zero cannot stand alone.
+    figure: lc-decode-ways/bad-pair
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It asks the same prefixes again and again, It checks too many gates]
+        answer: 0
+        why: Short prefixes are solved again and again. Filling each count once removes the repeats.
+      - q: A digit is zero, and the pair with the digit before it is twenty. What is added?
+        options: [Only the count from two digits back, Only the latest count]
+        answer: 0
+        why: Zero alone is shut, but twenty is a code. So only the pair gate adds, from two digits back.
+      - q: What does the code return for a string that starts with zero?
+        options: [Zero, One]
+        answer: 0
+        why: Zero is not a code, so nothing can start the string. There are no ways.
+
+  - recap:
+      points:
+        - title: Cut off the last code.
+          text: One digit or two.
+        - title: Gates add or skip.
+          text: Zero and twenty seven shut them.
+        - title: Keep two numbers.
+          text: Only the last two are read.
+      tagline: Add through the open gates.
