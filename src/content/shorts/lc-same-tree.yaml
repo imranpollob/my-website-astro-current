@@ -1,0 +1,114 @@
+title: Same Tree
+summary: Check whether two binary trees match, with the same shape and the same number in every spot. First by writing both out as lists, then by comparing them pair by pair.
+music: focus
+date: 2026-12-21T08:50:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 3 }
+cover:
+  figure: lc-same-tree/cover
+  intro: You get two binary trees. Say whether they match, with the same shape and the same number in every spot.
+  size: 40
+sources:
+  - { title: "LeetCode 100: Same Tree", url: "https://leetcode.com/problems/same-tree/" }
+  - { title: "NeetCode: Same Binary Tree", url: "https://neetcode.io/problems/same-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "GeeksforGeeks: Check if Two Trees are Identical", url: "https://www.geeksforgeeks.org/dsa/write-c-code-to-determine-if-two-trees-are-identical/" }
+  - { title: "GeeksforGeeks: Serialize and Deserialize a Binary Tree", url: "https://www.geeksforgeeks.org/dsa/serialize-deserialize-binary-tree/" }
+  - { title: "Wikipedia: Binary tree", url: "https://en.wikipedia.org/wiki/Binary_tree" }
+
+cards:
+  - label: The problem
+    title: Do the two trees match, spot by spot?
+    text: A binary tree has a root, and every node has at most two children, a left one and a right one. Two trees are the same when every spot matches. The same shape, and the same number in each node.
+    figure: lc-same-tree/the-problem
+
+  - label: The problem
+    title: Two trees can differ in two ways.
+    text: One way is a different number. Eight in one tree, nine in the other. The other way is a different shape. Here three hangs on the left in one tree, and on the right in the other. Those trees are not the same.
+    figure: lc-same-tree/two-ways
+
+  - label: The rules
+    title: Up to a hundred nodes, maybe none.
+    text: Each tree has at most a hundred nodes, and either can be empty. Two empty trees are the same. An empty tree and a tree with one node are not. Negative numbers change nothing.
+    figure: lc-same-tree/the-rules
+
+  - label: Think first
+    title: What does one pair of nodes tell you?
+    text: Look at only the two roots. Say one holds five and the other holds nine. Do you need to look further down? Now say both hold five. What is still left to check?
+    figure: lc-same-tree/think-pair
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Both roots hold five. What do you know so far?
+        options: [Only that the roots match, That the trees are the same]
+        answer: 0
+        why: A matching pair settles only itself. The spots below it still have to match.
+
+  - label: The obvious way
+    title: Write both trees out as lists, then compare.
+    text: Walk the first tree and write each number down. Write a dash for every empty spot. Do the same for the second tree. Then compare the two lists, entry by entry.
+    figure: lc-same-tree/list-walk
+
+  - label: The obvious way
+    title: Leave out the dashes and it goes wrong.
+    text: Skip the dashes, and a tree with five and a left three writes five, three. A tree with five and a right three writes five, three too. The lists match, but the trees do not. The dashes carry the shape.
+    figure: lc-same-tree/trap
+
+  - label: The cost
+    title: It writes everything before it compares anything.
+    text: Say the two roots are five and nine. They already differ, but both trees are still written out in full. Each spot is handled twice, once to write it and once to compare it. A hundred nodes each make two lists of two hundred and one entries.
+    figure: lc-same-tree/cost-write
+
+  - label: The key idea
+    title: Match the roots, then ask the same of both sides.
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. Two trees are the same when the roots match, the two left subtrees are the same, and the two right subtrees are the same. A subtree is a node with everything below it.
+    figure: lc-same-tree/key-idea
+
+  - label: Why it works
+    title: Four cases decide every pair.
+    text: Look at one pair of spots. Both empty, so same. Only one empty, so different. Both there with different numbers, so different. Otherwise they agree so far, so ask the two child pairs. Check for empty first, before you read a number.
+    figure: lc-same-tree/four-cases
+
+  - label: The walk
+    title: One bad leaf ends the whole check.
+    text: Start with the two fives. They match, so ask about the left pair, three and three. They match, so go to one and one. Both children of one are empty, so that pair is true. Now four meets six. They differ, so false. Three is false, then five is false. The eights are never asked.
+    figure: lc-same-tree/walk
+
+  - label: The walk
+    title: A different shape fails at an empty spot.
+    text: Now the trap from before. Five meets five, a match. Ask about the left pair. One tree has a three there. The other has nothing. Only one is empty, so false. The right side is never asked.
+    figure: lc-same-tree/shape-walk
+
+  - label: The code
+    title: Three checks, then two questions.
+    text: If both are empty, return true. If only one is empty, return false. If the numbers differ, return false. Otherwise the answer is true only when the left pair is the same and the right pair is the same.
+    figure: lc-same-tree/code
+
+  - label: The cost
+    title: Same time, much less memory.
+    text: Both ways take time in proportion to the nodes. The lists hold every entry of both trees, about four hundred for a hundred nodes each. The calls hold only the current path. Seven for a balanced tree, and a hundred for one long line. And the walk can stop at the first mismatch.
+    figure: lc-same-tree/cost
+
+  - quiz:
+      - q: What does writing both trees out as lists waste?
+        options: [Writing both lists in full, A wrong answer]
+        answer: 0
+        why: With the dashes the answer is right. But it writes both trees in full, even when the roots already differ.
+      - q: One tree has a node in a spot, and the other has nothing. What is the answer for that pair?
+        options: ["False", Ask the children]
+        answer: 0
+        why: Only one is empty, so the shapes differ. There is nothing to ask.
+      - q: The left pair is not the same. Is the right pair checked?
+        options: ["No, already false", "Yes, always"]
+        answer: 0
+        why: Both sides must match, so one false settles it. The right pair is never asked.
+
+  - recap:
+      points:
+        - title: Compare pairs.
+          text: Roots, then both sides.
+        - title: Empty counts.
+          text: One empty, so different.
+        - title: Stop early.
+          text: One false settles it.
+      tagline: Same question, every pair.
