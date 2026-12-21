@@ -1,0 +1,120 @@
+title: Spiral Matrix
+summary: Read a grid of numbers in a clockwise spiral. First by walking and marking cells, then with almost nothing to remember.
+music: lofi-house
+date: 2026-12-21T12:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-matrix-math, part: 2 }
+cover:
+  figure: lc-spiral-matrix/cover
+  intro: Read a grid of numbers in a clockwise spiral, starting at the top left corner. In what order do the numbers come out?
+  size: 40
+sources:
+  - { title: "LeetCode 54: Spiral Matrix", url: "https://leetcode.com/problems/spiral-matrix/" }
+  - { title: "NeetCode: Spiral Matrix", url: "https://neetcode.io/problems/spiral-matrix/question" }
+  - { title: "GeeksforGeeks: Print a given matrix in spiral form", url: "https://www.geeksforgeeks.org/dsa/print-a-given-matrix-in-spiral-form/" }
+
+cards:
+  - label: The problem
+    title: Read the grid in a clockwise spiral.
+    text: Start at the top left. Go right along the top, down the right side, left along the bottom, and up the left side. Keep spiralling inward, and write down each number as you reach it. Every number is read once.
+    figure: lc-spiral-matrix/the-problem
+
+  - label: The rules
+    title: Up to ten by ten, and not always square.
+    text: A grid has between one and ten rows, and between one and ten columns. It can be a single row or a single column. The values do not matter, only the order of the cells. Every cell is read once, so the answer has rows times columns numbers.
+    figure: lc-spiral-matrix/the-rules
+
+  - label: Think first
+    title: Where does the walk turn?
+    text: Follow the arrow on the example. On the first lap, it turns at the edge of the grid. On the second lap, it turns early, in front of a number it has already read. What do those turns have in common?
+    figure: lc-spiral-matrix/turn-spots
+
+  - label: Think first
+    title: What is left after one lap?
+    text: Walk once around the outside edge of the grid. Then look at the cells you have not read. What shape do they make, and how big is it?
+    figure: lc-spiral-matrix/one-lap
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Which of these makes the walk turn right?
+        options: [The next cell is off the grid or already read, The next cell holds a smaller number]
+        answer: 0
+        why: The walk only cares about positions. It turns when the next cell is outside the grid, or already read.
+      - q: A grid has six rows and seven columns. After one lap around the edge, how big is the part left unread?
+        options: [Four rows by five columns, Five rows by six columns]
+        answer: 0
+        why: A lap takes the top row, the bottom row, the left column and the right column. That removes two from each side length.
+
+  - label: The obvious way
+    title: Walk, mark each cell, turn when blocked.
+    text: Keep a second grid of marks, one for every cell. Read a cell and mark it. If the next cell is off the grid, or already marked, turn right. Stop when every cell is read.
+    figure: lc-spiral-matrix/marks-walk
+
+  - label: The cost
+    title: It works, but it checks every single step.
+    text: Time is fine, each cell is read once. But the marks grid is as big as the input, and every step asks if the next cell is blocked. In a ten by ten grid that is one hundred checks, and fewer than one in five say turn.
+    figure: lc-spiral-matrix/marks-cost
+
+  - label: The key idea
+    title: Cells already read always form a frame.
+    text: Look at the grid after any number of sides. The cells already read hug the outside, and what is left is always a rectangle. So four numbers can replace the marks grid. They are the first and last unread row, and the first and last unread column. Think of them as four walls.
+    figure: lc-spiral-matrix/key-idea
+
+  - label: Why it works
+    title: Reading a side moves its wall in.
+    text: Read the top row, and the top wall moves down one row. Read the right column, and the right wall moves left. Read the bottom row, and the bottom wall moves up. Read the left column, and the left wall moves right. Each side is read once, then walled off.
+    figure: lc-spiral-matrix/why-it-works
+
+  - label: The walk
+    title: Read a side, then move its wall.
+    text: The top row, left to right, reads four, nine, two, seven. Then the top wall moves down. The right column, going down, reads three, twelve. Then the right wall moves left. The bottom row, going left, reads ten, eleven, five. Then the bottom wall moves up. The left column, going up, reads eight. Then the left wall moves right.
+    figure: lc-spiral-matrix/walk-lap
+
+  - label: The walk
+    title: The last lap ends early.
+    text: One row is left between the walls. The top row, left to right, reads one, six. Then the top wall moves down, and meets the bottom wall. The right column has no rows left, but its wall still moves left. The bottom row is skipped, because nothing is left between the walls. The left column reads nothing, and the left wall moves right. Every number is read, so the walk stops.
+    figure: lc-spiral-matrix/walk-last
+
+  - label: The code
+    title: Four walls, then one loop.
+    text: Four numbers are the walls. The loop runs while something is left between them. It reads the top row, then the top wall moves down. It reads the right column, then the right wall moves left.
+    figure: lc-spiral-matrix/code-top-right
+
+  - label: The code
+    title: The last two sides check first.
+    text: The bottom row and the left column each check the walls first. If nothing is left between them, that side is skipped. Then the loop goes round again, until the walls meet.
+    figure: lc-spiral-matrix/code-bottom-left
+
+  - label: The cost
+    title: Same reading, far less to hold.
+    text: Both ways read every number once, so the time is about the same. The marks grid holds one mark for every cell, one hundred in a ten by ten grid. The walls hold four numbers. And no step asks if the next cell is blocked.
+    figure: lc-spiral-matrix/cost
+
+  - label: Watch out
+    title: Skip a check, and numbers repeat.
+    text: Take one row, holding five, eight, two. The top row reads all three, and the bottom row is already read. Without its check, the answer is five, eight, two, eight, five. A column of three breaks the left check too, and gives an extra eight.
+    figure: lc-spiral-matrix/watch-out
+
+  - quiz:
+      - q: What does the marks grid cost?
+        options: [One extra mark for every cell, Reading some numbers twice]
+        answer: 0
+        why: The time is fine, each cell is read once. But the marks grid grows with the input, and the walls need only four numbers.
+      - q: A side has just been read. What happens to its wall?
+        options: [It moves one step in, It stays where it was]
+        answer: 0
+        why: Each side is read once, then its wall moves in, so those cells are never read again.
+      - q: The grid is a single column of three. In what order do the numbers come out?
+        options: [Top to bottom, Bottom to top]
+        answer: 0
+        why: The spiral starts at the top and goes down the only column. Nothing is left to turn around.
+
+  - recap:
+      points:
+        - title: Read a side, move its wall.
+          text: Four walls fence the unread cells.
+        - title: No marks grid needed.
+          text: Cells already read form a frame.
+        - title: Check the last two sides.
+          text: Walls met? Skip the side.
+      tagline: Read a side, then move its wall in.
