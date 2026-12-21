@@ -1,0 +1,132 @@
+title: Word Search
+summary: Spell a word by walking a grid of letters, never using a cell twice. We climb from a slow method that repeats work to one that stops early.
+music: deep-house
+date: 2026-12-21T10:55:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-backtracking, part: 5 }
+cover:
+  figure: lc-word-search/cover
+  intro: A grid of letters and a word. Can you spell the word by stepping between touching cells, without using any cell twice?
+  size: 40
+sources:
+  - { title: "LeetCode 79: Word Search", url: "https://leetcode.com/problems/word-search/" }
+  - { title: "NeetCode: Search for Word", url: "https://neetcode.io/problems/search-for-word/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Wikipedia: Self-avoiding walk", url: "https://en.wikipedia.org/wiki/Self-avoiding_walk" }
+  - { title: "USACO Guide: Complete Search", url: "https://usaco.guide/bronze/complete-rec" }
+  - { title: "NeetCode: Word Search solution", url: "https://neetcode.io/solutions/word-search" }
+  - { title: "Kavanagh: Word Search backtracking", url: "https://johnkavanagh.co.uk/articles/backtracking-word-search-problem/" }
+  - { title: "JZ Leetcode: Word Search, pruning", url: "https://jzleetcode.github.io/posts/leet-0079-word-search/" }
+
+cards:
+  - label: The problem
+    title: Spell the word by walking the grid.
+    text: You get a grid of letters and a word. Step from cell to cell, up, down, left or right, and spell the word. For child, start at the c in the bottom right corner. Go up to the h, and up to the i. Then left to the l, and left to the d. The answer is yes.
+    figure: lc-word-search/the-grid
+
+  - label: The problem
+    title: A cell can be used only once.
+    text: Now the word is pip. Start at the p, and step right to the i. A second p is needed, and the only one is behind you. It is already used, so the answer is no. A corner does not join cells either. The t and the h only touch diagonally.
+    figure: lc-word-search/used-once
+
+  - label: The rules
+    title: Six by six at most, and fifteen letters.
+    text: The grid has at most six rows and six columns. The word has at most fifteen letters. A path never reuses a cell, so a word longer than the grid is always no. And each step has up to three new ways to go, so the paths multiply fast.
+    figure: lc-word-search/rules
+
+  - label: Think first
+    title: What if the second letter is wrong?
+    text: Say the word is child, and you stand on a c. You step to a neighbour, and it is a t. The word wants an h next. Could any path that goes c, then t, still spell child?
+    figure: lc-word-search/wrong-second
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A path already has the wrong second letter. Can adding more cells fix it?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The second letter is already wrong, and adding cells never changes it. So no path through that step can work.
+
+  - label: The obvious way
+    title: Write out every path, then compare.
+    text: Start at every cell. From each, write out every path of five cells, never reusing one. Then compare each path with child. The c on the left alone starts eighteen paths. The whole grid has two hundred and twenty.
+    figure: lc-word-search/every-path
+
+  - label: The cost
+    title: A wrong letter wastes every path below it.
+    text: Look at the c on the left. It has three neighbours, h, t and p. Four paths go through the t, and four through the p. All eight are wrong from the second letter. Yet each is grown to five cells. At six by six with fifteen letters, there are over one million eight hundred thousand paths.
+    figure: lc-word-search/doomed
+
+  - label: The key idea
+    title: Stop a path at its first wrong letter.
+    text: Check each letter as you step. A wrong one means no path through it can work, so drop it at once. This is the backtracking pattern, part eighteen of Coding Patterns. Choose a cell, explore its neighbours, and undo the choice.
+    figure: lc-word-search/cut-it
+
+  - label: Why it works
+    title: Backing up frees the cell.
+    text: A cell used by one path may be needed by another. On a small grid, take the word tent. The first t fails, because no e is beside it. If that t stayed in use, the real path could never end on it. So when a path fails, take its last cell back. The cells in use are always just the path you stand on.
+    figure: lc-word-search/step-back
+
+  - label: The walk
+    title: The first c reaches four letters, then fails.
+    text: Start at the c on the left. Go right to the h, down to the i, and right to the l. The l needs a d. Its neighbours are a c, an m, and the used i. Dead end. Back up to the i, the h, and the c. Their other neighbours are wrong letters or used cells. The first c fails.
+    figure: lc-word-search/walk-one
+
+  - label: The walk
+    title: The second c spells the word.
+    text: Now start at the c in the bottom right. Up to the h. Up to the i. Left to the l. Left to the d. Every letter matched, so the answer is yes. Nine cells were stepped on in all.
+    figure: lc-word-search/walk-two
+
+  - label: A cleaner way
+    title: Mark the cell on the board itself.
+    text: A separate set of used cells works. But there is a shortcut. While the path is on a cell, write a hash sign in it. No word has a hash sign, so a marked cell fails the letter check by itself. When the path leaves, write the letter back.
+    figure: lc-word-search/mark-it
+
+  - label: The code
+    title: Reject at once, or mark the cell.
+    text: The function go asks whether the word, from letter number i, fits at this cell. If every letter has matched, say yes. Off the grid, or a wrong letter, say no. Otherwise, mark the cell.
+    figure: lc-word-search/code-check
+
+  - label: The code
+    title: Try four ways, then put the letter back.
+    text: Try the four neighbours in turn, and stop at the first yes. Then write the letter back into the cell, and return the answer. The outer loops call go from every cell, at letter zero. If none says yes, return false.
+    figure: lc-word-search/code-explore
+
+  - label: The cost
+    title: From millions of steps to a handful.
+    text: Take our grid and the word chill, which is not there. The obvious way steps on four hundred and seventy two cells. The cut version steps on eight. On a sample six by six grid with a fifteen letter word, it is over four million cells against twenty. How much the cut saves depends on the letters.
+    figure: lc-word-search/cost
+
+  - label: Watch out
+    title: Always put the letter back.
+    text: Delete the restore line, and see what happens on the small grid. The first t fails, but it leaves a hash sign behind. The real path ends on that t, and the hash blocks it. The bug says no, but the answer is yes. Always restore, whether the path worked or not.
+    figure: lc-word-search/restore-bug
+
+  - label: A worse case
+    title: One repeated letter can beat the cut.
+    text: Fill a six by six grid with the letter x. Ask for the letter x fourteen times, then a y. Every path matches until the last letter, so nothing is cut. The search steps on over two million cells. Counting the letters first sees there is no y, and says no at once.
+    figure: lc-word-search/one-letter
+
+  - quiz:
+      - q: Why is writing out every path slow?
+        options: ["Bad paths still grow to the end", "It reads the grid twice"]
+        answer: 0
+        why: A path with a wrong letter early on is still grown and compared. Most of that work is wasted.
+      - q: A path hits a dead end. What does the search do?
+        options: ["Free the last cell, try the next way", "Start again from the first cell"]
+        answer: 0
+        why: Only the last choice is taken back. The cells before it stay on the path.
+      - q: The grid is two by two, and the word has five letters. What is the answer?
+        options: ["No", "Maybe"]
+        answer: 0
+        why: A path never reuses a cell, so four cells cannot spell five letters.
+
+  - recap:
+      points:
+        - title: Cut at a wrong letter.
+          text: That path ends at once.
+        - title: Mark, then restore.
+          text: Hash in, letter back.
+        - title: Count letters first.
+          text: A missing one means no.
+      tagline: Wrong letter? Back up.
