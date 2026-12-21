@@ -1,0 +1,132 @@
+title: Number of Islands
+summary: Count the islands on a map of land and water. We start with a slow method that repeats work, then climb to one that visits each cell about once.
+music: space-star-sequencer
+date: 2026-12-21T07:25:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-island-matrix, part: 1 }
+cover:
+  figure: lc-number-of-islands/cover
+  intro: A map is a grid of land and water. Land that touches up, down, left or right makes one island. How many islands does the map hold?
+  size: 40
+sources:
+  - { title: "LeetCode 200: Number of Islands", url: "https://leetcode.com/problems/number-of-islands/" }
+  - { title: "NeetCode: Count Number of Islands", url: "https://neetcode.io/problems/count-number-of-islands/question" }
+  - { title: "Coding Patterns, Part 2: Island", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "Burkhardt: label propagation", url: "https://arxiv.org/abs/1808.06705" }
+  - { title: "USACO Guide: Flood Fill", url: "https://usaco.guide/silver/flood-fill" }
+  - { title: "Wikipedia: Flood fill", url: "https://en.wikipedia.org/wiki/Flood_fill" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+  - { title: "Python docs: negative indices", url: "https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range" }
+
+cards:
+  - label: The problem
+    title: Count the groups of land.
+    text: Each one is land and each zero is water. Land cells that touch up, down, left or right form one island. This map has thirteen land cells, in four islands.
+    figure: lc-number-of-islands/the-map
+
+  - label: The problem
+    title: Only four directions join land.
+    text: A corner touch does not join land. The lower island sits diagonal to the big one, so it counts apart. Small maps still work. No land at all means zero islands, and one lone cell is one island.
+    figure: lc-number-of-islands/corners
+
+  - label: The rules
+    title: Up to three hundred rows and columns.
+    text: That is ninety thousand cells, and every one can be land. A single island can wind through about half of them. Each cell is the text one or zero, not a number. So the plan must touch each cell only a few times.
+    figure: lc-number-of-islands/rules
+
+  - label: Think first
+    title: How do two cells share an island?
+    text: Take the top left cell and the bent end of the big island. They are far apart. They still share an island, because a trail of touching land joins them. How can you follow that trail?
+    figure: lc-number-of-islands/trail
+
+  - label: Think first
+    title: How do you count an island only once?
+    text: A scan meets the first cell of an island, and counts it. Then it meets the other cells of that island, one by one. What must the scan know about a cell, to skip it?
+    figure: lc-number-of-islands/count-once
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The scan meets a cell of an island it already counted. What should tell it to skip?
+        options: [The cell was reached before, The cell has many land neighbours]
+        answer: 0
+        why: A cell of a counted island must be skipped. So the scan needs to remember which cells were reached.
+
+  - label: The obvious way
+    title: Number every cell, then share the smallest.
+    text: Give every land cell its own number. Sweep the grid, and let each land cell take the smallest number among itself and its touching land. Sweep again until nothing changes. Four different numbers are left, so there are four islands.
+    figure: lc-number-of-islands/sweeps
+
+  - label: The obvious way
+    title: Numbers creep, and every sweep checks everything.
+    text: Here it took three sweeps over thirty cells. But a number moves only one step per sweep, and settled cells are checked again every time. A winding island that fills a three hundred by three hundred grid needs about twenty two thousand sweeps. That is over two billion checks.
+    figure: lc-number-of-islands/sweep-cost
+
+  - label: The key idea
+    title: Flood the island once, and remember it.
+    text: This is the island pattern, part two of Coding Patterns, which counted islands first. From one land cell, flood out to every touching land cell. Remember each cell you reach as seen. Scan the grid, flood only from unseen land, and count the floods.
+    figure: lc-number-of-islands/key-idea
+
+  - label: Why it works
+    title: One flood covers one whole island.
+    text: A flood keeps going while touching land is left, so it reaches the whole island. It stops at water. It also stops at a corner touch, so the diagonal land stays unreached. So each flood covers exactly one island, and no island gets two.
+    figure: lc-number-of-islands/why-one
+
+  - label: The walk
+    title: Scan, flood, count.
+    text: Scan in reading order. The top left is unseen land, so flood it. That is island one, with seven cells. The scan skips cells it has seen. The top right is new, so island two. Next comes island three, and last the lone cell, island four. All thirteen land cells are seen.
+    figure: lc-number-of-islands/walk
+
+  - label: The cost
+    title: Recursive calls can pile up too deep.
+    text: Each cell is reached once, so the work is small. But if each cell floods by calling its neighbours, the calls pile up, one per cell. A winding island of forty five thousand cells piles up that many. Python's default limit stops it with a recursion error.
+    figure: lc-number-of-islands/too-deep
+
+  - label: Better rung
+    title: A queue keeps the flood out of the call stack.
+    text: Here is a plus shaped island. Put the first cell in a queue. Take the cell at the front, and add each unseen land neighbour at the back, marked as seen. When the queue is empty, the island is covered. Nothing piles up as calls.
+    figure: lc-number-of-islands/queue
+
+  - label: The code
+    title: The flood takes from the front, adds to the back.
+    text: Mark the first cell as seen, and put it in the queue. While the queue has cells, take one from the front. Check the four directions. A neighbour that can be flooded is marked seen and added to the back.
+    figure: lc-number-of-islands/code-flood
+
+  - label: The code
+    title: The scan adds one per flood.
+    text: Loop over every row and column. If the cell can be flooded, it is land that is not yet seen. Add one to the count, and flood from it. Next, a look at the helper that decides.
+    figure: lc-number-of-islands/code-count
+
+  - label: The cost
+    title: From billions of checks to a few hundred thousand.
+    text: The sweeps need over two billion checks on the worst map. The scan visits ninety thousand cells once. Each land cell joins the queue once, and checks four neighbours. That is at most four hundred and fifty thousand steps.
+    figure: lc-number-of-islands/cost
+
+  - label: Watch out
+    title: Check both ends of the grid.
+    text: Python reads a row index of minus one from the end of the grid, so it does not fail. With only the bottom edge checked, a flood from the top leaks round to the bottom row. On this map it joins two islands, and answers two instead of three.
+    figure: lc-number-of-islands/watch-out
+
+  - quiz:
+      - q: Why is sweeping numbers slow on a winding island?
+        options: [One step per sweep, It checks water twice]
+        answer: 0
+        why: A long island needs many sweeps, and every sweep checks every cell again.
+      - q: The scan reaches land that is already seen. What does it do?
+        options: [Skips it, Floods again and counts]
+        answer: 0
+        why: Its island is already counted. Flooding again would count it twice.
+      - q: Two land cells touch only at a corner. How many islands are they?
+        options: [Two, One]
+        answer: 0
+        why: Only up, down, left and right join land. A corner touch is not a link.
+
+  - recap:
+      points:
+        - title: Sweeps repeat work.
+          text: Numbers creep one step each.
+        - title: Remember each cell.
+          text: One flood per island.
+        - title: Queue, not calls.
+          text: No pile of deep calls.
+      tagline: Flood once. Count once.

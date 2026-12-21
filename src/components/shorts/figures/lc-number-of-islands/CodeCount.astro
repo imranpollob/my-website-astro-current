@@ -1,0 +1,14 @@
+<rect x="8" y="16" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="32" r="4" fill="#ff6f59"/><circle cx="40" cy="32" r="4" fill="#c4d8cc"/><circle cx="54" cy="32" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="60" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def count_islands(grid):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="82" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">seen = set()</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="104" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count = 0</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="126" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for r </tspan><tspan fill="#e6f5c8">in range(len(grid)):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for c </tspan><tspan fill="#e6f5c8">in range(len(grid[0])):</tspan></text>
+<rect class="fade" style="--d:4.62s" x="14" y="155" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="70" y="170" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if can_flood(grid, seen, r, c):</tspan></text>
+<rect class="fade" style="--d:8.29s" x="14" y="177" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.80s" x="86" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count += 1</tspan></text>
+<text class="fade code" style="--d:0.90s" x="86" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">flood(grid, seen, r, c)</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="236" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return count</tspan></text>
+<text class="fade" style="--d:10.54s" x="180" y="282" text-anchor="middle" font-size="15" font-weight="600" fill="#c4d8cc">One flood, one island.</text>

@@ -1,0 +1,18 @@
+<rect x="8" y="10" width="344" height="262" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))</tspan></text>
+<text class="fade code" style="--d:0.40s" x="22" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def flood(grid, seen, r, c):</tspan></text>
+<rect class="fade" style="--d:3.70s" x="14" y="96" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.50s" x="38" y="111" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">seen.add((r, c))</tspan></text>
+<rect class="fade" style="--d:3.70s" x="14" y="115" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="38" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue = deque([(r, c)])</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="149" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">while queue:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="168" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">r, c = queue.popleft()</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="187" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for dr, dc </tspan><tspan fill="#e6f5c8">in DIRS:</tspan></text>
+<text class="fade code" style="--d:1.00s" x="70" y="206" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nr, nc = r + dr, c + dc</tspan></text>
+<rect class="fade" style="--d:12.46s" x="14" y="210" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="70" y="225" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if can_flood(grid, seen, nr, nc):</tspan></text>
+<rect class="fade" style="--d:12.46s" x="14" y="229" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="86" y="244" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">seen.add((nr, nc))</tspan></text>
+<rect class="fade" style="--d:12.46s" x="14" y="248" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.30s" x="86" y="263" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append((nr, nc))</tspan></text>
