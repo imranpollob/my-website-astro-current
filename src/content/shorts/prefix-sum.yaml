@@ -1,0 +1,138 @@
+title: What is the prefix sum pattern?
+summary: Store a running total at each point of a list, and the sum of any stretch is one subtraction. A map of totals seen so far counts the stretches that hit a target.
+music: focus
+date: 2026-12-20T15:20:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 21 }
+cover:
+  figure: prefix-sum/cover
+  intro: Write down a running total at each point of a list. Then the sum of any stretch is just one subtraction.
+  size: 34
+sources:
+  - { title: "USACO Guide: Introduction to Prefix Sums", url: "https://usaco.guide/silver/prefix-sums" }
+  - { title: "USACO Guide: More on Prefix Sums", url: "https://usaco.guide/silver/more-prefix-sums" }
+  - { title: "USACO Guide: Subarray Sums II solution", url: "https://usaco.guide/problems/cses-1661-subarray-sums-ii/solution" }
+  - { title: "Wikipedia: Prefix sum", url: "https://en.wikipedia.org/wiki/Prefix_sum" }
+  - { title: "Wikipedia: Summed-area table", url: "https://en.wikipedia.org/wiki/Summed-area_table" }
+
+cards:
+  - label: The problem
+    title: Add up a stretch of numbers, again and again.
+    text: Here are six numbers. What do numbers three to five add up to? Now imagine a hundred thousand questions like that, each about a different stretch.
+    figure: prefix-sum/the-question
+
+  - label: The obvious way
+    title: Adding each stretch again is slow.
+    text: For each question, walk the stretch and add it up. The next question adds many of the same numbers again. A hundred thousand numbers and a hundred thousand questions make about ten billion steps.
+    figure: prefix-sum/add-again
+
+  - label: Think first
+    title: What does a total so far tell you?
+    text: Suppose you know the sum of the first five numbers. You also know the sum of the first two. Can you get the three in between without adding them again?
+    figure: prefix-sum/two-totals
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The first five add up to fifteen. The first two add up to six. What do numbers three to five add up to?
+        options: [Nine, Twenty-one]
+        answer: 0
+        why: The first five are the first two plus numbers three to five. So fifteen minus six leaves nine.
+
+  - label: The idea
+    title: Store a running total at each point.
+    text: Start at zero. Add each number to the total so far, and write it down. Two, six, seven, twelve, fifteen, twenty-one. These running totals are called prefix sums.
+    figure: prefix-sum/running-totals
+
+  - label: Why it works
+    title: A stretch is a long total minus a short one.
+    text: The total after five numbers covers numbers one to five. Take away the total after two. What is left is numbers three to five. Fifteen minus six is nine.
+    figure: prefix-sum/subtract
+
+  - label: Why it works
+    title: The zero in front covers the first number.
+    text: A stretch that starts at number one has nothing before it. The total of nothing is zero. So the whole list is twenty-one minus zero, with no special case.
+    figure: prefix-sum/leading-zero
+
+  - label: The walk
+    title: Three questions, three subtractions.
+    text: Numbers two to four, twelve minus two is ten. Numbers three to five, fifteen minus six is nine. All six, twenty-one minus zero is twenty-one. Each answer reads just two totals.
+    figure: prefix-sum/walk
+
+  - label: The cost
+    title: Build once, then each answer is one step.
+    text: Building the totals takes one pass over the list. After that, each question is one subtraction. A hundred thousand numbers and questions take about two hundred thousand steps, not ten billion.
+    figure: prefix-sum/cost
+
+  - label: The code
+    title: Build the totals, then subtract two of them.
+    text: Start the list with zero. Append the last total plus the next number. For a stretch from left to right, take the total after right, minus the total before left.
+    figure: prefix-sum/code-range
+
+  - label: A second shape
+    title: Count the stretches that add up to three.
+    text: Now the list is three, one, minus one, three, two. How many unbroken stretches add up to exactly three? Checking every start and end works. But a hundred thousand numbers have about five billion stretches.
+    figure: prefix-sum/count-question
+
+  - label: The idea
+    title: Look back for the total you need.
+    text: A stretch ending here adds up to three when some earlier total is exactly three less than this one. So keep a hash map of every total seen so far, and how many times. It starts with zero, seen once.
+    figure: prefix-sum/look-back
+
+  - label: The walk
+    title: One pass finds four stretches.
+    text: Add three, and the total is three. Zero was seen once, so count one. Add one, the total is four, and one was never seen. Add minus one, back to three. Zero again, count two. Add three, the total is six. Three was seen twice, so count four. Add two, the total is eight. Five was never seen.
+    figure: prefix-sum/count-walk
+
+  - label: Why it works
+    title: The map keeps counts, because totals repeat.
+    text: The total three appeared twice, after the first number and after the third. So two stretches end at the fourth number and add up to three. One, minus one, three. And the three alone.
+    figure: prefix-sum/repeat-total
+
+  - label: The code
+    title: One pass with a map of totals.
+    text: Seen starts with zero, once. For each number, add it to the total. Add how many times the total minus the target was seen. Then record the current total.
+    figure: prefix-sum/code-count
+
+  - label: A third shape
+    title: Running totals work in a grid too.
+    text: Now each total covers every cell above it and to its left. Build them in one pass over the grid. In image processing, this table is called an integral image.
+    figure: prefix-sum/grid-totals
+
+  - label: Why it works
+    title: Four totals give any rectangle.
+    text: Start with the total up to the rectangle's far corner. Subtract the strip above and the strip to the left. Their overlap was taken away twice, so add it back. Twenty-four minus six minus seven plus two is thirteen.
+    figure: prefix-sum/rectangle
+
+  - label: Where it shows up
+    title: Running totals hide in many problems.
+    text: For the largest stretch sum, subtract the smallest earlier total. To add a value to a whole range, mark its start and the spot after its end, then take running totals. Counting sort uses running totals of counts to place each item.
+    figure: prefix-sum/variants
+
+  - label: Spot it
+    title: Ask which two totals differ by the answer.
+    text: Look for many sums over stretches of a list that does not change, a stretch that adds up to a target, or rectangle sums in a grid. Then ask the pattern's question. Which two running totals differ by the answer?
+    figure: prefix-sum/spot-it
+
+  - quiz:
+      - q: The totals are built. What does one stretch sum cost?
+        options: [One subtraction, One pass over the stretch]
+        answer: 0
+        why: Take the total after the stretch minus the total before it.
+      - q: To count stretches that hit a target, what do you look up?
+        options: [The total minus the target, The current number]
+        answer: 0
+        why: An earlier total that much smaller marks where such a stretch starts.
+      - q: Why does the map start with zero, seen once?
+        options: [For stretches from the first number, To keep it sorted]
+        answer: 0
+        why: Before the first number, the total is zero.
+
+  - recap:
+      points:
+        - title: Store running totals.
+          text: One pass, starting at zero.
+        - title: Subtract two totals.
+          text: Any stretch sum in one step.
+        - title: Count with a map.
+          text: Look up the total minus the target.
+      tagline: Many range sums? Keep a running total.

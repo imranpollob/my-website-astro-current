@@ -1,0 +1,12 @@
+<rect x="8" y="20" width="344" height="210" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="36" r="4" fill="#ff6f59"/><circle cx="40" cy="36" r="4" fill="#c4d8cc"/><circle cx="54" cy="36" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="64" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">build_prefix(nums):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">prefix = [0]</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="108" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">x </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">nums:</tspan></text>
+<rect class="fade" style="--d:1.46s" x="14" y="115" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.56s" x="54" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">prefix.append(prefix[-1] + x)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="152" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">prefix</tspan></text>
+<text class="fade code" style="--d:0.92s" x="22" y="196" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">range_sum(prefix, left, right):</tspan></text>
+<rect class="fade" style="--d:1.46s" x="14" y="203" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="38" y="218" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#b9e769">prefix[right + 1] - prefix[left]</tspan></text>
+<text class="fade" style="--d:2.20s" x="180" y="268" text-anchor="middle" font-size="15" font-weight="600" fill="#c4d8cc">Build once, answer any stretch.</text>
