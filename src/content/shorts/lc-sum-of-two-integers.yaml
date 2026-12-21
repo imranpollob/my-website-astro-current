@@ -1,0 +1,129 @@
+title: Sum of Two Integers
+summary: Add two numbers when the plus and minus signs are banned. We add column by column like on paper, then split the sum into digits and carries that every column handles at once, then make it work for negative numbers.
+music: space-star-sequencer
+date: 2026-12-21T10:05:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-bit-manipulation, part: 6 }
+cover:
+  figure: lc-sum-of-two-integers/cover
+  intro: Add two numbers, but the plus and minus signs are banned. How can a computer add with no plus?
+  size: 36
+sources:
+  - { title: "LeetCode 371: Sum of Two Integers", url: "https://leetcode.com/problems/sum-of-two-integers/" }
+  - { title: "NeetCode: Sum of Two Integers", url: "https://neetcode.io/problems/sum-of-two-integers/question" }
+  - { title: "Coding Patterns, Part 13: Bitwise XOR", url: "https://imranpollob.com/shorts/bitwise-xor/" }
+  - { title: "Wikipedia: Adder (electronics)", url: "https://en.wikipedia.org/wiki/Adder_(electronics)" }
+  - { title: "Wikipedia: Two's complement", url: "https://en.wikipedia.org/wiki/Two%27s_complement" }
+  - { title: "Python docs: Bitwise operations on integer types", url: "https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types" }
+
+cards:
+  - label: The problem
+    title: Add two numbers with no plus sign.
+    text: Given two whole numbers, return their sum. The catch is that plus and minus are not allowed. Here are ten and seven, written as bits. The answer is seventeen, but we must reach it another way.
+    figure: lc-sum-of-two-integers/the-problem
+
+  - label: The rules
+    title: Bit tricks are allowed, and negatives show up.
+    text: Each number is between minus one thousand and one thousand, so it can be negative. The plus and minus operators are banned. Working on the bits is allowed. So the work will happen on the bits.
+    figure: lc-sum-of-two-integers/rules
+
+  - label: Think first
+    title: What does one column of bits give?
+    text: Add two bits in one column. The answer has two parts. A digit that stays in the column, and a carry that moves on. Look at all four cases. When is the digit one? When is the carry one?
+    figure: lc-sum-of-two-integers/one-column
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One column holds a one and a one. What stays, and what carries?
+        options: [A zero stays and a one carries, A one stays and a zero carries]
+        answer: 0
+        why: One plus one is two, which is written ten in binary. The zero stays and the one carries.
+
+  - label: The obvious way
+    title: Add column by column, as on paper.
+    text: Start at the right. Zero plus one is one, with no carry. One plus one is zero, carry one. Zero plus one plus the carry is zero, carry one again. One plus the carry is zero, carry one. Last, the carry alone makes a one. The answer is one, zero, zero, zero, one, which is seventeen.
+    figure: lc-sum-of-two-integers/columns
+
+  - label: The cost
+    title: It works, but one column at a time.
+    text: The loop makes thirty two passes, one for every bit, even for tiny numbers. Each pass waits for the carry from the one before. Yet every column follows the same simple rules. Could every column be handled at once?
+    figure: lc-sum-of-two-integers/columns-cost
+
+  - label: The key idea
+    title: Add the digits, then add the carries.
+    text: This is bit manipulation, from the bitwise XOR pattern, part thirteen of Coding Patterns. XOR gives the digit of every column at once. AND finds every column that makes a carry. Shift the carries one column left. The sum is the digits plus the carries.
+    figure: lc-sum-of-two-integers/key-idea
+
+  - label: Why it works
+    title: Shifting puts each carry in the next column.
+    text: A carry belongs one column to the left, where a bit is worth twice as much. So shifting left by one puts every carry in place. Then ten plus seven is the same as thirteen plus four. We swapped the pair for a new pair with the same sum.
+    figure: lc-sum-of-two-integers/shift-carry
+
+  - label: The walk
+    title: One round splits the pair in two.
+    text: Take ten and seven. XOR gives zero, one, one, zero, one, which is thirteen. AND gives zero, zero, zero, one, zero, so one column makes a carry. Shift it left, and the carries are four. Now the pair is thirteen and four.
+    figure: lc-sum-of-two-integers/walk-round
+
+  - label: The walk
+    title: Repeat until no carry is left.
+    text: Round two turns thirteen and four into nine and eight. Round three turns nine and eight into one and sixteen. Round four makes seventeen and zero. There is no carry left, so we stop. The answer is seventeen.
+    figure: lc-sum-of-two-integers/walk-rounds
+
+  - label: Why it works
+    title: The carry only moves left, so it must end.
+    text: For positive numbers, look at the lowest carry in each round. It moves at least one column left. And the sum never changes, so the carry can never be bigger than the answer. It runs out of room, and disappears. Ten and seven took four rounds.
+    figure: lc-sum-of-two-integers/why-stops
+
+  - label: Negatives
+    title: A negative number has endless ones in front.
+    text: Python numbers have no fixed width. Minus one is a one repeated forever to the left. Add one to it. The carry climbs one column each round, and another one always waits above it. The loop never stops.
+    figure: lc-sum-of-two-integers/endless-ones
+
+  - label: Negatives
+    title: Cut every number to thirty two bits.
+    text: Use a mask of thirty two ones. AND with the mask keeps the lowest thirty two bits, and cuts the rest. Now minus one has nothing beyond its ones. The carry climbs to the top and falls off the end. Here it is on eight bits, to fit the screen.
+    figure: lc-sum-of-two-integers/mask
+
+  - label: Negatives
+    title: The top bit tells the sign.
+    text: Here is one plus minus eleven, on eight bits. Minus eleven has ones all across the top. Two rounds give a result that starts with four ones. The top bit is one, so the answer is negative. Which negative number is it?
+    figure: lc-sum-of-two-integers/negative-sum
+
+  - label: Negatives
+    title: Flip it back to read the negative.
+    text: XOR with the mask flips the low bits, so ones become zeros and zeros become ones. Then NOT flips every bit, even the endless zeros in front. The low bits are back, and the front is endless ones. That is minus ten.
+    figure: lc-sum-of-two-integers/flip-back
+
+  - label: The code
+    title: The whole loop is a few lines.
+    text: Cut both numbers to thirty two bits. Loop while a carry is left. The carry is AND, shifted left, and cut. The digits are XOR, cut. At the end, if the top bit is set, flip back to a negative number.
+    figure: lc-sum-of-two-integers/code
+
+  - label: The cost
+    title: Thirty two passes, or one round per carry step.
+    text: The column way always makes thirty two passes. The carry loop makes one round for each step the carry climbs. Ten and seven take four rounds. A sum with a negative can take thirty two. In the worst case they tie, but the loop is shorter, and handles every column at once.
+    figure: lc-sum-of-two-integers/cost
+
+  - quiz:
+      - q: What does the column way do that the loop does not?
+        options: [One column at a time, Skip the carries]
+        answer: 0
+        why: The column way makes thirty two passes. The carry loop handles every column in one round.
+      - q: Why shift the carries left by one?
+        options: [They belong in the next column, Shifting is faster than adding]
+        answer: 0
+        why: A carry from one column is added to the column to its left, where a bit is worth twice as much.
+      - q: Why cut every number to thirty two bits?
+        options: [Endless ones keep the carry going, Python overflows at thirty two bits]
+        answer: 0
+        why: Endless ones let the carry climb forever. The mask gives every number a fixed width.
+
+  - recap:
+      points:
+        - title: Digits and carries.
+          text: XOR and AND split the sum.
+        - title: Shift and repeat.
+          text: Move carries left, loop until none.
+        - title: Mask the negatives.
+          text: Thirty two bits, then fix the sign.
+      tagline: No plus sign, just bits.
