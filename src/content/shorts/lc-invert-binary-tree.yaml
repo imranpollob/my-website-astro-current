@@ -3,7 +3,7 @@ summary: Flip a binary tree like a mirror, so every left side becomes a right si
 music: zen-lullaby-gears
 date: 2026-12-21T08:40:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 1 }
+playlist: { id: neetcode-150, part: 40 }
 cover:
   figure: lc-invert-binary-tree/cover
   intro: Flip a tree like a mirror, so every left becomes a right. Return the flipped tree.

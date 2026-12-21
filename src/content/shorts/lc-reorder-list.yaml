@@ -3,7 +3,7 @@ summary: Weave a chain of nodes so it reads front, back, front, back. First by m
 music: lofi-house
 date: 2026-12-21T08:30:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-linked-list-reversal, part: 2 }
+playlist: { id: neetcode-150, part: 36 }
 cover:
   figure: lc-reorder-list/cover
   intro: You get the first node of a chain. Rewire it so it takes one node from the front, then one from the back, again and again.

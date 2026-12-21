@@ -3,7 +3,7 @@ summary: Write a binary tree down as one line of text, then build the very same 
 music: space-star-sequencer
 date: 2026-12-21T09:25:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 13 }
+playlist: { id: neetcode-150, part: 52 }
 cover:
   figure: lc-serialize-and-deserialize-binary-tree/cover
   intro: Turn a binary tree into one line of text. Then read that text and build the very same tree again.

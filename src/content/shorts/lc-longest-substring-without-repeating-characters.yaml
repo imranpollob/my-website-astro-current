@@ -3,7 +3,7 @@ summary: Find the longest stretch of a string with no repeated letter. See why s
 music: marimba
 date: 2026-12-21T07:45:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-sliding-window, part: 2 }
+playlist: { id: neetcode-150, part: 24 }
 cover:
   figure: lc-longest-substring-without-repeating-characters/cover
   intro: You get a string of letters. Find the longest stretch of neighbours with no letter repeated. How long is it?

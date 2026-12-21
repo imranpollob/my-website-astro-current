@@ -3,7 +3,7 @@ summary: Rob the most money from houses in a circle, without taking two next doo
 music: deep-house
 date: 2026-12-21T11:35:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-dynamic-programming, part: 4 }
+playlist: { id: neetcode-150, part: 115 }
 cover:
   figure: lc-house-robber-ii/cover
   intro: Houses stand in a circle, and each holds some money. Rob as much as you can, without robbing two neighbours.

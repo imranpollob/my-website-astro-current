@@ -3,7 +3,7 @@ summary: Count the separate groups of towns that roads leave. We search from eve
 music: space-star-sequencer
 date: 2026-12-21T11:25:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-union-find, part: 2 }
+playlist: { id: neetcode-150, part: 110 }
 cover:
   figure: lc-number-of-connected-components-in-an-undirected-graph/cover
   intro: Nine towns are joined by roads. How many separate groups of towns do the roads make?

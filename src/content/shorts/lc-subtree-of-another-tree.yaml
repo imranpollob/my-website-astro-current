@@ -3,7 +3,7 @@ summary: Find out whether a small binary tree hides inside a big one, all the wa
 music: deep-house
 date: 2026-12-21T08:55:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 4 }
+playlist: { id: neetcode-150, part: 43 }
 cover:
   figure: lc-subtree-of-another-tree/cover
   intro: You get a big binary tree and a small one. Say whether the small tree is hiding somewhere inside the big one.

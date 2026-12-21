@@ -3,7 +3,7 @@ summary: Find the path through a binary tree whose numbers add up to the most. I
 music: zen-lullaby-gears
 date: 2026-12-21T09:20:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 12 }
+playlist: { id: neetcode-150, part: 51 }
 cover:
   figure: lc-binary-tree-maximum-path-sum/cover
   intro: Each node in a tree holds a number, and some are negative. Find the path whose numbers add up to the most. It can start and end at any node.

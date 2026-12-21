@@ -3,7 +3,7 @@ summary: Numbers arrive one at a time, and at any moment you may be asked for th
 music: focus
 date: 2026-12-21T09:30:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-two-heaps, part: 1 }
+playlist: { id: neetcode-150, part: 53 }
 cover:
   figure: lc-find-median-from-data-stream/cover
   intro: Numbers arrive one at a time. At any moment, you may be asked for the median of every number so far.

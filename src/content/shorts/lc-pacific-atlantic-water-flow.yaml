@@ -3,7 +3,7 @@ summary: Rain falls on a grid of heights and runs downhill to two oceans. Find t
 music: focus
 date: 2026-12-21T07:30:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-island-matrix, part: 6 }
+playlist: { id: neetcode-150, part: 19 }
 cover:
   figure: lc-pacific-atlantic-water-flow/cover
   intro: Rain falls on a grid of heights and runs downhill toward two oceans. Which cells can send their water to both?

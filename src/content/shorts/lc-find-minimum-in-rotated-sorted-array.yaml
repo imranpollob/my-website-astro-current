@@ -3,7 +3,7 @@ summary: Find the smallest number in a sorted list that was rotated. First by lo
 music: deep-house
 date: 2026-12-21T09:35:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-binary-search, part: 4 }
+playlist: { id: neetcode-150, part: 60 }
 cover:
   figure: lc-find-minimum-in-rotated-sorted-array/cover
   intro: A sorted list was rotated, so its smallest number moved. Where is it now, and how fast can you find it?

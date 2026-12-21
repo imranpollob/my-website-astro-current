@@ -3,7 +3,7 @@ summary: Turn a square grid of numbers a quarter turn clockwise, inside the same
 music: marimba
 date: 2026-12-21T12:25:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-matrix-math, part: 1 }
+playlist: { id: neetcode-150, part: 138 }
 cover:
   figure: lc-rotate-image/cover
   intro: Turn a square grid of numbers a quarter turn clockwise. Do it inside the same grid.

@@ -3,7 +3,7 @@ summary: Find the one number missing from a list that should hold every number f
 music: zen-lullaby-gears
 date: 2026-12-21T10:00:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-bit-manipulation, part: 5 }
+playlist: { id: neetcode-150, part: 68 }
 cover:
   figure: lc-missing-number/cover
   intro: A list holds different numbers from zero up to its length, so exactly one number in that range is missing. Find it.

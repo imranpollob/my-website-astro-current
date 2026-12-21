@@ -3,7 +3,7 @@ summary: Tell whether a chain of nodes ever loops back on itself. First by remem
 music: deep-house
 date: 2026-12-21T07:35:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-fast-slow-pointers, part: 1 }
+playlist: { id: neetcode-150, part: 20 }
 cover:
   figure: lc-linked-list-cycle/cover
   intro: You get the first node of a chain. Follow the arrows. Does the chain end, or does it loop back?

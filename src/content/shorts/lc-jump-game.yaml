@@ -3,7 +3,7 @@ summary: Each cell tells you the longest jump you may take from it. Can you land
 music: acoustic
 date: 2026-12-21T11:15:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-greedy, part: 2 }
+playlist: { id: neetcode-150, part: 102 }
 cover:
   figure: lc-jump-game/cover
   intro: Each cell holds the longest jump you may take from it. Starting on the first cell, can you land on the last one?

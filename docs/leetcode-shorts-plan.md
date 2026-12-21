@@ -11,7 +11,7 @@ The builder instructions are in `docs/problems-builder-brief.md`.
 
 | Decision | Status |
 |---|---|
-| Grouping | **Agreed (2026-12-21):** problems are grouped by the 24 Coding Patterns, not by NeetCode's data-structure categories. Four extra groups hold problems no pattern covers: Hashing, Graphs, Matrix and Math, and Design. That makes 27 problem playlists. Cyclic Sort has no NeetCode 150 problem, so it has no problem playlist. |
+| Grouping | **Agreed (2026-12-21):** problems are ordered by the 24 Coding Patterns, not by NeetCode's data-structure categories. Four extra groups hold problems no pattern covers: Hashing, Graphs, Matrix and Math, and Design. Cyclic Sort has no NeetCode 150 problem. **Changed 2026-12-21: all problem shorts sit in one playlist, `neetcode-150`.** The groups below are only its order: a short's part is its row number in section 5, counted 1 to 150 across all groups, so unbuilt problems leave gaps. |
 | Language | **Agreed:** Python 3.12, as in the pattern shorts. |
 | Builders | **Agreed:** pilot on Opus 5.5 at high effort. After the template is approved, try Sonnet 5.5 at high effort on 2 or 3 shorts and compare. At most 5 builders at once. |
 | Pilot | **Done, approved 2026-12-21:** Valid Palindrome, Container With Most Water and Coin Change. Their card shape is the template. |

@@ -3,7 +3,7 @@ summary: Decide whether roads between towns make a tree, with every town reachab
 music: zen-lullaby-gears
 date: 2026-12-21T11:20:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-union-find, part: 1 }
+playlist: { id: neetcode-150, part: 109 }
 cover:
   figure: lc-graph-valid-tree/cover
   intro: Towns joined by roads. Can you reach every town, with no loop anywhere? Answer true or false.

@@ -3,7 +3,7 @@ summary: Add two numbers when the plus and minus signs are banned. We add column
 music: space-star-sequencer
 date: 2026-12-21T10:05:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-bit-manipulation, part: 6 }
+playlist: { id: neetcode-150, part: 69 }
 cover:
   figure: lc-sum-of-two-integers/cover
   intro: Add two numbers, but the plus and minus signs are banned. How can a computer add with no plus?

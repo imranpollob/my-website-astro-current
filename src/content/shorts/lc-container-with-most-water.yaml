@@ -3,7 +3,7 @@ summary: Pick two lines that hold the most water between them. See why checking 
 music: acoustic
 date: 2026-12-21T06:10:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-two-pointers, part: 4 }
+playlist: { id: neetcode-150, part: 11 }
 cover:
   figure: lc-container-with-most-water/cover
   intro: You get a row of lines with different heights. Pick two of them to hold the most water. Which pair wins?

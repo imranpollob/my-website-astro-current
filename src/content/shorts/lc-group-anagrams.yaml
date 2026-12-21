@@ -3,7 +3,7 @@ summary: Put the words made of the same letters into one group. First by compari
 music: lofi-house
 date: 2026-12-21T07:10:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-hashing, part: 4 }
+playlist: { id: neetcode-150, part: 4 }
 cover:
   figure: lc-group-anagrams/cover
   intro: You get a list of words. Put the words made of the same letters into the same group.

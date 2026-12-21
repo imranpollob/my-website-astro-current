@@ -3,7 +3,7 @@ summary: Multiply every number except your own, for every place in a list. See w
 music: marimba
 date: 2026-12-21T11:05:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-prefix-sum, part: 1 }
+playlist: { id: neetcode-150, part: 100 }
 cover:
   figure: lc-product-of-array-except-self/cover
   intro: You get a list of numbers. For each place, multiply all the other numbers together. What list comes out?

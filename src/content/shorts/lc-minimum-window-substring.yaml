@@ -3,7 +3,7 @@ summary: Find the shortest stretch of a string that holds every letter of anothe
 music: acoustic
 date: 2026-12-21T07:55:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-sliding-window, part: 5 }
+playlist: { id: neetcode-150, part: 27 }
 cover:
   figure: lc-minimum-window-substring/cover
   intro: You get a long string and a short one. Find the shortest stretch of the long string that holds every letter of the short one.

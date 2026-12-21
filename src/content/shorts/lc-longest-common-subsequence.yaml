@@ -3,7 +3,7 @@ summary: Find the longest string of letters, in order but not side by side, that
 music: deep-house
 date: 2026-12-21T12:15:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-dynamic-programming, part: 12 }
+playlist: { id: neetcode-150, part: 123 }
 cover:
   figure: lc-longest-common-subsequence/cover
   intro: Two words are given. Find the longest string of letters that appears in both, in the same order, even when other letters sit between them.

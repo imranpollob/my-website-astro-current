@@ -3,7 +3,7 @@ summary: Check that every bracket is closed by its own kind, in the right order.
 music: chillhop
 date: 2026-12-21T11:00:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-stack, part: 1 }
+playlist: { id: neetcode-150, part: 91 }
 cover:
   figure: lc-valid-parentheses/cover
   intro: Round, square and curly brackets. Is every opener closed by its own kind, in the right order?

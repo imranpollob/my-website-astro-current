@@ -3,7 +3,7 @@ summary: Count the ways to read a string of digits as letters, where one to twen
 music: lofi-house
 date: 2026-12-21T11:50:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-dynamic-programming, part: 7 }
+playlist: { id: neetcode-150, part: 118 }
 cover:
   figure: lc-decode-ways/cover
   intro: Each letter has a number, one to twenty six. Count the ways a string of digits can be read as letters.

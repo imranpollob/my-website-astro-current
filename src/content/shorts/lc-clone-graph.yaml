@@ -3,7 +3,7 @@ summary: Copy a graph of linked nodes so the copy shares nothing with the origin
 music: chillhop
 date: 2026-12-21T12:20:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-graphs, part: 1 }
+playlist: { id: neetcode-150, part: 131 }
 cover:
   figure: lc-clone-graph/cover
   intro: Nodes joined by links, each holding a list of its neighbours. Build a brand new copy of the whole graph.

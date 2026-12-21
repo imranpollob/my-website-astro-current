@@ -3,7 +3,7 @@ summary: Check whether a phrase reads the same both ways once case, spaces and p
 music: lofi-house
 date: 2026-12-21T06:00:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-two-pointers, part: 1 }
+playlist: { id: neetcode-150, part: 8 }
 cover:
   figure: lc-valid-palindrome/cover
   intro: Ignore case, spaces and punctuation. Does the phrase read the same forwards and backwards?

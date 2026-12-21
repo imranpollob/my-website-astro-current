@@ -3,7 +3,7 @@ summary: Spell a word by walking a grid of letters, never using a cell twice. We
 music: deep-house
 date: 2026-12-21T10:55:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-backtracking, part: 5 }
+playlist: { id: neetcode-150, part: 88 }
 cover:
   figure: lc-word-search/cover
   intro: A grid of letters and a word. Can you spell the word by stepping between touching cells, without using any cell twice?

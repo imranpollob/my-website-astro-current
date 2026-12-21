@@ -3,7 +3,7 @@ summary: Join every group of overlapping ranges into one. See why the obvious wa
 music: space-star-sequencer
 date: 2026-12-21T08:05:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-merge-intervals, part: 2 }
+playlist: { id: neetcode-150, part: 30 }
 cover:
   figure: lc-merge-intervals/cover
   intro: You get a list of ranges, in no particular order. Some of them overlap. Join every group of overlapping ranges into one.

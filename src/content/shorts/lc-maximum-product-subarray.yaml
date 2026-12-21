@@ -3,7 +3,7 @@ summary: Find the run of neighbouring numbers with the largest product. Negative
 music: acoustic
 date: 2026-12-21T11:55:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-dynamic-programming, part: 8 }
+playlist: { id: neetcode-150, part: 119 }
 cover:
   figure: lc-maximum-product-subarray/cover
   intro: A row of numbers, with some below zero and one zero. Pick a run of neighbours with the largest product. What is that product?

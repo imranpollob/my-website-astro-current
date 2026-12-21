@@ -3,7 +3,7 @@ summary: Rebuild a binary tree from the two lists that two different walks wrote
 music: acoustic
 date: 2026-12-21T09:15:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 11 }
+playlist: { id: neetcode-150, part: 50 }
 cover:
   figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/cover
   intro: Two lists describe one binary tree, each written by a different walk. Rebuild the tree they came from. Every number appears once.

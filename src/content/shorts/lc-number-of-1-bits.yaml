@@ -3,7 +3,7 @@ summary: Count the bits that are one in a positive number. First by checking eve
 music: marimba
 date: 2026-12-21T09:45:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-bit-manipulation, part: 2 }
+playlist: { id: neetcode-150, part: 65 }
 cover:
   figure: lc-number-of-1-bits/cover
   intro: Write a number in binary. How many of its bits are ones?

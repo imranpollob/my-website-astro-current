@@ -3,7 +3,7 @@ summary: Rob houses along a street for the most money, never two neighbours. Try
 music: focus
 date: 2026-12-21T11:30:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-dynamic-programming, part: 3 }
+playlist: { id: neetcode-150, part: 114 }
 cover:
   figure: lc-house-robber/cover
   intro: Houses along a street hold money. Robbing two neighbours sets off the alarm. Find the most you can take.

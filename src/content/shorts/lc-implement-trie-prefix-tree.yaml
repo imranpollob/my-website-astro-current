@@ -3,7 +3,7 @@ summary: Build a word store that can add a word, find a whole word, and tell if 
 music: acoustic
 date: 2026-12-21T10:35:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-trie, part: 1 }
+playlist: { id: neetcode-150, part: 81 }
 cover:
   figure: lc-implement-trie-prefix-tree/cover
   intro: Build a word store with three calls. One adds a word. One asks if a whole word is stored. One asks if any stored word starts with some letters.

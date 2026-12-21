@@ -3,7 +3,7 @@ summary: Say whether one word can be rearranged into another. First by crossing 
 music: marimba
 date: 2026-12-21T07:05:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-hashing, part: 2 }
+playlist: { id: neetcode-150, part: 2 }
 cover:
   figure: lc-valid-anagram/cover
   intro: Two words. Can the letters of one be rearranged to spell the other?

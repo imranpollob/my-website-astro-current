@@ -3,7 +3,7 @@ summary: Count the islands on a map of land and water. We start with a slow meth
 music: space-star-sequencer
 date: 2026-12-21T07:25:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-island-matrix, part: 1 }
+playlist: { id: neetcode-150, part: 14 }
 cover:
   figure: lc-number-of-islands/cover
   intro: A map is a grid of land and water. Land that touches up, down, left or right makes one island. How many islands does the map hold?

@@ -3,7 +3,7 @@ summary: Read the thirty two bits of a number in the opposite order. First the p
 music: acoustic
 date: 2026-12-21T09:55:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-bit-manipulation, part: 4 }
+playlist: { id: neetcode-150, part: 67 }
 cover:
   figure: lc-reverse-bits/cover
   intro: Write a number as thirty two bits. Now read those bits in the opposite order. What number is that?

@@ -3,7 +3,7 @@ summary: Count the paths a robot can take across a grid when it moves only right
 music: focus
 date: 2026-12-21T12:10:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-dynamic-programming, part: 11 }
+playlist: { id: neetcode-150, part: 122 }
 cover:
   figure: lc-unique-paths/cover
   intro: A robot crosses a grid, moving only right or down. Count the different paths from the top left corner to the bottom right.

@@ -3,7 +3,7 @@ summary: Build a word store that can add words and match patterns where a dot st
 music: zen-lullaby-gears
 date: 2026-12-21T10:40:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-trie, part: 2 }
+playlist: { id: neetcode-150, part: 82 }
 cover:
   figure: lc-design-add-and-search-words-data-structure/cover
   intro: Build a word store with two calls. One adds a word. The other asks if a word is stored, and a dot in the question can stand for any one letter.

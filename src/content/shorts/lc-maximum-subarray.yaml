@@ -3,7 +3,7 @@ summary: Find the run of neighbouring numbers with the biggest total. See why ad
 music: lofi-house
 date: 2026-12-21T11:10:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-greedy, part: 1 }
+playlist: { id: neetcode-150, part: 101 }
 cover:
   figure: lc-maximum-subarray/cover
   intro: A row of numbers, and some are negative. Pick a run of neighbours with the largest total. What is that total?

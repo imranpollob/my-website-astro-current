@@ -3,7 +3,7 @@ summary: Count the ones in the binary form of every number from zero up to n. Co
 music: lofi-house
 date: 2026-12-21T09:50:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-bit-manipulation, part: 3 }
+playlist: { id: neetcode-150, part: 66 }
 cover:
   figure: lc-counting-bits/cover
   intro: Write every number from zero up to n in binary. Count the ones in each, and return all the counts.

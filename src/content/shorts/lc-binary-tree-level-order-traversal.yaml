@@ -3,7 +3,7 @@ summary: List a tree's values one level at a time, top to bottom and left to rig
 music: acoustic
 date: 2026-12-21T08:35:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-bfs, part: 1 }
+playlist: { id: neetcode-150, part: 38 }
 cover:
   figure: lc-binary-tree-level-order-traversal/cover
   intro: A tree has a top node, and every node has at most two children. List its values one level at a time, top to bottom, each level left to right.

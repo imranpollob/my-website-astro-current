@@ -3,7 +3,7 @@ summary: Find the longest stretch of numbers that follow one another in an unsor
 music: acoustic
 date: 2026-12-21T07:15:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-hashing, part: 6 }
+playlist: { id: neetcode-150, part: 6 }
 cover:
   figure: lc-longest-consecutive-sequence/cover
   intro: A list of whole numbers, in any order. Find the longest stretch of numbers that follow one another, like seven, eight, nine. Say how long it is.

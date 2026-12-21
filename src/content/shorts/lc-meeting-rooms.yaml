@@ -3,7 +3,7 @@ summary: Decide whether one person can attend every meeting on a list. First the
 music: zen-lullaby-gears
 date: 2026-12-21T08:00:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-merge-intervals, part: 1 }
+playlist: { id: neetcode-150, part: 29 }
 cover:
   figure: lc-meeting-rooms/cover
   intro: One person, a list of meetings, each with a start and an end hour. Can they attend every one?

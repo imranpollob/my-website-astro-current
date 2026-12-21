@@ -3,7 +3,7 @@ summary: Read a grid of numbers in a clockwise spiral. First by walking and mark
 music: lofi-house
 date: 2026-12-21T12:30:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-matrix-math, part: 2 }
+playlist: { id: neetcode-150, part: 139 }
 cover:
   figure: lc-spiral-matrix/cover
   intro: Read a grid of numbers in a clockwise spiral, starting at the top left corner. In what order do the numbers come out?

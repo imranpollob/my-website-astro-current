@@ -3,7 +3,7 @@ summary: Check whether two binary trees match, with the same shape and the same 
 music: focus
 date: 2026-12-21T08:50:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 3 }
+playlist: { id: neetcode-150, part: 42 }
 cover:
   figure: lc-same-tree/cover
   intro: You get two binary trees. Say whether they match, with the same shape and the same number in every spot.

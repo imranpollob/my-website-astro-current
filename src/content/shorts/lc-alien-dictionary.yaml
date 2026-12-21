@@ -3,7 +3,7 @@ summary: An alien language sorts its words with our letters in a different order
 music: lofi-house
 date: 2026-12-21T10:30:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-topological-sort, part: 3 }
+playlist: { id: neetcode-150, part: 80 }
 cover:
   figure: lc-alien-dictionary/cover
   intro: An alien language uses our letters, but in a different order. You get a list of its words, already sorted. Work out the order of the letters.

@@ -3,7 +3,7 @@ summary: Can you finish every course when some must come first? We follow every 
 music: marimba
 date: 2026-12-21T10:25:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-topological-sort, part: 1 }
+playlist: { id: neetcode-150, part: 78 }
 cover:
   figure: lc-course-schedule/cover
   intro: Some courses must be taken before others. Can you finish every course, or do the rules trap you in a loop?

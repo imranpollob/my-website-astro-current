@@ -3,7 +3,7 @@ summary: Find a number in a sorted list that was turned around, or say it is mis
 music: chillhop
 date: 2026-12-21T09:40:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-binary-search, part: 5 }
+playlist: { id: neetcode-150, part: 61 }
 cover:
   figure: lc-search-in-rotated-sorted-array/cover
   intro: A sorted list was turned around. Say where a number sits, or that it is missing, and do it fast.

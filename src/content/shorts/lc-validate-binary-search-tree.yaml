@@ -3,7 +3,7 @@ summary: Check that a tree keeps its numbers in order, smaller on the left and b
 music: marimba
 date: 2026-12-21T09:05:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 9 }
+playlist: { id: neetcode-150, part: 48 }
 cover:
   figure: lc-validate-binary-search-tree/cover
   intro: You get a binary tree of numbers. Say whether every number sits where a search tree needs it, smaller on the left and bigger on the right.

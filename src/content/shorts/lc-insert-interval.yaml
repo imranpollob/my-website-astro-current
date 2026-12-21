@@ -3,7 +3,7 @@ summary: Drop a new range into a sorted list of ranges, merging what it touches.
 music: focus
 date: 2026-12-21T08:10:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-merge-intervals, part: 3 }
+playlist: { id: neetcode-150, part: 31 }
 cover:
   figure: lc-insert-interval/cover
   intro: You get a sorted list of ranges that never overlap, and one new range. Put the new range in, and merge every range it touches.

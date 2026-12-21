@@ -3,7 +3,7 @@ summary: Join many sorted chains of nodes into one sorted chain. First by mergin
 music: chillhop
 date: 2026-12-21T10:20:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-k-way-merge, part: 2 }
+playlist: { id: neetcode-150, part: 77 }
 cover:
   figure: lc-merge-k-sorted-lists/cover
   intro: You get a list of linked lists, each sorted from smallest. Join all of their nodes into one sorted list, and return its first node.
@@ -12,7 +12,7 @@ sources:
   - { title: "LeetCode 23: Merge k Sorted Lists", url: "https://leetcode.com/problems/merge-k-sorted-lists/" }
   - { title: "NeetCode: Merge K Sorted Linked Lists", url: "https://neetcode.io/problems/merge-k-sorted-linked-lists/question" }
   - { title: "Coding Patterns, Part 15: K-way Merge", url: "https://imranpollob.com/shorts/k-way-merge/" }
-  - { title: "K-way Merge Problems, Part 1: Merge Two Sorted Lists", url: "https://imranpollob.com/shorts/lc-merge-two-sorted-lists/" }
+  - { title: "NeetCode 150, Part 76: Merge Two Sorted Lists", url: "https://imranpollob.com/shorts/lc-merge-two-sorted-lists/" }
   - { title: "Wikipedia: K-way merge algorithm", url: "https://en.wikipedia.org/wiki/K-way_merge_algorithm" }
   - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
   - { title: "GeeksforGeeks: Merge K sorted linked lists", url: "https://www.geeksforgeeks.org/dsa/merge-k-sorted-linked-lists/" }

@@ -3,7 +3,7 @@ summary: Find the kth smallest number in a search tree. We start by sorting ever
 music: lofi-house
 date: 2026-12-21T09:10:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-tree-dfs, part: 10 }
+playlist: { id: neetcode-150, part: 49 }
 cover:
   figure: lc-kth-smallest-element-in-a-bst/cover
   intro: You get a search tree of numbers, and a number k. Find the kth smallest number in the tree.

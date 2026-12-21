@@ -3,7 +3,7 @@ summary: Pay an exact amount with the fewest coins, or say it cannot be done. Gr
 music: zen-lullaby-gears
 date: 2026-12-21T06:20:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-knapsack, part: 3 }
+playlist: { id: neetcode-150, part: 98 }
 cover:
   figure: lc-coin-change/cover
   intro: Pay an exact amount using as few coins as you can. Each coin value can be used again and again, and some amounts cannot be paid at all.

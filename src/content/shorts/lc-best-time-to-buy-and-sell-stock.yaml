@@ -3,7 +3,7 @@ summary: Buy on one day, sell on a later day, and make the most profit. See why 
 music: chillhop
 date: 2026-12-21T07:40:00Z
 tags: [algorithms, interviews, leetcode, blind-75]
-playlist: { id: lc-sliding-window, part: 1 }
+playlist: { id: neetcode-150, part: 23 }
 cover:
   figure: lc-best-time-to-buy-and-sell-stock/cover
   intro: A stock has a price for each day. Buy on one day, then sell on a later day. What is the most you can make?
