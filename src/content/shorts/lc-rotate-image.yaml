@@ -1,0 +1,123 @@
+title: Rotate Image
+summary: Turn a square grid of numbers a quarter turn clockwise, inside the same grid. First with a second grid, then with two simple moves that need no extra space, and one more way to see it.
+music: marimba
+date: 2026-12-21T12:25:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-matrix-math, part: 1 }
+cover:
+  figure: lc-rotate-image/cover
+  intro: Turn a square grid of numbers a quarter turn clockwise. Do it inside the same grid.
+  size: 40
+sources:
+  - { title: "LeetCode 48: Rotate Image", url: "https://leetcode.com/problems/rotate-image/" }
+  - { title: "NeetCode: Rotate Image", url: "https://neetcode.io/problems/rotate-matrix/question" }
+  - { title: "GeeksforGeeks: Rotate a matrix by 90 degrees clockwise without extra space", url: "https://www.geeksforgeeks.org/dsa/rotate-a-matrix-by-90-degree-in-clockwise-direction-without-using-any-extra-space" }
+  - { title: "AlgoMaster: Rotate Image", url: "https://algomaster.io/learn/dsa/rotate-image" }
+  - { title: "Wikipedia: Transpose", url: "https://en.wikipedia.org/wiki/Transpose" }
+
+cards:
+  - label: The problem
+    title: Turn the grid a quarter turn clockwise.
+    text: Picture the grid as a small photo, and turn it a quarter turn clockwise. The top row, three, eight, one, ends up down the right side. The bottom row, seven, five, four, ends up down the left side. Every number moves, except the one in the middle.
+    figure: lc-rotate-image/the-problem
+
+  - label: The rules
+    title: The grid is square, up to twenty by twenty.
+    text: Both sides are equal, from one to twenty. Each number is between minus one thousand and one thousand. That is at most four hundred numbers, so time is no worry. The rule that matters is this one. Turn the grid itself, with no second grid.
+    figure: lc-rotate-image/the-rules
+
+  - label: Think first
+    title: Where does the top row end up?
+    text: Follow the top row, left to right. The three comes first, so it goes to the top of the right column. The eight goes just below it. The one goes to the bottom. The second row goes down the middle column, the same way.
+    figure: lc-rotate-image/top-row
+
+  - label: Think first
+    title: Where does one number go?
+    text: Take the eight. It sits in row zero, column one. After the turn it sits in row one, column two. Its old column became its new row. Its old row now counts from the right edge. Row zero is the last column.
+    figure: lc-rotate-image/one-number
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The six sits in row one, column zero. Where does it land?
+        options: [Row zero and column one, Row one and column two]
+        answer: 0
+        why: Its old column, zero, becomes its new row. Its old row, one, counts from the right edge, which is column one.
+
+  - label: The obvious way
+    title: Build a second grid, then copy it back.
+    text: Make an empty grid of the same size. Take each number, and write it straight to its new home. When every number is placed, copy the new grid over the old one.
+    figure: lc-rotate-image/second-grid
+
+  - label: The cost
+    title: It works, but it needs a second grid.
+    text: The time is fine, since each number is touched once. The waste is memory. A twenty by twenty grid holds four hundred numbers, and the copy holds four hundred more. The problem asks us to turn the grid itself, so this way is not allowed.
+    figure: lc-rotate-image/second-grid-cost
+
+  - label: The catch
+    title: Writing each number home loses numbers.
+    text: Try it inside the one grid. The three goes to its new home, in the top right corner. But the one was living there, and now it is gone. Every home is already taken by a number that has not moved yet. Run it to the end, and the grid is a mess.
+    figure: lc-rotate-image/overwrite
+
+  - label: The key idea
+    title: A quarter turn is two easy flips.
+    text: The idea is that a turn is two flips. First, swap each number with its partner across the main diagonal, which runs from top left to bottom right. Then reverse every row. Each flip only swaps pairs, so no number is lost.
+    figure: lc-rotate-image/key-idea
+
+  - label: Why it works
+    title: Follow one number through both flips.
+    text: Take the eight at row zero, column one. The first flip swaps row and column, so it lands at row one, column zero. The second flip reverses row one, so column zero becomes column two. That is row one, column two, exactly where the turn sends it.
+    figure: lc-rotate-image/follow-one
+
+  - label: The walk
+    title: First, swap across the diagonal.
+    text: Three, two and four sit on the diagonal, so they stay. Swap the eight with the six. Swap the one with the seven. Swap the nine with the five. Each pair is swapped once, and only above the diagonal.
+    figure: lc-rotate-image/walk-diagonal
+
+  - label: The walk
+    title: Then reverse every row.
+    text: In the first row, swap the three with the seven. In the second row, swap the eight with the five, and the two stays. In the third row, swap the one with the four. The grid now reads seven six three, five two eight, four nine one. That is the quarter turn.
+    figure: lc-rotate-image/walk-rows
+
+  - label: The code
+    title: Two loops and one reverse.
+    text: The outer loop goes down the rows. The inner loop starts one column past the diagonal, and swaps each pair. Then every row is reversed in place. No second grid is made.
+    figure: lc-rotate-image/code
+
+  - label: Another view
+    title: Or turn four numbers at a time.
+    text: Hold the three in a spare spot. Move the seven up into the corner. Move the four left. Move the one down. Then drop the three into the last corner. The edge numbers turn the same way, and the middle stays.
+    figure: lc-rotate-image/ring
+
+  - label: The cost
+    title: Same time, almost no extra memory.
+    text: All three ways touch every number about once. The second grid way holds a whole extra grid. The flips and the ring hold one spare number. For a twenty by twenty grid, that is four hundred extra numbers against one.
+    figure: lc-rotate-image/cost
+
+  - label: Watch out
+    title: Start the inner loop past the diagonal.
+    text: If the inner loop starts at column zero, every pair is swapped twice, and the first flip undoes itself. The reverse then leaves each row mirrored, one, eight, three. Order matters too. Reverse the rows first, and the grid turns the other way.
+    figure: lc-rotate-image/mistakes
+
+  - quiz:
+      - q: Why is the second grid way not enough?
+        options: [It breaks the rule of no second grid, It takes too much time]
+        answer: 0
+        why: Its time is fine. The problem asks us to turn the grid itself, and the copy needs a whole extra grid.
+      - q: What does the first flip do to the numbers on the diagonal?
+        options: [They stay where they are, They swap with the corners]
+        answer: 0
+        why: A diagonal number has the same row and column, so swapping them changes nothing.
+      - q: A grid has just one number. What does the turn do?
+        options: [It stays as it is, It needs a second grid]
+        answer: 0
+        why: The inner loop never runs, and a row of one number reverses to itself.
+
+  - recap:
+      points:
+        - title: A turn is two flips.
+          text: Swap across the diagonal, then reverse each row.
+        - title: Swaps lose nothing.
+          text: Pairs trade places, so no second grid is needed.
+        - title: Or turn rings of four.
+          text: Hold one number in a spare spot.
+      tagline: Flip, flip, and the grid has turned.
