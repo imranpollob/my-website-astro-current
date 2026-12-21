@@ -13,9 +13,9 @@ sources:
   - { title: "Wikipedia: Knapsack problem", url: "https://en.wikipedia.org/wiki/Knapsack_problem" }
   - { title: "Wikipedia: Subset sum problem", url: "https://en.wikipedia.org/wiki/Subset_sum_problem" }
   - { title: "Wikipedia: Partition problem", url: "https://en.wikipedia.org/wiki/Partition_problem" }
-  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "20 Essential Coding Patterns", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
   - { title: "USACO Guide: Knapsack DP", url: "https://usaco.guide/gold/knapsack" }
-  - { title: "GeeksforGeeks: Partition a Set into Two Subsets of Equal Sum", url: "https://www.geeksforgeeks.org/dsa/partition-problem-dp-18/" }
+  - { title: "GeeksforGeeks: Equal sum partition", url: "https://www.geeksforgeeks.org/dsa/partition-problem-dp-18/" }
 
 cards:
   - label: The problem
