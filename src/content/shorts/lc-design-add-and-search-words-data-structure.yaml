@@ -1,0 +1,120 @@
+title: Design Add and Search Words Data Structure
+summary: Build a word store that can add words and match patterns where a dot stands for any one letter. We start with a plain list, see what it repeats, and build a faster store.
+music: zen-lullaby-gears
+date: 2026-12-21T10:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-trie, part: 2 }
+cover:
+  figure: lc-design-add-and-search-words-data-structure/cover
+  intro: Build a word store with two calls. One adds a word. The other asks if a word is stored, and a dot in the question can stand for any one letter.
+  size: 34
+sources:
+  - { title: "LeetCode 211: Design Add and Search Words Data Structure", url: "https://leetcode.com/problems/design-add-and-search-words-data-structure/" }
+  - { title: "NeetCode: Design Add and Search Words Data Structure", url: "https://neetcode.io/problems/design-word-search-data-structure/question" }
+  - { title: "Coding Patterns, Part 17: Trie", url: "https://imranpollob.com/shorts/trie/" }
+  - { title: "Wikipedia: Trie", url: "https://en.wikipedia.org/wiki/Trie" }
+  - { title: "GeeksforGeeks: Trie Data Structure", url: "https://www.geeksforgeeks.org/dsa/trie-insert-and-search/" }
+  - { title: "Wikipedia: Wildcard character", url: "https://en.wikipedia.org/wiki/Wildcard_character" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+
+cards:
+  - label: The problem
+    title: Add words, then ask if one is stored.
+    text: The store has two calls. Add word saves a word. Search asks if a word was saved. Add map, mop, tap and tip. Now search for tap. Yes. Search for top. No, it was never added.
+    figure: lc-design-add-and-search-words-data-structure/add-and-ask
+
+  - label: The problem
+    title: A dot stands for any one letter.
+    text: A search can use dots. Dot i p asks for a three letter word. Any first letter is fine, then i p. Tip fits, so yes. M dot p fits both map and mop, so yes. Dot o t fits nothing, so no. A dot is always exactly one letter.
+    figure: lc-design-add-and-search-words-data-structure/dot-matches-one
+
+  - label: The rules
+    title: Up to twenty five letters, and at most two dots.
+    text: A word has one to twenty five lowercase letters. A search has at most two dots, and each dot is one of twenty six letters. There are up to ten thousand calls in all. So searches run thousands of times, and each one must be cheap.
+    figure: lc-design-add-and-search-words-data-structure/rules
+
+  - label: Think first
+    title: What does a pattern settle before its first dot?
+    text: Take t dot p. The first letter must be t, so map and mop are out at once. Only tap and tip are left to look at. The longer the start before a dot, the more words drop out together. How could a store use that?
+    figure: lc-design-add-and-search-words-data-structure/before-the-dot
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The pattern is m dot p. Which stored word is ruled out by its first letter alone?
+        options: [Tip, Map]
+        answer: 0
+        why: Only words that start with m can fit. Tip starts with t, so it is out at once.
+
+  - label: The obvious way
+    title: Keep a list, and compare every word.
+    text: Adding a word just puts it on a list. A search walks the list. It compares each word with the pattern, letter by letter, and a dot matches anything. Search for dot i p. Map fails at its second letter. Mop fails there too. Tap fails the same way. Tip matches every letter. Yes.
+    figure: lc-design-add-and-search-words-data-structure/list-way
+
+  - label: The cost
+    title: Every search reads the whole list.
+    text: One search can check every word, and each check can read twenty five letters. With five thousand words, that is a hundred and twenty five thousand letter checks. And map and mop both start with m, but each check reads that m again. The list never notices that words share a start.
+    figure: lc-design-add-and-search-words-data-structure/list-cost
+
+  - label: The key idea
+    title: Store each shared start only once.
+    text: Map and mop both start with m, so keep that m once. Map makes three nodes, one for each letter. Mop reuses the m and adds two. Tap makes three. Tip reuses the t and adds two. A lime node is where a word ends. Words that begin the same share nodes. This is the trie pattern, part seventeen of Coding Patterns.
+    figure: lc-design-add-and-search-words-data-structure/key-idea
+
+  - label: The walk
+    title: A dot tries every child.
+    text: Search for dot i p. Start at the top. The first letter is a dot, so try each child. First m. Below it there is no i, so this way is dead. Back up. Now try t. Below it there is an i, then a p. The pattern is used up, and the p node has a mark. Yes.
+    figure: lc-design-add-and-search-words-data-structure/walk-dot
+
+  - label: The walk
+    title: Two dots try every branch, and a miss tries them all.
+    text: Search for dot dot t. Both first letters are dots. Try m, then both children of m, a and o. Neither has a t below it. Back up, and try the t side. Its children, a and i, have no t below them either. Every branch is dead, so the answer is no. Two dots can only try twenty six letters each, so this stays small.
+    figure: lc-design-add-and-search-words-data-structure/walk-two-dots
+
+  - label: Why it works
+    title: A dot is every letter, tried at once.
+    text: Dot i p means a i p, b i p, and so on to z i p. That is twenty six plain searches. The tree does them together, and only letters that exist cost a step. Here only m and t exist. A missing child leads to no word, so skipping it never loses an answer.
+    figure: lc-design-add-and-search-words-data-structure/any-letter
+
+  - label: Watch out
+    title: A path is not always a word.
+    text: Search for t dot. The dot can be a or i, and both nodes are there. But neither has a mark, because tap and tip are longer. So the answer is no. When the pattern is used up, check the mark, not just that the node exists.
+    figure: lc-design-add-and-search-words-data-structure/path-not-word
+
+  - label: The code
+    title: Adding a word builds only what is missing.
+    text: Each node holds its children by letter, and a mark. Add walks the word from the top. If a letter has no child, it makes one. At the end it sets the mark. This is the same insert as in the trie short.
+    figure: lc-design-add-and-search-words-data-structure/code-add
+
+  - label: The code
+    title: Match tries every child at a dot.
+    text: Match takes a node and the rest of the pattern. When nothing is left, the answer is the mark. At a dot, try every child, and say yes if any one works. For a letter, follow its child, or say no if it is missing.
+    figure: lc-design-add-and-search-words-data-structure/code-match
+
+  - label: The cost
+    title: One step per letter, and dots stay small.
+    text: With five thousand words stored, the list may read a hundred and twenty five thousand letters for one search. The tree takes at most twenty five steps with no dots. With two dots it is about sixteen thousand at the very worst. The price is memory, one node for every different start.
+    figure: lc-design-add-and-search-words-data-structure/cost
+
+  - quiz:
+      - q: Why is the list slow?
+        options: [Every search reads every word again, A dot cannot be matched]
+        answer: 0
+        why: Each search compares the pattern with every word, even when many words share a start.
+      - q: A search reaches a dot. What does it do?
+        options: [Tries every child, Tries only the first child]
+        answer: 0
+        why: Any child could lead to a word, so each one is tried. A dead end just backs up.
+      - q: A search for t dot ends on a node with no mark. What is the answer?
+        options: ["No", "Yes"]
+        answer: 0
+        why: A mark says a word ends here. Without it, the letters are only the start of longer words.
+
+  - recap:
+      points:
+        - title: Share the starts.
+          text: The same start is stored once.
+        - title: Try every child.
+          text: Dead ends back up.
+        - title: Check the mark.
+          text: A path alone is no word.
+      tagline: Dots? Try every child.
