@@ -1,0 +1,134 @@
+title: Graph Valid Tree
+summary: Decide whether roads between towns make a tree, with every town reachable and no loop. First the plain way, then a much faster one.
+music: zen-lullaby-gears
+date: 2026-12-21T11:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-union-find, part: 1 }
+cover:
+  figure: lc-graph-valid-tree/cover
+  intro: Towns joined by roads. Can you reach every town, with no loop anywhere? Answer true or false.
+  size: 40
+sources:
+  - { title: "LeetCode 261: Graph Valid Tree", url: "https://leetcode.com/problems/graph-valid-tree/" }
+  - { title: "NeetCode: Graph Valid Tree", url: "https://neetcode.io/problems/valid-tree/question" }
+  - { title: "Coding Patterns, Part 23: Union-Find", url: "https://imranpollob.com/shorts/union-find/" }
+  - { title: "Wikipedia: Tree (graph theory)", url: "https://en.wikipedia.org/wiki/Tree_(graph_theory)" }
+  - { title: "Wikipedia: Disjoint-set data structure", url: "https://en.wikipedia.org/wiki/Disjoint-set_data_structure" }
+  - { title: "cp-algorithms: Disjoint Set Union", url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html" }
+
+cards:
+  - label: The problem
+    title: Every town reachable, and no loop.
+    text: Six towns are numbered zero to five. A road joins two towns, and works both ways. The roads make a valid tree if two things hold. You can travel between any two towns. And no roads go around in a loop.
+    figure: lc-graph-valid-tree/the-problem
+
+  - label: The problem
+    title: Cut a road or add one, and it breaks.
+    text: Take a road away, and some towns are cut off from the rest. Add a road, and two towns get a second route, which is a loop. Either one makes the answer false.
+    figure: lc-graph-valid-tree/two-breaks
+
+  - label: The rules
+    title: Up to two thousand towns.
+    text: There can be up to two thousand towns and five thousand roads. A road never joins a town to itself, and no road is listed twice. A road works both ways, so zero and one is the same as one and zero. With this many roads, repeated work adds up.
+    figure: lc-graph-valid-tree/the-rules
+
+  - label: Think first
+    title: How many roads join six towns?
+    text: Start with six towns and no roads. Each road can join two separate groups into one. Count the groups after every road. How many roads does it take to leave one group?
+    figure: lc-graph-valid-tree/count-joins
+
+  - label: Think first
+    title: What if both towns share a group?
+    text: Add a sixth road, from zero to five. Both towns are already in the one group. Does the count of groups go down? What did that road create?
+    figure: lc-graph-valid-tree/extra-road
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A map has seven towns and nine roads. Can it be a tree?
+        options: ["No, it has too many roads", "Yes, if no road repeats"]
+        answer: 0
+        why: Joining seven towns takes six roads. Every road after that has both ends in the same group, so it closes a loop.
+
+  - label: The obvious way
+    title: Search before adding each road.
+    text: Add the roads one at a time. Before each road, search the map so far for a route between its two towns. No route means the road is safe, so add it. The fifth search walks five towns.
+    figure: lc-graph-valid-tree/search-first
+
+  - label: The obvious way
+    title: A route found means a loop.
+    text: Try another map. Roads join zero to one, then one to two, then two to zero. Before the last road, search from two. It reaches one, then zero. A route already exists, so the road closes a loop. Return false.
+    figure: lc-graph-valid-tree/search-loop
+
+  - label: The cost
+    title: Every search starts from scratch.
+    text: Each search walks towns that earlier searches already walked. Say the roads come in a line. Every search is one town longer than the last. For two thousand towns, that is almost two million steps.
+    figure: lc-graph-valid-tree/search-cost
+
+  - label: The key idea
+    title: Give each group one root.
+    text: This is the union-find pattern, part twenty three of Coding Patterns. Each town points to a parent, and the root of each tree names its group. For every road, find the roots of both towns. The same root means a loop. Different roots mean the road joins two groups.
+    figure: lc-graph-valid-tree/key-idea
+
+  - label: Why it works
+    title: Count the roads first.
+    text: A tree on six towns has exactly five roads. Four roads leave a town cut off. Six or more roads must close a loop. So any other count is false at once, before any work.
+    figure: lc-graph-valid-tree/count-check
+
+  - label: Why it works
+    title: Five joins leave one group.
+    text: Say there are five roads and none closes a loop. Then every road joined two groups. Six groups minus five joins leaves one. So no loop also means every town is connected.
+    figure: lc-graph-valid-tree/why-one-group
+
+  - label: The walk
+    title: Five roads, five joins.
+    text: Zero and one have different roots, so one goes under zero. Two and three do the same. For one and three, the roots are zero and two, so two goes under zero. For three and four, the climb from three is shortened first. Four and five join, and one group remains.
+    figure: lc-graph-valid-tree/walk
+
+  - label: The walk
+    title: The third road closes a loop.
+    text: Five roads again, but a different map. Zero and one join. One and two join. Now two and zero. Find climbs from two to zero, and zero is its own root. Both roots are zero, so return false. The last two roads are never read.
+    figure: lc-graph-valid-tree/walk-loop
+
+  - label: The code
+    title: Check the count, then climb to the root.
+    text: Return false unless there are n minus one roads. Every town starts as its own parent. Find climbs until a town is its own parent. On the way, it points each town at its grandparent, which keeps paths short.
+    figure: lc-graph-valid-tree/code-find
+
+  - label: The code
+    title: Same root means a loop.
+    text: For each road, find both roots. If they match, return false. Otherwise hang one root under the other. When every road has joined two groups, return true.
+    figure: lc-graph-valid-tree/code-roads
+
+  - label: The cost
+    title: About two thousand steps, not two million.
+    text: Searching before every road took almost two million steps for two thousand towns in a line. Following parent pointers took under two thousand steps. And the count check ends a wrong map before any work at all.
+    figure: lc-graph-valid-tree/cost
+
+  - label: Watch out
+    title: No loop is not enough.
+    text: Four towns with roads zero to one and two to three have no loop. But the map is split in two, so the answer is false. Checking loops alone would say true. The count of roads catches it. And one town with no roads is a valid tree.
+    figure: lc-graph-valid-tree/watch-out
+
+  - quiz:
+      - q: Why is searching before every road slow?
+        options: [Each search walks old towns again, Roads work both ways]
+        answer: 0
+        why: Every search starts from scratch, so the same towns are walked again and again.
+      - q: Both towns of a road have the same root. What does that mean?
+        options: [The road closes a loop, The road joins two groups]
+        answer: 0
+        why: They are already in one group, so the road gives them a second route.
+      - q: Seven towns have five roads. Is it a tree?
+        options: ["No, a tree needs six roads", "Yes, if there is no loop"]
+        answer: 0
+        why: Five roads leave at least two groups, so some town is cut off.
+
+  - recap:
+      points:
+        - title: Count the roads.
+          text: A tree has n minus one roads.
+        - title: Same root, a loop.
+          text: Find both roots per road.
+        - title: One group is left.
+          text: Count right, no loop, a tree.
+      tagline: Right count, no loop, one group.
