@@ -1,0 +1,131 @@
+title: Pacific Atlantic Water Flow
+summary: Rain falls on a grid of heights and runs downhill to two oceans. Find the cells that drain to both. Searching from every cell repeats the same work, so we look for a way to stop that.
+music: focus
+date: 2026-12-21T07:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-island-matrix, part: 6 }
+cover:
+  figure: lc-pacific-atlantic-water-flow/cover
+  intro: Rain falls on a grid of heights and runs downhill toward two oceans. Which cells can send their water to both?
+  size: 36
+sources:
+  - { title: "LeetCode 417: Pacific Atlantic", url: "https://leetcode.com/problems/pacific-atlantic-water-flow/" }
+  - { title: "NeetCode: Pacific Atlantic", url: "https://neetcode.io/problems/pacific-atlantic-water-flow/question" }
+  - { title: "NeetCode article: Pacific Atlantic", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/pacific-atlantic-water-flow.md" }
+  - { title: "Coding Patterns, Part 2: Island", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "USACO Guide: Flood Fill", url: "https://usaco.guide/silver/flood-fill" }
+  - { title: "Wikipedia: Flood fill", url: "https://en.wikipedia.org/wiki/Flood_fill" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+
+cards:
+  - label: The problem
+    title: Rain can run to two oceans.
+    text: This grid is an island, and each number is a height. The Pacific touches the top and left edges. The Atlantic touches the bottom and right. Water flows to a neighbour that is the same height or lower.
+    figure: lc-pacific-atlantic-water-flow/the-question
+
+  - label: The problem
+    title: Water never climbs, and a pit keeps its water.
+    text: Water steps down, or sideways on flat ground, but never up. The low cell ringed by higher ones keeps its water. A cell on an edge reaches that ocean at once. The top right corner touches both oceans.
+    figure: lc-pacific-atlantic-water-flow/no-climb
+
+  - label: The rules
+    title: Up to forty thousand cells.
+    text: Each side is at most two hundred, so a grid has up to forty thousand cells. Heights are only compared. Flat ground lets water go both ways, so a search can circle back, and it must remember where it has been.
+    figure: lc-pacific-atlantic-water-flow/rules
+
+  - label: Think first
+    title: What do the coast cells already know?
+    text: Take a cell on the top edge. It reaches the Pacific without moving. So does every cell on the top and left edges. The Atlantic has its own edge cells, along the bottom and right. None of them needs a search.
+    figure: lc-pacific-atlantic-water-flow/coast-cells
+
+  - label: Think first
+    title: Which neighbours could pour into a coast cell?
+    text: Look at one coast cell, holding a five. Water enters it from a neighbour. Is that neighbour higher or lower than five? And what could pour into that neighbour?
+    figure: lc-pacific-atlantic-water-flow/who-pours
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Water runs into a cell from a neighbour. How high is that neighbour?
+        options: [The same or higher, Lower]
+        answer: 0
+        why: Water only runs down or across. So whatever feeds a cell is at least as high as it.
+
+  - label: The obvious way
+    title: Follow the water from every cell.
+    text: Pick a cell and search downhill, marking every cell its water can reach. Touch the top or left edge, and it reaches the Pacific. Touch the bottom or right edge, and it reaches the Atlantic. Here the middle cell sees nine cells and touches both. Do this for all twenty five cells.
+    figure: lc-pacific-atlantic-water-flow/search-one
+
+  - label: The cost
+    title: Neighbours redo the same long searches.
+    text: The middle cell sees nine cells. Its flat neighbour sees the very same nine. Each search walks the low cells again. With forty thousand cells, each seeing up to forty thousand, that is one point six billion visits.
+    figure: lc-pacific-atlantic-water-flow/repeat
+
+  - label: The key idea
+    title: Flood uphill from each ocean.
+    text: Turn the search around. This is the island pattern, part two of Coding Patterns, with a twist. Start with an ocean's edge cells. Flood to neighbours at least as high. Do it once per ocean. The cells both floods reach are the answer.
+    figure: lc-pacific-atlantic-water-flow/flip
+
+  - label: Why it works
+    title: A downhill path, read backwards, climbs.
+    text: If water runs down from a cell to the ocean, read that path backwards and it climbs from the ocean to the cell. So a flood that climbs from the edge reaches exactly the cells that drain to that ocean. Two floods replace forty thousand searches.
+    figure: lc-pacific-atlantic-water-flow/backwards
+
+  - label: The walk
+    title: The Pacific flood climbs from the top and left.
+    text: Mark the nine cells on the top and left edges. Climb to the first ring, four cells. The next ring adds two cells. The last cell is the middle eight, a flat step from the eight beside it. That floods sixteen cells.
+    figure: lc-pacific-atlantic-water-flow/pacific-flood
+
+  - label: The walk
+    title: The Atlantic flood climbs from the bottom and right.
+    text: Mark the nine cells on the bottom and right edges. The first ring adds two cells. The next ring adds two more. The last cell is the middle eight. That floods fourteen cells.
+    figure: lc-pacific-atlantic-water-flow/atlantic-flood
+
+  - label: The walk
+    title: Cells in both floods are the answer.
+    text: Lay the two floods side by side. Keep the cells that both reached. The top right corner is one, and the bottom left corner is another. Seven cells in all.
+    figure: lc-pacific-atlantic-water-flow/both
+
+  - label: The code
+    title: The flood climbs to equal or higher.
+    text: A helper lists the neighbours on the grid. Put the edge cells in a queue and mark them. Take a cell from the front. Skip a neighbour already marked. If it is at least as high, mark it and add it to the back.
+    figure: lc-pacific-atlantic-water-flow/code-climb
+
+  - label: The code
+    title: Two floods, then keep the overlap.
+    text: List the four edges as cells. The Pacific gets the top and left, and the Atlantic gets the bottom and right. Each flood keeps its own marks. Return the cells that are in both, in row order.
+    figure: lc-pacific-atlantic-water-flow/code-main
+
+  - label: The cost
+    title: From a billion visits to eighty thousand.
+    text: Searching from every cell can take forty thousand times forty thousand, which is one point six billion visits. Each flood marks a cell once, so two floods take eighty thousand. A queue means no deep calls either.
+    figure: lc-pacific-atlantic-water-flow/cost
+
+  - label: Watch out
+    title: Flat ground still counts.
+    text: Climb only to strictly higher cells, and the flood stops at the flat step. The middle eight is lost, and the answer has six cells, not seven. Step to a neighbour at least as high, so equal heights pass.
+    figure: lc-pacific-atlantic-water-flow/flat-ground
+
+  - quiz:
+      - q: Why is searching downhill from every cell slow?
+        options: [Neighbours repeat the same searches, It has to sort the heights]
+        answer: 0
+        why: The middle cell and its flat neighbour each walked the same nine cells. Forty thousand cells repeat that work.
+      - q: Flooding from the Pacific edge, which neighbour do you step to?
+        options: [One at least as high, One that is lower]
+        answer: 0
+        why: The flood runs the water's path backwards, so it climbs. Flat steps count too.
+      - q: A grid has a single cell. What is the answer?
+        options: [That cell, Nothing]
+        answer: 0
+        why: One cell touches the top and the bottom, so it reaches both oceans.
+
+  - recap:
+      points:
+        - title: Ask it backwards.
+          text: Oceans first, not every cell.
+        - title: Climb from the edge.
+          text: Neighbours at least as high.
+        - title: Two floods, then both.
+          text: Cells both floods marked.
+      tagline: Climb from the sea, keep both.
