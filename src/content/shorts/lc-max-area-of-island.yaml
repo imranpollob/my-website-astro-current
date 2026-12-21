@@ -1,0 +1,97 @@
+title: Max Area of Island
+summary: Find the largest connected patch of land in a grid. Measure each island and keep the largest area.
+music: marimba
+date: 2026-12-21T17:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 15 }
+cover:
+  figure: lc-max-area-of-island/cover
+  intro: Find the largest island in a grid of land and water. Its area is the number of land cells it contains.
+  size: 36
+sources:
+  - { title: "LeetCode 695: Max Area of Island", url: "https://leetcode.com/problems/max-area-of-island/" }
+  - { title: "NeetCode: Max Area of Island", url: "https://neetcode.io/problems/max-area-of-island/question" }
+  - { title: "Coding Patterns, Part 2: Island Matrix", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "USACO Guide: Flood Fill", url: "https://usaco.guide/silver/flood-fill" }
+  - { title: "cp-algorithms: Connected components", url: "https://cp-algorithms.com/graph/search-for-connected-components.html" }
+cards:
+  - label: The problem
+    title: Count the cells in each island.
+    text: Ones are land and zeros are water. The top left island has three cells. The top right island bends down and has four. The bottom island has two. The answer is four, the largest area.
+    figure: lc-max-area-of-island/question
+  - label: The problem
+    title: A corner touch is not a connection.
+    text: Land connects only up, down, left and right. These two cells touch at a corner, but the connection between them goes through the cell beside them. Remove that cell and the corner alone cannot join them.
+    figure: lc-max-area-of-island/corners
+  - label: The rules
+    title: The grid can have fifty rows and columns.
+    text: Every cell is a zero or a one. The grid has at least one row and one column, and at most fifty of each. If there is no land, return zero.
+    figure: lc-max-area-of-island/rules
+  - label: Think first
+    title: What happens if you start elsewhere?
+    text: Pick a land cell and find the whole island it belongs to. Now pick another cell on that same island. Would its island have a different area?
+    figure: lc-max-area-of-island/think
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two cells belong to the same island. What happens if you measure from each one?
+        options: [Both give the same area, They must give different areas]
+        answer: 0
+        why: Either starting cell can reach the same connected land cells.
+  - label: The obvious way
+    title: Measure from every land cell.
+    text: Starting at the first cell on the right island, find all four cells and remember its area. Start again at another cell on that island and find the same four cells again. Repeat for every land cell, and keep the biggest area.
+    figure: lc-max-area-of-island/repeated
+  - label: The cost
+    title: The same island is measured many times.
+    text: A grid full of land has two thousand five hundred cells. Starting from each cell measures all two thousand five hundred again. That is six million two hundred fifty thousand land visits, before neighbour checks.
+    figure: lc-max-area-of-island/repeat-cost
+  - label: The key idea
+    title: Mark each island as you measure it.
+    text: This is island matrix traversal, part two of Coding Patterns. Scan the grid. At unmarked land, flood its connected cells, marking and counting them. Keep the largest area. Marks let the scan skip the rest of an island already measured.
+    figure: lc-max-area-of-island/key-idea
+  - label: Why it works
+    title: One flood reaches the whole island.
+    text: Every cell on an island is connected by a path of land neighbours. Following each unmarked neighbour reaches all of them. The marks prevent revisits, so the count is exact and the scan never measures that island again.
+    figure: lc-max-area-of-island/why-works
+  - label: The walk
+    title: Measure the first island.
+    text: Start with the first cell at the top left. The second cell is to its right. The third cell is below the start. That island has area three, so the best so far is three.
+    figure: lc-max-area-of-island/walk-first
+  - label: The walk
+    title: The next island sets a new best.
+    text: At the top right, start a new island. Go below to the second cell, then left to the third, then down to the fourth. Its area is four, so the best becomes four. The bottom island has only two cells, so four wins.
+    figure: lc-max-area-of-island/walk-largest
+  - label: The code
+    title: Scan, mark, count, compare.
+    text: Scan each cell. At unmarked land, mark it and put it on a stack. Take cells off the stack, count them, and mark each new land neighbour before adding it. When the stack is empty, compare the area with the best.
+    figure: lc-max-area-of-island/overview
+  - label: The cost
+    title: Visit each land cell once.
+    text: The repeated method can visit land over six million times on a full grid. The marked method scans at most two thousand five hundred cells, and visits each land cell once, checking four neighbours. Time and extra memory grow with the grid size.
+    figure: lc-max-area-of-island/cost
+  - label: Watch out
+    title: Mark a cell when it joins the stack.
+    text: A cell can have several land neighbours. If you wait until you remove it from the stack to mark it, those neighbours may add it more than once. Mark it before adding it, so every cell is counted once.
+    figure: lc-max-area-of-island/watch-out
+  - quiz:
+      - q: Why is measuring from every land cell slow?
+        options: [It measures the same island again, It ignores water]
+        answer: 0
+        why: Each starting cell on one island finds the same connected land again.
+      - q: What do marks let the scan skip?
+        options: [Land already measured, Every land cell]
+        answer: 0
+        why: A mark says that cell belongs to an island already measured.
+      - q: What is the largest area when the grid has no land?
+        options: [Zero, One]
+        answer: 0
+        why: With no islands, the best area remains zero.
+  - recap:
+      points:
+        - title: Measure an island.
+          text: Count its connected land cells.
+        - title: Keep the marks.
+          text: Skip islands already measured.
+        - title: Keep the best.
+          text: No land means zero.
+      tagline: Measure each island once and keep the largest.
