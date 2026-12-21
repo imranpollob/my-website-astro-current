@@ -1,0 +1,17 @@
+<rect x="8" y="10" width="344" height="290" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.90s"><rect class="fade" style="--d:2.38s" x="14" y="61" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:7.20s"><rect class="fade" style="--d:3.95s" x="14" y="111" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:9.01s"><rect class="fade" style="--d:7.25s" x="14" y="161" width="332" height="22" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:11.44s"><rect class="fade" style="--d:9.06s" x="14" y="186" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:11.49s" x="14" y="236" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">longest_consecutive(nums):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="79" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">seen = set(nums)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="104" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">best = 0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="129" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">x </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">seen:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="154" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">x - 1 </tspan><tspan fill="#b9e769">not in </tspan><tspan fill="#e6f5c8">seen:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="179" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">end = x + 1</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="204" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">end </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">seen:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="86" y="229" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">end += 1</tspan></text>
+<text class="fade code" style="--d:0.84s" x="70" y="254" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">best = max(best, end - x)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="279" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">best</tspan></text>

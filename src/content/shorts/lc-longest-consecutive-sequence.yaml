@@ -1,0 +1,118 @@
+title: Longest Consecutive Sequence
+summary: Find the longest stretch of numbers that follow one another in an unsorted list. First by counting from every number, then by sorting, then in one pass.
+music: acoustic
+date: 2026-12-21T07:15:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-hashing, part: 6 }
+cover:
+  figure: lc-longest-consecutive-sequence/cover
+  intro: A list of whole numbers, in any order. Find the longest stretch of numbers that follow one another, like seven, eight, nine. Say how long it is.
+  size: 36
+sources:
+  - { title: "LeetCode 128: Longest Consecutive Sequence", url: "https://leetcode.com/problems/longest-consecutive-sequence/" }
+  - { title: "NeetCode: Longest Consecutive Sequence", url: "https://neetcode.io/problems/longest-consecutive-sequence/question" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: Set types", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" }
+  - { title: "Wikipedia: Sorting algorithm", url: "https://en.wikipedia.org/wiki/Sorting_algorithm" }
+
+cards:
+  - label: The problem
+    title: Find the longest stretch of neighbours.
+    text: You get a list of whole numbers, in any order. A run is numbers that follow one another, like thirteen, fourteen, fifteen. Return the length of the longest run. Here, thirteen to sixteen is a run of four. Three, four and five is a run of three. Nine stands alone. So the answer is four, a length and not the numbers.
+    figure: lc-longest-consecutive-sequence/the-problem
+
+  - label: The rules
+    title: A hundred thousand numbers, in any order.
+    text: The list can hold one hundred thousand numbers, so checking every pair means about five billion pairs. Numbers can be negative, or as big as a billion, so each value cannot have its own slot. A repeat does not lengthen a run. An empty list gives zero. The problem asks for linear time.
+    figure: lc-longest-consecutive-sequence/the-rules
+
+  - label: Think first
+    title: Which number in a run is worth counting from?
+    text: Take thirteen, fourteen, fifteen, sixteen. Count up from fourteen, and you get only three. Count up from thirteen, and you get all four. Only one number in each run gives its full length. What would tell you which one it is?
+    figure: lc-longest-consecutive-sequence/which-start
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The list holds three, four and five. Which number has nothing just below it?
+        options: [Three, Five]
+        answer: 0
+        why: Two is not in the list, so a run begins at three. Four has three below it, and five has four.
+
+  - label: The obvious way
+    title: Count up from every number.
+    text: Take each number in turn. Ask if the next one up is in the list. Keep asking until one is missing. Fifteen finds sixteen, but not seventeen, so that run is two. Fourteen finds fifteen and sixteen, so three. Thirteen finds three in a row, so four. Eight numbers make seventeen questions, and the best is four.
+    figure: lc-longest-consecutive-sequence/count-up
+
+  - label: The cost
+    title: Every number in a run recounts the rest of it.
+    text: Look at what repeats. Thirteen counts fourteen, fifteen and sixteen. Then fourteen counts fifteen and sixteen again. Then fifteen counts sixteen again. Each number inside a run redoes the work of the one before it. And every question searches the whole list. For one long run, that grows like n cubed.
+    figure: lc-longest-consecutive-sequence/count-cost
+
+  - label: A better rung
+    title: Sorting puts neighbours side by side.
+    text: Put the numbers in order. Now a run is a block that goes up by one. Walk along once. If the next number is one more, the run grows. If it is a repeat, skip it. Otherwise the run starts again at one. Keep the best. Here the best run reaches four.
+    figure: lc-longest-consecutive-sequence/sorted-walk
+
+  - label: The cost
+    title: Sorting is now the slowest step.
+    text: The walk is quick, but the sort is not. Sorting costs about n times log n steps. For one hundred thousand numbers, that is about one point seven million. The walk itself needs only one hundred thousand. The problem asks for linear time. And we never needed the full order, only to know who has a neighbour.
+    figure: lc-longest-consecutive-sequence/sort-cost
+
+  - label: The key idea
+    title: Count only from the front of a run.
+    text: A number is the front of a run when the number just below it is missing. Put all the numbers in a hash set, so asking if one is there takes constant time on average. Skip every number that has a neighbour below. From a front, count up. Each run is counted once, from its front.
+    figure: lc-longest-consecutive-sequence/key-idea
+
+  - label: Why it works
+    title: Every run has exactly one front.
+    text: Pick any run. Its lowest number has nothing below it, so it is a front. Every other number in it has a neighbour below, so it is skipped. So each run is counted once, and the longest run is never missed. Together the counts add up to the size of the set.
+    figure: lc-longest-consecutive-sequence/why-it-works
+
+  - label: The walk
+    title: Go through the list and find the fronts.
+    text: Go through the list in its own order. Fifteen has fourteen below it, so skip. Four has three below it, so skip. Nine has no eight, so it is a front. Fourteen has thirteen below it, so skip. Three has no two, so it is a front. Sixteen and five both have a neighbour below, so skip. Thirteen has no twelve, so it is a front.
+    figure: lc-longest-consecutive-sequence/walk-fronts
+
+  - label: The walk
+    title: Count up from the fronts only.
+    text: Now count from the three fronts. Nine finds no ten, so the run is one. Three finds four and five, so the run is three. Thirteen finds fourteen, fifteen and sixteen, so the run is four. Four is the best. Every number was counted by exactly one front.
+    figure: lc-longest-consecutive-sequence/walk-count
+
+  - label: The code
+    title: A set, a loop, a count.
+    text: Make a set of the numbers. For each one, check that the number just below is missing. If so, it is a front. Count up while the next number is in the set. Keep the longest count.
+    figure: lc-longest-consecutive-sequence/code
+
+  - label: The cost
+    title: One pass, at most four times n.
+    text: Each number is looked at a few times, and each lookup takes constant time on average. A number is counted by only one front. So the work is at most about four times n. For one hundred thousand numbers, that is at most four hundred thousand steps. The price is memory, for a set of up to one hundred thousand numbers.
+    figure: lc-longest-consecutive-sequence/cost
+
+  - label: Watch out
+    title: A repeat is not a longer run.
+    text: A repeated number is the same number, not a new neighbour. If a sorted scan treats a repeat like a gap, two, three, three, four reports two, not three. Skip repeats instead. A set drops them for you. Loop over the set, not the list, so a repeated front is counted from only once.
+    figure: lc-longest-consecutive-sequence/repeats
+
+  - quiz:
+      - q: Why is counting up from every number slow?
+        options: [A number inside a run recounts the rest of it, The numbers are too large]
+        answer: 0
+        why: Every number inside a run redoes the work of the one before it, and each question searches the whole list.
+      - q: What makes a number the front of a run?
+        options: [The number just below it is missing, The number just above it is missing]
+        answer: 0
+        why: Nothing below it means no run can reach it from underneath. It is where the run begins.
+      - q: The list is four, four, four. What is the answer?
+        options: [One, Three]
+        answer: 0
+        why: A repeat is the same number, not a neighbour. The longest run holds a single number.
+
+  - recap:
+      points:
+        - title: Find where a run begins.
+          text: A front has nothing below it.
+        - title: Count from fronts only.
+          text: One pass, each number once.
+        - title: Repeats count once.
+          text: It is not a neighbour.
+      tagline: Count each run from its front.
