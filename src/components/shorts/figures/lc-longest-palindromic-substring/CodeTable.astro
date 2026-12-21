@@ -1,0 +1,21 @@
+<rect x="8" y="6" width="344" height="282" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.64s"><rect class="fade" style="--d:3.40s" x="14" y="44" width="332" height="52" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:8.44s"><rect class="fade" style="--d:4.69s" x="14" y="98" width="332" height="52" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:10.52s"><rect class="fade" style="--d:8.49s" x="14" y="152" width="332" height="34" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:13.56s"><rect class="fade" style="--d:10.57s" x="14" y="188" width="332" height="34" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:13.61s" x="14" y="224" width="332" height="34" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="40" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">longest_palindrome_table(s):</tspan></text>
+<text class="fade code" style="--d:0.27s" x="38" y="58" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">n = len(s)</tspan></text>
+<text class="fade code" style="--d:0.34s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">pal = [[</tspan><tspan fill="#ff6f59">False</tspan><tspan fill="#e6f5c8">] * n </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">_ </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(n)]</tspan></text>
+<text class="fade code" style="--d:0.41s" x="38" y="94" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">start, best = 0, 1</tspan></text>
+<text class="fade code" style="--d:0.48s" x="38" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">size </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(1, n + 1):</tspan></text>
+<text class="fade code" style="--d:0.55s" x="54" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">i </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(n - size + 1):</tspan></text>
+<text class="fade code" style="--d:0.62s" x="70" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">j = i + size - 1</tspan></text>
+<text class="fade code" style="--d:0.69s" x="70" y="166" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">s[i] != s[j]:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="86" y="184" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">continue</tspan></text>
+<text class="fade code" style="--d:0.83s" x="70" y="202" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">size &lt; 3 </tspan><tspan fill="#b9e769">or </tspan><tspan fill="#e6f5c8">pal[i + 1][j - 1]:</tspan></text>
+<text class="fade code" style="--d:0.90s" x="86" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">pal[i][j] = </tspan><tspan fill="#b9e769">True</tspan></text>
+<text class="fade code" style="--d:0.97s" x="86" y="238" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">size &gt; best:</tspan></text>
+<text class="fade code" style="--d:1.04s" x="102" y="256" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">start, best = i, size</tspan></text>
+<text class="fade code" style="--d:1.11s" x="38" y="274" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">s[start:start + best]</tspan></text>

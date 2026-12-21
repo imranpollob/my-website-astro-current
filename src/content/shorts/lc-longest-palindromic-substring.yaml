@@ -1,0 +1,140 @@
+title: Longest Palindromic Substring
+summary: Find the longest unbroken stretch of a string that reads the same both ways. We climb from testing every stretch, to a grid of yes and no answers, to growing each palindrome from its middle.
+music: chillhop
+date: 2026-12-21T11:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 5 }
+cover:
+  figure: lc-longest-palindromic-substring/cover
+  intro: Find the longest unbroken stretch of a string that reads the same forwards and backwards.
+  size: 34
+sources:
+  - { title: "LeetCode 5", url: "https://leetcode.com/problems/longest-palindromic-substring/" }
+  - { title: "NeetCode", url: "https://neetcode.io/problems/longest-palindromic-substring/question" }
+  - { title: "Dynamic Programming, Part 24", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Two Pointers, Part 1", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "GeeksforGeeks", url: "https://www.geeksforgeeks.org/dsa/longest-palindromic-substring/" }
+  - { title: "Wikipedia: Longest palindromic substring", url: "https://en.wikipedia.org/wiki/Longest_palindromic_substring" }
+  - { title: "cp-algorithms: Manacher", url: "https://cp-algorithms.com/string/manacher.html" }
+
+cards:
+  - label: The problem
+    title: Find the longest stretch that reads the same both ways.
+    text: A palindrome reads the same forwards and backwards. A substring is an unbroken run of letters, with nothing skipped. In cabbad, the stretch abba is a palindrome, and nothing longer is. Give back the stretch itself.
+    figure: lc-longest-palindromic-substring/the-problem
+
+  - label: The problem
+    title: Single letters and ties are fine.
+    text: One letter alone is a palindrome, so there is always an answer. In abc, any one letter will do. When two stretches tie, like mom and dad in momdad, either one is correct.
+    figure: lc-longest-palindromic-substring/ties-singles
+
+  - label: The rules
+    title: Up to a thousand characters.
+    text: The string is never empty, so a single letter always works. If two stretches tie for longest, either one is accepted. A thousand characters have about half a million stretches, so a slow check on each one adds up.
+    figure: lc-longest-palindromic-substring/the-rules
+
+  - label: Think first
+    title: What is left inside a palindrome?
+    text: Take abba and peel off the first and last letters. What is left is bb, and that is a palindrome too. Peel again, and nothing is left, which also reads the same both ways.
+    figure: lc-longest-palindromic-substring/peel-inside
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The word level is a palindrome. Peel off its first and last letters. What is left?
+        options: ["A palindrome, eve", "Not always a palindrome"]
+        answer: 0
+        why: The two ends matched, and the rest mirrors itself. So eve reads the same both ways.
+
+  - label: The obvious way
+    title: Test every stretch, one at a time.
+    text: Try every start and every end. For each stretch, compare its first letter with its last, then move inward. Keep the longest that passes. In cabbad, the stretch cabb fails at once, because c is not b. The stretch abba passes after two matches.
+    figure: lc-longest-palindromic-substring/check-every
+
+  - label: The cost
+    title: Every stretch is checked from scratch.
+    text: A thousand characters have about half a million stretches. If all the letters are the same, every stretch passes, and that is about eighty three million comparisons. Worse, the work repeats. To test abba, we compare its ends, then test bb again. But bb was already tested on its own.
+    figure: lc-longest-palindromic-substring/check-cost
+
+  - label: The key idea
+    title: Matching ends around a palindrome make a palindrome.
+    text: This is dynamic programming, part twenty four of Coding Patterns. A stretch is a palindrome when its first and last letters match, and the stretch inside is a palindrome. Level works, because l matches l, and eve is already a palindrome. So save yes or no for every stretch, shortest first.
+    figure: lc-longest-palindromic-substring/key-idea
+
+  - label: Why it works
+    title: The shortest stretches have nothing inside.
+    text: One letter always passes. Two letters pass when they are equal, because nothing is inside to check. Only from three letters up do we read the inside. So the shortest stretches start the grid, and every longer one reads a shorter one.
+    figure: lc-longest-palindromic-substring/tiny-stretches
+
+  - label: The walk
+    title: Fill the grid, shortest stretches first.
+    text: Each cell is one stretch, from its start to its end. Size one is easy. Every letter passes, so the diagonal is all yes. Size two has five stretches. Only bb has equal letters. Size three has four stretches, and all fail, because their ends differ.
+    figure: lc-longest-palindromic-substring/table-walk
+
+  - label: The walk
+    title: Longer stretches read the cell inside.
+    text: Size four has three stretches. Cabb and bbad fail on their ends. Abba has matching ends, and its inside, bb, is already yes. So abba passes. Sizes five and six fail on their ends. The longest yes is abba.
+    figure: lc-longest-palindromic-substring/table-walk-longer
+
+  - label: The code
+    title: One cell per stretch, filled shortest first.
+    text: Make a grid of no. Go by size, from one up, and find each stretch's end. If the ends differ, skip it. If the size is under three, or the inside is yes, mark yes. Keep the longest.
+    figure: lc-longest-palindromic-substring/code-table
+
+  - label: The cost
+    title: Far fewer steps, but a big grid.
+    text: The grid fills about half a million cells for a thousand characters, not eighty three million comparisons. But it holds a million cells in memory, and most are never needed. Every palindrome in it grew from a smaller one at its middle.
+    figure: lc-longest-palindromic-substring/table-cost
+
+  - label: Another way
+    title: Grow each palindrome outward from its middle.
+    text: Abba came from bb, with a letter added on each side. So pick a middle, then step outward while the two ends match. A middle is a letter, or the gap between two letters. This is two pointers, part one, moving apart instead of together.
+    figure: lc-longest-palindromic-substring/from-middle
+
+  - label: The walk
+    title: Grow from the gap between the two bs.
+    text: Left and right start on the two bs. They match, so step out. Now a and a match, so step out again. Now c meets d. They differ, so stop. The palindrome is abba, four letters.
+    figure: lc-longest-palindromic-substring/grow-walk
+
+  - label: The walk
+    title: Try every middle, letters and gaps.
+    text: Six letters have eleven middles, six letters and five gaps. Each one grows as far as it can. Every letter finds only itself. Every gap finds nothing, except the gap between the bs, which finds four. The best is abba.
+    figure: lc-longest-palindromic-substring/all-middles
+
+  - label: The code
+    title: Grow outward, and keep the longest.
+    text: Expand takes a left and a right. While they are in range and equal, step both outward. Then it returns where the palindrome starts, and how long it is. The loop tries every letter, with the same letter and with the next one, and keeps the longest.
+    figure: lc-longest-palindromic-substring/code-grow
+
+  - label: Watch out
+    title: A gap is a middle too.
+    text: Growing only from letters finds odd palindromes. In cabbad, the letter b fails at once, because a does not match b. The answer would be a single letter. The gap between the bs is a different start, and it finds abba.
+    figure: lc-longest-palindromic-substring/gaps-matter
+
+  - label: The cost
+    title: Same steps in the worst case, and no grid.
+    text: For a thousand equal letters, the grid and the growing both take about half a million steps. The grid holds a million cells, and growing holds none. On ordinary text, growing stops almost at once. Manacher's algorithm does even better, in linear time.
+    figure: lc-longest-palindromic-substring/cost
+
+  - quiz:
+      - q: Why is testing every stretch slow?
+        options: [It tests the inside again and again, It reads the string backwards]
+        answer: 0
+        why: To test abba, it tests bb again, though bb was already tested on its own.
+      - q: In the grid, which cell does abba read?
+        options: ["Its inside, bb", "The stretch before it"]
+        answer: 0
+        why: Abba is yes when its ends match and its inside, bb, is yes. The cell was filled earlier.
+      - q: In cabbad, which middle finds abba?
+        options: [The gap between the two bs, The letter a]
+        answer: 0
+        why: Abba has an even length, so its middle is a gap. A letter middle only finds odd palindromes.
+
+  - recap:
+      points:
+        - title: Ends and inside.
+          text: Both must hold.
+        - title: Grid or grow.
+          text: Save answers, or grow from a middle.
+        - title: Gaps count.
+          text: Six letters, eleven middles.
+      tagline: Trust the inside, check the ends.
