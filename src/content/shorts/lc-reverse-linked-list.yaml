@@ -1,0 +1,114 @@
+title: Reverse Linked List
+summary: Turn a chain of nodes around so the last one comes first. First by copying every value, then with no copy at all, then the second way the follow up asks for.
+music: marimba
+date: 2026-12-21T08:25:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-linked-list-reversal, part: 1 }
+cover:
+  figure: lc-reverse-linked-list/cover
+  intro: You get the first node of a chain. Return the chain read from the other end, last node first.
+  size: 38
+sources:
+  - { title: "LeetCode 206: Reverse Linked List", url: "https://leetcode.com/problems/reverse-linked-list/" }
+  - { title: "NeetCode: Reverse a Linked List", url: "https://neetcode.io/problems/reverse-a-linked-list/question" }
+  - { title: "Coding Patterns, Part 7: In-place Reversal of a Linked List", url: "https://imranpollob.com/shorts/linked-list-reversal/" }
+  - { title: "GeeksforGeeks: Reverse a Linked List", url: "https://www.geeksforgeeks.org/dsa/reverse-a-linked-list/" }
+  - { title: "Python docs: sys.getrecursionlimit", url: "https://docs.python.org/3/library/sys.html" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+
+cards:
+  - label: The problem
+    title: Read the chain from the other end.
+    text: A linked list is a chain of nodes. Each node holds a value and an arrow to the next one. You get the first node. Return the first node of the same chain turned around, so the last node comes first.
+    figure: lc-reverse-linked-list/the-problem
+
+  - label: The rules
+    title: Up to five thousand nodes, maybe none.
+    text: The list can be empty, and then the answer is empty too. One node is its own reverse. Values only ride along, so repeats and negative numbers change nothing.
+    figure: lc-reverse-linked-list/the-rules
+
+  - label: Think first
+    title: Standing on a node, what can you reach?
+    text: Stand on the node holding eight. Its arrow leads ahead to four. But no arrow leads back to two. A node only knows the node in front of it.
+    figure: lc-reverse-linked-list/can-see-behind
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You step from two onto eight. How can you get back to two later?
+        options: [Remember it before you leave, Follow an arrow from eight]
+        answer: 0
+        why: Arrows only point forward. A walker that wants the node behind must have kept it.
+
+  - label: The obvious way
+    title: Copy the values, then write them back backwards.
+    text: Walk the list once and write every value into an array. Walk it again from the front. This time take values from the end of the array and write them into the nodes. Six, two, eight, four becomes four, eight, two, six.
+    figure: lc-reverse-linked-list/copy-values
+
+  - label: The cost
+    title: It works, but it copies every value.
+    text: The array holds one entry per node. Five thousand nodes means five thousand entries, and two walks. The nodes themselves never move. Only the values shuffle. Could you fix the order with what is already there?
+    figure: lc-reverse-linked-list/copy-cost
+
+  - label: The key idea
+    title: Leave the values. Turn the arrows.
+    text: This is the in place reversal pattern, part seven of Coding Patterns, which turned a list around too. Every node keeps its value. Only its arrow changes, to point at the node behind it. A pointer called previous remembers that node.
+    figure: lc-reverse-linked-list/key-idea
+
+  - label: The walk
+    title: Four steps turn six, two, eight, four around.
+    text: Previous starts at none, current on six. Step one, six points at none. Step two, two points at six. Step three, eight points at two. Step four, four points at eight. Current is now none, so stop. Previous is on four, the new head.
+    figure: lc-reverse-linked-list/walk
+
+  - label: Edge cases
+    title: The same loop handles tiny lists.
+    text: An empty list has no current node, so the loop never runs and previous, still none, comes back. One node flips to point at none and comes back as itself. Two nodes take two steps.
+    figure: lc-reverse-linked-list/edge-cases
+
+  - label: The code
+    title: Four lines in a loop.
+    text: Start previous at none and current at the head. While current exists, save its next node. Point it back at previous. Then move both pointers on. When current runs out, return previous.
+    figure: lc-reverse-linked-list/code
+
+  - label: The follow up
+    title: Let the rest of the list reverse itself.
+    text: The follow up asks for a recursive version. Suppose a call can reverse everything after the head. For six, that turns two, eight, four into four, eight, two. Now two is the tail. Point two back at six, then point six at none.
+    figure: lc-reverse-linked-list/rec-idea
+
+  - label: The follow up
+    title: Calls go down, then fix one arrow each on the way back.
+    text: The call on six opens a call on two, which opens a call on eight, then four. Four has nothing after it, so it returns itself. Back on eight, four now points at eight. Then two fixes its arrow, then six.
+    figure: lc-reverse-linked-list/rec-walk
+
+  - label: The cost
+    title: Three ways, side by side.
+    text: Every version visits each node once, so time is n steps. The copy way adds an array of n values. The recursive way keeps n calls open at once, and Python caps how deep calls can go. The loop keeps three pointers, however long the list is.
+    figure: lc-reverse-linked-list/cost
+
+  - label: Watch out
+    title: Return previous, and save next first.
+    text: When the loop stops, current is none, so return previous. Returning current gives back an empty list. And save next before you flip. Flip first, and the rest of the list is lost.
+    figure: lc-reverse-linked-list/watch-out
+
+  - quiz:
+      - q: What is wrong with copying the values into an array?
+        options: [One entry per node, It gets the order wrong]
+        answer: 0
+        why: The array grows with the list, and the nodes themselves never change.
+      - q: What does the loop change in each node?
+        options: [Its arrow, Its value]
+        answer: 0
+        why: Values stay where they are. Each arrow is turned to point at the node behind.
+      - q: What does the loop return for an empty list?
+        options: [None, An error]
+        answer: 0
+        why: Current is none at the start, so the loop never runs and previous is still none.
+
+  - recap:
+      points:
+        - title: Arrows, not values.
+          text: Every node keeps its value.
+        - title: Save, then flip.
+          text: Previous remembers behind.
+        - title: Loop over recursion.
+          text: Three pointers, not n calls.
+      tagline: Keep the node behind you.
