@@ -1,0 +1,19 @@
+<rect x="8" y="10" width="344" height="232" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.61s"><rect class="fade" style="--d:0.30s" x="14" y="61" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.25s"><rect class="fade" style="--d:3.66s" x="14" y="83" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:10.27s"><rect class="fade" style="--d:7.30s" x="14" y="127" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.49s"><rect class="fade" style="--d:10.32s" x="14" y="149" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:13.36s"><rect class="fade" style="--d:11.54s" x="14" y="171" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:13.36s"><rect class="fade" style="--d:11.54s" x="14" y="193" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:13.41s" x="14" y="215" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> erase_overlap_intervals(ivs):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ivs = sorted(ivs, key=</tspan><tspan fill="#b9e769">lambda</tspan><tspan fill="#e6f5c8"> r: r[1])</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="98" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">removed, free_at = 0, float("-inf")</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="120" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> start, end </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> ivs:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="142" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> start &gt;= free_at:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="164" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">free_at = end</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="186" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:1.04s" x="70" y="208" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">removed += 1</tspan></text>
+<text class="fade code" style="--d:1.16s" x="38" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> removed</tspan></text>
+<text class="fade" style="--d:14.01s" x="180" y="270" text-anchor="middle" font-size="14" font-weight="600" fill="#b9e769">Three ideas: sort, compare, count.</text>

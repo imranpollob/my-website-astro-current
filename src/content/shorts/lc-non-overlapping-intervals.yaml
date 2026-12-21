@@ -1,0 +1,131 @@
+title: Non Overlapping Intervals
+summary: Remove as few bookings as you can, so none of the rest overlap. Grabbing the earliest start can lose, so we climb from trying every group, to a table, to one sorted sweep.
+music: deep-house
+date: 2026-12-21T08:15:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-merge-intervals, part: 4 }
+cover:
+  figure: lc-non-overlapping-intervals/cover
+  intro: Some bookings overlap. Remove as few as you can, so that none of the rest overlap.
+  size: 36
+sources:
+  - { title: "LeetCode 435: Non-overlapping Intervals", url: "https://leetcode.com/problems/non-overlapping-intervals/" }
+  - { title: "NeetCode: Non Overlapping Intervals", url: "https://neetcode.io/problems/non-overlapping-intervals/question" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Interval scheduling", url: "https://en.wikipedia.org/wiki/Interval_scheduling" }
+  - { title: "Wikipedia: Activity selection problem", url: "https://en.wikipedia.org/wiki/Activity_selection_problem" }
+  - { title: "USACO Guide: Greedy Algorithms with Sorting", url: "https://usaco.guide/silver/greedy-sorting" }
+  - { title: "Python docs: Sorting HOW TO", url: "https://docs.python.org/3/howto/sorting.html" }
+
+cards:
+  - label: The problem
+    title: Remove the fewest, so none overlap.
+    text: Here are six bookings, each with a start and an end. Two bookings overlap if they share some time. Remove as few as you can, so the rest never overlap. Here, three must go, and three can stay.
+    figure: lc-non-overlapping-intervals/the-question
+
+  - label: The rules
+    title: Up to a hundred thousand bookings.
+    text: Checking every pair is about five billion checks, which is too slow. The list comes in any order. Bookings that only touch do not overlap, so one to seven and seven to nine can both stay.
+    figure: lc-non-overlapping-intervals/rules
+
+  - label: The obvious way
+    title: Keeping the earliest start can lose.
+    text: Try a shortcut. Keep the booking that starts first, then skip every booking that overlaps it. Zero to thirteen starts first, and it overlaps all five others. Only one booking stays, so five are removed. Yet three can stay, so three is enough.
+    figure: lc-non-overlapping-intervals/trap
+
+  - label: Think first
+    title: Count what stays, not what goes.
+    text: Every booking is either kept or removed. So the fewest removed is the same as the most kept. Keep four of six, and two go. Keep only two, and four go. So look for the biggest group with no overlap.
+    figure: lc-non-overlapping-intervals/flip
+
+  - label: Think first
+    title: Line a safe group up in time.
+    text: Take a group where nothing overlaps, and line it up from left to right. Each booking sits after the one before it. Now a new booking arrives. What must be true for it to join the end of the group?
+    figure: lc-non-overlapping-intervals/chain
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A group ends with a booking that ends at nine. Which booking can join it next?
+        options: [One that starts at nine, One that starts at eight]
+        answer: 0
+        why: Starting at nine only touches, and touching is fine. Starting at eight overlaps.
+
+  - label: The obvious way
+    title: Try every group, and keep the biggest.
+    text: List every group of bookings to keep. Six bookings make sixty four groups. Throw out each group where two bookings overlap. Of the groups left, three is the biggest. So three bookings are removed.
+    figure: lc-non-overlapping-intervals/every-group
+
+  - label: The cost
+    title: The groups double with every booking.
+    text: Twenty bookings make over a million groups. A hundred thousand make a number with over thirty thousand digits. The same clash is checked again and again. Zero to thirteen and one to seven overlap in sixteen of the sixty four groups.
+    figure: lc-non-overlapping-intervals/group-cost
+
+  - label: A better rung
+    title: Build the best group ending at each booking.
+    text: Sort the bookings by start. For each one, look back at the earlier bookings that end by its start. Add one to the best of them. The first three look back at nothing, so each holds one. Seven to nine follows one to seven, so it holds two. Ten to sixteen follows seven to nine, so three. Eleven to fourteen also holds three.
+    figure: lc-non-overlapping-intervals/best-ending
+
+  - label: The cost
+    title: Every booking looks back at all the others.
+    text: The biggest number is three, so three are removed. It is correct, but it took fifteen checks for six bookings. For a hundred thousand, that is about five billion. Yet each look back only needs one fact about the group it joins.
+    figure: lc-non-overlapping-intervals/look-back
+
+  - label: The key idea
+    title: Keep what ends first, and skip what clashes.
+    text: Only one fact about a group matters. When does it end? So sort by end. Keep the booking that ends first, then skip every booking that starts before that end. Repeat. This idea closed the merge intervals pattern, part five of Coding Patterns, and it is the greedy pattern, part twenty two.
+    figure: lc-non-overlapping-intervals/key-idea
+
+  - label: Why it works
+    title: Ending first never leaves less room.
+    text: Take any safe group, like seven to nine and ten to sixteen. Its first booking ends at nine. Swap in one to seven, which ends at seven. It ends sooner, so nothing new overlaps. The group is no smaller, so keeping the earliest end is always safe.
+    figure: lc-non-overlapping-intervals/exchange
+
+  - label: The walk
+    title: Keep two, then skip a clash.
+    text: Sorted by end, one to seven comes first. Keep it. Seven to nine starts at seven, which only touches. Keep it too. Six to twelve starts at six, before nine. Skip it. That is one removed.
+    figure: lc-non-overlapping-intervals/walk-keep
+
+  - label: The walk
+    title: A long one goes, and one more fits.
+    text: Zero to thirteen starts at zero, before nine. Skip it. Eleven to fourteen starts at eleven, after nine. Keep it. Ten to sixteen starts at ten, before fourteen. Skip it. Three kept, and three removed.
+    figure: lc-non-overlapping-intervals/walk-skip
+
+  - label: The code
+    title: Sort by end, then one loop.
+    text: Sort by end. Count removals, and track when the last kept booking ends. If a booking starts at or after that time, keep it, and move the end. Otherwise, count a removal. Return the count.
+    figure: lc-non-overlapping-intervals/code
+
+  - label: The cost
+    title: A sort and one sweep.
+    text: Trying every group is out of reach. Looking back at every earlier booking is about five billion checks. Sorting costs n log n, and the sweep is one step per booking. For a hundred thousand bookings, that is under two million steps.
+    figure: lc-non-overlapping-intervals/cost
+
+  - label: Watch out
+    title: Greater than loses the touching ones.
+    text: A common slip keeps a booking only if its start is greater than the last end. Take two to five and five to eight. They only touch, so both should stay. But five is not greater than five, so the slip removes one. The answer is zero.
+    figure: lc-non-overlapping-intervals/strict
+
+  - quiz:
+      - q: Why is trying every group too slow?
+        options: [The groups double with every booking, Overlap is hard to test]
+        answer: 0
+        why: Six bookings make sixty four groups. A hundred thousand make a number with over thirty thousand digits.
+      - q: Sorted by end, a booking starts before the last kept one ends. What now?
+        options: [Keep it and move the end, Skip it and count a removal]
+        answer: 1
+        why: It overlaps a kept booking that ends first, so keeping the earlier end leaves more room.
+      - q: Three to six is kept. The next booking starts at six. What now?
+        options: [Keep it, Remove it]
+        answer: 0
+        why: Touching is not overlapping. Six is at or after six, so it fits.
+
+  - recap:
+      points:
+        - title: Count what stays.
+          text: Fewest out, most kept.
+        - title: Sort by end.
+          text: Keep what fits.
+        - title: Touching is fine.
+          text: Start at the end is ok.
+      tagline: Sort by end, then sweep once.
