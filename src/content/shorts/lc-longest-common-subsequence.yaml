@@ -1,0 +1,133 @@
+title: Longest Common Subsequence
+summary: Find the longest string of letters, in order but not side by side, that two words share. We climb from trying every subsequence, to plain recursion, to a fast and exact answer.
+music: deep-house
+date: 2026-12-21T12:15:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 12 }
+cover:
+  figure: lc-longest-common-subsequence/cover
+  intro: Two words are given. Find the longest string of letters that appears in both, in the same order, even when other letters sit between them.
+  size: 32
+sources:
+  - { title: "LeetCode 1143", url: "https://leetcode.com/problems/longest-common-subsequence/" }
+  - { title: "NeetCode", url: "https://neetcode.io/problems/longest-common-subsequence/question" }
+  - { title: "Dynamic Programming, Part 24", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Longest common subsequence", url: "https://en.wikipedia.org/wiki/Longest_common_subsequence" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+  - { title: "Python docs: setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: A subsequence skips letters but keeps the order.
+    text: Cross out some letters of the word ruble, and read what is left. That is a subsequence. Keep r, b and e, and the order holds. But b, u, r is not one, because in ruble the u comes before the b.
+    figure: lc-longest-common-subsequence/subsequence-rule
+
+  - label: The problem
+    title: Find the longest subsequence that both words share.
+    text: Take two words, ruble and bluer. The letters b, l and e appear in both, in that order. That is three letters. The letters r and u are in both too, but ruble has the r first, so they fail. The answer is three.
+    figure: lc-longest-common-subsequence/shared-run
+
+  - label: The rules
+    title: Up to a thousand letters in each word.
+    text: Each word has between one and a thousand lowercase letters. If the words share nothing, the answer is zero. Each letter is kept or dropped, so a word of a thousand letters has two to the power of a thousand subsequences. That number has over three hundred digits.
+    figure: lc-longest-common-subsequence/the-rules
+
+  - label: Think first
+    title: What if both words end in the same letter?
+    text: Take ruble and blue. Both end in e. Cut that e from both, and what is left still shares b and l. That is a smaller question of the same kind. What does the e add back?
+    figure: lc-longest-common-subsequence/last-match
+
+  - label: Think first
+    title: What if the last letters differ?
+    text: Now take ruble and bluer. The last letters are e and r, so they cannot be matched with each other. At least one of them goes unused. Either cut the e from ruble, or cut the r from bluer. Each cut is a smaller question.
+    figure: lc-longest-common-subsequence/last-differ
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two words both end in e. Without that e, they share two letters in order. How many letters can the full words share, in order?
+        options: [Three, Two]
+        answer: 0
+        why: The two final e letters match each other, so they add one more. Two plus one makes three.
+      - q: The last letters differ. Cutting one word leaves a best of two. Cutting the other leaves a best of three. What is the best for the full words?
+        options: [Five, Three]
+        answer: 1
+        why: At least one last letter goes unused, so the answer is the better of the two smaller answers, which is three.
+
+  - label: The obvious way
+    title: Try every subsequence of one word.
+    text: Each letter of ruble is kept or dropped, so it has thirty two subsequences. Check each one against bluer, and keep the longest that fits. The letter r fits. The pair r and u does not. The letters b, l, e fit, and nothing longer does.
+    figure: lc-longest-common-subsequence/try-every
+
+  - label: The obvious way
+    title: Compare the last letters, then shrink.
+    text: Look at the last letter of each word. If they match, count one, and solve both words without it. If not, solve two smaller questions, cutting one word or the other, and keep the better answer. When a word is empty, the answer is zero.
+    figure: lc-longest-common-subsequence/plain-recursion
+
+  - label: The cost
+    title: Worse, the same questions repeat.
+    text: Ruble and bluer ask two smaller questions, cutting the e from ruble, or the r from bluer. Both lead to one pair, with the e gone from ruble and the e and r gone from bluer. That pair is asked twice. Five letters by five make one hundred and fifty calls. With a thousand letters each and no matches, the calls pass six hundred digits.
+    figure: lc-longest-common-subsequence/call-tree
+
+  - label: The key idea
+    title: Save each pair's answer in a grid.
+    text: A question is just two counts, how many letters of each word are in play. With five letters each, there are only thirty six pairs, counting zero. Solve each pair once and save it in a grid, one cell per pair. This is dynamic programming, part twenty four of Coding Patterns, in its two word shape.
+    figure: lc-longest-common-subsequence/save-it
+
+  - label: A faster try
+    title: Asking from the corner works, but goes too deep.
+    text: Ask the full question first, and save each answer on the way back. That cuts one hundred and fifty calls to thirty eight. But with a thousand letters each, the calls can chain two thousand deep. Python's default limit is a thousand, so it crashes. A loop that fills the grid in order avoids that.
+    figure: lc-longest-common-subsequence/corner-deep
+
+  - label: Bottom up
+    title: Each cell reads three neighbours.
+    text: The first row and column are zero, because an empty word shares nothing. Every other cell compares one letter from each word. If they match, take the cell diagonally up and left, plus one. If not, take the larger of the cell above and the cell to the left.
+    figure: lc-longest-common-subsequence/three-neighbours
+
+  - label: The walk
+    title: Fill the grid row by row.
+    text: Zeros fill the first row and column. In row r, only the last cell matches, r with r, so it holds one. In row u, the u matches too, also one. Row b matches at the first cell, and the one carries right. Row l matches at the second cell, one plus one makes two. Row e matches at the fourth cell, two plus one makes three. The corner holds three.
+    figure: lc-longest-common-subsequence/grid-walk
+
+  - label: Why it works
+    title: A matching last letter is always safe to take.
+    text: Say both words end in e. An answer that stops before those two e letters can add them, and grow. So a longest answer ends on them, or can be shifted to. Taking the match loses nothing. When the last letters differ, one is unused, so the better smaller answer wins.
+    figure: lc-longest-common-subsequence/safe-to-take
+
+  - label: The code
+    title: Two loops fill the grid.
+    text: Make a grid of zeros, one row and one column bigger than the words. For each row, hold the row above and this row. For each cell, if the letters match, take up and left, plus one. Otherwise take the larger of above and left. The answer is the last cell.
+    figure: lc-longest-common-subsequence/code
+
+  - label: Watch out
+    title: Cell i looks at letter i minus one.
+    text: The grid has an extra row and column for the empty word. So cell i and j compares letter i minus one with letter j minus one. Cell three, two compares b from ruble with l from bluer. Use i and j directly, and you slip by one letter, or read past the end.
+    figure: lc-longest-common-subsequence/off-by-one
+
+  - label: The cost
+    title: From a number with six hundred digits to a million cells.
+    text: For ruble and bluer, trying every subsequence checks thirty two, plain recursion makes one hundred and fifty calls, and the grid fills twenty five cells. At a thousand letters each, the grid has a million cells, each a quick look. Keeping only the row above cuts the memory to two rows.
+    figure: lc-longest-common-subsequence/cost
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It asks the same pair again and again, It compares the letters in the wrong order]
+        answer: 0
+        why: One smaller pair was asked twice, with just five letters. Saving each pair's answer once removes the repeats.
+      - q: The two letters match. Which cell do you read?
+        options: ["Larger of up, left", "Diagonal, plus one"]
+        answer: 1
+        why: A match extends the best answer without both letters, which is the diagonal cell. Then add one.
+      - q: The words share no letters. What does the last cell hold?
+        options: [Zero, Minus one]
+        answer: 0
+        why: Nothing ever matches, so every cell stays at zero. There is no negative answer here.
+
+  - recap:
+      points:
+        - title: Compare the ends.
+          text: Match or differ, then cut.
+        - title: A match adds one.
+          text: Diagonal cell, plus one.
+        - title: Else take the best.
+          text: Larger of up and left.
+      tagline: One cell per pair.

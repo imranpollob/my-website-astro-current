@@ -1,0 +1,16 @@
+<rect x="8" y="8" width="344" height="265" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> longest_common_subsequence(a, b):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="73" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">m, n = len(a), len(b)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="94" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">dp = [[0] * (n + 1) </tspan><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> _ </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(m + 1)]</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="115" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, m + 1):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="136" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">up, row = dp[i - 1], dp[i]</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="157" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> j </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, n + 1):</tspan></text>
+<text class="fade code" style="--d:0.92s" x="70" y="178" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> a[i - 1] == b[j - 1]:</tspan></text>
+<rect class="fade" style="--d:1.82s" x="14" y="185" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="86" y="199" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">row[j] = up[j - 1] + 1</tspan></text>
+<text class="fade code" style="--d:1.16s" x="70" y="220" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">else:</tspan></text>
+<rect class="fade" style="--d:1.82s" x="14" y="227" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.28s" x="86" y="241" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">row[j] = max(up[j], row[j - 1])</tspan></text>
+<text class="fade code" style="--d:1.40s" x="38" y="262" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> dp[m][n]</tspan></text>
+<text class="fade" style="--d:2.60s" x="180" y="288" text-anchor="middle" font-size="14" font-weight="600" fill="#c4d8cc">ruble and bluer: returns 3</text>
