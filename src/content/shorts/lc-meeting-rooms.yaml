@@ -1,0 +1,108 @@
+title: Meeting Rooms
+summary: Decide whether one person can attend every meeting on a list. First the slow way, then a much faster one.
+music: zen-lullaby-gears
+date: 2026-12-21T08:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-merge-intervals, part: 1 }
+cover:
+  figure: lc-meeting-rooms/cover
+  intro: One person, a list of meetings, each with a start and an end hour. Can they attend every one?
+  size: 40
+sources:
+  - { title: "LeetCode 252: Meeting Rooms", url: "https://leetcode.com/problems/meeting-rooms/" }
+  - { title: "NeetCode: Meeting Schedule (the free version of Meeting Rooms)", url: "https://neetcode.io/problems/meeting-schedule/question" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Tech Interview Handbook: Interval", url: "https://www.techinterviewhandbook.org/algorithms/interval/" }
+  - { title: "Python docs: sorted", url: "https://docs.python.org/3/library/functions.html#sorted" }
+
+cards:
+  - label: The problem
+    title: Can one person attend every meeting?
+    text: Each meeting has a start hour and an end hour. A person can only be in one place at a time. Here are four meetings. Two of them overlap in the afternoon, so the answer is false.
+    figure: lc-meeting-rooms/the-problem
+
+  - label: The rules
+    title: Touching meetings are fine.
+    text: Every meeting starts before it ends. If one ends at eleven and the next starts at eleven, there is no clash. An empty list, or a single meeting, is always true. And the list can hold thousands of meetings.
+    figure: lc-meeting-rooms/the-rules
+
+  - label: Think first
+    title: What if you listed them by start hour?
+    text: Line the four meetings up in the order they start. Now look at the meeting from thirteen to fifteen. Which of the others could clash with it?
+    figure: lc-meeting-rooms/list-by-start
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A meeting ends at eleven. The next one, in start order, starts at eleven. Could a meeting after that clash with the first?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Every later meeting starts at eleven or after. None of them can begin before the first one ends.
+
+  - label: The obvious way
+    title: Compare every meeting with every other one.
+    text: Two meetings overlap when each one starts before the other ends. Check every pair. One and two are fine. One and three overlap, so stop and return false.
+    figure: lc-meeting-rooms/every-pair
+
+  - label: The cost
+    title: It also checks meetings hours apart.
+    text: A list of n meetings has about n squared over two pairs. With ten thousand meetings, a true answer needs about fifty million checks. Many of those pairs are meetings hours apart, which are plainly fine.
+    figure: lc-meeting-rooms/pair-cost
+
+  - label: The key idea
+    title: Sort by start, then check neighbours.
+    text: This is the merge intervals pattern, part five of Coding Patterns. Sort the meetings by start hour. Now a meeting can only clash with the one just before it. So check each start against the previous end.
+    figure: lc-meeting-rooms/key-idea
+
+  - label: Why it works
+    title: A clash always reaches a neighbour.
+    text: Say a meeting clashes with one further down the list. That later one starts before the first ends. The meeting right after the first starts no later, so it clashes with the first one too.
+    figure: lc-meeting-rooms/why-neighbours
+
+  - label: The walk
+    title: Sort, then check each neighbour.
+    text: First sort by start. Nine to eleven, eleven to twelve, thirteen to fifteen, fourteen to sixteen. Eleven is not before eleven, so no clash. Thirteen is not before twelve. Fourteen is before fifteen, so they clash. Return false.
+    figure: lc-meeting-rooms/walk
+
+  - label: The walk
+    title: When every neighbour passes.
+    text: Now a list that works. Sorted, it reads eight to ten, ten to twelve, twelve to thirteen, fifteen to seventeen. Ten is not before ten. Twelve is not before twelve. Fifteen is not before thirteen. Nothing clashes, so the answer is true.
+    figure: lc-meeting-rooms/walk-true
+
+  - label: The code
+    title: Sort once, then one loop.
+    text: Sort the meetings by start. Then loop from the second meeting on. If a meeting starts before the previous one ends, return false. If the loop finishes, return true.
+    figure: lc-meeting-rooms/code
+
+  - label: The cost
+    title: Sorting is now the biggest cost.
+    text: The loop takes one step per meeting. Sorting costs n log n. For ten thousand meetings, that is about one hundred and thirty thousand steps, not fifty million.
+    figure: lc-meeting-rooms/cost
+
+  - label: Watch out
+    title: Touching is not a clash.
+    text: Nine to eleven and eleven to twelve share only the hour eleven. Eleven is not before eleven, so there is no clash. Using less than or equal would wrongly say false. An empty list is true, and two meetings with the same start always clash.
+    figure: lc-meeting-rooms/touching
+
+  - quiz:
+      - q: Why is checking every pair slow?
+        options: [Too many pairs, It needs sorting first]
+        answer: 0
+        why: Ten thousand meetings make about fifty million pairs, and many are hours apart.
+      - q: After sorting by start, which meeting can the next one clash with?
+        options: [Every earlier one, The one just before it]
+        answer: 1
+        why: If it clashed with an earlier meeting, it would clash with the one just before it too.
+      - q: Nine to eleven, then eleven to twelve. What is the answer?
+        options: [They do not clash, They clash]
+        answer: 0
+        why: Eleven is not before eleven. The first ends just as the second starts.
+
+  - recap:
+      points:
+        - title: Sort by start.
+          text: Clashes now sit side by side.
+        - title: Check neighbours.
+          text: Starts before the last end? False.
+        - title: Touching is fine.
+          text: Use less than, not less than or equal.
+      tagline: Sort once, then check each neighbour.
