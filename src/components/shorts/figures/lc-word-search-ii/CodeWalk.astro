@@ -1,0 +1,21 @@
+<rect x="8" y="8" width="344" height="168" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.66s"><g class="fade" style="--d:3.20s"><rect x="14" y="37" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.36s"><g class="fade" style="--d:4.66s"><rect x="14" y="59" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.36s"><g class="fade" style="--d:4.66s"><rect x="14" y="81" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.67s"><g class="fade" style="--d:6.36s"><rect x="14" y="103" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:7.67s"><rect x="14" y="125" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:8.18s"><rect x="14" y="147" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="38" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">letters[r, c] = "#"</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">dr, dc </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">STEPS:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="96" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dfs(r + dr, c + dc, node)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="118" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">letters[r, c] = ch</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">node.children:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">del </tspan><tspan fill="#e6f5c8">parent.children[ch]</tspan></text>
+<rect x="8" y="186" width="344" height="102" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="202" r="4" fill="#ff6f59"/><circle cx="40" cy="202" r="4" fill="#c4d8cc"/><circle cx="54" cy="202" r="4" fill="#b9e769"/>
+<g class="fade" style="--d:10.60s"><rect x="14" y="215" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:11.00s"><rect x="14" y="237" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.90s" x="22" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">r, c </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">letters:</tspan></text>
+<text class="fade code" style="--d:0.98s" x="38" y="252" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dfs(r, c, root)</tspan></text>
+<text class="fade code" style="--d:1.06s" x="22" y="274" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">found</tspan></text>

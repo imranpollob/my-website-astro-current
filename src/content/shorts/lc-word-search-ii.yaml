@@ -1,0 +1,131 @@
+title: Word Search II
+summary: Find every word from a long list that can be spelled on a grid of letters. Searching for one word at a time repeats the same paths, so we climb to one walk that looks for every word at once.
+music: space-star-sequencer
+date: 2026-12-21T10:45:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-trie, part: 3 }
+cover:
+  figure: lc-word-search-ii/cover
+  intro: You get a grid of letters and a list of words. Return every word you can spell by stepping from letter to touching letter.
+  size: 40
+sources:
+  - { title: "LeetCode 212: Word Search II", url: "https://leetcode.com/problems/word-search-ii/" }
+  - { title: "NeetCode: Search for Word II", url: "https://neetcode.io/problems/search-for-word-ii/question" }
+  - { title: "Coding Patterns, Part 17: Trie", url: "https://imranpollob.com/shorts/trie/" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "Wikipedia: Trie (insertion, lookup and deletion)", url: "https://en.wikipedia.org/wiki/Trie" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "GeeksforGeeks: Boggle using Trie", url: "https://www.geeksforgeeks.org/dsa/boggle-using-trie/" }
+  - { title: "Wikipedia: Self-avoiding walk", url: "https://en.wikipedia.org/wiki/Self-avoiding_walk" }
+
+cards:
+  - label: The problem
+    title: Spell words by stepping between letters.
+    text: Here is a grid of letters, and four words. Rope starts at the r, and steps right three times. Rot turns down after the o. Net starts at an n, and runs to the bottom corner. Rose needs an s next to the o, and there is none. So the answer is rope, rot and net.
+    figure: lc-word-search-ii/the-grid
+
+  - label: The problem
+    title: Step up, down, left or right, and use each cell once.
+    text: In this small grid, stop goes all the way around, so it counts. Post fails, because the o and the s only touch at a corner. Pop fails too, since it needs the p twice. Each word found goes in the answer once, in any order.
+    figure: lc-word-search-ii/small-rules
+
+  - label: The rules
+    title: A small grid, but up to thirty thousand words.
+    text: The grid is at most twelve by twelve, so a hundred and forty four cells. The list can hold thirty thousand different words. Each word has one to ten lowercase letters, so a path is never longer than ten cells. The grid is small, but the list is huge.
+    figure: lc-word-search-ii/rules
+
+  - label: Think first
+    title: What do rope, rose and rot share?
+    text: All three start with r, then o. Searching for each word alone walks from the r to the o three times. Could one walk look for all three words at once?
+    figure: lc-word-search-ii/shared-start
+
+  - label: Think first
+    title: When can a path give up?
+    text: Say a path has spelled r, o, t, and could step on to the n. No word on the list starts with r, o, t, n. Can any longer path from here still spell a word?
+    figure: lc-word-search-ii/give-up
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A path spells r, o, t, n, and no word starts with those letters. What should the search do?
+        options: [Step back now, Keep stepping]
+        answer: 0
+        why: Every longer path from here also starts with r, o, t, n, so none of them can be a word. Step back, and try another way.
+
+  - label: The obvious way
+    title: Search for one word at a time.
+    text: Try every cell as the first letter. Step to a touching cell only if it holds the next letter, and never reuse a cell. At a dead end, step back. For rose, the walk goes r, then o, and finds no s. For rope, it walks r and o again, then p and e. Found.
+    figure: lc-word-search-ii/one-word
+
+  - label: The cost
+    title: Every word walks the same starts again.
+    text: Take a twelve by twelve grid of all a's, and thirty thousand words that each start with six a's. Each word alone walks every path of up to six a's, about forty four thousand steps, and finds nothing. Together that is over one point three billion steps, for the same six a's.
+    figure: lc-word-search-ii/each-cost
+
+  - label: The key idea
+    title: Walk the grid and a trie together.
+    text: Put every word into one trie, so words that start the same share a path. Each step on the grid is then one step down the trie. If the trie has no child for a letter, no word starts that way, so step back. This is the trie pattern, part seventeen of Coding Patterns, plus backtracking, part eighteen. The trie short named this use.
+    figure: lc-word-search-ii/key-idea
+
+  - label: Why it works
+    title: A missing child rules out every word below.
+    text: Every word that starts with r, o, t sits below that node. The node has no child n, so no word continues that way. Stepping back skips nothing. And the walk tries every path that is still a start, so every word on the grid is found.
+    figure: lc-word-search-ii/why-it-works
+
+  - label: The walk
+    title: From the r, one walk finds rope and rot.
+    text: Start at the r. The trie has an r, so step on. Then the o. From the o, the p is a child, and so is the e. Rope ends here, so add it. Step back to the o, then down to the t. Rot ends here, so add it. Nothing else fits, so step back to the r.
+    figure: lc-word-search-ii/walk-r
+
+  - label: The walk
+    title: Most other starts stop after one check.
+    text: The o, p, e, k and t start no word, so each stops at once. The first n does start one. It steps to the e, then the t. Net ends here, so add it, and clear it from its node. The second n walks to net again, and adds nothing. The rest stop at once.
+    figure: lc-word-search-ii/walk-rest
+
+  - label: Watch out
+    title: Clear a word once it is found.
+    text: Net can be spelled from either n. If the word stays in its node, the second n adds net again, and the answer lists it twice. So clear the word from its node the moment it is found.
+    figure: lc-word-search-ii/watch-out
+
+  - label: A better rung
+    title: Trim branches that have nothing left.
+    text: After net is found, nothing below the n is left to find. So as the walk steps back, remove each node with no children. Then the second n stops after one check. On a grid of all a's, with one word of ten a's, the walk drops from almost two million steps to ten.
+    figure: lc-word-search-ii/trim
+
+  - label: The code
+    title: Each call checks the trie before it steps.
+    text: Off the grid, or on a cell already in the path, the letter has no child, so the call returns. When the node holds a word, add it, and clear it.
+    figure: lc-word-search-ii/code-check
+
+  - label: The code
+    title: Mark the cell, walk on, then tidy up.
+    text: Mark the cell as used, and try all four neighbours. Then unmark it. If the node has no children left, remove it. The search starts this walk from every cell.
+    figure: lc-word-search-ii/code-walk
+
+  - label: The cost
+    title: The shared start is walked once.
+    text: On the grid of all a's, thirty thousand words searched one at a time take over one point three billion steps. One trie walk covers their shared six a's once, in about forty four thousand steps. Building the trie reads each letter once, at most three hundred thousand.
+    figure: lc-word-search-ii/cost
+
+  - quiz:
+      - q: Why is searching for one word at a time slow?
+        options: [Shared starts are walked again, The grid is too big]
+        answer: 0
+        why: Rope, rose and rot each walked the r and the o. With thirty thousand words, the same starts are walked again and again.
+      - q: The trie has no child for the next letter. What does the walk do?
+        options: [Steps back at once, Keeps stepping]
+        answer: 0
+        why: No word starts with those letters, so no longer path can spell a word.
+      - q: Net can be spelled from two cells. How does it stay in the answer once?
+        options: [Clear it when found, Search twice]
+        answer: 0
+        why: Once the word is cleared, the second walk to net finds nothing to add.
+
+  - recap:
+      points:
+        - title: One trie for all words.
+          text: Shared starts are walked once.
+        - title: No child? Step back.
+          text: No word starts that way.
+        - title: Clear and trim.
+          text: Each word once, no dead ends.
+      tagline: Walk the grid and the trie together.
