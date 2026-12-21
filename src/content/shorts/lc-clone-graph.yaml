@@ -1,0 +1,120 @@
+title: Clone Graph
+summary: Copy a graph of linked nodes so the copy shares nothing with the original. First the plain way, then a much faster one.
+music: chillhop
+date: 2026-12-21T12:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-graphs, part: 1 }
+cover:
+  figure: lc-clone-graph/cover
+  intro: Nodes joined by links, each holding a list of its neighbours. Build a brand new copy of the whole graph.
+  size: 40
+sources:
+  - { title: "LeetCode 133: Clone Graph", url: "https://leetcode.com/problems/clone-graph/" }
+  - { title: "NeetCode: Clone Graph", url: "https://neetcode.io/problems/clone-graph/question" }
+  - { title: "Coding Patterns, Part 2: Island (Matrix Traversal)", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "Wikipedia: Object copying", url: "https://en.wikipedia.org/wiki/Object_copying" }
+  - { title: "Wikipedia: Depth-first search", url: "https://en.wikipedia.org/wiki/Depth-first_search" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "cp-algorithms: Depth First Search", url: "https://cp-algorithms.com/graph/depth-first-search.html" }
+
+cards:
+  - label: The problem
+    title: Copy every node and every link.
+    text: A node holds a number and a list of its neighbours. You are given the first node of a connected graph. Return a copy of the whole graph, with the same numbers and the same links.
+    figure: lc-clone-graph/the-problem
+
+  - label: The problem
+    title: A copy shares nothing.
+    text: A deep copy is made of all new nodes. Return the original nodes and it is not a copy. A copy node must list copy nodes, never an original. Change the copy, and the original must not change.
+    figure: lc-clone-graph/nothing-shared
+
+  - label: The rules
+    title: Up to one hundred nodes.
+    text: There are up to one hundred nodes, numbered from one with no repeats. No link repeats, and no node links to itself. One node can list all ninety nine others, so there may be nine thousand nine hundred entries. Every node can be reached from the first. The graph may also be empty.
+    figure: lc-clone-graph/the-rules
+
+  - label: Think first
+    title: Where does a link lead back?
+    text: Node one lists node two, and node two lists node one. Say you copy each node you arrive at, then copy its neighbours. Start at one and follow the first link each time. Where does it end?
+    figure: lc-clone-graph/back-link
+
+  - label: Think first
+    title: Has this node been copied already?
+    text: The trouble is copying a node twice. Before you copy a node, ask two questions. Has it been copied already? And if so, where is its copy?
+    figure: lc-clone-graph/already-copied
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Every link works both ways. What happens if you copy by following links alone?
+        options: ["You go round forever", "You reach the end"]
+        answer: 0
+        why: Each link leads straight back to where you came from. Following links alone never reaches an end, so something must remember what is done.
+
+  - label: The obvious way
+    title: Keep a list of the copies.
+    text: Keep a list of pairs, an original and its copy. On arriving at a node, look through the list. Found it? Reuse that copy. Not found? Make a copy, add the pair, then copy the neighbours.
+    figure: lc-clone-graph/list-walk
+
+  - label: The cost
+    title: Every arrival scans the list.
+    text: Every arrival searches the list from the front. Here eleven arrivals look at twenty four entries. The list grows with every copy, so each search costs more. For one hundred nodes that all link to each other, it is almost five hundred thousand entries.
+    figure: lc-clone-graph/list-cost
+
+  - label: The key idea
+    title: Look up the copy by its node.
+    text: Keep a hash map from each original node to its copy. One lookup answers both questions at once, and it takes one step on average, however many nodes there are. This is the visited idea from the island pattern, part two of Coding Patterns, with a copy stored on each mark.
+    figure: lc-clone-graph/key-idea
+
+  - label: Why it works
+    title: Record the copy before its neighbours.
+    text: Make the copy, and record it in the hash map first. Only then follow the neighbours. When a link leads back, the copy is already there. Record it later, and the walk goes round forever.
+    figure: lc-clone-graph/register-first
+
+  - label: The walk
+    title: Copy, record, then follow links.
+    text: Start at one. Make its copy and record it. The first neighbour is two, so copy it too. Two lists one, which is already recorded, so reuse that copy. Then four is copied. It lists two, recorded too. Then three is copied. Three lists one and four. Both are recorded, so no new copies are made.
+    figure: lc-clone-graph/walk
+
+  - label: The walk
+    title: Links back reuse a copy.
+    text: Three is finished, so four lists its copy. Four's next neighbour is five. Make its copy. Five lists four, which is recorded. Five is finished, so four lists it. Four is finished too, so two lists four, and one lists two. Last, one's second neighbour is three, already recorded. The copy is complete.
+    figure: lc-clone-graph/walk-back
+
+  - label: The code
+    title: Look up first, then copy.
+    text: Return nothing for an empty graph. The hash map starts empty. If the node is in the map, return its copy. Otherwise make the copy and record it. Then add a copy of each neighbour to its list. Start from the node you were given.
+    figure: lc-clone-graph/code-clone
+
+  - label: The cost
+    title: About fifty times less work.
+    text: The list scan looked at almost five hundred thousand entries for one hundred linked nodes. The hash map does one lookup per neighbour entry, nine thousand nine hundred and one in all. Each node is copied once, and each link is followed once from each end.
+    figure: lc-clone-graph/cost
+
+  - label: Watch out
+    title: Two small cases, one big bug.
+    text: An empty graph has no first node, so return nothing. One node with no neighbours gives one copy with an empty list. And never record a copy after its neighbours. By then the walk has already gone round.
+    figure: lc-clone-graph/watch-out
+
+  - quiz:
+      - q: Why is the list of pairs slow?
+        options: [Every arrival scans the list again, A node is copied twice]
+        answer: 0
+        why: Each search starts at the front of a longer list, so the same entries are checked again and again.
+      - q: When should a copy be recorded?
+        options: [After its neighbours are copied, Before its neighbours are copied]
+        answer: 1
+        why: A link that leads back must find the copy already recorded. Otherwise the walk goes round forever.
+      - q: The graph is empty. What do you return?
+        options: [Nothing, A node with no neighbours]
+        answer: 0
+        why: There is no first node to copy, so the answer is nothing.
+
+  - recap:
+      points:
+        - title: Map node to copy.
+          text: One lookup finds it.
+        - title: Record, then follow.
+          text: A link back reuses it.
+        - title: One copy per node.
+          text: Same links, new nodes.
+      tagline: Remember every copy, and loops stop.
