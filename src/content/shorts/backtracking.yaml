@@ -1,0 +1,140 @@
+title: What is the backtracking pattern?
+summary: Build an answer one choice at a time. When a choice breaks a rule, cut off that branch, undo the choice, and try the next one.
+music: acoustic
+date: 2026-12-20T14:50:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 18 }
+cover:
+  figure: backtracking/cover
+  intro: Build an answer one choice at a time. When a choice cannot work, undo it and try the next one.
+  size: 36
+sources:
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Wikipedia: Eight queens puzzle", url: "https://en.wikipedia.org/wiki/Eight_queens_puzzle" }
+  - { title: "USACO Guide: Complete Search", url: "https://usaco.guide/bronze/complete-rec" }
+  - { title: "GeeksforGeeks: Introduction to Backtracking", url: "https://www.geeksforgeeks.org/dsa/introduction-to-backtracking-2/" }
+  - { title: "GeeksforGeeks: Combination Sum", url: "https://www.geeksforgeeks.org/dsa/combinational-sum/" }
+  - { title: "Wikipedia: Sudoku solving algorithms", url: "https://en.wikipedia.org/wiki/Sudoku_solving_algorithms" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+
+cards:
+  - label: The problem
+    title: Place four queens so that none can attack.
+    text: A queen attacks along its row, its column, and both of its diagonals. Here is a board of four by four squares. Can you place four queens on it so that no two of them attack each other?
+    figure: backtracking/the-question
+
+  - label: The obvious way
+    title: Checking every board works, but slowly.
+    text: Put four queens on the sixteen squares in every possible way, then check each board. That makes one thousand eight hundred and twenty boards. On a real chessboard with eight queens, it is over four billion.
+    figure: backtracking/every-board
+
+  - label: Think first
+    title: What if the first two queens already attack?
+    text: Say the queens in rows one and two sit on the same diagonal. Two rows are still empty. Is there any way to place the last two queens that rescues this board?
+    figure: backtracking/early-clash
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The first two queens attack each other. How many ways to finish this board can work?
+        options: [None, A few]
+        answer: 0
+        why: Adding queens never removes an attack. Every board that starts like this fails, so you can skip all of them at once.
+
+  - label: The idea
+    title: Place one queen per row, and check as you go.
+    text: Two queens in one row would attack, so each row gets exactly one. Put the first queen in row one, column one. In row two, columns one and two are attacked. Column three is safe, so the second queen goes there.
+    figure: backtracking/one-per-row
+
+  - label: The idea
+    title: Every choice opens a branch.
+    text: Start from the empty board. Row one has four choices, so four branches grow from it. Each of those has four choices for row two, and so on. The search is a tree, and every full board is a leaf at the bottom.
+    figure: backtracking/choice-tree
+
+  - label: Why it works
+    title: One attack cuts off the whole branch.
+    text: Queens in column one and column two of the first two rows attack. Every board below that branch keeps the attack. So the search skips the whole branch, all sixteen boards, with one check.
+    figure: backtracking/prune
+
+  - label: Why it works
+    title: A dead end undoes the last choice.
+    text: With queens in columns one and three, every square in row three is attacked. No choice is left here. So take back the last queen, and try the next column for it. That step back is the backtrack.
+    figure: backtracking/undo
+
+  - label: The walk
+    title: Column one leads nowhere.
+    text: Queen one goes in column one. Queen two goes in column three. Row three has no safe square, so undo. Queen two moves to column four. Queen three goes in column two. Row four has no safe square. Undo queen three. Nothing else fits, so undo queen two, and then queen one.
+    figure: backtracking/walk-one
+
+  - label: The walk
+    title: Column two leads to the answer.
+    text: Queen one moves to column two. Queen two only fits in column four. Queen three goes in column one, and queen four in column three. Four queens, and none attack. Its mirror image is the only other answer.
+    figure: backtracking/walk-two
+
+  - label: The cost
+    title: Cutting branches saves almost all the work.
+    text: For eight queens on a chessboard, there are over four billion boards. Even with one queen per row, there are almost seventeen million. Backtracking checks only fifteen thousand seven hundred and twenty squares, and finds all ninety two answers.
+    figure: backtracking/cost
+
+  - label: The code
+    title: A square is safe if no queen above attacks it.
+    text: The new queen goes in the next empty row. Look at every queen already placed. If one shares its column, or sits on its diagonal, the square is not safe. Two queens share a diagonal when their row gap equals their column gap.
+    figure: backtracking/code-safe
+
+  - label: The code
+    title: Choose, explore, undo.
+    text: When every row has a queen, save a copy of the board. Otherwise try each column. If it is safe, add the queen, place the rest, then remove it again. There is just one list. It grows on the way down and shrinks on the way back.
+    figure: backtracking/code-place
+
+  - label: A second shape
+    title: Pick numbers that add up to six.
+    text: Now the numbers are two, three and four, and each one can be used many times. Find every group that adds up to six. Two plus four counts once, so four plus two is not a new answer.
+    figure: backtracking/combo-question
+
+  - label: The rules
+    title: Never pick a number before the last one.
+    text: After a three, you may pick three or four, but never two. So each group is built in one order only, and none shows up twice. And a number that would go past six is cut off at once.
+    figure: backtracking/combo-rules
+
+  - label: The walk
+    title: Three answers, and the rest cut off.
+    text: Two, two and two make six. Found. After two and two, a three or a four goes past six, so those branches are cut. Undo, and try two and three. Every next number is too big. Undo again. Two and four make six. Then three and three. Four alone fails, because another four is too much.
+    figure: backtracking/combo-walk
+
+  - label: The code
+    title: The same three steps, with a running total.
+    text: Rest is how much is still missing. At zero, save a copy of the path. The loop starts at the last number picked. A number bigger than the rest is skipped. Otherwise add it, explore, and pop it off.
+    figure: backtracking/code-pick
+
+  - label: Where it shows up
+    title: The same steps solve many puzzles.
+    text: To list every order of some letters, add one unused letter, explore, then take it back. A Sudoku solver tries digits in an empty cell, and backs up when none fits. A path through a maze walks forward, and steps back at a dead end.
+    figure: backtracking/variants
+
+  - label: Spot it
+    title: Ask which partial answer is already hopeless.
+    text: Look for every arrangement, every combination, or a puzzle with rules. The input is small, because the tree grows fast. Then ask the pattern's question. Which partial answer can never be finished? Cut it off right there.
+    figure: backtracking/spot-it
+
+  - quiz:
+      - q: Every square in the next row is attacked. What does the search do?
+        options: [Undo the last queen, Start over]
+        answer: 0
+        why: Only the last choice is taken back. That queen moves to its next column, and the queens above it stay.
+      - q: Why can one check skip a whole branch?
+        options: [Adding never fixes a clash, The branch is small]
+        answer: 0
+        why: A broken rule stays broken as more choices are added, so nothing below it can work.
+      - q: How does the code undo a choice?
+        options: [It pops the last item, It copies the list]
+        answer: 0
+        why: There is one shared list. Pop removes the last choice, so the list is ready for the next one.
+
+  - recap:
+      points:
+        - title: One list.
+          text: Add a choice, explore, pop it.
+        - title: Cut branches early.
+          text: A broken rule ends the branch.
+        - title: Back up one step.
+          text: Undo only the last choice.
+      tagline: Stuck? Take back the last choice.
