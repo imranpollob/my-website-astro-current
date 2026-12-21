@@ -1,0 +1,129 @@
+title: Lowest Common Ancestor of a Binary Search Tree
+summary: Find the lowest node that has two given nodes at or below it. First by searching the whole tree, then by walking down once and stopping where the two paths part.
+music: chillhop
+date: 2026-12-21T09:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 7 }
+cover:
+  figure: lc-lowest-common-ancestor-of-a-binary-search-tree/cover
+  intro: Pick two nodes in a search tree. Find the lowest node that has both of them at or below it.
+  size: 30
+sources:
+  - { title: "LeetCode 235: Lowest Common Ancestor of a Binary Search Tree", url: "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" }
+  - { title: "NeetCode: Lowest Common Ancestor in Binary Search Tree", url: "https://neetcode.io/problems/lowest-common-ancestor-in-binary-search-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Wikipedia: Lowest common ancestor", url: "https://en.wikipedia.org/wiki/Lowest_common_ancestor" }
+  - { title: "Wikipedia: Binary search tree", url: "https://en.wikipedia.org/wiki/Binary_search_tree" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Find where two paths up to the root meet.
+    text: In a binary search tree, smaller values sit on the left and bigger values on the right. Take two nodes, ten and fourteen. Each has a path up to the root. They meet at twelve, the lowest node above both. That is the lowest common ancestor.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/the-problem
+
+  - label: The problem
+    title: A node can be its own ancestor.
+    text: Now take twelve and fourteen. Fourteen sits right below twelve. So twelve has both of them at or below it. A node counts as its own ancestor, so the answer is twelve itself.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/own-ancestor
+
+  - label: The rules
+    title: Up to a hundred thousand nodes, all different.
+    text: The tree has from two to a hundred thousand nodes. Every value is different, and both nodes are in the tree for sure. They are never the same node. Values can be negative. The tree can even be one long line, a hundred thousand deep.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/the-rules
+
+  - label: Think first
+    title: Where can a smaller value be hiding?
+    text: You stand at the root, which is twenty. You are looking for ten. Everything on the left of twenty is smaller, and everything on the right is bigger. Do you need to look on both sides?
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/smaller-side
+
+  - label: Think first
+    title: What if the two values go different ways?
+    text: Stand at twenty again, with two nodes in mind. One is smaller than twenty, and one is bigger. So one lies on the left, and one on the right. Could any node below twenty have both of them under it?
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/two-sides
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You stand at twenty. One node is smaller and one is bigger. What is their lowest common ancestor?
+        options: [Twenty itself, A node on the left]
+        answer: 0
+        why: They lie on different sides, so no node below twenty has both. Twenty is the lowest.
+
+  - label: The obvious way
+    title: Search the whole tree for each node.
+    text: Forget the order for now. To find ten, check the root, then search the left side, then the right. Write down the path, and back up from dead ends. Do the same for fourteen. This time ten is a dead end too. Then compare the two paths from the top.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/search-everywhere
+
+  - label: The cost
+    title: Most of the looking is wasted.
+    text: The search for ten wandered into four. The search for fourteen wandered into four and ten. Neither value could ever be there. Without the order, a node could be anywhere, so a search may visit every node. In a tree of a hundred thousand nodes, the two searches can take nearly two hundred thousand visits.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/wasted-looking
+
+  - label: Use the order
+    title: The order tells you which way to turn.
+    text: Now use the order. Looking for ten at twenty, ten is smaller, so go left. At eight, ten is bigger, so go right. At twelve, ten is smaller, so go left. Found it, with no dead ends. Do the same for fourteen, and write down both paths.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/follow-order
+
+  - label: The cost
+    title: The shared top is walked twice.
+    text: Each search now takes at most one step per level, so a balanced tree of a hundred thousand nodes needs about seventeen. But the two paths share their top, twenty, eight and twelve, so that part is written twice. And both walked on to the bottom, though the answer was where the paths parted.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/shared-top
+
+  - label: The key idea
+    title: Walk down once, and stop where they part.
+    text: This is the tree depth-first search pattern, part nine of Coding Patterns, with a twist. The order lets you follow one branch, so you never back up. If both nodes are smaller than this one, go left. If both are bigger, go right. Otherwise, this node is the answer.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/split-rule
+
+  - label: Why it works
+    title: No lower node can hold both.
+    text: Say both nodes are smaller. Then both are on the left, so the answer is down there, and this node is too high. Say one is smaller and one is bigger. Then no lower node has both. Say this node is one of them. Then the other is below it, so it counts.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/why-it-works
+
+  - label: The walk
+    title: Both smaller, go left. Both bigger, go right.
+    text: Take ten and fourteen. At twenty, both are smaller, so go left. At eight, both are bigger, so go right. At twelve, ten is smaller and fourteen is bigger. They part here, so twelve is the answer.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/walk
+
+  - label: The walk
+    title: A node can stop the walk too.
+    text: Now take twelve and fourteen. At twenty, both are smaller, so go left. At eight, both are bigger, so go right. At twelve, one value is twelve itself. Not both are smaller, and not both are bigger, so the walk stops. The answer is twelve.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/walk-itself
+
+  - label: The code
+    title: Two tests decide every step.
+    text: Find the smaller and the larger of the two values. Start at the root. If even the larger is smaller than this node, go left. If even the smaller is bigger, go right. Otherwise, return this node.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/code
+
+  - label: The cost
+    title: One step per level, and nothing stored.
+    text: The walk takes at most one step per level. A balanced tree of a hundred thousand nodes has seventeen levels. Searching everywhere took nearly two hundred thousand visits. The walk keeps no list and no stack. The worst case is a tree shaped like a line, with up to a hundred thousand steps.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/cost
+
+  - label: Watch out
+    title: The two nodes can come in either order.
+    text: Do not assume the first node is the smaller one. In the official third example, the tree is two with a left child one. The first node is two, and the second is one. Treat two as the low end, and the walk goes left to one, then right to nothing. Take the smaller and larger first.
+    figure: lc-lowest-common-ancestor-of-a-binary-search-tree/watch-out
+
+  - quiz:
+      - q: Why is searching the whole tree wasteful?
+        options: [It ignores which side to take, It visits every node twice]
+        answer: 0
+        why: Smaller values are on the left and bigger on the right. Ignoring that, each search checks nodes that cannot hold the value.
+      - q: The walk reaches a node that is one of the two values. What happens?
+        options: [It stops right there, It goes on to a child]
+        answer: 0
+        why: The other value is below it, and a node counts as its own ancestor. So nothing lower has both.
+      - q: What decides how many steps the walk takes?
+        options: [The height of the tree, The number of nodes]
+        answer: 0
+        why: It takes one step per level going down. A balanced tree of a hundred thousand nodes takes seventeen at most, but a long line takes up to a hundred thousand.
+
+  - recap:
+      points:
+        - title: Use the order.
+          text: Smaller left, bigger right.
+        - title: Turn, or stop.
+          text: Same side, turn. Split, stop.
+        - title: One walk down.
+          text: One step per level.
+      tagline: Where they part, the answer sits.
