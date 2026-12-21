@@ -1,0 +1,137 @@
+title: What is the monotonic stack pattern?
+summary: Keep the items still waiting for an answer on a stack whose values only rise or only fall. When a new item breaks the order, pop and answer the waiting items. Every item goes in and out once.
+music: zen-lullaby-gears
+date: 2026-12-20T15:00:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 19 }
+cover:
+  figure: monotonic-stack/cover
+  intro: Items wait on a stack until a bigger one arrives. Then it pops them and answers each one, in a single pass.
+  size: 34
+sources:
+  - { title: "20 Essential Coding Patterns", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "GeeksforGeeks: Monotonic stack", url: "https://www.geeksforgeeks.org/dsa/introduction-to-monotonic-stack-2/" }
+  - { title: "GeeksforGeeks: Next greater", url: "https://www.geeksforgeeks.org/dsa/next-greater-element/" }
+  - { title: "GeeksforGeeks: Warmer days", url: "https://www.geeksforgeeks.org/dsa/count-of-days-remaining-for-the-next-day-with-higher-temperature/" }
+  - { title: "AlgoMaster: Daily Temperatures", url: "https://algomaster.io/learn/dsa/daily-temperatures" }
+  - { title: "GeeksforGeeks: Histogram area", url: "https://www.geeksforgeeks.org/dsa/largest-rectangular-area-in-a-histogram-using-stack/" }
+  - { title: "Wikipedia: All nearest smaller values", url: "https://en.wikipedia.org/wiki/All_nearest_smaller_values" }
+  - { title: "USACO Guide: Stacks", url: "https://usaco.guide/gold/stacks" }
+  - { title: "GeeksforGeeks: Stock span", url: "https://www.geeksforgeeks.org/dsa/the-stock-span-problem/" }
+
+cards:
+  - label: The problem
+    title: Find the next bigger number for each one.
+    text: Here are six numbers. For each one, find the first bigger number to its right. For five, that is six. For two, it is four. Three has nothing bigger after it, so its answer is minus one.
+    figure: monotonic-stack/the-question
+
+  - label: The obvious way
+    title: Scanning ahead from each number works, but slowly.
+    text: From each number, look right until you meet a bigger one. Five checks two, one, four, then six. On a falling list, every scan runs to the end. A hundred thousand falling numbers make about five billion checks.
+    figure: monotonic-stack/scan-ahead
+
+  - label: Think first
+    title: Who is still waiting when four arrives?
+    text: Five, two and one have no answer yet. They are waiting. Look at their order. They fall, from five down to one. Now four arrives. Which of them has it just answered?
+    figure: monotonic-stack/waiting
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Four arrives while five, two and one are waiting. Which ones does four answer?
+        options: [Two and one, Only one, All three]
+        answer: 0
+        why: Four is bigger than one and two, so it is the next bigger number for both. Five is bigger than four, so five keeps waiting.
+
+  - label: The idea
+    title: Keep the waiting numbers on a stack.
+    text: A stack is a pile. You add to the top, and you take from the top. The waiting numbers sit with the biggest at the bottom and the smallest on top. Their values only fall. That is what monotonic means.
+    figure: monotonic-stack/stack-idea
+
+  - label: Why it works
+    title: A bigger arrival pops and answers.
+    text: Four arrives. The top is one, which is smaller, so pop it. Its answer is four. The new top is two, also smaller. Pop it, and its answer is four too. The top is now five, so stop and push four.
+    figure: monotonic-stack/pop-answer
+
+  - label: Why it works
+    title: Stop at the first top that is bigger.
+    text: The stack falls from bottom to top. So if the top is bigger than four, everything under it is bigger too. None of them can be answered yet. Push four, and the stack still falls.
+    figure: monotonic-stack/stop-early
+
+  - label: The walk
+    title: One pass answers every number.
+    text: Push five, two and one. Four pops one and two, then goes on the stack. Six pops four and five, then goes on the stack. Push three. The list ends with six and three still waiting, so their answer is minus one.
+    figure: monotonic-stack/walk
+
+  - label: Why it works
+    title: Each number goes in once and out once.
+    text: The inner loop only pops. Each number is pushed once, and popped at most once. So n numbers cost at most two n stack moves in total, even with a loop inside a loop.
+    figure: monotonic-stack/in-out-once
+
+  - label: The cost
+    title: One pass instead of a scan from every number.
+    text: Take a hundred thousand numbers in falling order. Scanning ahead makes about five billion checks. The stack makes at most two hundred thousand pushes and pops.
+    figure: monotonic-stack/cost
+
+  - label: The code
+    title: Pop while the top is smaller, then push.
+    text: The stack holds positions, not values, so a popped position knows where its answer goes. While the number at the top is smaller than the new one, pop it and write the answer. Then push the new position.
+    figure: monotonic-stack/code-next
+
+  - label: Same loop
+    title: Daily temperatures counts the days instead.
+    text: For each day, how many days until a warmer one? Use the same loop. When a warmer day pops an earlier day, the answer is the gap between them. Seventy one pops three days at once. Seventy waits three days.
+    figure: monotonic-stack/daily
+
+  - label: A second shape
+    title: Find the biggest rectangle under the bars.
+    text: Four bars stand side by side, with heights two, four, five and three. A rectangle must fit under all the bars it covers. Two tall and four wide gives eight. Can you find a bigger one?
+    figure: monotonic-stack/bars-question
+
+  - label: The idea
+    title: This time the stack rises.
+    text: A popped bar is the shortest in its rectangle. It stretches right to just before the bar that popped it, and left to just after the bar under it in the stack. So keep the bars on a stack with heights that only rise.
+    figure: monotonic-stack/bars-idea
+
+  - label: The walk
+    title: Each pop measures one rectangle.
+    text: Push two, four and five. Three pops five, one wide, area five. Then four, two wide, area eight. At the end, a bar of height zero pops the rest. Three is three wide, area nine. Two is four wide, area eight. The best is nine.
+    figure: monotonic-stack/bars-walk
+
+  - label: The code
+    title: Pop the taller bars, and measure each one.
+    text: Add a zero bar at the end, so every bar gets popped. While the top bar is at least as tall as the new one, pop it. Its width runs from just after the new top to just before the new bar. Keep the biggest area.
+    figure: monotonic-stack/code-bars
+
+  - label: Where it shows up
+    title: Many problems wait for a bigger or smaller item.
+    text: Stock span counts the days in a row, up to today, with a price no higher than today's. The nearest smaller number on the left uses a rising stack. Trapping rain water and removing digits to make the smallest number use it too.
+    figure: monotonic-stack/variants
+
+  - label: Spot it
+    title: Ask who the new item answers.
+    text: Look for the next or previous bigger or smaller item, how long until something bigger, or how far a bar can stretch. Then ask the pattern's question. Which waiting items does this new item answer?
+    figure: monotonic-stack/spot-it
+
+  - quiz:
+      - q: The top of the stack is smaller than the new number. What happens?
+        options: [Pop it and answer it, Push on top of it]
+        answer: 0
+        why: The new number is the first bigger one after the top, so it is the top's answer. Pushing first would break the falling order.
+      - q: Why is the whole pass about n steps?
+        options: [Each goes in and out once, The stack stays small]
+        answer: 0
+        why: Every number is pushed once and popped at most once, so there are at most two n stack moves.
+      - q: Next bigger number uses a falling stack. What does the largest rectangle use?
+        options: [A rising stack, A falling stack]
+        answer: 0
+        why: A shorter bar ends every taller bar before it, so the bars on the stack rise from bottom to top.
+
+  - recap:
+      points:
+        - title: Stack the waiting.
+          text: Values only fall, or only rise.
+        - title: Pop and answer.
+          text: Each pop answers one item.
+        - title: One pass.
+          text: In once, out once.
+      tagline: Waiting for bigger? Stack it.
