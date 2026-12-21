@@ -1,0 +1,18 @@
+<rect x="8" y="14" width="344" height="258" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.58s"><rect class="fade" style="--d:2.82s" x="14" y="70" width="332" height="54" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.54s"><rect class="fade" style="--d:5.62s" x="14" y="126" width="332" height="54" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.72s"><rect class="fade" style="--d:9.59s" x="14" y="182" width="332" height="26" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:15.03s"><rect class="fade" style="--d:12.78s" x="14" y="210" width="332" height="26" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:18.71s"><rect class="fade" style="--d:15.08s" x="14" y="238" width="332" height="26" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:18.76s" x="14" y="42" width="332" height="26" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="58" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">valid(node, lo=-inf, hi=inf):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">is None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="114" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return True</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="142" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">lo &lt; node.val &lt; hi:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="170" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return False</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="198" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">valid(node.left, lo, node.val):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="226" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return False</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="254" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">valid(node.right, node.val, hi)</tspan></text>
+<text class="fade" style="--d:2.92s" x="340" y="114" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">empty: fine</text><text class="fade" style="--d:5.72s" x="340" y="170" text-anchor="end" font-size="13" fill="#ff6f59" font-weight="600">out of range</text><text class="fade" style="--d:12.88s" x="340" y="226" text-anchor="end" font-size="13" fill="#ff6f59" font-weight="600">left failed</text>
+<text class="fade" style="--d:19.16s" x="180" y="290" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">No limits at first: low and high are infinity.</text>

@@ -1,0 +1,21 @@
+<rect x="8" y="10" width="344" height="310" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:2.58s"><rect class="fade" style="--d:0.10s" x="14" y="38" width="332" height="44" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:5.91s"><rect class="fade" style="--d:2.62s" x="14" y="84" width="332" height="90" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.65s"><rect class="fade" style="--d:5.96s" x="14" y="176" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.14s"><rect class="fade" style="--d:8.70s" x="14" y="199" width="332" height="44" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:15.12s"><rect class="fade" style="--d:11.19s" x="14" y="245" width="332" height="44" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:15.18s" x="14" y="291" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">valid_inorder(root):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="77" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack, prev, node = [], -inf, root</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="100" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">stack </tspan><tspan fill="#b9e769">or </tspan><tspan fill="#e6f5c8">node:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="123" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">node:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="70" y="146" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack.append(node)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="169" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = node.left</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = stack.pop()</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="215" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node.val &lt;= prev:</tspan></text>
+<text class="fade code" style="--d:0.84s" x="70" y="238" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return False</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="261" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">prev = node.val</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="284" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = node.right</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="307" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return True</tspan></text>
+<text class="fade" style="--d:2.73s" x="340" y="169" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">go left</text><text class="fade" style="--d:8.80s" x="340" y="238" text-anchor="end" font-size="13" fill="#ff6f59" font-weight="600">false</text><text class="fade" style="--d:11.29s" x="340" y="284" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">go right</text>

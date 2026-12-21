@@ -1,0 +1,125 @@
+title: Validate Binary Search Tree
+summary: Check that a tree keeps its numbers in order, smaller on the left and bigger on the right, at every level. Looking only at the children gets it wrong, so we climb from scanning everything below to something much faster.
+music: marimba
+date: 2026-12-21T09:05:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 9 }
+cover:
+  figure: lc-validate-binary-search-tree/cover
+  intro: You get a binary tree of numbers. Say whether every number sits where a search tree needs it, smaller on the left and bigger on the right.
+  size: 36
+sources:
+  - { title: "LeetCode 98: Validate Binary Search Tree", url: "https://leetcode.com/problems/validate-binary-search-tree/" }
+  - { title: "NeetCode: Valid Binary Search Tree", url: "https://neetcode.io/problems/valid-binary-search-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Wikipedia: Binary search tree", url: "https://en.wikipedia.org/wiki/Binary_search_tree" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "GeeksforGeeks: Check if a Binary Tree is BST or Not", url: "https://www.geeksforgeeks.org/dsa/a-program-to-check-if-a-binary-tree-is-bst-or-not/" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Smaller goes left, bigger goes right.
+    text: In a binary search tree, every number on a node's left side is smaller than it, and every number on its right side is bigger. Take eight. Four, two and six are all smaller. Twelve, ten and fifteen are all bigger. Take four, and the same rule holds again.
+    figure: lc-validate-binary-search-tree/the-problem
+
+  - label: The problem
+    title: One number out of place makes it false.
+    text: Now swap the six for a nine. The left side of eight holds four, two and nine. Nine is bigger than eight, so it does not belong there. The answer is false. Just one number broke it.
+    figure: lc-validate-binary-search-tree/out-of-place
+
+  - label: The rules
+    title: Up to ten thousand nodes, and any whole number.
+    text: The tree has between one and ten thousand nodes. A number can be negative, or as big as a thirty two bit number allows. The rule is strict, so a number equal to another is not allowed. And the tree can be one long line.
+    figure: lc-validate-binary-search-tree/the-rules
+
+  - label: Think first
+    title: How far does a number's rule reach?
+    text: Look at the nine again. It is the right child of four, and nine is bigger than four. That looks fine. But what else sits above the nine? Whom else must it obey?
+    figure: lc-validate-binary-search-tree/think-reach
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A seven sits right of a four. That four sits left of an eight. What must the seven be?
+        options: ["Bigger than four, smaller than eight", Bigger than four only]
+        answer: 0
+        why: Right of four means bigger than four. Left of eight means smaller than eight. Every node above counts, not just the parent.
+
+  - label: The obvious way
+    title: Checking each node against its children misses it.
+    text: A first idea is to check each node against its two children. The left child must be smaller, and the right child must be bigger. Eight passes. Four, with two and nine, passes. Twelve passes. So it says true. But the answer is false. It never looks past the children.
+    figure: lc-validate-binary-search-tree/children-only
+
+  - label: The obvious way
+    title: Check each node against everything below it.
+    text: So for each node, scan its whole left side and its whole right side. Every number on the left must be smaller, and every number on the right must be bigger. That is the rule itself, so it is always right. On the good tree, eight scans six numbers. Four scans two. Twelve scans two.
+    figure: lc-validate-binary-search-tree/scan-walk
+
+  - label: The cost
+    title: Each number is looked at once per node above it.
+    text: Six was looked at by eight, and again by four. A node deep in the tree is checked by every node above it. With ten thousand nodes in one long line, that is almost fifty million looks. The same work happens again and again.
+    figure: lc-validate-binary-search-tree/scan-cost
+
+  - label: The key idea
+    title: Pass down the range each node must fit.
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. Ask what each call passes down. Pass down a low and a high. A node must sit strictly between them. Going left, the node becomes the new high. Going right, it becomes the new low.
+    figure: lc-validate-binary-search-tree/key-idea
+
+  - label: Why it works
+    title: Two numbers remember every node above.
+    text: Each step down can only narrow the range. Take the nine. Going left of eight made the high eight. Going right of four made the low four. So nine must sit between four and eight. It does not. These two numbers carry everything the nodes above demand.
+    figure: lc-validate-binary-search-tree/two-numbers
+
+  - label: The walk
+    title: The range rejects the nine.
+    text: Start at eight, with no limits. Go left to four. The high is now eight. Then two, which is under four. Both its sides are empty, so true. Back at four, go right to nine. Nine must be between four and eight. It is not. So false. Four returns false, and so does eight. Twelve is never asked.
+    figure: lc-validate-binary-search-tree/walk
+
+  - label: The code
+    title: Pass the range down and check each node.
+    text: An empty spot is fine, so return true. If the number is not strictly between low and high, return false. Then ask the left side, with the node as the new high. If that fails, return false. Last, ask the right side, with the node as the new low. The first call has no limits, so low and high are infinity.
+    figure: lc-validate-binary-search-tree/code
+
+  - label: Another way
+    title: Read it in order, and it should only climb.
+    text: There is a second way. Read the numbers in order, left, node, right. In a binary search tree they come out sorted, each one bigger than the last. Keep the last one. On the good tree, it is two, four, six, eight, and on up. On the bad tree, it is two, four, nine, then eight. Eight is not bigger than nine. False.
+    figure: lc-validate-binary-search-tree/in-order
+
+  - label: The code
+    title: Your own stack replaces the calls.
+    text: Go left as far as you can, putting each node on a stack. Pop one, and compare it with the last number. If it is not bigger, return false. Then remember it, and move to its right child. When the stack and the node run out, return true.
+    figure: lc-validate-binary-search-tree/code-in-order
+
+  - label: The cost
+    title: From fifty million looks to ten thousand.
+    text: The range check visits each node once. Ten thousand nodes means ten thousand visits, not fifty million. Reading in order costs the same. But the range check makes calls as deep as the tree is tall. One long line of ten thousand nodes goes too deep for Python's call limit. A stack of your own does not.
+    figure: lc-validate-binary-search-tree/cost
+
+  - label: Watch out
+    title: Do not start at the biggest and smallest numbers.
+    text: It is tempting to start the range at the smallest and biggest thirty two bit numbers. But a node can hold exactly one of them, and the rule is strict. A single node holding the biggest number would be wrongly rejected. Start with infinity instead.
+    figure: lc-validate-binary-search-tree/int-bounds
+
+  - quiz:
+      - q: Why is scanning below each node slow?
+        options: [It rechecks the same numbers, It reads the numbers backwards]
+        answer: 0
+        why: Six was looked at by eight and by four. A deep node is looked at once per node above it.
+      - q: Going left, what changes in the range?
+        options: [The high, The low]
+        answer: 0
+        why: The left side must be smaller than the node, so its number becomes the new high.
+      - q: Two nodes, both holding five. What is the answer?
+        options: ["False", "True"]
+        answer: 0
+        why: The rule is strict. Equal is neither smaller nor bigger.
+
+  - recap:
+      points:
+        - title: Look above, too.
+          text: Not just the parent.
+        - title: Pass down a range.
+          text: Left sets high, right low.
+        - title: Equal fails.
+          text: Start at infinity.
+      tagline: Answer to everyone above.
