@@ -1,0 +1,130 @@
+title: Number of Connected Components in an Undirected Graph
+summary: Count the separate groups of towns that roads leave. We search from every town, then mark what is seen, then count how many roads join two groups.
+music: space-star-sequencer
+date: 2026-12-21T11:25:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-union-find, part: 2 }
+cover:
+  figure: lc-number-of-connected-components-in-an-undirected-graph/cover
+  intro: Nine towns are joined by roads. How many separate groups of towns do the roads make?
+  size: 30
+sources:
+  - { title: "LeetCode 323: Number of Connected Components in an Undirected Graph", url: "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/" }
+  - { title: "NeetCode: Count Connected Components", url: "https://neetcode.io/problems/count-connected-components/question" }
+  - { title: "Coding Patterns, Part 23: Union-Find", url: "https://imranpollob.com/shorts/union-find/" }
+  - { title: "Wikipedia: Component (graph theory)", url: "https://en.wikipedia.org/wiki/Component_(graph_theory)" }
+  - { title: "cp-algorithms: Finding connected components", url: "https://cp-algorithms.com/graph/search-for-connected-components.html" }
+  - { title: "cp-algorithms: Disjoint Set Union", url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html" }
+  - { title: "Wikipedia: Disjoint-set data structure", url: "https://en.wikipedia.org/wiki/Disjoint-set_data_structure" }
+
+cards:
+  - label: The problem
+    title: Count the groups of towns.
+    text: Nine towns are numbered zero to eight. Seven roads join pairs of towns, and every road goes both ways. A group is every town that can reach each other along roads. How many groups are there?
+    figure: lc-number-of-connected-components-in-an-undirected-graph/the-question
+
+  - label: The problem
+    title: A town alone is still a group.
+    text: Town eight has no road at all. It still counts, as a group of one. Zero, one, two, three and four are joined, so they are one group. Five, six and seven are another. So the answer is three.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/the-groups
+
+  - label: The rules
+    title: Roads have no direction, and there can be thousands.
+    text: A road from three to zero is the same as one from zero to three. A town with no road is a group of one. Picture two thousand towns and five thousand roads. Then the number of steps matters.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/rules
+
+  - label: Think first
+    title: What does one town tell you about its group?
+    text: Pick a town. Follow its roads, then the roads of those towns, and keep going. Every town you reach is in its group. A town you never reach is in another group. How could you use that?
+    figure: lc-number-of-connected-components-in-an-undirected-graph/spread
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You follow roads from town four, and town one is never reached. What does that tell you?
+        options: [Town one is in a different group, Town one is in the same group]
+        answer: 0
+        why: Every town in four's group can be reached from four. Town one cannot be, so it belongs to another group.
+
+  - label: The obvious way
+    title: Search from town zero.
+    text: Start at zero, and mark it. Its roads lead to one and four, so mark them. Then one leads on to three, and four leads on to two. Nothing new is left. Zero's group is all five.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/search-zero
+
+  - label: The obvious way
+    title: Then search from every town.
+    text: Now search from town one. It finds the same five towns. So do two, three and four. Town five finds five, six and seven. So do six and seven. Town eight finds only itself. Count the different groups, and you get three.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/search-all
+
+  - label: The cost
+    title: The same group is found again and again.
+    text: Each town in a group of five runs the same search. All nine searches visit thirty-five towns, though there are only nine. With two thousand towns and five thousand roads, that can be twenty-four million steps.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/repeat
+
+  - label: A better way
+    title: Mark towns, and start only at an unmarked one.
+    text: Keep the marks between searches. Zero is not marked, so search from it. That marks all five, and the count is one. Skip one, two, three and four, which are marked. Five starts a search, and the count is two. Skip six and seven. Eight starts the last, and the count is three.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/mark-walk
+
+  - label: The cost
+    title: Each town is marked once, but the roads must be listed.
+    text: Each town is marked once, and each road is looked at from both ends. For two thousand towns and five thousand roads, that is twelve thousand steps, not twenty-four million. But it needs a list of each town's neighbors first. Could we just count as the roads arrive?
+    figure: lc-number-of-connected-components-in-an-undirected-graph/mark-cost
+
+  - label: The key idea
+    title: Start with nine groups, and let roads join them.
+    text: Count differently. Start with every town alone, so nine groups. A road between two different groups joins them, and the count drops by one. A road inside one group changes nothing. This is the union-find pattern, part twenty-three of Coding Patterns, which counted networks the same way. Its roots tell us which group a town is in.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/count-joins
+
+  - label: Why it works
+    title: Groups only ever join, never split.
+    text: A road never splits a group. So the count only goes down, and only when a road joins two groups. Each of those roads removes exactly one. The answer is the number of towns minus the roads that joined two groups. Here, nine minus six.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/only-joins
+
+  - label: The walk
+    title: Four roads take nine groups to five.
+    text: Each town starts as its own root. Road three and four has different roots, so join them. Eight groups. Road five and six joins, so seven. Road zero and one joins, so six. Road three and one. Three is a root, and one climbs to root zero. Different, so join. Five groups.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/walk-one
+
+  - label: The walk
+    title: A road inside a group changes nothing.
+    text: Road four and zero. Four climbs to root three, and zero climbs to three too. Same root, so nothing changes. Still five groups. Road seven and six. Seven is a root, and six climbs to five. Join them, and four groups are left. Road two and four joins, so three. The answer is three.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/walk-two
+
+  - label: The code
+    title: Count the roads that join two groups.
+    text: Find is the same as in the pattern short. Start with a group for every town, and a size for each. For each road, find both roots. If they differ, put the smaller group under the bigger one, and drop the count by one.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/code-count
+
+  - label: The cost
+    title: From millions of steps to thousands.
+    text: Searching from every town can take twenty-four million steps. Marking towns takes twelve thousand. Union-find does ten thousand finds, two for each road, and each is nearly constant. It needs no neighbor lists.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/cost
+
+  - label: Watch out
+    title: Do not count the parent list.
+    text: It is tempting to count the different values in the parent list. Here that gives four, which is wrong. One points at zero, and zero is not a root. Count the joins instead, starting from the number of towns.
+    figure: lc-number-of-connected-components-in-an-undirected-graph/watch-out
+
+  - quiz:
+      - q: Why is searching from every town slow?
+        options: [Searches repeat work, Lone towns are missed]
+        answer: 0
+        why: Each town in a group finds that whole group again. Marking towns, or counting joins, handles each group once.
+      - q: A road's two towns climb to the same root. What happens to the count?
+        options: [It drops by one, It stays the same]
+        answer: 1
+        why: The two towns were already in one group, so the road joins nothing.
+      - q: Five towns and no roads. What do you return?
+        options: [Five, One]
+        answer: 0
+        why: Every town is its own group, and nothing joins them.
+
+  - recap:
+      points:
+        - title: Searching repeats.
+          text: Each town finds its group.
+        - title: Start with n groups.
+          text: Each join drops one.
+        - title: Same root, skip.
+          text: The road is inside a group.
+      tagline: Count joins, not parents.
