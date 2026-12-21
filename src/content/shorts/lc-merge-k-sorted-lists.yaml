@@ -1,0 +1,110 @@
+title: Merge K Sorted Lists
+summary: Join many sorted chains of nodes into one sorted chain. First by merging them in one at a time, then by keeping only the fronts in view, and last by merging in pairs.
+music: chillhop
+date: 2026-12-21T10:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-k-way-merge, part: 2 }
+cover:
+  figure: lc-merge-k-sorted-lists/cover
+  intro: You get a list of linked lists, each sorted from smallest. Join all of their nodes into one sorted list, and return its first node.
+  size: 38
+sources:
+  - { title: "LeetCode 23: Merge k Sorted Lists", url: "https://leetcode.com/problems/merge-k-sorted-lists/" }
+  - { title: "NeetCode: Merge K Sorted Linked Lists", url: "https://neetcode.io/problems/merge-k-sorted-linked-lists/question" }
+  - { title: "Coding Patterns, Part 15: K-way Merge", url: "https://imranpollob.com/shorts/k-way-merge/" }
+  - { title: "K-way Merge Problems, Part 1: Merge Two Sorted Lists", url: "https://imranpollob.com/shorts/lc-merge-two-sorted-lists/" }
+  - { title: "Wikipedia: K-way merge algorithm", url: "https://en.wikipedia.org/wiki/K-way_merge_algorithm" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "GeeksforGeeks: Merge K sorted linked lists", url: "https://www.geeksforgeeks.org/dsa/merge-k-sorted-linked-lists/" }
+
+cards:
+  - label: The problem
+    title: Join four sorted chains into one.
+    text: Each list is a chain of nodes, smallest first. Here there are four. Join every node into a single chain, smallest first. As in part one, make no new nodes. Only change where the arrows point.
+    figure: lc-merge-k-sorted-lists/the-problem
+
+  - label: The rules
+    title: Up to ten thousand lists and nodes.
+    text: There can be ten thousand lists, but together they hold at most ten thousand nodes. So every list could hold just one. The outer list can be empty, and so can any list in it. Values can repeat.
+    figure: lc-merge-k-sorted-lists/the-rules
+
+  - label: Think first
+    title: Which nodes could come next?
+    text: Each list is in order, so nothing behind a front is smaller than it. So the next node is always one of the fronts. With four lists, there are four to check. And after you take one, only its list gets a new front.
+    figure: lc-merge-k-sorted-lists/fronts
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Ten thousand lists. How many nodes could be the smallest one left?
+        options: ["At most ten thousand, one per list", Any node in any list]
+        answer: 0
+        why: Nothing behind a front is smaller than it. So only the fronts can be next, one per list that is not empty.
+
+  - label: The obvious way
+    title: Merge the lists in, one at a time.
+    text: Part one merged two sorted lists. So merge list one with list two. Then merge that result with list three, and then with list four. Each merge gives one sorted list, so the last one is the answer.
+    figure: lc-merge-k-sorted-lists/one-by-one
+
+  - label: The cost
+    title: The result is walked again in every merge.
+    text: Each merge walks the result so far, and that result keeps growing. The nodes of list one are walked in every merge. Now take ten thousand lists of one node each, in increasing order. That is about fifty million comparisons.
+    figure: lc-merge-k-sorted-lists/rewalk
+
+  - label: The key idea
+    title: Keep every front in a min-heap.
+    text: This is the k way merge pattern, part fifteen of Coding Patterns. There it merged numbers. Here the heap holds nodes. Push each list's front, and the smallest sits on top. Pop it, link it, and push the next node from its list.
+    figure: lc-merge-k-sorted-lists/key-idea
+
+  - label: The walk
+    title: Eight pops link the whole chain.
+    text: Pop one, and link it after the dummy. Push five from its list. Pop two, push eight. Pop three, push seven. Two fives tie, and list two goes first. Its list is now empty. Pop the other five, push nine. Then pop seven, eight and nine.
+    figure: lc-merge-k-sorted-lists/walk
+
+  - label: The code
+    title: Push the fronts, then pop and push until empty.
+    text: Push each front that is not empty, with its value and list number. Make the dummy and tail. While the heap has nodes, pop the smallest and link it after tail. If it has a next node, push that one the same way.
+    figure: lc-merge-k-sorted-lists/code
+
+  - label: Edge cases
+    title: Never push an empty list.
+    text: An empty list has no front, so skip it. If the outer list is empty, or every list in it is, nothing goes in the heap. The loop never runs, and the answer is the dummy's next, which is none.
+    figure: lc-merge-k-sorted-lists/edge-cases
+
+  - label: Watch out
+    title: A tie makes the heap compare two nodes.
+    text: Python's heap compares entries item by item. If two values tie, it compares the next item. If that is a node, the program crashes, because nodes cannot be compared. So put the list number second. Two fronts never share it.
+    figure: lc-merge-k-sorted-lists/tie
+
+  - label: Another way
+    title: Or merge in pairs, round by round.
+    text: Merge list one with two, and three with four. Now two lists are left, so merge those. Each round halves the lists and walks each node at most once. Four lists take two rounds. Ten thousand take fourteen.
+    figure: lc-merge-k-sorted-lists/pairs
+
+  - label: The cost
+    title: Both fixes cut fifty million to thousands.
+    text: Take ten thousand lists of one node each. One at a time makes about fifty million comparisons. The heap makes about a hundred and thirty thousand. Pairs make about seventy two thousand. The heap holds at most one node per list.
+    figure: lc-merge-k-sorted-lists/cost
+
+  - quiz:
+      - q: Why is merging one list at a time slow?
+        options: [The result is walked again, Some nodes are linked twice]
+        answer: 0
+        why: List one's nodes are walked in every merge. With ten thousand lists, that adds up to about fifty million comparisons.
+      - q: Two fronts both hold five. What stops the heap comparing nodes?
+        options: [The list number, Nothing does]
+        answer: 0
+        why: Each entry is the value, the list number, then the node. Two fronts never share a list number, so the comparison stops there.
+      - q: The input is one empty list. What does the heap code return?
+        options: [None, It crashes]
+        answer: 0
+        why: The empty list is skipped, so the heap stays empty. The loop never runs, and the dummy's next is none.
+
+  - recap:
+      points:
+        - title: Fronts in a heap.
+          text: One node per list.
+        - title: Pop, link, push.
+          text: Refill from the same list.
+        - title: Break ties by list.
+          text: Never compare two nodes.
+      tagline: Pop the smallest front, push its next.
