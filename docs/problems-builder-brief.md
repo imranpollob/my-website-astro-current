@@ -36,6 +36,13 @@ Follow this order (details in the plan, section 1):
 
 **No spoilers:** the cover, the intro, the summary and every card before "The key idea" never name the technique or the data structure of the answer.
 
+## Special cases
+
+- **No pattern short.** Problems in the Hashing, Graphs, Matrix and Math, and Design playlists have no pattern short behind them. On "The key idea" card, name the idea in plain words. If a Coding Patterns short is closely related, point to it once (Two Sum points to Two Pointers for the sorted version). For the pattern short source, use the related short if you point to one, or leave it out.
+- **Your pattern short may already use your problem.** Several pattern shorts used a classic problem as their example: Island used counting islands, Merge Intervals merged meetings, and Linked List Reversal reversed a list. Read the pattern short first. If it already walked through your problem, do not repeat its walk. Go deeper instead: the edge cases, the ladder from the obvious way, a different example, and the variations. Say once that the pattern short introduced it.
+- **Linked lists, trees and graphs.** Draw nodes and arrows, not arrays, and animate the pointer or call stack changes step by step.
+- **Design problems** have no brute force. Their ladder is the naive design, the operation that gets slow, then the right structure.
+
 ## Your files (touch nothing else)
 
 - `src/content/shorts/<slug>.yaml`
