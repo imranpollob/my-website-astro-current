@@ -32,6 +32,14 @@ export const PLAYLISTS = {
     seoTitle: "Coding Interview Patterns: How to Solve Problems",
     description: "The problem-solving patterns behind coding interview questions, one at a time, with the reasoning and tested code.",
   },
+  // A listing playlist: it has no parts of its own. It gathers every short in the playlists
+  // whose id starts with `collects`, in the order those playlists appear here, then by part.
+  "neetcode-150": {
+    title: "NeetCode 150",
+    seoTitle: "NeetCode 150 Problems, Solved Step by Step",
+    description: "Every NeetCode 150 problem in one list, grouped by pattern, each from the obvious way to the fast one.",
+    collects: "lc-",
+  },
   // NeetCode 150 problem playlists, one per pattern (docs/leetcode-shorts-plan.md, section 5).
   "lc-hashing": {
     title: "Hashing Problems",
@@ -172,3 +180,10 @@ export const PLAYLISTS = {
 
 export type PlaylistId = keyof typeof PLAYLISTS
 export const PLAYLIST_IDS = Object.keys(PLAYLISTS) as [PlaylistId, ...PlaylistId[]]
+
+/** The prefix of the playlists a listing playlist gathers, or undefined for an ordinary playlist. */
+export const collectsPrefix = (id: PlaylistId): string | undefined =>
+  "collects" in PLAYLISTS[id] ? (PLAYLISTS[id] as { collects: string }).collects : undefined
+
+/** Playlists a short can be a part of: every playlist except the listing ones. */
+export const PART_PLAYLIST_IDS = PLAYLIST_IDS.filter(id => !collectsPrefix(id)) as [PlaylistId, ...PlaylistId[]]
