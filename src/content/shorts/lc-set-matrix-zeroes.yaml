@@ -1,0 +1,137 @@
+title: Set Matrix Zeroes
+summary: Every zero in a grid wipes out its row and its column. Do it inside the same grid, from a whole copy down to no extra memory.
+music: acoustic
+date: 2026-12-21T12:35:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-matrix-math, part: 3 }
+cover:
+  figure: lc-set-matrix-zeroes/cover
+  intro: Every zero in a grid wipes out its whole row and its whole column. Do it inside the same grid.
+  size: 40
+sources:
+  - { title: "LeetCode 73: Set Matrix Zeroes", url: "https://leetcode.com/problems/set-matrix-zeroes/" }
+  - { title: "NeetCode: Set Zeroes in Matrix", url: "https://neetcode.io/problems/set-zeroes-in-matrix/question" }
+  - { title: "GeeksforGeeks: A Boolean Matrix Question", url: "https://www.geeksforgeeks.org/dsa/a-boolean-matrix-question/" }
+  - { title: "Wikipedia: In-place algorithm", url: "https://en.wikipedia.org/wiki/In-place_algorithm" }
+
+cards:
+  - label: The problem
+    title: A zero wipes out its row and column.
+    text: Here is a grid with four rows and five columns. It has two zeros. The zero in row one, column one, wipes out its whole row and its whole column. The zero in row three, column three, does the same. Only the zeros we start with count.
+    figure: lc-set-matrix-zeroes/the-problem
+
+  - label: The rules
+    title: Up to forty thousand numbers, any value.
+    text: Each side runs from one to two hundred, so the grid holds up to forty thousand numbers. Any whole number can appear, so no number is free to use as a mark. And the grid itself must change, with no second grid.
+    figure: lc-set-matrix-zeroes/the-rules
+
+  - label: Think first
+    title: What if we wipe as we scan?
+    text: Go row by row. At the first zero, wipe its row and column at once. Now the scan meets the zeros we just made. They look just like the old ones, so each wipes its own row and column too.
+    figure: lc-set-matrix-zeroes/wipe-as-you-scan
+
+  - label: Think first
+    title: What must we remember about a zero?
+    text: Not the zero itself. Only two facts, its row and its column. Two zeros in one row give just one fact, because a row is wiped only once. So the scan can collect facts first, and wipe later.
+    figure: lc-set-matrix-zeroes/what-to-remember
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two zeros sit in the same row. How many rows will be wiped for them?
+        options: [One, Two]
+        answer: 0
+        why: A row is wiped once, however many zeros it holds. We only need to know which rows and columns to wipe.
+
+  - label: The obvious way
+    title: Scan a copy, wipe the original.
+    text: Make a copy of the grid. Scan the copy, row by row. Whenever the copy shows a zero, wipe that row and column in the original. The copy never changes, so new zeros cannot fool us.
+    figure: lc-set-matrix-zeroes/scan-the-copy
+
+  - label: The cost
+    title: It works, but it holds a second grid.
+    text: The copy holds as many numbers as the grid. At two hundred by two hundred, that is forty thousand extra numbers. And all we needed was a few facts, which rows and columns to wipe.
+    figure: lc-set-matrix-zeroes/copy-cost
+
+  - label: The key idea
+    title: Keep notes, not a copy.
+    text: This one has no pattern short of its own. The idea is to keep notes. One note for each row, and one for each column. A note says whether that line must be wiped. Scan once to write the notes, then wipe by them.
+    figure: lc-set-matrix-zeroes/key-idea
+
+  - label: The walk
+    title: Scan to write notes, then wipe.
+    text: Scan the grid once. The zero in row one, column one, lights the notes for row one and column one. The zero in row three, column three, lights its two notes. Now visit every cell. If its row note or its column note is lit, it becomes zero.
+    figure: lc-set-matrix-zeroes/walk-notes
+
+  - label: The cost
+    title: The notes are small, but not free.
+    text: Notes for two hundred rows and two hundred columns come to four hundred. That is far less than forty thousand. But it is still extra memory. The notes need a home, and the grid itself may have room.
+    figure: lc-set-matrix-zeroes/notes-cost
+
+  - label: One more rung
+    title: The first row and column can hold the notes.
+    text: Each column has a cell at the top of it, in the first row. Each row has a cell at its start, in the first column. Write a zero there to mean wipe this line. That is a note, and no new memory is used.
+    figure: lc-set-matrix-zeroes/edge-notes
+
+  - label: Why it works
+    title: A note cell is wiped anyway.
+    text: The note for column one lives in row zero, column one. That cell sits in column one, and column one is about to be wiped. So the note costs nothing. The scan only reads the inside, so it never mistakes a note for a zero.
+    figure: lc-set-matrix-zeroes/follow-note
+
+  - label: The catch
+    title: The first row and column have zeros of their own.
+    text: Look at a second grid. Its first row and first column hold zeros of their own. Notes will be written there too, and old zeros could not be told from new notes. So ask first. Does the first row hold a zero? Does the first column? Keep the answers as two flags.
+    figure: lc-set-matrix-zeroes/edge-zeros
+
+  - label: The walk
+    title: First the flags, then the notes.
+    text: Back to the first grid. Its first row and column hold no zero, so both flags say no. Now scan only the inside. The zero in row one, column one, writes a note at row one, column zero, and at row zero, column one. The zero in row three, column three, writes its two notes the same way.
+    figure: lc-set-matrix-zeroes/walk-marks
+
+  - label: The walk
+    title: Wipe the inside, edges last.
+    text: Visit the inside again. A cell becomes zero if the note at the start of its row is zero, or the note at the top of its column is zero. Row one goes, row three goes, and columns one and three go. Last come the flags. Both say no, so the edges keep their notes, and the grid is done.
+    figure: lc-set-matrix-zeroes/walk-wipe
+
+  - label: The code
+    title: Ask first, then write the notes.
+    text: Two flags are set first. One test looks along the first row. Another looks down the first column. Then the scan covers the inside only, from row one and column one. It writes both notes of a zero in one line.
+    figure: lc-set-matrix-zeroes/code-notes
+
+  - label: The code
+    title: Wipe the inside, then the edges.
+    text: The second pass wipes any inside cell whose row note or column note is zero. Then the first row is wiped, if its flag is set. Then the first column. The edges must come last.
+    figure: lc-set-matrix-zeroes/code-wipe
+
+  - label: The cost
+    title: Same time, almost no extra memory.
+    text: All three ways visit each cell a few times, so the time is about the size of the grid. The copy holds forty thousand extra numbers. The notes hold four hundred. The notes in the grid hold just two flags.
+    figure: lc-set-matrix-zeroes/cost
+
+  - label: Watch out
+    title: Ask before you write, and wipe edges last.
+    text: Wipe the first row early, and every column note turns zero, so the whole grid goes. Skip the flags, and a zero on the edge leaves its row and column alone. Both slips fail on the second grid.
+    figure: lc-set-matrix-zeroes/mistakes
+
+  - quiz:
+      - q: Why is wiping as we scan wrong?
+        options: [New zeros spread the wiping, It takes too much time]
+        answer: 0
+        why: A zero we just made is read as a starting zero. Notes first stops that.
+      - q: Why is a note in the first row free?
+        options: [It is wiped anyway, It is zero already]
+        answer: 0
+        why: The note sits inside the column that is about to be wiped.
+      - q: One row, with one zero in the middle. What happens?
+        options: [The whole row becomes zero, Only the zero stays]
+        answer: 0
+        why: The zero wipes its row, which is the whole grid.
+
+  - recap:
+      points:
+        - title: Wiping as you go spreads.
+          text: Collect the facts first.
+        - title: Notes beat a copy.
+          text: One note per row and column.
+        - title: The grid holds the notes.
+          text: First row, first column, two flags.
+      tagline: Note it first, wipe it later.
