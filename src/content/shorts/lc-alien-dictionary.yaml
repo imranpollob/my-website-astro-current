@@ -1,0 +1,130 @@
+title: Alien Dictionary
+summary: An alien language sorts its words with our letters in a different order. Read the letter order back out of a sorted word list, and spot the lists no order can explain.
+music: lofi-house
+date: 2026-12-21T10:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-topological-sort, part: 3 }
+cover:
+  figure: lc-alien-dictionary/cover
+  intro: An alien language uses our letters, but in a different order. You get a list of its words, already sorted. Work out the order of the letters.
+  size: 40
+sources:
+  - { title: "LeetCode 269: Alien Dictionary", url: "https://leetcode.com/problems/alien-dictionary/" }
+  - { title: "NeetCode: Foreign Dictionary (the free version of Alien Dictionary)", url: "https://neetcode.io/problems/foreign-dictionary/question" }
+  - { title: "NeetCode solution: Alien Dictionary", url: "https://neetcode.io/solutions/alien-dictionary" }
+  - { title: "Coding Patterns, Part 16: Topological Sort", url: "https://imranpollob.com/shorts/topological-sort/" }
+  - { title: "Wikipedia: Topological sorting", url: "https://en.wikipedia.org/wiki/Topological_sorting" }
+  - { title: "cp-algorithms: Topological Sorting", url: "https://cp-algorithms.com/graph/topological-sort.html" }
+  - { title: "Wikipedia: Lexicographic order", url: "https://en.wikipedia.org/wiki/Lexicographic_order" }
+
+cards:
+  - label: The problem
+    title: The first different letter decides.
+    text: In our dictionary, ten comes before toe. Both start with t, so skip it. The next letters differ, and e comes before o, so ten goes first. And to comes before toe, because a word comes before any longer word that starts with it.
+    figure: lc-alien-dictionary/first-difference
+
+  - label: The problem
+    title: Read the alien alphabet from its words.
+    text: These seven alien words are sorted by the alien rules. They use five letters. Return the letters in alien order. Here the only order that works is s, t, o, r, e. If no order can explain the list, return an empty string.
+    figure: lc-alien-dictionary/the-list
+
+  - label: The rules
+    title: At most a hundred words and twenty six letters.
+    text: There are up to a hundred words, and each has up to a hundred lowercase letters. So there are never more than twenty six letters to order. When several orders work, any one of them is accepted.
+    figure: lc-alien-dictionary/rules
+
+  - label: Think first
+    title: What does one pair of words tell you?
+    text: Tore comes right before toe. The t and the o match, so they tell nothing. Then r meets e, so r must come before e. That is one rule about two letters. And what about any letters after that first difference?
+    figure: lc-alien-dictionary/one-pair
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In some alien list, set comes right before toe. What do you learn?
+        options: [s comes before t, e comes before o]
+        answer: 0
+        why: The first difference decides the order. The letters after it tell you nothing.
+
+  - label: The obvious way
+    title: Try every order of the letters.
+    text: Start with alphabetical order, e, o, r, s, t. Now tore and toe are the wrong way round, so try the next order. Keep going until every word stays in place. The ninety fourth order, s, t, o, r, e, finally works.
+    figure: lc-alien-dictionary/every-order
+
+  - label: The cost
+    title: Twenty six letters have far too many orders.
+    text: Five letters have a hundred and twenty orders. Twenty six letters have a number of orders twenty seven digits long. And every try checks the same pairs of words again, and learns the same rules again.
+    figure: lc-alien-dictionary/brute-cost
+
+  - label: The key idea
+    title: Each pair of neighbours gives one arrow.
+    text: Compare each pair of neighbours once, and write its rule as an arrow, from the earlier letter to the later one. Then find an order where every arrow points forward. This is the topological sort pattern, part sixteen of Coding Patterns.
+    figure: lc-alien-dictionary/key-idea
+
+  - label: Why it works
+    title: Neighbours are enough.
+    text: If each word is in order with the next one, the whole list is in order. And two neighbours are in order exactly when their first difference is. So the arrows hold every rule the list gives, and nothing more.
+    figure: lc-alien-dictionary/neighbours
+
+  - label: The walk
+    title: Seven words give five arrows.
+    text: Stet and to give s before t. To is the start of tore, so that pair gives nothing. Tore and toe give r before e. Toe and ore give t before o. Ore and rot give o before r. Rot and roe give t before e.
+    figure: lc-alien-dictionary/read-arrows
+
+  - label: The walk
+    title: Count, take, and lower.
+    text: Count the arrows coming into each letter. Only s has none, so it is ready. Take s, and t drops to zero. Take t, and o drops to zero, while e drops to one. Take o, and r drops to zero. Take r, and e drops to zero. Take e last. The order is s, t, o, r, e.
+    figure: lc-alien-dictionary/order-walk
+
+  - label: Edge case
+    title: A word before its own start is impossible.
+    text: Say tore comes right before to. To is the start of tore, so it must come first in any alphabet. No order of the letters can fix that. Return an empty string at once.
+    figure: lc-alien-dictionary/bad-start
+
+  - label: Edge case
+    title: Arrows in a loop mean no order.
+    text: Now take toe, ore, rot and tee. They give t before o, o before r, and r before t. Only e has no arrows coming in, so take it. Then nothing is ready, and three letters are left. They wait for each other in a loop, so return an empty string.
+    figure: lc-alien-dictionary/loop
+
+  - label: Watch out
+    title: Every letter must appear, even with no arrows.
+    text: To and toe give no arrows at all. A common bug collects the letters from the arrows, and returns nothing. But t, o and e all appear, so any order of them is correct. Start with every letter of every word.
+    figure: lc-alien-dictionary/watch-out
+
+  - label: The code
+    title: First, read one rule from each pair.
+    text: Give every letter an empty list and a count of zero. For each pair of neighbours, check for a word before its own start. Then find the first letters that differ, add one arrow, and stop.
+    figure: lc-alien-dictionary/code-rules
+
+  - label: The code
+    title: Then sort the letters.
+    text: If the rules are impossible, return an empty string. Otherwise, run the topological sort from the pattern short. If some letters are left out, there was a loop. If not, join the order into the answer.
+    figure: lc-alien-dictionary/code-order
+
+  - label: The cost
+    title: One pass over the words, then a tiny sort.
+    text: Reading the rules compares each word with its neighbour, letter by letter. With a hundred words of a hundred letters, that is under twenty thousand looks. Then the sort handles at most twenty six letters and ninety nine arrows.
+    figure: lc-alien-dictionary/cost
+
+  - quiz:
+      - q: Why is trying every order slow?
+        options: [There are far too many orders, Checking one order is slow]
+        answer: 0
+        why: Each check is quick. But twenty six letters have a number of orders twenty seven digits long.
+      - q: You have drawn every arrow. Which order of letters do you want?
+        options: [Every arrow points forward, Most arrows first]
+        answer: 0
+        why: An arrow means the earlier letter must come first. That is exactly a topological sort.
+      - q: Tore comes right before to. What do you return?
+        options: [An empty string, "The letters t, o, r and e"]
+        answer: 0
+        why: A word must come before any longer word that starts with it. No order of letters can fix this.
+
+  - recap:
+      points:
+        - title: First difference only.
+          text: One arrow per pair.
+        - title: Every arrow forward.
+          text: Sort the letters.
+        - title: Two ways to fail.
+          text: A bad start, or a loop.
+      tagline: Read the rules, then sort.

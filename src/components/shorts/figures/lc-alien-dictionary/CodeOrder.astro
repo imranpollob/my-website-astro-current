@@ -1,0 +1,14 @@
+<rect x="8" y="8" width="344" height="218" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def alien_order(words):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="72" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">rules = read_rules(words)</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if rules </tspan><tspan fill="#e6f5c8">is None:</tspan></text>
+<text class="fade code" style="--d:0.50s" x="54" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return </tspan><tspan fill="#c4d8cc">""</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="132" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">after, need = rules</tspan></text>
+<rect class="fade" style="--d:5.76s" x="14" y="138" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="38" y="152" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">order = topo_order(after, need)</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if len(order) &lt; len(after):</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return </tspan><tspan fill="#c4d8cc">""</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return </tspan><tspan fill="#c4d8cc">"".join(order)</tspan></text>
+<g class="fade" style="--d:9.53s"><rect x="14" y="157" width="332" height="42" rx="5" fill="none" stroke="#ff6f59" stroke-width="1.8"/></g>
+<g class="up" style="--d:6.16s"><rect x="8" y="232" width="344" height="52" rx="12" fill="#b9e769"/><text x="180" y="254" text-anchor="middle" font-size="14" fill="#00463c" font-weight="600">topo_order: Kahn's method,</text><text x="180" y="274" text-anchor="middle" font-size="13" fill="#00463c" font-weight="600">the loop from Coding Patterns, Part 16</text></g>

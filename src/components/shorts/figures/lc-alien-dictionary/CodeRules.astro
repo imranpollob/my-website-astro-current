@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="256" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def read_rules(words):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="70" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">after = &#123;c: [] </tspan><tspan fill="#e6f5c8">for c </tspan><tspan fill="#e6f5c8">in </tspan><tspan fill="#c4d8cc">"".join(words)&#125;</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="88" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">need = &#123;c: 0 </tspan><tspan fill="#e6f5c8">for c </tspan><tspan fill="#e6f5c8">in after&#125;</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="106" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for a, b </tspan><tspan fill="#e6f5c8">in zip(words, words[1:]):</tspan></text>
+<rect class="fade" style="--d:7.61s" x="14" y="110" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="54" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if a != b </tspan><tspan fill="#e6f5c8">and a.startswith(b):</tspan></text>
+<rect class="fade" style="--d:7.61s" x="14" y="128" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="70" y="142" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return </tspan><tspan fill="#b9e769">None</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="160" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for x, y </tspan><tspan fill="#e6f5c8">in zip(a, b):</tspan></text>
+<text class="fade code" style="--d:0.90s" x="70" y="178" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if x != y:</tspan></text>
+<text class="fade code" style="--d:1.00s" x="86" y="196" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">after[x].append(y)</tspan></text>
+<text class="fade code" style="--d:1.10s" x="86" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">need[y] += 1</tspan></text>
+<text class="fade code" style="--d:1.20s" x="86" y="232" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">break</tspan></text>
+<text class="fade code" style="--d:1.30s" x="38" y="250" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return after, need</tspan></text>
+<g class="fade" style="--d:10.04s"><rect x="14" y="145" width="332" height="92" rx="5" fill="none" stroke="#b9e769" stroke-width="1.8"/></g>
+<text class="fade" style="--d:10.64s" x="180" y="276" text-anchor="middle" font-size="14" font-weight="600" fill="#c4d8cc">Stop at the first difference.</text>
