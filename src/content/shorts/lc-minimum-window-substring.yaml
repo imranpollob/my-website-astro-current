@@ -1,0 +1,129 @@
+title: Minimum Window Substring
+summary: Find the shortest stretch of a string that holds every letter of another, repeats included. See why starting over at every letter is slow, and how one pass finds it.
+music: acoustic
+date: 2026-12-21T07:55:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-sliding-window, part: 5 }
+cover:
+  figure: lc-minimum-window-substring/cover
+  intro: You get a long string and a short one. Find the shortest stretch of the long string that holds every letter of the short one.
+  size: 36
+sources:
+  - { title: "LeetCode 76: Minimum Window Substring", url: "https://leetcode.com/problems/minimum-window-substring/" }
+  - { title: "NeetCode: Minimum Window Substring", url: "https://neetcode.io/problems/minimum-window-with-characters/question" }
+  - { title: "NeetCode solution: Minimum Window Substring", url: "https://neetcode.io/solutions/minimum-window-substring" }
+  - { title: "Coding Patterns, Part 4: Sliding Window", url: "https://imranpollob.com/shorts/sliding-window/" }
+  - { title: "USACO Guide: Sliding Window", url: "https://usaco.guide/gold/sliding-window" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+
+cards:
+  - label: The problem
+    title: The shortest stretch that holds them all wins.
+    text: The long string has eight letters, and we need D, O and G. The whole string holds all three. So does the start, D, E, O, O, G. But the shortest stretch that holds them is O, G, X, D. Return that stretch, not its length.
+    figure: lc-minimum-window-substring/the-problem
+
+  - label: The problem
+    title: Every copy counts, and so does case.
+    text: Now we need G, O, O and D, with two copies of O. The stretch G, O, X, D has only one, so it is not enough. Add the next O, and five letters hold everything. A small d is not a capital D. And if no stretch holds everything, return an empty string.
+    figure: lc-minimum-window-substring/every-copy
+
+  - label: The rules
+    title: Up to a hundred thousand letters each.
+    text: Both strings hold between one and a hundred thousand letters. They are small and capital English letters, so there are fifty two kinds. The answer is always unique. With that many letters, checking every stretch would take billions of steps.
+    figure: lc-minimum-window-substring/the-rules
+
+  - label: Think first
+    title: Once a stretch holds everything, should it grow?
+    text: Start at the first D and read on. After D, E, O, O, G, it holds everything. One more letter keeps it complete, but makes it longer. So for this start, when should we stop reading?
+    figure: lc-minimum-window-substring/stop-growing
+
+  - label: Think first
+    title: Which letters can a complete stretch lose?
+    text: Take E, O, O, G, X, D. It holds everything. Drop the E, and nothing needed is lost. Drop one O, and one O is still left. Drop the next O, and now an O is missing. So which letters can go from the front?
+    figure: lc-minimum-window-substring/drop-front
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The stretch O, O, G, X, D holds D, O and G. Can the first O go?
+        options: ["Yes, it is a spare", "No, O is needed"]
+        answer: 0
+        why: The stretch has two copies of O and needs only one. Without the first, O, G, X, D still holds everything.
+
+  - label: The obvious way
+    title: From every start, read until nothing is missing.
+    text: Start at the first letter, and read on until D, O and G are all in. That takes five letters. From the second start, it takes six. Then five. Then four, the shortest. From the fifth start on, the string runs out first. Keep the shortest stretch.
+    figure: lc-minimum-window-substring/every-start
+
+  - label: The obvious way
+    title: Each restart reads the same letters again.
+    text: Count how often each letter is read. The first D is read once. The second D is read six times, once for every start that reaches it. Eight letters took thirty reads. For a hundred thousand letters, that can be about five billion.
+    figure: lc-minimum-window-substring/rereads
+
+  - label: The key idea
+    title: Grow on the right, shrink on the left.
+    text: This is the sliding window pattern, part four of Coding Patterns. Keep one window between a left edge and a right edge. Move the right edge until nothing is missing. Then move the left edge in while nothing is missing, and measure each time.
+    figure: lc-minimum-window-substring/key-idea
+
+  - label: Why it works
+    title: A later start never ends earlier.
+    text: Look at where each start's stretch ended. Index four, then six, six and six. Each start ends at or after the last one. So when the left edge moves on, the right edge never has to move back. Every letter goes in once, and out at most once.
+    figure: lc-minimum-window-substring/never-back
+
+  - label: The check
+    title: One number says what is missing.
+    text: Checking all fifty two kinds of letter after every move is slow. Instead, count the letters in the window, and keep one number, missing. It starts at three. A new letter lowers it only if the window had fewer copies than it needs. At zero, the window holds everything.
+    figure: lc-minimum-window-substring/missing
+
+  - label: The walk
+    title: Five letters in, and nothing is missing.
+    text: The right edge takes D, and missing drops to two. E is not needed. O drops it to one. The second O is a spare, so missing stays at one. G makes it zero. We measure five letters, the best so far. Then the left edge drops D, and D is missing again.
+    figure: lc-minimum-window-substring/walk-grow
+
+  - label: The walk
+    title: Shrink while nothing is missing.
+    text: X is not needed. The next D makes missing zero. This window has six letters, no better. Drop E, and nothing goes missing. Five letters ties the best, so it stays. Drop the spare O. Four letters, a new best. Drop the last O, and O is missing. The final E changes nothing. The answer is O, G, X, D.
+    figure: lc-minimum-window-substring/walk-shrink
+
+  - label: The code
+    title: The right edge adds letters.
+    text: Count what the short string needs, and what the window has. Missing starts at its length. Start and size remember the shortest window. Each new letter goes into the window. If it was still needed, missing drops by one.
+    figure: lc-minimum-window-substring/code-grow
+
+  - label: The code
+    title: The left edge shrinks it.
+    text: While missing is zero, measure and keep the shortest. If the left letter is not a spare, missing goes up. Drop it, and move the left edge on. At the end, return the shortest window, or an empty string.
+    figure: lc-minimum-window-substring/code-shrink
+
+  - label: The cost
+    title: One pass instead of every start.
+    text: Each letter enters the window once and leaves at most once. For a hundred thousand letters, that is at most two hundred thousand moves, against about five billion reads. The counts hold at most fifty two kinds of letter.
+    figure: lc-minimum-window-substring/cost
+
+  - label: Watch out
+    title: A spare copy must not count.
+    text: A common bug lowers missing for every needed letter, spares too. On our string, the spare O lowers it as well. So missing hits zero at the second O, before any G arrives. The bug ends up returning O, O, G, with no D at all. Only lower missing while the window has fewer copies than it needs.
+    figure: lc-minimum-window-substring/watch-out
+
+  - quiz:
+      - q: Why is starting over at every letter slow?
+        options: [It reads the same letters again, It misses the shortest stretch]
+        answer: 0
+        why: Neighbouring starts read mostly the same letters. The answer is right, but a hundred thousand letters can take about five billion reads.
+      - q: Nothing is missing. What happens next?
+        options: ["Measure, then drop the left letter", "Move the right edge on"]
+        answer: 0
+        why: A complete window can only get shorter from the left. Measure it, then drop the left letter and check again.
+      - q: The window has two copies of O and needs one. Drop an O. Does missing change?
+        options: ["No, it was a spare", "Yes, it goes up"]
+        answer: 0
+        why: One O is still inside, and that is all the window needs. Missing only goes up when a needed copy leaves.
+
+  - recap:
+      points:
+        - title: Grow until complete.
+          text: Add letters on the right.
+        - title: Shrink and measure.
+          text: Drop left letters while complete.
+        - title: Spares never count.
+          text: Track one number, missing.
+      tagline: Grow to cover, then shrink.

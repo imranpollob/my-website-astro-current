@@ -1,0 +1,16 @@
+<rect x="8" y="30" width="344" height="202" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="46" r="4" fill="#ff6f59"/><circle cx="40" cy="46" r="4" fill="#c4d8cc"/><circle cx="54" cy="46" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.80s"><rect class="fade" style="--d:2.42s" x="14" y="80" width="332" height="20" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:7.60s"><rect class="fade" style="--d:5.85s" x="14" y="101" width="332" height="20" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:10.31s"><rect class="fade" style="--d:7.65s" x="14" y="122" width="332" height="20" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:12.55s"><rect class="fade" style="--d:10.36s" x="14" y="143" width="332" height="41" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:12.60s" x="14" y="185" width="332" height="41" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">min_window(s, t):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="95" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">need, have = Counter(t), Counter()</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="116" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">missing, left = len(t), </tspan><tspan fill="#e6f5c8">0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="137" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">start, size = </tspan><tspan fill="#e6f5c8">0</tspan><tspan fill="#e6f5c8">, len(s) + 1</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="158" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">right, ch </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">enumerate(s):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="179" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">have[ch] += 1</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="200" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">have[ch] &lt;= need[ch]:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="221" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">missing -= 1</tspan></text>
+<text class="fade" style="--d:14.67s" x="180" y="276" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Every letter comes in once.</text>
