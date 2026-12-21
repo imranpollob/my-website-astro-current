@@ -1,0 +1,125 @@
+title: Meeting Rooms II
+summary: Find the fewest rooms that can hold a list of meetings. We count the busy moments the slow way, then climb to a fast answer.
+music: chillhop
+date: 2026-12-21T08:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-merge-intervals, part: 5 }
+cover:
+  figure: lc-meeting-rooms-ii/cover
+  intro: A list of meetings, each with a start and an end hour. What is the fewest rooms that can hold them all?
+  size: 40
+sources:
+  - { title: "LeetCode 253: Meeting Rooms II", url: "https://leetcode.com/problems/meeting-rooms-ii/" }
+  - { title: "NeetCode: Meeting Schedule II", url: "https://neetcode.io/problems/meeting-schedule-ii/question" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Wikipedia: Heap", url: "https://en.wikipedia.org/wiki/Heap_(data_structure)" }
+  - { title: "Kleinberg and Tardos: Interval partitioning (slides)", url: "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/04GreedyAlgorithmsI.pdf" }
+  - { title: "Wikipedia: Sweep line", url: "https://en.wikipedia.org/wiki/Sweep_line_algorithm" }
+
+cards:
+  - label: The problem
+    title: How many rooms do five meetings need?
+    text: Each meeting needs a room for its whole time. Two meetings that run together cannot share one. Here are five meetings. Put them into rooms, and use as few rooms as you can. Three rooms is enough.
+    figure: lc-meeting-rooms-ii/the-problem
+
+  - label: The rules
+    title: Touching meetings can share a room.
+    text: A meeting that ends at eleven and one that starts at eleven can share a room. Every start is before its end. The list can be empty, which needs zero rooms. It can hold up to a hundred thousand meetings, with hours up to a million.
+    figure: lc-meeting-rooms-ii/the-rules
+
+  - label: Think first
+    title: What is the busiest moment?
+    text: Pick any moment in the day. Count the meetings running right then. Each one needs its own room. At half past ten, three are running. So what does the busiest moment tell you?
+    figure: lc-meeting-rooms-ii/busiest-moment
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Three meetings are all running at the same moment. Can two of them share a room?
+        options: ["No", "Yes"]
+        answer: 0
+        why: They overlap, so each needs its own room. Three at once means at least three rooms.
+
+  - label: The obvious way
+    title: Count the running meetings at every start.
+    text: The count only goes up when a meeting starts. So count at each start. At eight, one meeting runs. At nine, two. At ten, three. At eleven, the first one has just ended, so it is still three. At twelve, three again. The biggest count is three.
+    figure: lc-meeting-rooms-ii/every-start
+
+  - label: The cost
+    title: Every start looks at every meeting.
+    text: Each count scans the whole list, even meetings that ended or have not started. Five starts times five meetings is twenty five checks. For a hundred thousand meetings, that is ten billion checks.
+    figure: lc-meeting-rooms-ii/check-grid
+
+  - label: The key idea
+    title: Sort by start, then hand out rooms.
+    text: This is the merge intervals pattern, part five of Coding Patterns. Sort the meetings by start. Take them in order. If a room is free, use it. If every room is busy, open a new one. The rooms you opened are the answer.
+    figure: lc-meeting-rooms-ii/key-idea
+
+  - label: Why it works
+    title: A new room opens only at a crowd.
+    text: Say we open room three for ten to twelve. Rooms one and two were both busy at ten. So three meetings run at ten, and they truly overlap. We only open a room when every room is busy, so we never open one we could avoid.
+    figure: lc-meeting-rooms-ii/why-crowd
+
+  - label: The walk
+    title: Give each meeting a free room.
+    text: Take the meetings in start order. Eight to eleven finds no rooms, so it opens room one. Nine to fifteen finds room one busy, so room two opens. Ten to twelve finds both busy, so room three opens. Eleven to thirteen finds room one free, and reuses it. Twelve to sixteen skips two busy rooms, and takes room three. Three rooms in all.
+    figure: lc-meeting-rooms-ii/walk-scan
+
+  - label: The cost
+    title: A crowded day makes the scan long.
+    text: Say every meeting overlaps. Each one opens a new room, and must look at every room so far. Eight meetings make twenty eight looks. For a hundred thousand meetings, that is about five billion. We only need to know which room frees up first.
+    figure: lc-meeting-rooms-ii/scan-cost
+
+  - label: A better rung
+    title: Only the room that ends first matters.
+    text: A new meeting needs any free room. If the room that ends first is busy, they all are. So look only at the earliest end. Keep the end times in a min heap, which puts the smallest on top. If the top is at or before the start, reuse that room. Otherwise, open a new one.
+    figure: lc-meeting-rooms-ii/earliest-end
+
+  - label: The walk
+    title: The heap holds the room end times.
+    text: Same five meetings. Eight to eleven finds an empty heap, so push eleven. Nine to fifteen sees eleven busy, so push fifteen. Ten to twelve sees it busy, so push twelve. Eleven to thirteen finds eleven free, so pop it and push thirteen. Twelve to sixteen finds twelve free, so pop it and push sixteen. Three rooms.
+    figure: lc-meeting-rooms-ii/walk-heap
+
+  - label: The code
+    title: Sort, then keep the end times in a heap.
+    text: Sort the meetings, and start with an empty heap of end times. For each meeting, if the smallest end is at or before its start, pop it, because that room is free. Then push this meeting's end. The heap size is the number of rooms.
+    figure: lc-meeting-rooms-ii/code
+
+  - label: The cost
+    title: From billions of checks to a few million.
+    text: Counting at every start takes ten billion checks for a hundred thousand meetings. Scanning the rooms can still take five billion looks. The heap takes about one point seven million steps, and sorting adds about as many. A few million in all.
+    figure: lc-meeting-rooms-ii/cost
+
+  - label: Another way
+    title: Starts and ends, sorted on their own.
+    text: Sort the starts and the ends as two separate lists. Walk the starts. A start before the next end needs a new room. Otherwise, it takes over that room, and the end pointer moves on. Eight, nine and ten come before eleven, so three rooms. Eleven and twelve reuse rooms. The answer is three.
+    figure: lc-meeting-rooms-ii/sweep
+
+  - label: Watch out
+    title: Use less than or equal, not less than.
+    text: Nine to ten and ten to eleven only touch, so one room is enough. Compare the earliest end using less than or equal. Using only less than would call the touch a clash, and open a second room.
+    figure: lc-meeting-rooms-ii/touching
+
+  - quiz:
+      - q: Why is counting at every start slow?
+        options: [It rescans every meeting each time, It needs a sort first]
+        answer: 0
+        why: Each of the n starts checks all n meetings, about n squared checks.
+      - q: The room that ends first is still busy. What does that tell you?
+        options: [Every room is busy, Only that room is busy]
+        answer: 0
+        why: Every other room ends even later, so none is free. Open a new room.
+      - q: A room ends at eleven, and the next meeting starts at eleven. What now?
+        options: [Reuse the room, Open a new room]
+        answer: 0
+        why: Touching is not a clash. The room is free at eleven.
+
+  - recap:
+      points:
+        - title: Count the peak.
+          text: The busiest moment decides.
+        - title: Sort by start.
+          text: Reuse a free room, or open one.
+        - title: Earliest end first.
+          text: A heap finds it fast.
+      tagline: Sort, then track the earliest end.

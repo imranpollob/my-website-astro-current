@@ -1,0 +1,16 @@
+<rect x="8" y="10" width="344" height="268" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:6.30s"><rect class="fade" style="--d:3.02s" x="14" y="88" width="332" height="50" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:7.20s"><rect class="fade" style="--d:6.35s" x="14" y="140" width="332" height="24" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:12.56s"><rect class="fade" style="--d:7.25s" x="14" y="166" width="332" height="50" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:14.51s"><rect class="fade" style="--d:12.61s" x="14" y="218" width="332" height="24" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:14.56s" x="14" y="244" width="332" height="24" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">import </tspan><tspan fill="#e6f5c8">heapq</tspan></text>
+<text class="fade code" style="--d:0.28s" x="22" y="80" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">min_rooms(intervals):</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="106" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">meetings = sorted(intervals)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="132" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ends = []</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="158" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">start, end </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">meetings:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="184" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">ends </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">ends[0] &lt;= start:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="210" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heappop(ends)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="236" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heappush(ends, end)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="262" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">len(ends)</tspan></text>
