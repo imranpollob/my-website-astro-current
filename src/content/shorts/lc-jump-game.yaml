@@ -1,0 +1,124 @@
+title: Jump Game
+summary: Each cell tells you the longest jump you may take from it. Can you land on the last cell? Trying every path explodes, so we climb from plain recursion, to a table, to a much faster answer.
+music: acoustic
+date: 2026-12-21T11:15:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-greedy, part: 2 }
+cover:
+  figure: lc-jump-game/cover
+  intro: Each cell holds the longest jump you may take from it. Starting on the first cell, can you land on the last one?
+  size: 40
+sources:
+  - { title: "LeetCode 55: Jump Game", url: "https://leetcode.com/problems/jump-game/" }
+  - { title: "NeetCode: Jump Game", url: "https://neetcode.io/problems/jump-game/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+
+cards:
+  - label: The problem
+    title: Hop from the first cell to the last.
+    text: Each cell holds the longest jump allowed from it, and shorter jumps are fine. Start on index zero. Here you can hop one, then three, then one. That lands on the last cell, so the answer is yes.
+    figure: lc-jump-game/the-question
+
+  - label: The problem
+    title: Change one number, and the answer flips.
+    text: Now index four holds zero instead of one. You can still land on index four, but a zero cannot jump at all, so you are stuck there. Nothing else reaches the last cell, so the answer is no.
+    figure: lc-jump-game/no-way
+
+  - label: The rules
+    title: Up to ten thousand cells, so every path is too many.
+    text: The row has up to ten thousand cells, and a number can be a hundred thousand. You may always jump less, so a big number is never a problem. A zero is a dead end. A row of one cell is already at the end, so that is a yes.
+    figure: lc-jump-game/rules
+
+  - label: Think first
+    title: One jump opens a whole run of cells.
+    text: A cell holding three lets you land one, two or three cells ahead. All three are open to you. So one cell never points at a single place. It opens a run of cells.
+    figure: lc-jump-game/one-jump
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Index zero holds two, and index one holds three. Which indexes can you land on?
+        options: [One to four, Just two and four]
+        answer: 0
+        why: From zero you can land on one or two. From one you can land on two, three or four. Nothing between one and four is missed.
+
+  - label: The obvious way
+    title: Try every jump, then ask again.
+    text: Stand on a cell and try each jump it allows. From every landing cell, ask the same question. If any path lands on the last cell, the answer is yes. Here is the no row, with every try drawn.
+    figure: lc-jump-game/try-all
+
+  - label: The cost
+    title: The same cells are tried again and again.
+    text: Index two is tried twice, and so is index four. Each repeat does all its work again. The calls double with every extra cell. A row of forty cells can need over two hundred seventy four billion calls.
+    figure: lc-jump-game/repeats
+
+  - label: A better rung
+    title: Work from the right, and save each answer.
+    text: Whether you can finish from a cell never changes, so ask once per cell. The last cell is good. Index four reaches it, so it is good. Index three reaches four, so good. Index two holds zero, so bad. Index one reaches three, which is good. Index zero reaches one, so the answer is yes.
+    figure: lc-jump-game/table-walk
+
+  - label: The cost
+    title: Better, but every cell still scans its whole reach.
+    text: Each cell scans everything it can reach. In a long row, the first cell scans nearly all of it, the next nearly as much, and so on. For ten thousand cells that is about fifty million looks. Most of them repeat what a neighbour already found out.
+    figure: lc-jump-game/table-cost
+
+  - label: The key idea
+    title: Keep one number, how far you can reach.
+    text: Walk left to right. At each cell, work out the farthest cell you could land on from there. Keep the biggest, and never undo it. This is the greedy pattern, part twenty two of Coding Patterns. Take the best looking choice now, and never go back.
+    figure: lc-jump-game/reach-number
+
+  - label: Why it works
+    title: Everything up to the reach can be reached.
+    text: Why is one number enough? You may always jump less. So if you can land on index four, you can land on one, two and three too. The reach has no gaps. Everything up to the far mark is open, and nothing past it.
+    figure: lc-jump-game/no-gaps
+
+  - label: The walk
+    title: Walk once, and widen the reach.
+    text: Reach starts at zero. Index zero holds two, so reach becomes two. Index one holds three, and one plus three is four, so reach is four. Index two holds zero, no change. Index three gives four again. Index four gives five. Five is the last cell, so the answer is yes.
+    figure: lc-jump-game/sweep-yes
+
+  - label: The walk
+    title: A cell past the reach means you are stuck.
+    text: Same row, with a zero at index four. The reach grows to two, then four, then stays at four. Index four holds zero, so it adds nothing. Next is index five, but five is past the reach of four. You cannot stand there, so the answer is no.
+    figure: lc-jump-game/sweep-no
+
+  - label: The code
+    title: One loop, and one number.
+    text: Keep far, starting at zero. For each index, if it is past far, return false. Otherwise raise far to the larger of far and the index plus its number. If the loop ends, return true.
+    figure: lc-jump-game/code
+
+  - label: The cost
+    title: From billions of calls to ten thousand steps.
+    text: Trying every jump needed over two hundred seventy four billion calls at just forty cells. The table needs about fifty million looks at ten thousand cells. The sweep visits each cell once, so ten thousand steps, and keeps one number.
+    figure: lc-jump-game/cost
+
+  - label: Watch out
+    title: Skip the stuck check, and it says yes by mistake.
+    text: Say you only track the biggest index plus number, and never check the cell is reachable. Take one, zero, zero, four, one, one. Index three holds four, so the reach jumps to seven, and it says yes. But nothing can land on index three. Check first.
+    figure: lc-jump-game/check-first
+
+  - quiz:
+      - q: Why is trying every jump slow?
+        options: [The same cells repeat, It jumps too far]
+        answer: 0
+        why: Indexes two and four were each tried twice, and a longer row repeats far more.
+      - q: The reach is four, and the next index is five. Can you stand on it?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Nothing you can land on reaches past four. Index five is out of reach, so the answer is no.
+      - q: The row is one cell, and it holds zero. What is the answer?
+        options: ["Yes", "No"]
+        answer: 0
+        why: You start on the last cell already, so there is nothing to jump.
+
+  - recap:
+      points:
+        - title: A jump opens a run.
+          text: You may always jump less.
+        - title: Keep the far reach.
+          text: Raise it at every cell.
+        - title: Past the reach, stuck.
+          text: Check before you use a cell.
+      tagline: Track the edge of the reach.
