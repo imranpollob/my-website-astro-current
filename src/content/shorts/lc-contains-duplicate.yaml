@@ -1,0 +1,113 @@
+title: Contains Duplicate
+summary: Does any number in a list appear twice? See why comparing every pair is slow, why sorting helps, and how one pass does better.
+music: chillhop
+date: 2026-12-21T07:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-hashing, part: 1 }
+cover:
+  figure: lc-contains-duplicate/cover
+  intro: A list of numbers. Does any number appear more than once? Answer yes or no.
+  size: 40
+sources:
+  - { title: "LeetCode 217: Contains Duplicate", url: "https://leetcode.com/problems/contains-duplicate/" }
+  - { title: "NeetCode: Duplicate Integer", url: "https://neetcode.io/problems/duplicate-integer/question" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: Set types", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" }
+  - { title: "Python docs: Sorting techniques", url: "https://docs.python.org/3/howto/sorting.html" }
+  - { title: "Wikipedia: Timsort", url: "https://en.wikipedia.org/wiki/Timsort" }
+
+cards:
+  - label: The problem
+    title: Does any number show up twice?
+    text: You get a list of numbers. Answer true if any number appears twice or more. Here, seven stands at positions two and five, so the answer is true. Answer false if every number is different. Here, nothing repeats, so the answer is false.
+    figure: lc-contains-duplicate/the-problem
+
+  - label: The rules
+    title: Up to a hundred thousand numbers.
+    text: The list holds up to one hundred thousand numbers. Checking every pair means about five billion comparisons. Numbers can be negative, and as big as a billion. A list of one number has nothing to repeat, so the answer is false. You only need yes or no, so you can stop at the first repeat.
+    figure: lc-contains-duplicate/the-rules
+
+  - label: Think first
+    title: When a number arrives, what must you know?
+    text: Read the list from left to right. The last seven arrives. To call it a repeat, what do you need to know? Not where the sevens stand, and not what comes next. Only one thing about the numbers before it.
+    figure: lc-contains-duplicate/arrives
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You have read five, one, seven and three. A seven arrives. What settles it?
+        options: [Is a seven among those four, Is a bigger number coming]
+        answer: 0
+        why: A repeat only needs an earlier copy. The numbers before it hold the answer.
+      - q: Put the numbers in order. Where do two equal numbers end up?
+        options: [At opposite ends, Side by side]
+        answer: 1
+        why: In order, equal numbers sit next to each other.
+
+  - label: The obvious way
+    title: Compare every pair of places.
+    text: Compare the first number with each number after it. Then the second number, and so on. Six numbers make fifteen pairs. Each pair is checked for equal numbers. The two sevens are only pair twelve.
+    figure: lc-contains-duplicate/pairs-way
+
+  - label: The cost
+    title: Each number meets all the others.
+    text: Look at what repeats. The five is compared with every number after it. Then the one is, and the seven, and the three. Most comparisons find nothing. For one hundred thousand numbers, that is about five billion pairs.
+    figure: lc-contains-duplicate/pairs-cost
+
+  - label: A better rung
+    title: Put the list in order first.
+    text: Sort the list. Equal numbers now stand side by side. So compare each number only with its neighbor. One and three differ. Three and five differ. Five and seven differ. Seven and seven match. A repeat.
+    figure: lc-contains-duplicate/sort-walk
+
+  - label: The cost
+    title: Sorting still does too much.
+    text: Sorting is far cheaper than checking every pair. For one hundred thousand numbers, it takes about one point seven million steps. But it puts every number in order, even when the first two already match. We only need to know whether a number has appeared before.
+    figure: lc-contains-duplicate/sort-cost
+
+  - label: The key idea
+    title: Remember what you have already seen.
+    text: Keep a set of the numbers you have seen. A set holds each value once, and checking it takes constant time on average. Read the list once. A number already in the set is a repeat. If not, add it. A repeat always has an earlier copy, so the later one is always caught.
+    figure: lc-contains-duplicate/key-idea
+
+  - label: The walk
+    title: The set grows as we read.
+    text: Read five. The set is empty, so add five. Read one. It is new, so add it. Read seven, three and nine. Each is new, so each is added. Now read the last number, seven. It is already in the set. A repeat, so stop. The answer is true.
+    figure: lc-contains-duplicate/walk
+
+  - label: The code
+    title: One loop, one set.
+    text: Make an empty set called seen. For each number, check whether it is in seen. If it is, return true. Otherwise, add it. If the loop ends, return false. A one line version compares the size of the set with the size of the list. But it always builds the whole set.
+    figure: lc-contains-duplicate/code
+
+  - label: The cost
+    title: One pass instead of every pair.
+    text: Every pair takes about five billion comparisons. Sorting takes about one point seven million steps. The set takes at most one hundred thousand steps, one per number. The price is memory. The set can hold one hundred thousand numbers. Sorting a copy needs that much room too.
+    figure: lc-contains-duplicate/cost
+
+  - label: Watch out
+    title: A number is not its own twin.
+    text: Start the inner loop one place after the outer one. Start it at the same place, and every number is compared with itself. The set has the same trap. Add before you look, and every number finds itself. Both say true for a list where nothing repeats. Look first, then add.
+    figure: lc-contains-duplicate/own-twin
+
+  - quiz:
+      - q: Why is comparing every pair slow?
+        options: [Each number meets all the rest, Equal numbers are hard to spot]
+        answer: 0
+        why: Every number is compared with every number after it. That is about n squared pairs.
+      - q: What does the set remember?
+        options: [Where the repeat is, Numbers already seen]
+        answer: 1
+        why: A number already in the set is a repeat. The set only needs the values.
+      - q: The list holds one number. What is the answer?
+        options: ["True", "False"]
+        answer: 1
+        why: One number has nothing to repeat with. The answer is false.
+
+  - recap:
+      points:
+        - title: Ask if it was seen.
+          text: A repeat came before.
+        - title: Order is a middle step.
+          text: Equal numbers stand together.
+        - title: Look first, then add.
+          text: A number is not its own twin.
+      tagline: A repeat has been here before.
