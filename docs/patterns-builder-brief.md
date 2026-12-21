@@ -41,6 +41,15 @@ Study these before writing anything:
    - Look at every card. On card 1 the first-visit help overlay may cover the cover; that is fine.
 7. **Report** to the lead with `hc send <lead address> "<report>"`: the URL, the card count, the sources, what each animation shows, test results, anything unverified, and any pronunciation or player needs. Keep it short, and put long detail in a file and send its path. Then stop. Do not commit or push.
 
+## Lessons from earlier batches
+
+- `npm` and `npx` may not be on the PATH in a non-interactive shell. Use `~/.nvm/versions/node/v24.19.0/bin/npm` (and `npx`) if needed.
+- `--dx` and `--dy` do not inherit, so each `move` layer is independent. The shared dev server reloads when other builders save files, so match timed frames to the order of events, not to exact seconds.
+- **Every method the short explains needs a source**, not just tests. If you cannot find one, use a different, sourced method, or tell the lead.
+- A good "obvious way" card can show a shortcut that gives a wrong answer, when there is no slow but correct method worth showing (see `island-matrix`).
+- Never `rm` with a variable in the path (like `rm -f $D/*.png`): it triggers a permission prompt that blocks you. Write the literal path, or just overwrite old screenshots.
+- Parts 2 to 6 are good examples too: `island-matrix`, `fast-slow-pointers`, `sliding-window`, `merge-intervals`, `cyclic-sort`.
+
 ## Rules
 
 - No subagents. Do not start any other agents or servers. Do not kill processes you did not start.

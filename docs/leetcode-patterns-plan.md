@@ -9,12 +9,12 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 
 | Part | Pattern | Slug | Status |
 |---|---|---|---|
-| 1 | Two Pointers | `two-pointers` | Published 2026-12-20 (template) |
-| 2 | Island (Matrix Traversal) | `island-matrix` | Built 2026-12-20 by a parallel builder, 17 cards |
-| 3 | Fast and Slow Pointers | `fast-slow-pointers` | Built 2026-12-20 by a parallel builder, 18 cards |
-| 4 | Sliding Window | `sliding-window` | Built 2026-12-20 by a parallel builder, 18 cards |
-| 5 | Merge Intervals | `merge-intervals` | Built 2026-12-20 by a parallel builder, 18 cards |
-| 6 | Cyclic Sort | `cyclic-sort` | Built 2026-12-20 by a parallel builder, 19 cards |
+| 1 | Two Pointers | `two-pointers` | Published 2026-12-20, 18 cards (template) |
+| 2 | Island (Matrix Traversal) | `island-matrix` | Published 2026-12-20, 17 cards |
+| 3 | Fast and Slow Pointers | `fast-slow-pointers` | Published 2026-12-20, 18 cards |
+| 4 | Sliding Window | `sliding-window` | Published 2026-12-20, 18 cards |
+| 5 | Merge Intervals | `merge-intervals` | Published 2026-12-20, 18 cards |
+| 6 | Cyclic Sort | `cyclic-sort` | Published 2026-12-20, 19 cards |
 | 7 | In-place Reversal of a Linked List | `linked-list-reversal` | Published 2026-12-20, 18 cards |
 | 8 | Tree Breadth-First Search | `tree-bfs` | Published 2026-12-20, 18 cards |
 | 9 | Tree Depth-First Search | `tree-dfs` | Published 2026-12-20, 18 cards |
