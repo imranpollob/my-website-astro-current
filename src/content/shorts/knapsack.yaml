@@ -1,0 +1,140 @@
+title: What is the knapsack pattern?
+summary: Each item goes in the bag whole or stays out. A table of best values for smaller bags finds the best pick without trying every choice.
+music: space-star-sequencer
+date: 2026-12-20T15:10:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 20 }
+cover:
+  figure: knapsack/cover
+  intro: Each item goes in the bag whole, or stays out. A table of smaller bags finds the best pick without trying them all.
+  size: 36
+sources:
+  - { title: "cp-algorithms: Knapsack Problem", url: "https://cp-algorithms.com/dynamic_programming/knapsack.html" }
+  - { title: "Wikipedia: Knapsack problem", url: "https://en.wikipedia.org/wiki/Knapsack_problem" }
+  - { title: "Wikipedia: Subset sum problem", url: "https://en.wikipedia.org/wiki/Subset_sum_problem" }
+  - { title: "Wikipedia: Partition problem", url: "https://en.wikipedia.org/wiki/Partition_problem" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "USACO Guide: Knapsack DP", url: "https://usaco.guide/gold/knapsack" }
+  - { title: "GeeksforGeeks: Partition a Set into Two Subsets of Equal Sum", url: "https://www.geeksforgeeks.org/dsa/partition-problem-dp-18/" }
+
+cards:
+  - label: The problem
+    title: Pack a six kilogram bag for the most value.
+    text: Item A weighs two kilograms and is worth three dollars. Item B weighs three and is worth five. Item C weighs four and is worth six. Each item goes in whole, or stays out. Which ones should you take?
+    figure: knapsack/the-question
+
+  - label: The obvious way
+    title: Trying every choice doubles per item.
+    text: Each item is take or skip, zero or one, so every item doubles the choices. Three items make eight. Two are too heavy, and the best of the rest is items A and C, worth nine. Thirty items make over a billion choices.
+    figure: knapsack/every-choice
+
+  - label: Think first
+    title: What if you knew the best for smaller bags?
+    text: Say you know the best value for every bag size from zero to six, using only items A and B. Now item C arrives. It either stays out, or goes in. What does each choice need from what you already know?
+    figure: knapsack/smaller-bags
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Item C goes into the six kilogram bag. How much room is left for items A and B?
+        options: [Two kilograms, Six kilograms]
+        answer: 0
+        why: Item C weighs four, so two kilograms are left. The best value for two kilograms, using A and B, is already known. It is three dollars.
+
+  - label: The idea
+    title: Fill a table of best values.
+    text: Each row adds one more item. Each column is a bag size, from zero to six. A cell holds the best value for that bag, using the items so far. With no items, every cell is zero. This table method is called dynamic programming.
+    figure: knapsack/the-table
+
+  - label: Why it works
+    title: Skip the item, and copy the cell above.
+    text: Leave item C out, and only items A and B are left. Their best value for a five kilogram bag is already in the row above. It is eight.
+    figure: knapsack/skip
+
+  - label: Why it works
+    title: Take the item, and add the best for the room left.
+    text: Put item C in the six kilogram bag. It weighs four, so two kilograms are left. The row above says two kilograms are worth three. Six plus three makes nine.
+    figure: knapsack/take
+
+  - label: The rule
+    title: Each cell keeps the bigger choice.
+    text: At six kilograms, skip gives eight and take gives nine, so the cell is nine. At five, take gives only six. Skip wins with eight. When the item is too heavy, there is no take, so copy the cell above.
+    figure: knapsack/bigger
+
+  - label: The walk
+    title: Fill the table one cell at a time.
+    text: Go row by row, left to right. Item A fits from two kilograms, so its row becomes three. Item B is worth five alone, and with item A it makes eight. Item C makes six at four kilograms, skips at five, and makes nine at six.
+    figure: knapsack/trace
+
+  - label: The cost
+    title: The table grows by size, not by doubling.
+    text: There is one cell per item and bag size, and each cell is one quick choice. Thirty items and a bag of a thousand make about thirty thousand cells. Trying every choice would take over a billion. The weights must be whole numbers, and a huge bag makes a huge table.
+    figure: knapsack/cost
+
+  - label: The code
+    title: Each new row starts as a copy of the row above.
+    text: The copy covers bags too small for the item. From the item's weight up, each cell keeps the bigger of skip and take. The answer is the last cell of the last row.
+    figure: knapsack/code-table
+
+  - label: One row
+    title: One row is enough, filled right to left.
+    text: Each row only reads the row above, so one row can be written over. Go from the biggest bag down. At six, item C reads the old three and writes nine. At five, eight stays. At four, it writes six.
+    figure: knapsack/one-row
+
+  - label: Why it works
+    title: Left to right would take an item twice.
+    text: Try item A on a row of zeros, left to right. At two kilograms, the cell becomes three. At four, it reads that new three and adds three more. So item A is counted twice. Right to left only reads old values.
+    figure: knapsack/left-to-right
+
+  - label: The code
+    title: The one row version is even shorter.
+    text: Start with one row of zeros. For each item, walk the bag sizes from the biggest down to the item's weight. Each cell keeps the bigger of itself and taking the item.
+    figure: knapsack/code-row
+
+  - label: A second shape
+    title: Split numbers into two equal halves.
+    text: Can two, three and five be split into two groups with equal sums? The total is ten, so each group must make five. Find some numbers that make exactly five, and the rest make the other five.
+    figure: knapsack/halves
+
+  - label: The walk
+    title: The same row, with yes or no.
+    text: This is a knapsack where each number is its own weight and value. Each cell says whether some numbers make exactly that sum. Zero is always yes. Two marks two. Three marks five and three. Five is reachable, so the split works.
+    figure: knapsack/split-walk
+
+  - label: The code
+    title: A row of yes or no answers.
+    text: An odd total can never split. Otherwise aim for half. Mark zero as reachable. For each number, walk the sums from half down, and mark a sum when the sum minus the number was already reachable.
+    figure: knapsack/code-split
+
+  - label: Where it shows up
+    title: Many problems are take or skip with a limit.
+    text: Subset sum asks if some numbers make a target. Equal partition asks for two equal halves. Budgeting picks the projects that fit the money and pay back the most. Some problems ask for every total you can reach.
+    figure: knapsack/variants
+
+  - label: Spot it
+    title: Take it or skip it, and what room is left?
+    text: Look for items used at most once, a limit like weight, money or a target sum, and a best value or a yes or no answer. The limit should be a small whole number. Then ask the pattern's question. Skip the item, or take it and solve the room that is left?
+    figure: knapsack/spot-it
+
+  - quiz:
+      - q: A cell skips its item. Where does its value come from?
+        options: [The cell right above, The cell to its left]
+        answer: 0
+        why: Skipping means the same bag with one item fewer. That is the cell right above.
+      - q: Why is the one row filled from right to left?
+        options: [So each item is used once, So the loop is shorter]
+        answer: 0
+        why: Right to left reads cells that still hold the old row, so an item is never added twice.
+      - q: Thirty items and a bag of a thousand. About how many cells does the table have?
+        options: [About thirty thousand, Over a billion]
+        answer: 0
+        why: There is one cell per item and bag size. Over a billion is the number of choices.
+
+  - recap:
+      points:
+        - title: Take it or skip it.
+          text: Items go in whole or stay out.
+        - title: Cells reuse cells.
+          text: Skip copies above, take adds value.
+        - title: One row, right to left.
+          text: Old values only, so no item twice.
+      tagline: Skip it, or take it and fill the rest.
