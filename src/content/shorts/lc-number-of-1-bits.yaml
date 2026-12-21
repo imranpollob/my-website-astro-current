@@ -1,0 +1,113 @@
+title: Number of 1 Bits
+summary: Count the bits that are one in a positive number. First by checking every bit, then by jumping from one set bit to the next.
+music: marimba
+date: 2026-12-21T09:45:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-bit-manipulation, part: 2 }
+cover:
+  figure: lc-number-of-1-bits/cover
+  intro: Write a number in binary. How many of its bits are ones?
+  size: 40
+sources:
+  - { title: "LeetCode 191: Number of 1 Bits", url: "https://leetcode.com/problems/number-of-1-bits/" }
+  - { title: "NeetCode: Number of 1 Bits", url: "https://neetcode.io/problems/number-of-one-bits/question" }
+  - { title: "Coding Patterns, Part 13: Bitwise XOR", url: "https://imranpollob.com/shorts/bitwise-xor/" }
+  - { title: "Wikipedia: Hamming weight", url: "https://en.wikipedia.org/wiki/Hamming_weight" }
+  - { title: "Bit Twiddling Hacks: Counting bits set", url: "https://graphics.stanford.edu/~seander/bithacks.html" }
+
+cards:
+  - label: The problem
+    title: Count the ones in the binary form.
+    text: Every number is stored as bits, and each bit is a zero or a one. A bit that is one is called a set bit. Take one hundred eighty, which needs eight bits. Four of them are set, so the answer is four.
+    figure: lc-number-of-1-bits/the-problem
+
+  - label: The rules
+    title: At most thirty one bits.
+    text: The number is positive, and it fits in thirty one bits. So there are at most thirty one bits to look at, and the answer is between one and thirty one. Looping up to the number itself would be far too slow. Look at the bits instead.
+    figure: lc-number-of-1-bits/the-rules
+
+  - label: Think first
+    title: What does the last bit tell you?
+    text: Look at one hundred eighty. Its last bit is a zero, so the number is even. Halve it to ninety. Every bit slides one place right, and the last bit falls off. Halve again, to forty five. Now the last bit is a one, and the number is odd. What could that tell you?
+    figure: lc-number-of-1-bits/last-bit
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The last bit of a number is a one. What do you know?
+        options: [The number is odd, The number is even]
+        answer: 0
+        why: A last bit of one means odd. A last bit of zero means even.
+
+  - label: The obvious way
+    title: Check the last bit, then halve.
+    text: Look at the last bit, and add it to a tally. Then halve the number, which drops that bit. First bit, zero. Second, zero. Third, one, so the tally is one. Fourth, zero. Fifth, one, tally two. Sixth, one, tally three. Seventh, zero. Eighth, one, tally four.
+    figure: lc-number-of-1-bits/shift-way
+
+  - label: The cost
+    title: It checks every bit, even zeros.
+    text: The loop runs once per bit position, up to the highest set bit. Sixty four has a single set bit, yet it takes seven turns. Six of them only step past zeros. A number near one billion, with a single set bit, takes thirty one turns. Those turns spent on zeros are the repeated work.
+    figure: lc-number-of-1-bits/shift-cost
+
+  - label: The key idea
+    title: Jump from one set bit to the next.
+    text: This builds on the bitwise XOR pattern, part thirteen of Coding Patterns, which reads a number as columns of bits. The move is simple. Clear the lowest set bit, and count one. Repeat until the number is zero. Every turn removes exactly one set bit, so the number of turns is the answer.
+    figure: lc-number-of-1-bits/key-idea
+
+  - label: How to clear it
+    title: Minus one flips the lowest set bit.
+    text: Think of one thousand minus one. The one becomes a zero, and the zeros below it fill with nines. Binary works the same way. Take one hundred eighty, and subtract one. The lowest set bit turns to zero, and the zeros below it turn to ones. Everything above stays the same.
+    figure: lc-number-of-1-bits/minus-one
+
+  - label: How to clear it
+    title: Bitwise and clears one set bit.
+    text: Bitwise and compares two numbers column by column. A column stays one only when both bits are one. Put one hundred eighty above one hundred seventy nine. Above the lowest set bit, the columns match, so they stay. From that bit down, one side is zero, so they clear. The result is one hundred seventy six, with one set bit gone.
+    figure: lc-number-of-1-bits/and-step
+
+  - label: The walk
+    title: Repeat until the number is zero.
+    text: Start at one hundred eighty, with the tally at zero. Clear the lowest set bit, and the number becomes one hundred seventy six. Tally one. Clear again, and it becomes one hundred sixty. Tally two. Then one hundred twenty eight. Tally three. One more clear gives zero. Tally four. Four turns for four set bits.
+    figure: lc-number-of-1-bits/clear-walk
+
+  - label: The code
+    title: Each turn is one line of clearing.
+    text: Start the count at zero. While n is not zero, take the bitwise and of n and n minus one, and store it back in n. Add one to the count. When n reaches zero, the count is the answer.
+    figure: lc-number-of-1-bits/code
+
+  - label: Called many times
+    title: Many calls? Look up one byte.
+    text: The problem asks what to do if this runs many times. Build a table once, with the number of set bits in every byte. Then split the number into four bytes, and add four lookups. After that, every call takes four steps, whatever the bits.
+    figure: lc-number-of-1-bits/byte-table
+
+  - label: The cost
+    title: Turns follow the set bits.
+    text: The first way takes one turn per bit position, up to the highest set bit. The new way takes one turn per set bit. Sixty four needs seven turns against one. A number near one billion needs thirty one against one. All thirty one ones need thirty one turns either way, so the worst case is the same. The gain is on numbers with few set bits.
+    figure: lc-number-of-1-bits/cost
+
+  - label: Watch out
+    title: Stop at zero, not at one.
+    text: Loop until n is zero, not until it is one. A loop that stops at one misses the top bit, so n equal to one would count zero. Check the extremes. One gives one. A single set bit at the top gives one. And thirty one ones give thirty one.
+    figure: lc-number-of-1-bits/edge-cases
+
+  - quiz:
+      - q: Sixty four has one set bit. How many turns does check and halve take?
+        options: [Seven, One]
+        answer: 0
+        why: It takes one turn per bit position, up to the highest set bit. Sixty four has seven positions.
+      - q: What does each turn of the new loop do?
+        options: [Halves the number, Clears the lowest set bit]
+        answer: 1
+        why: The bitwise and of n and n minus one removes exactly one set bit.
+      - q: How many turns for a number with thirty one ones?
+        options: [Thirty one, One]
+        answer: 0
+        why: Each turn clears one set bit, and there are thirty one of them.
+
+  - recap:
+      points:
+        - title: Clear one set bit.
+          text: Bitwise and with n minus one.
+        - title: One turn per set bit.
+          text: Zeros are skipped.
+        - title: Many calls? Use a table.
+          text: One lookup per byte.
+      tagline: Clear a bit, count a turn.
