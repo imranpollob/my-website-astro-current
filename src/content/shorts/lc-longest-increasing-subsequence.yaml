@@ -1,0 +1,145 @@
+title: Longest Increasing Subsequence
+summary: Pick numbers from a row, keeping their order, so each one is bigger than the last, and find the longest run you can make. We climb from trying every subset to a fast, exact answer.
+music: space-star-sequencer
+date: 2026-12-21T12:05:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 10 }
+cover:
+  figure: lc-longest-increasing-subsequence/cover
+  intro: Pick numbers from a row, keeping their order, so that each pick is bigger than the one before. How long can that climb get?
+  size: 34
+sources:
+  - { title: "LeetCode 300: Longest Increasing Subsequence", url: "https://leetcode.com/problems/longest-increasing-subsequence/" }
+  - { title: "NeetCode: Longest Increasing Subsequence", url: "https://neetcode.io/problems/longest-increasing-subsequence/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "cp-algorithms: Longest increasing subsequence", url: "https://cp-algorithms.com/sequences/longest_increasing_subsequence.html" }
+  - { title: "Wikipedia: Longest increasing subsequence", url: "https://en.wikipedia.org/wiki/Longest_increasing_subsequence" }
+  - { title: "Python docs: bisect", url: "https://docs.python.org/3/library/bisect.html" }
+
+cards:
+  - label: The problem
+    title: Find the longest climb hidden in a row.
+    text: Take a row of numbers. Pick some of them, keeping their order, and skip the rest. Each pick must be bigger than the one before. Here, two, five, seven and eight make a climb of four numbers. The answer is its length, four.
+    figure: lc-longest-increasing-subsequence/the-question
+
+  - label: The problem
+    title: Equal numbers do not climb, and picks need not touch.
+    text: Each pick must be strictly bigger. So four, four, four holds a climb of only one number. A row that only falls, like five, four, three, two, also gives one. Picks can be far apart, so long as they keep their order. You return the length, not the numbers.
+    figure: lc-longest-increasing-subsequence/edge-rows
+
+  - label: The rules
+    title: Up to twenty five hundred numbers.
+    text: The row holds one to twenty five hundred numbers, each from minus ten thousand to ten thousand. Checking every pair of numbers is about three million steps, which is fine. Trying every subset is not. The answer is at least one, since a single number is a climb.
+    figure: lc-longest-increasing-subsequence/rules
+
+  - label: Think first
+    title: What is the best climb that ends right here?
+    text: Look at the seven. A climb that ends at seven must have a number just before it. That number is earlier, and smaller. So the best climb ending at seven builds on the best climb ending at one of those.
+    figure: lc-longest-increasing-subsequence/ends-here
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Climbs ending at six, two, five and one are best at lengths one, one, two and one. What is the best climb ending at seven?
+        options: [Three, Five]
+        answer: 0
+        why: Seven can stand on the best of those, which is the five with a climb of two. Two plus one makes three.
+
+  - label: The obvious way
+    title: Try every way to keep or skip.
+    text: The plain way tries every subset. Keep or skip each number, then check whether the picks rise. Eight numbers make two hundred fifty six subsets, and every extra number doubles that. With twenty five hundred numbers, there is no hope.
+    figure: lc-longest-increasing-subsequence/subsets
+
+  - label: The obvious way
+    title: Ask each number for its best climb.
+    text: A smarter plain way uses the question from before. For the eight, ask every earlier smaller number how long its best climb is. Each of those asks the same question of the numbers before it. Take the best answer, plus one. Do this for every number, and keep the largest.
+    figure: lc-longest-increasing-subsequence/plain-recursion
+
+  - label: The cost
+    title: The same numbers are asked again and again.
+    text: The seven asks about the six, two, five and one. The five asks about the two, and so does the four. The two is asked eleven times in all. Eight numbers make thirty two calls. Thirty rising numbers make over a billion.
+    figure: lc-longest-increasing-subsequence/call-counts
+
+  - label: The key idea
+    title: Answer each number once, and keep it in a row.
+    text: The same questions keep coming back, so answer each one once and write it down. This is the dynamic programming pattern, part twenty four of Coding Patterns. Here the question is, what is the best climb ending at this number? Keep one cell for each number.
+    figure: lc-longest-increasing-subsequence/save-it
+
+  - label: Why it works
+    title: Stand on the best earlier climb.
+    text: To end at the seven, you stand on one smaller number before it. Standing on the six makes a climb of two. The two or the one also make two. The five makes two, five, seven, which is three. A weaker climb underneath can never win, so reuse the best.
+    figure: lc-longest-increasing-subsequence/stand-on
+
+  - label: The walk
+    title: Fill the row, one number at a time.
+    text: The six and the two have nothing smaller before them, so each holds one. The five reads the two, so it holds two. The one holds one. The seven reads four numbers, and the five's two is best, so it holds three. The four reads the two and the one, so two. The eight reads six numbers, and the seven's three is best, so four. The three reads the two and the one, so two.
+    figure: lc-longest-increasing-subsequence/table-walk
+
+  - label: Watch out
+    title: The answer is the biggest cell, not the last.
+    text: The last cell holds two, but the answer is four. A climb can end anywhere in the row. So return the biggest cell.
+    figure: lc-longest-increasing-subsequence/biggest-cell
+
+  - label: The code
+    title: Two loops fill the row.
+    text: Start every cell at one, since a single number is a climb. For each number, look back at every earlier one. If it is smaller, try its cell plus one, and keep the larger. Return the biggest cell.
+    figure: lc-longest-increasing-subsequence/code-table
+
+  - label: The cost
+    title: Fast enough, but each number rereads everything.
+    text: Thirty rising numbers made over a billion calls. The row makes only four hundred thirty five checks. At twenty five hundred numbers, that is about three million. It is fine, but each number rereads every earlier one. Can the row remember less?
+    figure: lc-longest-increasing-subsequence/cost-table
+
+  - label: A faster way
+    title: Keep the smallest ending for each length.
+    text: For each length of climb, remember the smallest number a climb of that length can end on. A smaller ending is easier to extend, so nothing is lost. Keep these in a row. A new number either lowers one ending, or adds a longer length at the end.
+    figure: lc-longest-increasing-subsequence/smallest-endings
+
+  - label: The walk
+    title: Each number lowers an ending or extends the row.
+    text: The six starts the row. The two is smaller, so it replaces the six. The five is bigger than all, so it extends the row. The one replaces the two. The seven extends the row again. The four takes the place of the five. The eight extends it to four numbers. The three takes the place of the four. The row holds four endings, so the answer is four.
+    figure: lc-longest-increasing-subsequence/tails-walk
+
+  - label: A faster way
+    title: Halving finds the place in the row.
+    text: Each ending is bigger than the one before, so the row is always in order. To place the four in one, five, seven, check the middle, the five. The four is not bigger, so look left. The one is smaller, so the four takes the place of the five. This is Modified Binary Search, part twelve. Twelve looks cover twenty five hundred numbers.
+    figure: lc-longest-increasing-subsequence/halving
+
+  - label: The code
+    title: A search and a short loop.
+    text: Keep a row called tails. For each number, search for the first ending that is not smaller. If there is none, add the number. Otherwise, replace that ending. Return the length of the row.
+    figure: lc-longest-increasing-subsequence/code-tails
+
+  - label: Watch out
+    title: Equal numbers replace, and the row is not a climb.
+    text: Search for the first ending that is not smaller, so an equal number replaces it. With four, four, four, searching past equals would give three, which is wrong. Also, the final row is not a real climb. One, three, seven, eight has the three after the eight in the input. Only its length is the answer.
+    figure: lc-longest-increasing-subsequence/watch-out
+
+  - label: The cost
+    title: From three million checks to thirty thousand.
+    text: The table makes about three million checks at twenty five hundred numbers. The row makes one search per number, at most twelve looks each, so about thirty thousand. Trying every subset, with seven hundred fifty three digits, is too big to draw.
+    figure: lc-longest-increasing-subsequence/cost-final
+
+  - quiz:
+      - q: Why is the plain recursion slow?
+        options: [It asks about the same numbers again, It looks at the row backwards]
+        answer: 0
+        why: The two was asked eleven times for eight numbers. Answering each number once removes the repeats.
+      - q: What does one cell of the row hold?
+        options: [The best climb ending at that number, The best climb up to that number]
+        answer: 0
+        why: A cell must end at its number, so a bigger number can stand on it. The best climb up to a point may not end there.
+      - q: What is the answer for four, four, four?
+        options: [One, Three]
+        answer: 0
+        why: Equal numbers are not bigger, so each one replaces the one before. The row stays at length one.
+
+  - recap:
+      points:
+        - title: Ending here.
+          text: One plus the best smaller cell.
+        - title: Biggest cell.
+          text: A climb can end anywhere.
+        - title: Smallest endings.
+          text: Search the row. Length wins.
+      tagline: Stand on the best earlier climb.
