@@ -1,0 +1,96 @@
+title: Two Sum II Input Array Is Sorted
+summary: Find two values that add to a target in a sorted array, and return their positions.
+music: deep-house
+date: 2026-12-21T17:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 9 }
+cover:
+  figure: lc-two-sum-ii-input-array-is-sorted/cover
+  intro: Find two numbers that add to the target. Return their positions in the sorted array.
+  size: 32
+sources:
+  - { title: "LeetCode 167: Two Sum II", url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" }
+  - { title: "NeetCode: Two Integer Sum II", url: "https://neetcode.io/problems/two-integer-sum-ii/question" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+cards:
+  - label: The problem
+    title: Find a pair that adds to seven.
+    text: Here the target is seven. Negative four and twelve add to eight, so they do not work. Two and five add to seven. Those are the two numbers we need.
+    figure: lc-two-sum-ii-input-array-is-sorted/example
+  - label: The problem
+    title: Return positions, not values.
+    text: Count positions from one, not zero. Two is in position three, and five is in position four. Return three and four, in that order.
+    figure: lc-two-sum-ii-input-array-is-sorted/positions
+  - label: The rules
+    title: Sorted input, one answer.
+    text: Numbers are sorted in nondecreasing order. They can repeat or be negative. Exactly one pair of distinct positions works. There can be thirty thousand numbers, and extra space must stay constant.
+    figure: lc-two-sum-ii-input-array-is-sorted/rules
+  - label: Think first
+    title: Can twelve have a smaller partner?
+    text: The smallest number is negative four. Even with it, twelve makes eight, which is too high. What happens if we pair twelve with a bigger number?
+    figure: lc-two-sum-ii-input-array-is-sorted/think
+  - prompt: Think before you tap.
+    quiz:
+      - q: If negative four plus twelve is already too high, what happens with a bigger partner for twelve?
+        options: [The sum is at least as high, The sum becomes smaller]
+        answer: 0
+        why: The list is sorted, so every other possible partner is at least negative four.
+  - label: The obvious way
+    title: Try pairs one by one.
+    text: Try negative four and zero first. Then keep pairing negative four with the later numbers, up to negative four and twelve. Repeat for each next number. Eventually two and five give seven.
+    figure: lc-two-sum-ii-input-array-is-sorted/obvious
+  - label: The obvious way
+    title: Partners get checked again and again.
+    text: The first number can have almost thirty thousand partners. The next can have almost as many. In the worst case, that is nearly four hundred fifty million pairs. Two nested loops take quadratic time.
+    figure: lc-two-sum-ii-input-array-is-sorted/brute-cost
+  - label: The key idea
+    title: Use both ends of the sorted array.
+    text: The two pointers pattern, part one of Coding Patterns, introduced this pair problem. Place one pointer at each end. If the sum is too high, move the right pointer left. If it is too low, move the left pointer right.
+    figure: lc-two-sum-ii-input-array-is-sorted/key-idea
+  - label: Why it works
+    title: A sum too high rules out the right end.
+    text: Negative four plus twelve is eight, above seven. Every other possible partner is at least negative four, so none can make a smaller sum with twelve. Drop twelve without losing the answer.
+    figure: lc-two-sum-ii-input-array-is-sorted/why-high
+  - label: Why it works
+    title: A sum too low rules out the left end.
+    text: Now negative four plus nine is five, below seven. Every remaining partner is at most nine, so none can make a larger sum with negative four. Drop negative four. The answer is still between the ends.
+    figure: lc-two-sum-ii-input-array-is-sorted/why-low
+  - label: The walk
+    title: Follow the sums to the answer.
+    text: Negative four plus twelve is eight, too high. Move right. Negative four plus nine is five, too low. Move left. Zero plus nine is nine, too high. Move right. Zero plus five is five, too low. Move left. Two plus five is seven. Return positions three and four.
+    figure: lc-two-sum-ii-input-array-is-sorted/walk
+  - label: The code
+    title: Compare, move, or return.
+    text: Start at the ends and add their values. If the sum matches, return both positions, adding one to each index. Otherwise move the end that cannot be part of the answer.
+    figure: lc-two-sum-ii-input-array-is-sorted/code
+  - label: The cost
+    title: A single inward walk is linear.
+    text: Each comparison moves one end or finds the answer. With thirty thousand numbers, there are at most twenty nine thousand nine hundred ninety nine comparisons. The old way can check nearly four hundred fifty million pairs. Both use constant extra space.
+    figure: lc-two-sum-ii-input-array-is-sorted/cost
+  - label: Watch out
+    title: Positions start at one.
+    text: Python indexes start at zero. The winning values sit at indexes two and three, but the required answer is positions three and four. Add one to both indexes before returning.
+    figure: lc-two-sum-ii-input-array-is-sorted/watch-out
+  - quiz:
+      - q: Why is checking every pair slow?
+        options: [Many pairs, Sorting]
+        answer: 0
+        why: The number of possible pairs grows quadratically with the input length.
+      - q: The sum is too low. Which end goes?
+        options: [The left end, The right end]
+        answer: 0
+        why: Even its largest remaining partner makes too small a sum.
+      - q: Can equal values form the answer?
+        options: ["Yes, two positions", "No"]
+        answer: 0
+        why: The positions must differ, but their values may be equal.
+  - recap:
+      points:
+        - title: Start at the ends.
+          text: Compare their sum with the target.
+        - title: Discard safely.
+          text: Too low moves left, too high moves right.
+        - title: Return positions.
+          text: Add one to each index.
+      tagline: Sorted order lets each comparison rule out an end.
