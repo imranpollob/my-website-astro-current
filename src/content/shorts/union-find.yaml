@@ -1,0 +1,138 @@
+title: What is union-find?
+summary: Each item points to a parent, and the root names its group. Find climbs to the root, union joins two roots, and keeping the trees flat makes both nearly instant.
+music: chillhop
+date: 2026-12-20T15:40:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 23 }
+cover:
+  figure: union-find/cover
+  intro: Things join into groups, one link at a time. Union-find tells you which group each one is in, almost instantly.
+  size: 38
+sources:
+  - { title: "cp-algorithms: Disjoint Set Union", url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html" }
+  - { title: "Wikipedia: Disjoint-set data structure", url: "https://en.wikipedia.org/wiki/Disjoint-set_data_structure" }
+  - { title: "USACO Guide: Disjoint Set Union", url: "https://usaco.guide/gold/dsu" }
+  - { title: "cp-algorithms: Kruskal with Disjoint Set Union", url: "https://cp-algorithms.com/graph/mst_kruskal_with_dsu.html" }
+  - { title: "Wikipedia: Component (graph theory)", url: "https://en.wikipedia.org/wiki/Component_(graph_theory)" }
+
+cards:
+  - label: The problem
+    title: Count the networks as cables arrive.
+    text: Eight computers start alone. Cables arrive one at a time, and each one links two computers. After every cable, how many separate networks are there? Keep this question in mind.
+    figure: union-find/the-question
+
+  - label: The obvious way
+    title: Searching again after every cable is slow.
+    text: Add the cable, then run a graph search to label every network again. Each pass visits all eight computers. With a hundred thousand computers and a hundred thousand cables, that is ten billion visits.
+    figure: union-find/search-again
+
+  - label: Think first
+    title: What if each network had one leader?
+    text: Pick one leader computer for each network. Two computers share a network exactly when they share a leader. Now a cable links two networks. What is the least you would have to change?
+    figure: union-find/leaders
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A cable links two networks of four computers each. What is the least you must change?
+        options: [One leader, All four labels]
+        answer: 0
+        why: Make one leader point at the other leader. Every computer that leads to it now leads to the new leader too.
+
+  - label: The idea
+    title: Each computer points to a parent.
+    text: Keep a list with one parent for each computer. At the start, every computer is its own parent. A computer that is its own parent is called a root. The root is the leader that names the network.
+    figure: union-find/parents
+
+  - label: The idea
+    title: Union points one root at the other.
+    text: The first cable links zero and one. Both are roots, so point one at zero. Now zero names a network of two, and the count drops to seven. The next three cables do the same, and the count reaches four.
+    figure: union-find/union-roots
+
+  - label: The idea
+    title: Find climbs to the root first.
+    text: The next cable links one and three. Neither is a root, so first find each root. Follow parents up until a computer is its own parent. One leads to zero, and three leads to two. Point two at zero, and three comes along with it.
+    figure: union-find/find-roots
+
+  - label: Why it works
+    title: Same root means already connected.
+    text: Now a cable links two and one. Find climbs from two to zero, and from one to zero. The roots match, so the two already share a network. Nothing changes, and the count stays at three. This cable closes a loop.
+    figure: union-find/same-root
+
+  - label: The catch
+    title: Careless unions build a tall chain.
+    text: Suppose union always hangs the first tree under the second root. Link zero and one, then one and two, and so on. The tree becomes a chain, and find from zero climbs past every computer. With n computers, one find can take n steps.
+    figure: union-find/chain
+
+  - label: The fix
+    title: Hang the smaller tree under the bigger root.
+    text: Keep a size for each root. When two trees join, the smaller one goes under the bigger root. The same four links now give one root with four children. This is union by size, and it keeps trees about log n levels deep at most.
+    figure: union-find/by-size
+
+  - label: The fix
+    title: Find also flattens the path it climbs.
+    text: Go back to the tall chain. Find climbs from zero up to the root, four. Then it points every computer it passed straight at four. The chain becomes flat, so the next find from any of them takes one step. This is called path compression.
+    figure: union-find/compress
+
+  - label: The walk
+    title: Seven cables leave two networks.
+    text: Zero and one join, then two and three, four and five, six and seven. That leaves four networks. One and three join their roots, zero and two. Two and one share a root, so nothing changes. Five and seven join roots four and six. Two networks remain.
+    figure: union-find/walk
+
+  - label: The cost
+    title: Each cable costs only a few steps.
+    text: Searching again after every cable takes about ten billion visits. With both fixes, the average cost of an operation is nearly constant. In a test with a hundred thousand random cables, finds took under three pointer steps per cable.
+    figure: union-find/cost
+
+  - label: The code
+    title: Find climbs, then points the path at the root.
+    text: The first loop climbs parents until it reaches a computer that is its own parent. The second loop walks the same path again, and points each computer straight at the root.
+    figure: union-find/code-find
+
+  - label: The code
+    title: Union joins two roots, smaller under bigger.
+    text: Find both roots. If they match, return false, because the two are already connected. Otherwise hang the smaller tree under the bigger root, and add the sizes. To count networks, start at n and subtract one for every union that returns true.
+    figure: union-find/code-union
+
+  - label: A second shape
+    title: The extra cable is the one that closes a loop.
+    text: Five computers were linked as a tree, and then one extra cable was added. Which cable can go? Union the cables in order. Each one joins two networks, until two and three. They already share root zero, so that cable closes a loop.
+    figure: union-find/extra-cable
+
+  - label: The code
+    title: Return the first cable that union rejects.
+    text: Start every computer as its own root, and union each cable in order. The first one that returns false links two computers that were already connected. Remove it, and a tree is left.
+    figure: union-find/code-extra
+
+  - label: Where it shows up
+    title: Anything where groups only merge fits.
+    text: Kruskal's method builds the cheapest network by adding the cheapest cable, unless it closes a loop. Image tools join each white pixel with its white neighbors to find regions. And a live system can answer whether two items are connected right now.
+    figure: union-find/variants
+
+  - label: Spot it
+    title: Ask which root each item leads to.
+    text: Look for groups that merge but never split, questions like are these two connected, a count of groups, or an edge that closes a loop. Then ask the pattern's question. Which root does each item lead to?
+    figure: union-find/spot-it
+
+  - quiz:
+      - q: Find reaches a computer that is its own parent. What is it?
+        options: [The root of its group, A computer with no cables]
+        answer: 0
+        why: A root is its own parent, and it names the group.
+      - q: A new cable's two ends lead to the same root. What does that mean?
+        options: [It closes a loop, It joins two networks]
+        answer: 0
+        why: The two were already connected, so the cable only adds a second path between them.
+      - q: What does path compression do?
+        options: [Points the path at the root, Removes extra cables]
+        answer: 0
+        why: Every computer find passed now points straight at the root, so later finds take one step.
+
+  - recap:
+      points:
+        - title: Climb to the root.
+          text: The root names the group.
+        - title: Union joins two roots.
+          text: Same root? Already connected.
+        - title: Keep the trees flat.
+          text: Smaller under bigger, and compress.
+      tagline: Groups that only merge? Give each one a root.

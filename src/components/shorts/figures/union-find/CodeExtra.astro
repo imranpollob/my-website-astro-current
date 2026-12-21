@@ -1,0 +1,12 @@
+<rect x="8" y="24" width="344" height="202" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="40" r="4" fill="#ff6f59"/><circle cx="40" cy="40" r="4" fill="#c4d8cc"/><circle cx="54" cy="40" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="68" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">extra_cable(n, cables):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">parent = list(range(n))</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="116" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">size = [1] * n</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">a, b </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">cables:</tspan></text>
+<rect class="fade" style="--d:1.20s" x="14" y="150" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="54" y="164" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">union(parent, size, a, b):</tspan></text>
+<rect class="fade" style="--d:1.20s" x="14" y="174" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="70" y="188" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">a, b</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return None</tspan></text>
+<text class="fade" style="--d:2.20s" x="180" y="272" text-anchor="middle" font-size="15" font-weight="600" fill="#c4d8cc">The first cable union rejects closes the loop.</text>
