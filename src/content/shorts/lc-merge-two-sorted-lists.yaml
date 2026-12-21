@@ -1,0 +1,109 @@
+title: Merge Two Sorted Lists
+summary: Join two chains that are each in order into one chain that is too. First by piling every node up and sorting it, then by comparing just the two fronts.
+music: deep-house
+date: 2026-12-21T10:15:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-k-way-merge, part: 1 }
+cover:
+  figure: lc-merge-two-sorted-lists/cover
+  intro: You get two chains of nodes, each in order from smallest. Return one chain that holds every node, still in order.
+  size: 36
+sources:
+  - { title: "LeetCode 21: Merge Two Sorted Lists", url: "https://leetcode.com/problems/merge-two-sorted-lists/" }
+  - { title: "NeetCode: Merge Two Sorted Linked Lists", url: "https://neetcode.io/problems/merge-two-sorted-linked-lists/question" }
+  - { title: "Coding Patterns, Part 15: K-way Merge", url: "https://imranpollob.com/shorts/k-way-merge/" }
+  - { title: "Wikipedia: Merge algorithm", url: "https://en.wikipedia.org/wiki/Merge_algorithm" }
+  - { title: "Wikipedia: Comparison sort", url: "https://en.wikipedia.org/wiki/Comparison_sort" }
+  - { title: "GeeksforGeeks: Merge two sorted linked lists", url: "https://www.geeksforgeeks.org/dsa/merge-two-sorted-linked-lists/" }
+
+cards:
+  - label: The problem
+    title: Join two ordered chains into one.
+    text: Each list is a chain of nodes, smallest first. Join them into a single chain, smallest first, with every node in it. You make no new nodes. You only change where the arrows point.
+    figure: lc-merge-two-sorted-lists/the-problem
+
+  - label: The rules
+    title: At most fifty nodes each, and maybe none.
+    text: Either list can be empty. If one is empty, the answer is the other. Repeated values are fine. And both lists already come in order, smallest first.
+    figure: lc-merge-two-sorted-lists/the-rules
+
+  - label: Think first
+    title: Where could the smallest node be?
+    text: Both lists come in order. So where is the smallest node of list one? And of list two? Now, where can the smallest node of all be?
+    figure: lc-merge-two-sorted-lists/front-nodes
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Which node can be the smallest of all?
+        options: [One of the two first nodes, Any node in either list]
+        answer: 0
+        why: Each list is in order, so nothing behind a first node is smaller than it. The smallest of all is one of the two firsts.
+
+  - label: The obvious way
+    title: Pile every node up and sort the pile.
+    text: Walk both lists and drop every node into one array. Sort the array by value. Then link each node to the next one in the array. Two, six, one, five, six becomes one, two, five, six, six.
+    figure: lc-merge-two-sorted-lists/pile-sort
+
+  - label: The cost
+    title: It works, but it forgets the order.
+    text: Each list already knew its own order. Sorting throws that away and finds the order again. A general sort needs about n log n steps, and the array holds every node. At a hundred nodes, that is about six hundred sixty comparisons.
+    figure: lc-merge-two-sorted-lists/sort-cost
+
+  - label: The key idea
+    title: Compare the two fronts. Take the smaller.
+    text: This is the k way merge pattern, part fifteen of Coding Patterns, with k equal to two. With two lists there are only two fronts, so no heap is needed. Take the smaller front, and move that list forward.
+    figure: lc-merge-two-sorted-lists/key-idea
+
+  - label: Why it works
+    title: Nothing behind a front can be smaller.
+    text: Each list is in order, so every node behind a front is at least as big as it. The smaller front beats its own list. It also beats the other list, because the other front beats everything behind it. So it goes next.
+    figure: lc-merge-two-sorted-lists/why-it-works
+
+  - label: A trick
+    title: Start with a placeholder node.
+    text: The first pick has no node before it to link from. So make a dummy node, with any value, and let a pointer called tail start on it. Every pick links after tail. At the end, the answer is the dummy's next.
+    figure: lc-merge-two-sorted-lists/dummy
+
+  - label: The walk
+    title: Four picks, then link what is left.
+    text: Tail waits on the dummy. Compare two and one. One is smaller, so link it and move list two on. Two against five, two wins. Six against five, five wins. Six against six, a tie, so list one goes first. List one is empty, so link the last six from list two. Done.
+    figure: lc-merge-two-sorted-lists/walk
+
+  - label: Edge cases
+    title: Link the leftover, and never drop it.
+    text: When one list runs out, the rest of the other is already in order. So link all of it at once. If list one is empty, the loop never runs, and the leftover is all of list two. If both are empty, it is none. Forget that last link, and the leftover is lost.
+    figure: lc-merge-two-sorted-lists/leftover
+
+  - label: The code
+    title: Compare, link, move, then link the rest.
+    text: Make the dummy, and put tail on it. While both lists have a node, compare the fronts. Link the smaller one after tail, and move that list on. Move tail onto the node you just linked. Then link whatever is left, and return the dummy's next.
+    figure: lc-merge-two-sorted-lists/code
+
+  - label: The cost
+    title: Merging beats sorting, side by side.
+    text: Merging picks each node once, with one comparison per pick. For a hundred nodes, that is at most ninety nine comparisons. Sorting the pile needs about six hundred sixty. Merging also builds no array. It keeps three pointers, however long the lists are.
+    figure: lc-merge-two-sorted-lists/cost
+
+  - quiz:
+      - q: Why is sorting the pile wasteful?
+        options: [Each list already knows its order, It gives the wrong answer]
+        answer: 0
+        why: Sorting finds an order that each list already had. Merging uses that order instead.
+      - q: The two fronts hold four and seven. Which node goes next?
+        options: [The node holding four, The node holding seven]
+        answer: 0
+        why: Four is the smaller front. Every node behind either front is at least as big as its front, so four is the smallest left.
+      - q: List one is empty. What does the loop do?
+        options: ["It never runs, and list two is linked whole", "It compares nothing and crashes"]
+        answer: 0
+        why: The loop needs both lists to have a node. With none in list one, the leftover is all of list two.
+
+  - recap:
+      points:
+        - title: Compare two fronts.
+          text: The smaller one goes next.
+        - title: Start from a dummy.
+          text: Return its next.
+        - title: Link the leftover.
+          text: One list runs out first.
+      tagline: Take the smaller front.

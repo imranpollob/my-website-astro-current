@@ -1,0 +1,19 @@
+<rect x="8" y="6" width="344" height="292" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.15s"><rect class="fade" style="--d:3.12s" x="14" y="56" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.12s"><rect class="fade" style="--d:5.20s" x="14" y="77" width="332" height="40" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.51s"><rect class="fade" style="--d:8.18s" x="14" y="119" width="332" height="103" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:14.04s"><rect class="fade" style="--d:11.56s" x="14" y="224" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:14.09s" x="14" y="245" width="332" height="40" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">merge_two_lists(list1, list2):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="71" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dummy = tail = Node(0)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">list1 </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">list2:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="113" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">list1.val &lt;= list2.val:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="70" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">tail.next = list1</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="155" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">list1 = list1.next</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="176" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="197" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">tail.next = list2</tspan></text>
+<text class="fade code" style="--d:0.84s" x="70" y="218" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">list2 = list2.next</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="239" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">tail = tail.next</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="260" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">tail.next = list1 </tspan><tspan fill="#b9e769">or </tspan><tspan fill="#e6f5c8">list2</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="281" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">dummy.next</tspan></text>
