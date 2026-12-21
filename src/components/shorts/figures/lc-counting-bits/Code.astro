@@ -1,0 +1,10 @@
+<rect x="8" y="14" width="344" height="194" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="58" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> count_bits(n):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="90" font-size="15" fill="#e6f5c8"><tspan fill="#e6f5c8">ans = [0] * (n + 1)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="122" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, n + 1):</tspan></text>
+<rect class="fade" style="--d:1.10s" x="14" y="139" width="332" height="31" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.56s" x="54" y="154" font-size="15" fill="#e6f5c8"><tspan fill="#e6f5c8">ans[i] = ans[i &gt;&gt; 1] + (i &amp; 1)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="186" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> ans</tspan></text>
+<text class="fade" style="--d:2.20s" x="180" y="240" text-anchor="middle" font-size="14" font-weight="600" fill="#c4d8cc">count_bits(10) returns</text>
+<text class="fade code" style="--d:2.40s" x="180" y="266" text-anchor="middle" font-size="16" fill="#b9e769" font-weight="600">[0,1,1,2,1,2,2,3,1,2,2]</text>

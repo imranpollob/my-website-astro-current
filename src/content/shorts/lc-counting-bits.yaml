@@ -1,0 +1,109 @@
+title: Counting Bits
+summary: Count the ones in the binary form of every number from zero up to n. Counting each number alone repeats work, so we climb from the plain way to a much faster one.
+music: lofi-house
+date: 2026-12-21T09:50:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-bit-manipulation, part: 3 }
+cover:
+  figure: lc-counting-bits/cover
+  intro: Write every number from zero up to n in binary. Count the ones in each, and return all the counts.
+  size: 40
+sources:
+  - { title: "LeetCode 338: Counting Bits", url: "https://leetcode.com/problems/counting-bits/" }
+  - { title: "NeetCode: Counting Bits", url: "https://neetcode.io/problems/counting-bits/question" }
+  - { title: "Coding Patterns, Part 13: Bitwise XOR", url: "https://imranpollob.com/shorts/bitwise-xor/" }
+  - { title: "Wikipedia: Hamming weight", url: "https://en.wikipedia.org/wiki/Hamming_weight" }
+  - { title: "Wikipedia: Bitwise operation", url: "https://en.wikipedia.org/wiki/Bitwise_operation" }
+  - { title: "Python docs: Operator precedence", url: "https://docs.python.org/3/reference/expressions.html#operator-precedence" }
+
+cards:
+  - label: The problem
+    title: Count the ones in every number.
+    text: Write each number from zero to ten in binary. Then count its ones. Zero has none. One has one. Seven has three. Eight has one again. The answer is the list of all the counts.
+    figure: lc-counting-bits/the-question
+
+  - label: The rules
+    title: Up to a hundred thousand numbers to count.
+    text: The input n is between zero and one hundred thousand, so the answer holds up to one hundred thousand and one counts. Each number needs at most seventeen bits. The built in bit counter is not allowed. For n of zero, the answer is a single zero.
+    figure: lc-counting-bits/rules
+
+  - label: Think first
+    title: What is left when you cut off the last bit?
+    text: Take nine, which is one zero zero one. Cut off its last bit. A smaller number is left. Do the same to ten, which is one zero one zero. What is left each time?
+    figure: lc-counting-bits/cut-last
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Cut the last bit off eleven, which is one zero one one. Which number is left?
+        options: [Five, Six]
+        answer: 0
+        why: What is left is one zero one, which is five. Cutting the last bit halves a number and drops any remainder.
+
+  - label: The obvious way
+    title: Count each number from scratch.
+    text: Take ten. Its last bit is zero, so the count stays zero. Cut it off, and five is left. Its last bit is one, so the count is one. Cut again, and two is left. Its last bit is zero. Cut again, and one is left. Its last bit is one, so the count is two. Cut again, and zero is left, so stop.
+    figure: lc-counting-bits/peel
+
+  - label: The cost
+    title: Every number is counted alone.
+    text: Each number takes one pass for each bit it has. Zero to ten takes twenty nine passes. For a hundred thousand, it is about one point six million. And much of it repeats. Ten cut down to five, then counted five from scratch. But five was already counted.
+    figure: lc-counting-bits/repeats
+
+  - label: The key idea
+    title: The cut number is already counted.
+    text: Count the ones in nine. Cut off its last bit, and four is left, already counted. Add the last bit, a one. So nine has the ones of four, plus one. A right shift by one cuts the last bit, and a bitwise and with one reads it. This is the bit view from the bitwise XOR pattern, part thirteen of Coding Patterns.
+    figure: lc-counting-bits/reuse
+
+  - label: Why it works
+    title: Every number looks back to a smaller one.
+    text: Every bit is either the last bit, or part of the cut number. So no one is missed or counted twice. The cut number is always smaller, so working left to right, it is already filled. Zero is the start, and it has no ones.
+    figure: lc-counting-bits/look-back
+
+  - label: The walk
+    title: Fill in the counts from left to right.
+    text: Zero has no ones, so it starts at zero. One cuts to zero, which has none. Its last bit is one, so one. Two cuts to one, which has one. Its last bit is zero, so one. Three cuts to one, which has one. Its last bit is one, so two. Four cuts to two, which has one. Its last bit is zero, so one. Five cuts to two, which has one. Its last bit is one, so two.
+    figure: lc-counting-bits/walk-start
+
+  - label: The walk
+    title: Each count comes from one already filled.
+    text: Six cuts to three, which has two. Its last bit is zero, so two. Seven cuts to three, which has two. Its last bit is one, so three. Eight cuts to four, which has one. Its last bit is zero, so one. Nine cuts to four, which has one. Its last bit is one, so two. Ten cuts to five, which has two. Its last bit is zero, so two. That is the whole list.
+    figure: lc-counting-bits/walk-end
+
+  - label: The code
+    title: A short loop does the whole job.
+    text: Make a list of zeros, one slot for each number up to n. The loop starts at one, because zero is done. Each slot gets the count of its cut number, plus its last bit. Return the list.
+    figure: lc-counting-bits/code
+
+  - label: The cost
+    title: From over a million passes to one add each.
+    text: For a hundred thousand, counting each number alone takes about one point six million passes. The loop makes one step for each number, which is a hundred thousand steps. Each step is a single add. That is linear time, in one pass.
+    figure: lc-counting-bits/cost
+
+  - label: Watch out
+    title: Keep the parentheses around the last bit.
+    text: Without parentheses, Python adds first. So it adds the cut count and i, and only then takes the last bit. For three, that is one plus three, which is four, and its last bit is zero. The right answer is two. Always wrap i and one.
+    figure: lc-counting-bits/parens
+
+  - quiz:
+      - q: Why is counting every number from scratch wasteful?
+        options: [It uses too much memory, It recounts numbers already counted]
+        answer: 1
+        why: Ten cuts down to five, and five was already counted. Reusing that count saves the whole pass.
+      - q: A number has the ones of its cut number, plus what?
+        options: [Its last bit, Its number of bits]
+        answer: 0
+        why: Every bit is either the last bit or inside the cut number. The last bit adds zero or one.
+      - q: For n of zero, what does the answer hold?
+        options: [One zero, Nothing]
+        answer: 0
+        why: The list has n plus one slots. For n of zero, that is one slot, and it holds zero.
+
+  - recap:
+      points:
+        - title: Cut the last bit.
+          text: What is left is smaller, and counted.
+        - title: Add the last bit.
+          text: It is a zero or a one.
+        - title: One add per number.
+          text: Fill in left to right.
+      tagline: Reuse the count of the cut number.
