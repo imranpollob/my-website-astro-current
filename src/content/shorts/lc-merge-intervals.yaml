@@ -1,0 +1,124 @@
+title: Merge Intervals
+summary: Join every group of overlapping ranges into one. See why the obvious way keeps rescanning, and the idea that makes one pass enough.
+music: space-star-sequencer
+date: 2026-12-21T08:05:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-merge-intervals, part: 2 }
+cover:
+  figure: lc-merge-intervals/cover
+  intro: You get a list of ranges, in no particular order. Some of them overlap. Join every group of overlapping ranges into one.
+  size: 40
+sources:
+  - { title: "LeetCode 56: Merge Intervals", url: "https://leetcode.com/problems/merge-intervals/" }
+  - { title: "NeetCode: Merge Intervals", url: "https://neetcode.io/problems/merge-intervals/question" }
+  - { title: "NeetCode solution: Merge Intervals", url: "https://neetcode.io/solutions/merge-intervals" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Tech Interview Handbook: Interval", url: "https://www.techinterviewhandbook.org/algorithms/interval/" }
+  - { title: "Python docs: Sorting HOW TO", url: "https://docs.python.org/3/howto/sorting.html" }
+
+cards:
+  - label: The problem
+    title: Overlapping ranges join into one.
+    text: Here are seven ranges, in the order they arrive. Each has a start and an end. Two ranges overlap if they share any point. Join each overlapping group into one range that covers it all.
+    figure: lc-merge-intervals/join
+
+  - label: The problem
+    title: Overlap can chain.
+    text: Zero to three overlaps two to five. Two to five overlaps four to eight. So all three join into zero to eight, even though zero to three never touches four to eight. One range can pull in many others.
+    figure: lc-merge-intervals/chain
+
+  - label: The rules
+    title: Up to ten thousand ranges.
+    text: There are up to ten thousand ranges, so every pair is about fifty million checks. The ranges come in any order. And touching counts, so two to six and six to nine join into two to nine.
+    figure: lc-merge-intervals/rules
+
+  - label: Think first
+    title: Where is a range's partner?
+    text: Look at the list in the order it arrives. Zero to three and four to eight only join through two to five. Partners can sit anywhere. So how can we find them without checking every pair?
+    figure: lc-merge-intervals/partners
+
+  - label: Think first
+    title: What decides if two ranges overlap?
+    text: Take two ranges, and call the one that starts first the earlier one. The other overlaps it if it starts before the earlier one ends, or right when it ends. If it starts later, there is a gap. So one start and one end decide it.
+    figure: lc-merge-intervals/overlap-test
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The earlier range is two to five. Another range starts at five. Do they overlap?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Touching counts. Five is not after five, so they overlap.
+
+  - label: The obvious way
+    title: Merge any pair, then look again.
+    text: Find any two ranges that overlap, and replace them with one. Then look again, because the new range may now reach others. Nine to eleven and eleven to thirteen go first. Then two to five and four to eight. The new two to eight now reaches zero to three. Last, five to seven falls inside. Three ranges are left.
+    figure: lc-merge-intervals/repeat-merge
+
+  - label: The obvious way
+    title: Every merge restarts the scan.
+    text: After a merge, the scan starts again from the top, so pairs that already failed get checked again. Here, eight of twenty seven checks repeat an earlier one. For ten thousand ranges, one scan is about fifty million checks. A long chain needs a new scan for every merge.
+    figure: lc-merge-intervals/rescan-cost
+
+  - label: The key idea
+    title: Line them up by start, then sweep.
+    text: This is the merge intervals pattern, part five of Coding Patterns. It merged meetings there, and here we go deeper. Sort the ranges by their start. Now a range can only join the block before it, so one pass is enough.
+    figure: lc-merge-intervals/key-idea
+
+  - label: Why it works
+    title: A gap is final.
+    text: Ranges are in start order, so every later range starts at or after this one. This block ends at eight, and the next range starts at nine. So every range after it starts past eight too. Nothing can reach back across the gap.
+    figure: lc-merge-intervals/gap-final
+
+  - label: The walk
+    title: Overlaps stretch the block.
+    text: Zero to three starts the first block. Two to five starts before three, so the block stretches to five. Four to eight starts before five, so it stretches to eight. Five to seven is inside, so the end stays at eight.
+    figure: lc-merge-intervals/walk-grow
+
+  - label: The walk
+    title: A gap starts the next block.
+    text: Nine to eleven starts after eight. That is a gap, so it starts a new block. Eleven to thirteen starts exactly where that block ends. Touching counts, so the block stretches to thirteen. Sixteen to eighteen starts after thirteen, so it starts a third block.
+    figure: lc-merge-intervals/walk-gap
+
+  - label: The code
+    title: Sort, then one loop.
+    text: Sort the ranges. The list out holds the answer. For each range, ask if it starts at or before the end of the last block. If so, stretch that end, keeping the larger. If not, start a new block.
+    figure: lc-merge-intervals/code
+
+  - label: The cost
+    title: One pass after a sort.
+    text: One scan of the obvious way takes about fifty million checks. The new way sweeps each range once, after a sort that costs n log n. For ten thousand ranges, that is about a hundred and thirty three thousand steps.
+    figure: lc-merge-intervals/cost
+
+  - label: Watch out
+    title: Skip the sort and ranges get lost.
+    text: Try five to nine, then two to five, with no sort. Two to five starts before nine, so it joins the block. But its end is smaller, so the block stays five to nine. Two to five is lost. The right answer is two to nine.
+    figure: lc-merge-intervals/no-sort
+
+  - label: Watch out
+    title: Less than splits touching ranges.
+    text: Another slip writes less than instead of less than or equal. Take two to six and six to nine. They touch at six, so they should join. With less than, six is not before six, so they stay apart. The answer must be two to nine.
+    figure: lc-merge-intervals/strict
+
+  - quiz:
+      - q: Why does the obvious way keep rescanning?
+        options: [A merge can create a new overlap, The input is too short]
+        answer: 0
+        why: A merge makes a longer range, and it may reach ranges the scan already passed.
+      - q: After sorting by start, which block must a new range check?
+        options: [Only the last one, Every block]
+        answer: 0
+        why: Earlier blocks end before the last block starts, and the new range starts even later.
+      - q: Three to five, then five to eight. What do they become?
+        options: ["One range, three to eight", "Two ranges, they only touch"]
+        answer: 0
+        why: Touching counts. Five is at or before five, so they join.
+
+  - recap:
+      points:
+        - title: Sort by start.
+          text: Partners end up side by side.
+        - title: Check the last block.
+          text: Starts before its end? Stretch it.
+        - title: Keep the larger end.
+          text: A range can sit inside.
+      tagline: Sort by start, then sweep once.

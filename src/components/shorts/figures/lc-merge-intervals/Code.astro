@@ -1,0 +1,16 @@
+<rect x="8" y="10" width="344" height="210" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.23s"><rect class="fade" style="--d:2.10s" x="14" y="83" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:5.10s"><rect class="fade" style="--d:3.27s" x="14" y="61" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:10.05s"><rect class="fade" style="--d:5.15s" x="14" y="105" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.25s"><rect class="fade" style="--d:10.10s" x="14" y="127" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:12.30s" x="14" y="149" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:12.30s" x="14" y="171" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> merge(intervals):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out = []</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="98" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> start, end </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> sorted(intervals):</tspan></text>
+<text class="fade code" style="--d:0.56s" x="54" y="120" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> out </tspan><tspan fill="#b9e769">and</tspan><tspan fill="#e6f5c8"> start &lt;= out[-1][1]:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="142" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out[-1][1] = max(out[-1][1], end)</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="164" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="70" y="186" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out.append([start, end])</tspan></text>
+<text class="fade code" style="--d:1.04s" x="38" y="208" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> out</tspan></text>
