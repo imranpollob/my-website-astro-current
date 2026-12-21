@@ -1,0 +1,118 @@
+title: House Robber
+summary: Rob houses along a street for the most money, never two neighbours. Trying every plan is hopeless, and plain recursion repeats itself, so we climb from the plain way to one short loop that keeps two numbers.
+music: focus
+date: 2026-12-21T11:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 3 }
+cover:
+  figure: lc-house-robber/cover
+  intro: Houses along a street hold money. Robbing two neighbours sets off the alarm. Find the most you can take.
+  size: 40
+sources:
+  - { title: "LeetCode 198: House Robber", url: "https://leetcode.com/problems/house-robber/" }
+  - { title: "NeetCode: House Robber", url: "https://neetcode.io/problems/house-robber/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "USACO Guide: Introduction to DP", url: "https://usaco.guide/gold/intro-dp" }
+  - { title: "Wikipedia: Fibonacci sequence", url: "https://en.wikipedia.org/wiki/Fibonacci_sequence" }
+
+cards:
+  - label: The problem
+    title: Rob the most without robbing two neighbours.
+    text: Each house holds some money. Rob two next-door houses, and the alarm rings. Houses two and three together would ring it. Houses one and three are safe. Find the most money you can take.
+    figure: lc-house-robber/the-question
+
+  - label: The rules
+    title: A hundred houses are too many plans to try.
+    text: There are one to a hundred houses, each holding zero to four hundred dollars. Never less than zero. A hundred houses have about nine hundred twenty seven quintillion safe plans, so trying them all is out. One house is easy. Rob it.
+    figure: lc-house-robber/rules
+
+  - label: Think first
+    title: Can a simple rule pick the houses?
+    text: Try grabbing the biggest house first, then the biggest one still allowed. On our street, that takes eighteen dollars. Try robbing every other house. That takes nineteen at best. But twenty two is possible.
+    figure: lc-house-robber/simple-rules
+
+  - label: Think first
+    title: What happens at the last house?
+    text: Look only at house seven, the last one. You rob it, or you skip it. Rob it, and house six next door is off limits. Skip it, and houses one to six are all open. Each choice leaves a smaller street.
+    figure: lc-house-robber/last-house
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You rob house seven. Which houses can you still rob?
+        options: [Houses one to five, Houses one to six]
+        answer: 0
+        why: House six is next door, so it stays off limits. That leaves houses one to five.
+
+  - label: The obvious way
+    title: Try rob or skip at every house.
+    text: Let best of n be the most from the first n houses. Skip the last house, and you get best of n minus one. Rob it, and you add its money to best of n minus two. Take the larger. With no houses, the best is zero. With one house, it is that house.
+    figure: lc-house-robber/plain-recursion
+
+  - label: The cost
+    title: The same small streets are asked again and again.
+    text: For seven houses, best of five is asked twice, best of four three times, and best of three five times. Best of two is asked eight times, and best of one thirteen times. That is forty one calls for one answer. For a hundred houses, it is over a sextillion calls.
+    figure: lc-house-robber/repeats
+
+  - label: The key idea
+    title: Save the best for each length of street.
+    text: Best of n needs only two smaller answers. So start with no houses, and grow the street one house at a time. Write each best down once, and never ask twice. This is the dynamic programming pattern, part twenty four of Coding Patterns.
+    figure: lc-house-robber/keep-each-best
+
+  - label: Why it works
+    title: Every plan robs the last house or skips it.
+    text: Skip it, and the rest is any plan for the first six houses. Rob it, and house six is off limits, so the rest is any plan for the first five. The larger of the two is always the best. Climbing stairs adds two answers. Here, we take the larger.
+    figure: lc-house-robber/rob-or-skip
+
+  - label: The walk
+    title: The table fills one house at a time.
+    text: No houses is zero. House one holds six, so the best is six. House two holds eight. Skip gives six, rob gives eight, so eight. House three holds seven. Skip gives eight, rob gives six plus seven, thirteen, so thirteen. House four holds one. Skip gives thirteen, rob gives eight plus one, nine, so stay at thirteen.
+    figure: lc-house-robber/walk-start
+
+  - label: The walk
+    title: The walk ends at twenty two.
+    text: House five holds two. Skip gives thirteen, rob gives thirteen plus two, fifteen, so fifteen. House six holds nine. Skip gives fifteen, rob gives thirteen plus nine, twenty two, so twenty two. House seven holds four. Skip gives twenty two, rob gives fifteen plus four, nineteen, so keep twenty two. The answer is twenty two, from houses one, three and six.
+    figure: lc-house-robber/walk-finish
+
+  - label: Save space
+    title: Only the last two answers are ever read.
+    text: House seven read only best of six and best of five. Nothing older is needed. So keep two numbers, the best before and the best so far. Each house makes a new pair. Zero and zero, zero and six, six and eight, eight and thirteen, thirteen and thirteen, thirteen and fifteen, fifteen and twenty two, twenty two and twenty two.
+    figure: lc-house-robber/two-numbers
+
+  - label: The code
+    title: Two numbers and one short loop.
+    text: Start both at zero, the best with no houses. For each house, find the new best. It is the larger of the old best, or the best before it plus this house. Then both numbers shift along. The answer is the latest number.
+    figure: lc-house-robber/code
+
+  - label: The cost
+    title: From a sextillion calls to a hundred steps.
+    text: For a hundred houses, plain recursion makes over a sextillion calls. The loop makes a hundred steps, one for each house, and keeps just two numbers. The work grows in a straight line with the number of houses.
+    figure: lc-house-robber/cost
+
+  - label: Watch out
+    title: Add the money to the best from before.
+    text: A common slip is adding the money to the latest best, not the one before it. That quietly robs the house next door. On our street, it adds up every house and gives thirty seven. The right answer is twenty two.
+    figure: lc-house-robber/wrong-sum
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It repeats the same questions, It loops twice]
+        answer: 0
+        why: The same short streets are solved again and again. Saving each best removes the repeats.
+      - q: You rob a house. Which best do you add its money to?
+        options: [The best from two houses back, The best from one house back]
+        answer: 0
+        why: The house next door must stay untouched. So add to the best that stops before it.
+      - q: A street has one house with five dollars. What does the loop return?
+        options: [Five dollars, Zero dollars]
+        answer: 0
+        why: Both numbers start at zero. Five plus zero beats zero.
+
+  - recap:
+      points:
+        - title: Rob it or skip it.
+          text: Every plan does one or the other.
+        - title: Save each best.
+          text: One answer per street length.
+        - title: Keep two numbers.
+          text: Only the last two are read.
+      tagline: Take the larger of two.
