@@ -1,0 +1,139 @@
+title: Reorder List
+summary: Weave a chain of nodes so it reads front, back, front, back. First by moving the last node over and over, then by storing every node, then with a plan that needs no extra memory.
+music: lofi-house
+date: 2026-12-21T08:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-linked-list-reversal, part: 2 }
+cover:
+  figure: lc-reorder-list/cover
+  intro: You get the first node of a chain. Rewire it so it takes one node from the front, then one from the back, again and again.
+  size: 40
+sources:
+  - { title: "LeetCode 143: Reorder List", url: "https://leetcode.com/problems/reorder-list/" }
+  - { title: "NeetCode: Reorder Linked List", url: "https://neetcode.io/problems/reorder-linked-list/question" }
+  - { title: "Coding Patterns, Part 7: In-place Reversal of a Linked List", url: "https://imranpollob.com/shorts/linked-list-reversal/" }
+  - { title: "Coding Patterns, Part 3: Fast and Slow Pointers", url: "https://imranpollob.com/shorts/fast-slow-pointers/" }
+  - { title: "GeeksforGeeks: Rearrange a linked list in alternate first and last", url: "https://www.geeksforgeeks.org/dsa/rearrange-a-given-linked-list-in-place/" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+
+cards:
+  - label: The problem
+    title: Take from the front, then the back.
+    text: A linked list is a chain of nodes. Rewire it so the first node comes first, then the last node, then the second node, then the second to last. Keep going inwards until every node is used. Only the arrows change, never the values.
+    figure: lc-reorder-list/the-problem
+
+  - label: The rules
+    title: One to fifty thousand nodes, values fixed.
+    text: The list has at least one node and at most fifty thousand. You rewire the nodes you have, and may not change a value. With an odd count, the node in the very centre ends up last. One or two nodes stay as they are.
+    figure: lc-reorder-list/the-rules
+
+  - label: Think first
+    title: Which nodes belong together?
+    text: Look at the answer. Five sits next to three, the last node. Eight sits next to nine, the second to last. Two sits next to six. Every pair is one node from the front and one from the back.
+    figure: lc-reorder-list/think-pairs
+
+  - label: Think first
+    title: How far away is the last node?
+    text: Stand on the first node. The last node is five arrows away, and arrows only lead forward. The node before it is four arrows away. Every time you want a node from the back, you have to walk.
+    figure: lc-reorder-list/think-reach
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Standing on the first node, how do you reach the last one?
+        options: [Walk every arrow in between, Jump straight to it]
+        answer: 0
+        why: Arrows lead one node ahead. There is no shortcut to the back of a chain.
+
+  - label: The obvious way
+    title: Walk to the end, move the last node up.
+    text: Start on five. Walk to the end, cut off three, and splice it in right after five. Move on to eight. Walk to the end again, cut off nine, and splice it in after eight. Two and six already sit side by side, so stop.
+    figure: lc-reorder-list/obvious-walk
+
+  - label: The cost
+    title: Every round walks the list again.
+    text: The walks are the problem. The first round follows five arrows, the next one follows three. At fifty thousand nodes, the early rounds follow almost fifty thousand arrows each, and there are about twenty five thousand rounds. That adds up to over six hundred million steps.
+    figure: lc-reorder-list/walk-cost
+
+  - label: A better way
+    title: Put the nodes in a row, then link from both ends.
+    text: Walk the list once and drop every node into an array. Now any node is one step away. Link the first node to the last. Link the last to the second. Then link the second to the second to last, and so on inwards.
+    figure: lc-reorder-list/array-way
+
+  - label: The cost
+    title: It is fast, but it stores every node.
+    text: Now every node is one step away, so the time is just n. But the array holds one entry for each node. Fifty thousand nodes means fifty thousand entries. Could the list itself bring the back to you, with no array?
+    figure: lc-reorder-list/array-cost
+
+  - label: The key idea
+    title: Flip the back half, and the back comes to you.
+    text: This combines two patterns from Coding Patterns. Fast and slow pointers, part three, find the middle. In place reversal, part seven, flips the back half. Then the last node comes first, and you can weave the halves together.
+    figure: lc-reorder-list/key-idea
+
+  - label: Why it works
+    title: The flipped half lines up with the front.
+    text: Split the list in two. Five, eight, two stay in front. Flip the back half, and it reads three, nine, six. Now line the halves up. Five meets three, eight meets nine, two meets six. They are the same pairs as before, and both halves read forward.
+    figure: lc-reorder-list/why-works
+
+  - label: The walk
+    title: Find the middle with two walkers.
+    text: One walker moves one node at a time. The other moves two. Slow starts on five, and fast starts on eight. Step one. Slow moves to eight, and fast moves to six. Step two. Slow moves to two, and fast moves to three. Fast has no node after it, so stop. Slow is on two, the end of the front half.
+    figure: lc-reorder-list/walk-middle
+
+  - label: The walk
+    title: Flip the back half.
+    text: Flip the back half with the same loop as part seven. Six points at none. Nine points at six. Three points at nine. Then cut the front half, so two points at none. The back half now starts on three.
+    figure: lc-reorder-list/walk-flip
+
+  - label: The walk
+    title: Weave the halves together.
+    text: Take one node from each half. Five links to three. Three links to eight. Then eight links to nine, and nine links to two. Last, two links to six, and six points at none. The list now reads five, three, eight, nine, two, six.
+    figure: lc-reorder-list/walk-weave
+
+  - label: Edge cases
+    title: Odd lengths and tiny lists work too.
+    text: With five nodes, the front half keeps the extra node. Four, one, seven stay in front, and nine, three come in flipped. The weave stops when the back half runs out, and seven ends up last. Two nodes pair up and stay as they were. One node has no back half.
+    figure: lc-reorder-list/edge-cases
+
+  - label: The code
+    title: Four lines do all the work.
+    text: If the list has no second node, there is nothing to do. Otherwise find the middle. Flip everything after it. Cut the front half, so the middle points at none. Then weave the two halves together.
+    figure: lc-reorder-list/code
+
+  - label: The code
+    title: The two loops, the key lines.
+    text: Finding the middle moves slow one node and fast two, while fast has a next node. Weaving saves both next nodes first. Then it points the front node at the back node, and the back node at the front node's old next. Last, it moves both on.
+    figure: lc-reorder-list/code-key-lines
+
+  - label: The cost
+    title: Three ways, side by side.
+    text: Walking to the end every round takes about n squared over four steps, over six hundred million at fifty thousand nodes. The array way takes n steps, but stores n nodes. The best way takes about one and a half n steps and keeps only a few pointers, however long the list is.
+    figure: lc-reorder-list/cost
+
+  - label: Watch out
+    title: Cut the front half, or it loops forever.
+    text: After the flip, two still points at six. Skip the cut, and when the weave reaches two, its next is still six. The weave links two to six, and then six to six. Six points at itself, and any loop over the list never ends.
+    figure: lc-reorder-list/watch-out
+
+  - quiz:
+      - q: Why is walking to the end every round slow?
+        options: [Every round walks to the end, It copies every value]
+        answer: 0
+        why: The walks add up to about n squared over four steps.
+      - q: What do you do with the back half?
+        options: [Flip it, Sort it]
+        answer: 0
+        why: Flipped, its first node is the old last node, so both halves read forward.
+      - q: In a list of five nodes, which node ends up last?
+        options: [The middle one, The old last one]
+        answer: 0
+        why: The front half keeps the extra node, so the weave ends on it.
+
+  - recap:
+      points:
+        - title: Find the middle.
+          text: One slow walker, one fast.
+        - title: Flip the back half.
+          text: The same loop as part seven.
+        - title: Weave the halves.
+          text: Save both nexts first.
+      tagline: Halve it, flip it, weave it.
