@@ -1,0 +1,128 @@
+title: Longest Substring Without Repeating Characters
+summary: Find the longest stretch of a string with no repeated letter. See why starting over at every letter wastes work, and the idea that reads each letter only once.
+music: marimba
+date: 2026-12-21T07:45:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-sliding-window, part: 2 }
+cover:
+  figure: lc-longest-substring-without-repeating-characters/cover
+  intro: You get a string of letters. Find the longest stretch of neighbours with no letter repeated. How long is it?
+  size: 30
+sources:
+  - { title: "LeetCode 3: the problem", url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/" }
+  - { title: "NeetCode: the problem", url: "https://neetcode.io/problems/longest-substring-without-duplicates/question" }
+  - { title: "GeeksforGeeks: three methods", url: "https://www.geeksforgeeks.org/length-of-the-longest-substring-without-repeating-characters/" }
+  - { title: "Coding Patterns, Part 4: Sliding Window", url: "https://imranpollob.com/shorts/sliding-window/" }
+  - { title: "USACO Guide: Sliding Window", url: "https://usaco.guide/gold/sliding-window" }
+
+cards:
+  - label: The problem
+    title: A stretch is good if no letter repeats.
+    text: A stretch is a run of letters that sit side by side. It is good when every letter in it is different. The first three letters, p, q, r, make a good stretch. Shift over by one, and q, r, q is bad, because q shows up twice.
+    figure: lc-longest-substring-without-repeating-characters/good-and-bad
+
+  - label: The problem
+    title: Find the longest good stretch.
+    text: Here are all eight letters. The longest good stretch has six letters. It starts at the first r and runs to the end. We return its length, six, not the letters. And the letters must be neighbours. Skipping letters does not count.
+    figure: lc-longest-substring-without-repeating-characters/the-answer
+
+  - label: The rules
+    title: Up to a hundred thousand characters.
+    text: The string can be empty, and then the answer is zero. It can hold up to a hundred thousand characters. They can be letters, digits, symbols or spaces, so we cannot assume lowercase only. With that many characters, reading the same ones again and again would be too slow.
+    figure: lc-longest-substring-without-repeating-characters/rules
+
+  - label: Think first
+    title: When does a good stretch go bad?
+    text: Take the good stretch r, q, s. Add a t, and it stays good. Add a second q instead, and it breaks. So what is the one thing to check when a new letter arrives?
+    figure: lc-longest-substring-without-repeating-characters/goes-bad
+
+  - label: Think first
+    title: Where can a good stretch start now?
+    text: The stretch p, q, r meets a new q. We want a good stretch that ends at this new q. It cannot hold the old q as well. So where is the earliest it can start?
+    figure: lc-longest-substring-without-repeating-characters/where-start
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The stretch r, q, s is good. The next letter is r. Can a good stretch end there and still hold the old r?
+        options: ["No, it would hold two r's", "Yes, if it is short"]
+        answer: 0
+        why: A stretch with the old r and the new r has a repeat, however short. It has to start after the old r.
+
+  - label: The obvious way
+    title: Start at every letter, read until a repeat.
+    text: Start at the first letter, and read until a letter repeats. That run is three. Start at the second letter. Two. The third letter. Six. Then five, four, three, two, one. The longest run is six.
+    figure: lc-longest-substring-without-repeating-characters/every-start
+
+  - label: The obvious way
+    title: Each restart reads the same letters again.
+    text: Count how often each letter is read. The first letter is read once. The last letter is read six times, once for every start that reaches it. Eight letters were read twenty six times. The work grows with the number of letters, times the length of a stretch.
+    figure: lc-longest-substring-without-repeating-characters/rereads
+
+  - label: The key idea
+    title: Keep one good stretch, and move its edges.
+    text: This is the sliding window pattern, part four of Coding Patterns, which met this very problem first. Put a left edge and a right edge around a good stretch. Move the right edge one letter at a time. If the new letter repeats, move the left edge past the old copy.
+    figure: lc-longest-substring-without-repeating-characters/key-idea
+
+  - label: Why it works
+    title: The skipped starts were already measured.
+    text: Look at the first three starts. The start at p and the start at the first q both run into the second q, and stop. Their runs are measured. Only the start at r goes on. So when the second q arrives, the left edge can move straight to r. Nothing is lost.
+    figure: lc-longest-substring-without-repeating-characters/skipped-starts
+
+  - label: The walk
+    title: Four letters in, and the first repeat.
+    text: The right edge takes p, then q, then r. The window grows to three letters, and the best is three. Next comes the second q. It is already inside. Drop p, and drop the first q. Now the window is just r. The new q joins it, and the length is two.
+    figure: lc-longest-substring-without-repeating-characters/walk-a
+
+  - label: The walk
+    title: Four more letters, and no more repeats.
+    text: The right edge takes s, and the window grows to three. Then t, four. Then p. The old p was dropped long ago, so it is not inside. The window grows to five. Then u, and the window is six letters. That is the longest. The answer is six.
+    figure: lc-longest-substring-without-repeating-characters/walk-b
+
+  - label: The code
+    title: A set holds the letters inside the window.
+    text: Keep a set of the letters in the window. For each new letter, while it is already in the set, remove the leftmost letter and move the left edge on. Then add the new letter, and keep the longest length seen.
+    figure: lc-longest-substring-without-repeating-characters/code-set
+
+  - label: A faster step
+    title: Jump the left edge in one move.
+    text: Dropping letters one at a time is slow work. Instead, remember where each letter was last seen. The second q arrives at index three. Its old copy sat at index one. So the left edge jumps to index two at once. Nothing else needs dropping.
+    figure: lc-longest-substring-without-repeating-characters/jump
+
+  - label: The code
+    title: A dictionary remembers each last place.
+    text: Keep a dictionary from each letter to its last index. When a letter is in it, move the left edge to the larger of two places. One is where it is now. The other is one past the old index. Then record the new index and keep the longest length.
+    figure: lc-longest-substring-without-repeating-characters/code-jump
+
+  - label: Watch out
+    title: An old position can pull the left edge back.
+    text: The second p arrives at index six. The dictionary says p was last seen at index zero. Jump to one, and the window now reaches back over both q's. The length reads six, then seven. The real answer is six. The old p was already outside, so never move the left edge backwards.
+    figure: lc-longest-substring-without-repeating-characters/watch-out
+
+  - label: The cost
+    title: One pass instead of starting over.
+    text: Take a hundred thousand characters that cycle through ninety different ones. Starting at every letter reads about nine million. Moving two edges takes about two hundred thousand steps. The jump takes one hundred thousand. Memory holds at most ninety entries.
+    figure: lc-longest-substring-without-repeating-characters/cost
+
+  - quiz:
+      - q: Why does starting over at every letter waste work?
+        options: [It reads the same letters again, It misses the longest stretch]
+        answer: 0
+        why: The runs from neighbouring starts overlap, so most letters are read once for every start that reaches them. The answer is still right, only slow.
+      - q: A repeat arrives. Where should the left edge go?
+        options: [Just past the old copy, Back to the start]
+        answer: 0
+        why: Any stretch that holds both copies has a repeat. So the good stretch must start just after the old one.
+      - q: A letter's last index is behind the left edge. What should the left edge do?
+        options: [Stay where it is, Move back to that index]
+        answer: 0
+        why: That old copy is already outside the window. Moving back would take in letters that repeat.
+
+  - recap:
+      points:
+        - title: Never start over.
+          text: Slide the edges.
+        - title: Jump past the copy.
+          text: Left goes just past it.
+        - title: Never go backwards.
+          text: Take the larger.
+      tagline: Edges only move right.
