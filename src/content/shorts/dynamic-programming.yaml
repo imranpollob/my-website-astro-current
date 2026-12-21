@@ -1,0 +1,143 @@
+title: What is dynamic programming?
+summary: A big problem splits into smaller ones that repeat. Solve each one once, save the answer, and reuse it, from the top down or the bottom up.
+music: marimba
+date: 2026-12-20T15:50:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 24 }
+cover:
+  figure: dynamic-programming/cover
+  intro: A big problem splits into smaller ones that repeat. Solve each one once, save the answer, and reuse it.
+  size: 36
+sources:
+  - { title: "cp-algorithms: Introduction to Dynamic Programming", url: "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+  - { title: "Wikipedia: Fibonacci sequence", url: "https://en.wikipedia.org/wiki/Fibonacci_sequence" }
+  - { title: "USACO Guide: Introduction to DP", url: "https://usaco.guide/gold/intro-dp" }
+  - { title: "USACO Guide: Paths on Grids", url: "https://usaco.guide/gold/paths-grids" }
+
+cards:
+  - label: The problem
+    title: Count the ways to climb five stairs.
+    text: Each move climbs one stair or two. One way is one, two, two. Another is two, one, two. How many different ways reach the top?
+    figure: dynamic-programming/the-question
+
+  - label: Think first
+    title: What was your very last move?
+    text: Every climb to stair five ends with one last move. Either you stepped up one from stair four, or two from stair three. There is no other way to arrive.
+    figure: dynamic-programming/last-move
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Five ways reach stair four, and three ways reach stair three. How many ways reach stair five?
+        options: [Eight, Fifteen]
+        answer: 0
+        why: Every way to stair five comes from stair four or stair three. Five plus three makes eight.
+
+  - label: The obvious way
+    title: Ask the same question for smaller stairs.
+    text: The ways to reach stair n are the ways to reach n minus one, plus the ways to reach n minus two. Stairs zero and one have one way each. For stair zero, that is the empty climb, because you are already there.
+    figure: dynamic-programming/plain-recursion
+
+  - label: The obvious way
+    title: The calls repeat the same stairs again and again.
+    text: Five calls four and three. Four calls three and two. Stair three is solved twice, and stair two three times. That is fifteen calls to count eight ways. For thirty stairs, it is over two and a half million calls.
+    figure: dynamic-programming/call-tree
+
+  - label: The idea
+    title: Solve each stair once, and save the answer.
+    text: The same smaller questions keep coming back. They are called overlapping subproblems. Write each answer in a memo the first time. After that, just look it up. This is dynamic programming.
+    figure: dynamic-programming/the-idea
+
+  - label: The walk
+    title: The memo fills as the calls come back.
+    text: Five goes down through four, three and two, to the base cases. Coming back up, stair two is saved, then stair three. Then four asks for two, and the memo answers at once. Four is saved as five. Five asks for three, also from the memo. Five plus three makes eight.
+    figure: dynamic-programming/memo-walk
+
+  - label: Why it works
+    title: Saved answers cut whole branches off the tree.
+    text: Here is the full tree again. A repeated stair now comes from the memo, so nothing below it is ever called. Fifteen calls shrink to nine. For thirty stairs, two and a half million calls shrink to fifty nine.
+    figure: dynamic-programming/collapse
+
+  - label: The code
+    title: Check the memo before you recurse.
+    text: Stairs zero and one return one. If n is not in the memo yet, solve n minus one and n minus two, and save their sum. Then return the saved answer. Starting from the question and working down is called top down.
+    figure: dynamic-programming/code-memo
+
+  - label: Another way
+    title: Or fill a table from the bottom up.
+    text: Start with the base cases, stairs zero and one. Then go up. Stair two is one plus one. Stair three is two plus one. Stair four is three plus two. Stair five is five plus three, which makes eight.
+    figure: dynamic-programming/bottom-up
+
+  - label: The code
+    title: One loop fills the table in order.
+    text: Make a table of ones, one cell per stair. For each stair from two up, add the two cells before it. The answer is the last cell. The loop goes up, so both cells it reads are already filled.
+    figure: dynamic-programming/code-table
+
+  - label: Save space
+    title: Each step only needs the last two values.
+    text: Stair five needs only stairs four and three. So keep just two numbers, the previous and the current. Each step, the current becomes the previous, and the new current is their sum. The memory never grows.
+    figure: dynamic-programming/two-values
+
+  - label: The cost
+    title: From millions of calls to a few dozen steps.
+    text: For thirty stairs, plain recursion makes over two and a half million calls. The memo makes fifty nine. The table takes twenty nine loop steps. The cost is the number of states times the work for each one.
+    figure: dynamic-programming/cost
+
+  - label: The recipe
+    title: Four steps turn a problem into a table.
+    text: First, define the state, what one cell means, like the ways to reach stair i. Second, write the choice, a last move of one stair or two. Third, set the base cases, stairs zero and one. Fourth, pick the order, so every cell's inputs come first.
+    figure: dynamic-programming/the-recipe
+
+  - label: A second shape
+    title: Count the paths across a grid.
+    text: A robot starts in the top left corner of a grid with three rows and four columns. It only moves right or down. How many paths reach the bottom right corner? Use the recipe. The state is the number of paths to each cell.
+    figure: dynamic-programming/grid-paths
+
+  - label: Why it works
+    title: Every path arrives from above or from the left.
+    text: The last move into a cell was down or right. So the paths to a cell are the paths to the cell above, plus the paths to the cell on its left. The top row and left column have one path each, a straight line.
+    figure: dynamic-programming/from-above-or-left
+
+  - label: The walk
+    title: Fill the grid row by row.
+    text: The top row and the left column are all ones. In row two, one plus one is two, then three, then four. In row three, three, then six, then ten. Ten paths reach the corner.
+    figure: dynamic-programming/grid-walk
+
+  - label: The code
+    title: Each cell adds the cell above and the cell to its left.
+    text: Start every cell at one, which covers the top row and left column. Then go row by row, left to right, so both inputs are ready. The answer is the bottom right cell.
+    figure: dynamic-programming/code-grid
+
+  - label: Where it shows up
+    title: Many problems fill a table like this.
+    text: Longest common subsequence fills a grid with one word along each side. Edit distance counts the fewest changes between two words. A grid with blocked cells puts zero in them. And Part twenty's knapsack is dynamic programming too.
+    figure: dynamic-programming/variants
+
+  - label: Spot it
+    title: Ask what smaller question builds this one.
+    text: Look for counting the ways, the most or the least of something, or a yes or no built from choices. If plain recursion repeats the same calls, that is your sign. Then ask the pattern's question. What smaller question, answered once, builds this one?
+    figure: dynamic-programming/spot-it
+
+  - quiz:
+      - q: Why is plain recursion slow for thirty stairs?
+        options: [It repeats calls, It uses a table]
+        answer: 0
+        why: The same stairs are solved again and again. Saving each answer once removes the repeats.
+      - q: In the grid, where do a cell's paths come from?
+        options: [Above and left, Below and right]
+        answer: 0
+        why: The robot only moves right or down, so its last move came from above or from the left.
+      - q: Why does bottom up start from the smallest stairs?
+        options: [Inputs come first, It saves memory]
+        answer: 0
+        why: Each stair adds the two below it, so those must be filled first.
+
+  - recap:
+      points:
+        - title: Solve each once.
+          text: Save answers and reuse them.
+        - title: Memo or table.
+          text: Top down, or bottom up in order.
+        - title: Four steps.
+          text: State, choice, base cases, order.
+      tagline: Same question twice? Save it.

@@ -32,7 +32,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 21 | Prefix Sum | `prefix-sum` | Published 2026-12-20, 22 cards |
 | 22 | Greedy | | |
 | 23 | Union-Find | | |
-| 24 | Dynamic Programming beyond knapsack | | |
+| 24 | Dynamic Programming | `dynamic-programming` | Published 2026-12-20, 23 cards |
 
 The order may change after review. The NeetCode 150 problems come after this playlist (`docs/leetcode-shorts-plan.md`).
 
