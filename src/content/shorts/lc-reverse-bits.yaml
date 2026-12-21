@@ -1,0 +1,118 @@
+title: Reverse Bits
+summary: Read the thirty two bits of a number in the opposite order. First the plain way, then a way that works on the bits directly, then a faster one for many calls.
+music: acoustic
+date: 2026-12-21T09:55:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-bit-manipulation, part: 4 }
+cover:
+  figure: lc-reverse-bits/cover
+  intro: Write a number as thirty two bits. Now read those bits in the opposite order. What number is that?
+  size: 40
+sources:
+  - { title: "LeetCode 190: Reverse Bits", url: "https://leetcode.com/problems/reverse-bits/" }
+  - { title: "NeetCode: Reverse Bits", url: "https://neetcode.io/problems/reverse-bits/question" }
+  - { title: "Coding Patterns, Part 13: Bitwise XOR", url: "https://imranpollob.com/shorts/bitwise-xor/" }
+  - { title: "Python docs: Bitwise operations on integer types", url: "https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types" }
+  - { title: "Bit Twiddling Hacks: Reverse an N-bit quantity in parallel", url: "https://graphics.stanford.edu/~seander/bithacks.html#ReverseParallel" }
+
+cards:
+  - label: The problem
+    title: Read the bits in the opposite order.
+    text: Write the number as bits. Then read them backwards, and treat that as a new number. Here are eight bits, to fit the screen. Twenty two becomes one hundred four. The real problem uses thirty two bits.
+    figure: lc-reverse-bits/the-problem
+
+  - label: The rules
+    title: Always thirty two bits, zeros included.
+    text: The number is always written with exactly thirty two bits. The zeros in front count too. When they flip to the back, a small number can become huge. The input is not negative, so there is no sign to worry about. And it may be called many times.
+    figure: lc-reverse-bits/the-rules
+
+  - label: Think first
+    title: Where does each bit end up?
+    text: Number the places from the right, starting at zero. The bit in place zero lands in the highest place. The bit in place one lands in the second highest. Among eight places, where does the bit in place three land?
+    figure: lc-reverse-bits/mirror-places
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In thirty two places, where does the bit in place zero land?
+        options: [Place thirty one, Place zero]
+        answer: 0
+        why: The lowest place becomes the highest place, which is place thirty one.
+
+  - label: The obvious way
+    title: Turn it into text, then flip the text.
+    text: Write the number as a string of thirty two zeros and ones. Reverse the string. Then read the reversed string back as a number. It works, and it is one line in Python.
+    figure: lc-reverse-bits/text-way
+
+  - label: The cost
+    title: It works, but it goes through text.
+    text: That is thirty two characters, so the time is fine. The waste is the detour. Every call builds two strings, and converts the number to text and back. The bits could be moved directly, with no text at all.
+    figure: lc-reverse-bits/text-cost
+
+  - label: The key idea
+    title: Peel the lowest bit, push it on.
+    text: This is bit manipulation, from the bitwise XOR pattern, part thirteen of Coding Patterns. That short used XOR. Here the tools are AND and shifts. Take the lowest bit of n, and push it onto the end of a new number. Repeat for every bit.
+    figure: lc-reverse-bits/key-idea
+
+  - label: The tools
+    title: Three small operations do it.
+    text: AND with one keeps only the lowest bit. Shifting right by one drops the lowest bit, and slides the rest along. Shifting left by one makes room at the end. Then OR puts the new bit in.
+    figure: lc-reverse-bits/tools
+
+  - label: Why it works
+    title: The first bit in is pushed the furthest.
+    text: Each push slides everything already in result one place left. So the first bit pushed is moved by every later push. It travels all the way to the top. The last bit pushed never moves. That is how the order flips.
+    figure: lc-reverse-bits/why-first-first
+
+  - label: The walk
+    title: Each turn moves one bit across.
+    text: Take the lowest bit of n each turn, and push it onto result. Here n is twenty two. Turn one takes a zero, shown in lime. Turn two takes a one. Turn three takes a one. Turn four takes a zero. Result is now six.
+    figure: lc-reverse-bits/walk-one
+
+  - label: The walk
+    title: Keep going after n is empty.
+    text: Turn five takes a one, and result is thirteen. Now n is zero, so nothing is left to read. But the turns continue. Turns six, seven and eight each push a zero. Result grows to twenty six, fifty two, and then one hundred four.
+    figure: lc-reverse-bits/walk-two
+
+  - label: The code
+    title: The whole loop is five lines.
+    text: Result starts at zero. The loop runs thirty two times. Each turn shifts result left, and ORs in the lowest bit of n. Then n drops that bit. After the last turn, result is the answer.
+    figure: lc-reverse-bits/code
+
+  - label: Watch out
+    title: Do not stop when n runs out.
+    text: After five turns, n is zero. It is tempting to stop there. But in eight bits, result is then thirteen, not one hundred four. The zeros in front of n must still be pushed. They become the zeros at the back. Always run every turn.
+    figure: lc-reverse-bits/watch-out
+
+  - label: A faster rung
+    title: Called many times? Swap halves.
+    text: The loop takes thirty two turns for every call. Here is a shortcut. Swap the two halves. Then swap the two pairs inside each half. Then swap each pair of neighbours. Eight bits need three swaps. Thirty two bits need five.
+    figure: lc-reverse-bits/swap-halves
+
+  - label: The cost
+    title: Fixed work, but five steps beat thirty two.
+    text: All three take a fixed amount of work for thirty two bits. The text way builds two strings. The loop takes thirty two turns. Swapping halves takes five steps. Each step is bigger, but five still beats thirty two.
+    figure: lc-reverse-bits/cost
+
+  - quiz:
+      - q: What does the text way waste?
+        options: [Two strings and two conversions, Time on every pair]
+        answer: 0
+        why: The time is fixed. The waste is building text and converting back.
+      - q: How do you read the lowest bit of n?
+        options: ["n & 1", "n >> 1"]
+        answer: 0
+        why: AND with one keeps only the lowest bit. Shifting right drops it instead.
+      - q: The loop stops once n is zero. What goes wrong?
+        options: [The zeros at the back are lost, It runs forever]
+        answer: 0
+        why: The zeros in front of n were never pushed, so result comes out too small.
+
+  - recap:
+      points:
+        - title: Peel and push.
+          text: Read the lowest bit, push it on.
+        - title: Run every turn.
+          text: Thirty two turns, always.
+        - title: Swap for many calls.
+          text: Five swaps beat thirty two turns.
+      tagline: Peel from one end, push on the other.
