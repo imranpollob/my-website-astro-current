@@ -1,0 +1,132 @@
+title: What is the greedy pattern?
+summary: Take the choice that looks best right now and never undo it. It is fast, but it only works when that choice is always safe, so learn to prove it and to break it.
+music: deep-house
+date: 2026-12-20T15:30:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 22 }
+cover:
+  figure: greedy/cover
+  intro: Lock in the best-looking choice, one step at a time, and never look back. Sometimes that is the fastest right answer. Sometimes it is a trap.
+  size: 36
+sources:
+  - { title: "USACO Guide: Greedy Algorithms with Sorting", url: "https://usaco.guide/silver/greedy-sorting" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Activity selection problem", url: "https://en.wikipedia.org/wiki/Activity_selection_problem" }
+  - { title: "Wikipedia: Change-making problem", url: "https://en.wikipedia.org/wiki/Change-making_problem" }
+
+cards:
+  - label: The problem
+    title: Fit the most meetings into one room.
+    text: Here are six meetings, each with a start hour and an end hour. The room holds one meeting at a time. Pick as many as you can, with no two clashing. We will try the slow way first, then the smart way.
+    figure: greedy/the-question
+
+  - label: The obvious way
+    title: Trying every group works, but slowly.
+    text: List every group of meetings, throw out the groups that clash, and keep the biggest. Six meetings make sixty four groups. Forty meetings make over a trillion.
+    figure: greedy/every-group
+
+  - label: The idea
+    title: Take the best-looking choice, and never undo it.
+    text: A greedy method builds the answer one choice at a time. Each step takes the choice that looks best right now. It never goes back to change one. That makes it fast. The hard part is knowing what best means.
+    figure: greedy/lock-in
+
+  - label: A first try
+    title: Starting first looks best, but it is a trap.
+    text: Say best means the meeting that starts first. That is one to nine. It holds the room until nine, so only ten to twelve fits after it. That makes two meetings, yet three are possible.
+    figure: greedy/trap
+
+  - label: Think first
+    title: What does a choice leave behind?
+    text: Once a meeting is locked in, only meetings that start after it ends can follow. One to nine leaves room for just one more. Now look at two to four. How much room does it leave?
+    figure: greedy/room-left
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Which first pick leaves the most room for the meetings after it?
+        options: [The one that ends first, The one that starts first]
+        answer: 0
+        why: The room is free again as soon as the meeting ends. Ending first means free soonest.
+
+  - label: The idea
+    title: Lock in the meeting that ends first.
+    text: Two to four ends first, at four. Any meeting that can follow a later end can also follow four. So ending first never leaves less room. Lock in two to four.
+    figure: greedy/ends-first
+
+  - label: Why it works
+    title: Swapping in the greedy choice never hurts.
+    text: Take any best schedule, like three to five, six to eight, and ten to twelve. Swap its first meeting for two to four, which ends first. It ends even earlier, so nothing new clashes. The count stays three. This is called an exchange argument.
+    figure: greedy/exchange
+
+  - label: Why it works
+    title: After one lock, the rest is the same problem.
+    text: With two to four locked, drop every meeting that starts before four. What is left is the same problem, only smaller. So the same choice is safe again, at every step.
+    figure: greedy/same-problem
+
+  - label: The walk
+    title: Six checks lock in three meetings.
+    text: Sort by end time, then check each meeting once. Two to four, lock it. Three to five starts before four, skip. Six to eight, lock. One to nine, skip. Seven to eleven starts before eight, skip. Ten to twelve, lock. Three meetings, and none undone.
+    figure: greedy/trace
+
+  - label: The cost
+    title: One sort and one sweep.
+    text: Sorting costs n log n, and the sweep looks at each meeting once. For a hundred thousand meetings, that is under two million steps. Trying every group would need a number of steps with over thirty thousand digits.
+    figure: greedy/cost
+
+  - label: The code
+    title: Sort by end, then one loop.
+    text: Sort the meetings by their end hour. The room starts out free. If a meeting starts at or after the room is free, pick it, and the room is busy until it ends. A pick is never removed.
+    figure: greedy/code-meetings
+
+  - label: When greedy fails
+    title: Greedy coins can lose.
+    text: Make six with coins of one, three and four, using the fewest coins. Greedy takes the biggest coin that fits. Four, then one, then one. That is three coins. But three plus three makes six with just two.
+    figure: greedy/coins
+
+  - label: When greedy fails
+    title: One small counterexample rules greedy out.
+    text: Taking four looked best, but it left two, which only ones can fill. Greedy cannot go back and trade it. Before you trust a greedy rule, try to break it with a small case. Coins like these need dynamic programming instead.
+    figure: greedy/break-it
+
+  - label: A second shape
+    title: Fit the most tasks into ten minutes.
+    text: Five study tasks take five, two, seven, one and three minutes. You have ten minutes. Take the shortest task each time. One, then two, then three, for six minutes. Five more would make eleven, so stop. Three tasks fit.
+    figure: greedy/tasks
+
+  - label: The code
+    title: Shortest first, until one does not fit.
+    text: Sort the times. Add each one while it still fits in the budget. The first task that does not fit ends the loop, because every task after it is even longer.
+    figure: greedy/code-tasks
+
+  - label: Where it shows up
+    title: Many classic algorithms are greedy.
+    text: Dijkstra's shortest paths, Prim's and Kruskal's minimum spanning trees, and Huffman coding all make greedy choices. Knapsack is greedy only when you may take part of an item.
+    figure: greedy/variants
+
+  - label: Spot it
+    title: Ask if the best-looking choice is always safe.
+    text: Look for the most or the fewest of something, built one choice at a time. Often the trick is sorting by the right thing. Then ask the pattern's question. Can I swap my choice into any best answer without losing?
+    figure: greedy/spot-it
+
+  - quiz:
+      - q: A meeting starts exactly when the last pick ends. Can you pick it?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The room is free the moment the last meeting ends. A start at or after that time fits.
+      - q: Greedy makes six from four, one and one. What went wrong?
+        options: [Taking four was not safe, The coins were not sorted]
+        answer: 0
+        why: Four left two, which needs two ones. Three plus three uses only two coins.
+      - q: How do you show a greedy choice is safe?
+        options: [Swap it into any best answer, Try it on one example]
+        answer: 0
+        why: If the swap never makes a best answer worse, the choice is safe. One example can only prove it wrong.
+
+  - recap:
+      points:
+        - title: Lock in, never undo.
+          text: Take the best-looking choice.
+        - title: Prove it with a swap.
+          text: It fits into any best answer.
+        - title: Try to break it.
+          text: Coins one, three, four fail at six.
+      tagline: Best choice always safe? Go greedy.

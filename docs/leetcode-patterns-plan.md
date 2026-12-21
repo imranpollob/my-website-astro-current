@@ -30,7 +30,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 19 | Monotonic Stack | `monotonic-stack` | Published 2026-12-20, 21 cards |
 | 20 | 0/1 Knapsack (Dynamic Programming) | `knapsack` | Published 2026-12-20, 22 cards |
 | 21 | Prefix Sum | `prefix-sum` | Published 2026-12-20, 22 cards |
-| 22 | Greedy | | |
+| 22 | Greedy | `greedy` | Published 2026-12-20, 21 cards |
 | 23 | Union-Find | `union-find` | Published 2026-12-20, 22 cards |
 | 24 | Dynamic Programming | `dynamic-programming` | Published 2026-12-20, 23 cards |
 
