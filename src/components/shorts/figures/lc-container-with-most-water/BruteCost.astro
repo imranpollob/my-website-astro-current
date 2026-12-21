@@ -1,0 +1,14 @@
+<rect x="8" y="8" width="344" height="188" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> max_area_brute(h):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = 0</tspan></text>
+<rect class="fade" style="--d:1.40s" x="14" y="81" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.44s" x="38" y="96" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(len(h)):</tspan></text>
+<rect class="fade" style="--d:1.40s" x="14" y="103" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.56s" x="54" y="118" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> j </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(i + 1, len(h)):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">level = min(h[i], h[j])</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, level * (j - i))</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="184" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> best</tspan></text>
+<text class="fade" style="--d:1.80s" x="180" y="222" text-anchor="middle" font-size="14" fill="#c4d8cc" font-weight="600">7 lines: 21 pairs</text>
+<text class="fade" style="--d:4.74s" x="180" y="248" text-anchor="middle" font-size="14" fill="#ff6f59" font-weight="600">100,000 lines: about 5,000,000,000 pairs</text>
+<text class="fade" style="--d:6.97s" x="180" y="282" text-anchor="middle" font-size="15" font-weight="600" fill="#e6f5c8">Most pairs never had a chance.</text>

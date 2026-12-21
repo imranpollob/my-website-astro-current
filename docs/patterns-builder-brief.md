@@ -47,6 +47,7 @@ Study these before writing anything:
 - `--dx` and `--dy` do not inherit, so each `move` layer is independent. The shared dev server reloads when other builders save files, so match timed frames to the order of events, not to exact seconds.
 - **Every method the short explains needs a source**, not just tests. If you cannot find one, use a different, sourced method, or tell the lead.
 - A good "obvious way" card can show a shortcut that gives a wrong answer, when there is no slow but correct method worth showing (see `island-matrix`).
+- **Close your headless Chrome before you report** (kill the Chrome you started on your CDP port, by its process id). Earlier builders left theirs running and used up the machine's memory.
 - Never `rm` with a variable in the path (like `rm -f $D/*.png`): it triggers a permission prompt that blocks you. Write the literal path, or just overwrite old screenshots.
 - Parts 2 to 6 are good examples too: `island-matrix`, `fast-slow-pointers`, `sliding-window`, `merge-intervals`, `cyclic-sort`.
 

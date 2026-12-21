@@ -1,0 +1,132 @@
+title: Coin Change
+summary: Pay an exact amount with the fewest coins, or say it cannot be done. Grabbing the biggest coin first can lose, so we climb from plain recursion to a fast, exact answer.
+music: zen-lullaby-gears
+date: 2026-12-21T06:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-knapsack, part: 3 }
+cover:
+  figure: lc-coin-change/cover
+  intro: Pay an exact amount using as few coins as you can. Each coin value can be used again and again, and some amounts cannot be paid at all.
+  size: 40
+sources:
+  - { title: "LeetCode 322: Coin Change", url: "https://leetcode.com/problems/coin-change/" }
+  - { title: "NeetCode: Coin Change", url: "https://neetcode.io/problems/coin-change/question" }
+  - { title: "Coding Patterns, Part 20: Knapsack", url: "https://imranpollob.com/shorts/knapsack/" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Change-making problem", url: "https://en.wikipedia.org/wiki/Change-making_problem" }
+  - { title: "Wikipedia: Knapsack problem", url: "https://en.wikipedia.org/wiki/Knapsack_problem" }
+  - { title: "cp-algorithms: Knapsack Problem", url: "https://cp-algorithms.com/dynamic_programming/knapsack.html" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Pay exactly eight with the fewest coins.
+    text: You have coins worth one, four and five, and as many of each as you like. Eight ones work, but that is eight coins. A five and three ones take four. Four plus four takes just two.
+    figure: lc-coin-change/the-question
+
+  - label: The problem
+    title: Some amounts cannot be paid at all.
+    text: Now you only have fours and fives. Four, five, eight and nine all work. But no mix makes seven, so the answer is minus one. And an amount of zero needs zero coins.
+    figure: lc-coin-change/no-way
+
+  - label: The rules
+    title: Up to twelve coin types, and amounts up to ten thousand.
+    text: Each coin value can be used any number of times. A coin can be worth over two billion, so a coin bigger than the amount is simply skipped. The amount is at most ten thousand, so an answer can need ten thousand coins.
+    figure: lc-coin-change/rules
+
+  - label: The obvious way
+    title: Grabbing the biggest coin first can lose.
+    text: To make eight, take the biggest coin that fits, a five. Three is left, so take one, one and one. That is four coins. But four plus four uses only two. The biggest coin first is not always best.
+    figure: lc-coin-change/greedy
+
+  - label: Think first
+    title: What was the last coin?
+    text: Any way to pay eight ends with one last coin. It is a one, a four or a five. Before it, you had paid seven, four or three. Each of those is the same question, just smaller.
+    figure: lc-coin-change/last-coin
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Seven takes three coins at best, four takes one, and three takes three. What is the fewest for eight?
+        options: [Two, Four]
+        answer: 0
+        why: End with a four. Four takes one coin, and the last four makes two.
+
+  - label: The obvious way
+    title: Try every last coin, then ask again.
+    text: To pay eight, try each coin as the last one. Then solve seven, four and three the same way. Keep the smallest count, plus one for the last coin. Zero needs no coins, and when no coin fits, there is no way.
+    figure: lc-coin-change/plain-recursion
+
+  - label: The cost
+    title: The same amounts are solved again and again.
+    text: Eight asks for seven, four and three. Seven asks for three again, and so does four. Three is solved four times, and zero eleven times. That is thirty five calls for eight. For fifty, it is over eight hundred million.
+    figure: lc-coin-change/call-tree
+
+  - label: The key idea
+    title: Solve each amount once, and save it.
+    text: The amounts repeat, so save each answer the first time and look it up after. This is the knapsack pattern, part twenty of Coding Patterns, and dynamic programming, part twenty four. The amount is the bag, and each coin is an item you can reuse.
+    figure: lc-coin-change/save-it
+
+  - label: The walk
+    title: The memo fills from small to big.
+    text: Eight calls seven, which calls six, all the way down to zero. Coming back up, one is saved, then two, then three. Four gets three from its own call, and zero from the memo. Five finds one and zero already saved. Each amount is saved once. Eighteen calls instead of thirty five.
+    figure: lc-coin-change/memo-walk
+
+  - label: The cost
+    title: Fast, but the calls go ten thousand deep.
+    text: Each amount is solved once, trying each coin. That is at most ten thousand times twelve steps. But with a coin of one, eight waits on seven, which waits on six. At ten thousand, that chain is too deep for Python's default limit, and it crashes.
+    figure: lc-coin-change/too-deep
+
+  - label: Bottom up
+    title: Fill the amounts from zero up.
+    text: The memo filled from small to big anyway, so use a loop. Keep a row with one cell per amount. To fill cell eight, look back by each coin, to seven, four and three. Add one coin to each, and keep the smallest. Here that is two.
+    figure: lc-coin-change/look-back
+
+  - label: The walk
+    title: Fill the row one cell at a time.
+    text: Zero needs no coins. One, two and three can only use ones, so they hold one, two and three. Four reaches back to zero with a four coin, so one. Five does the same with a five. Six is five plus a one, so two. Seven is three. Eight reaches back to four, so two.
+    figure: lc-coin-change/trace
+
+  - label: Why it works
+    title: Reading to the left reuses a coin, on purpose.
+    text: Cell eight read cell four, and cell four already used a four. So eight is four plus four. In the knapsack short, reading new cells took an item twice, which was a bug. Coins can repeat, so here it is the point. This is the unbounded knapsack.
+    figure: lc-coin-change/reuse
+
+  - label: Edge case
+    title: Amounts no mix reaches stay at infinity.
+    text: Every cell but zero starts at infinity, which means no way found yet. With only fours and fives, cell seven looks back to three and two. Both are still infinity, so seven stays infinity. Return minus one.
+    figure: lc-coin-change/infinity
+
+  - label: The code
+    title: A short loop fills the row from zero up.
+    text: Start the row with zero, then infinity everywhere else. For each amount from one up, try every coin that fits, and keep the smaller count. If the last cell is still infinity, return minus one.
+    figure: lc-coin-change/code
+
+  - label: The cost
+    title: From millions of calls to a few checks.
+    text: For an amount of fifty with three coins, plain recursion makes over eight hundred million calls. The row needs a hundred and fifty checks. At the limits, ten thousand times twelve is a hundred and twenty thousand checks, with no deep calls.
+    figure: lc-coin-change/cost
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It solves the same amounts again, It tries the coins in the wrong order]
+        answer: 0
+        why: Three was solved four times for eight alone. Saving each answer once removes the repeats.
+      - q: With coins one, four and five, which cells does cell eight read?
+        options: ["Seven, four and three", Only seven]
+        answer: 0
+        why: It looks back by each coin, so eight minus one, minus four and minus five.
+      - q: No mix of coins makes the amount. What do you return?
+        options: [Minus one, Zero]
+        answer: 0
+        why: The last cell is still infinity, so return minus one. Zero is only for an amount of zero.
+
+  - recap:
+      points:
+        - title: Biggest first can lose.
+          text: Two fours beat four coins.
+        - title: Look back per coin.
+          text: One plus the best cell behind.
+        - title: Infinity is no way.
+          text: Unreachable? Return minus one.
+      tagline: Fill every amount from zero up.

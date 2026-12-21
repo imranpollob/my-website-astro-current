@@ -1,0 +1,103 @@
+title: Valid Palindrome
+summary: Check whether a phrase reads the same both ways once case, spaces and punctuation are ignored. First with a cleaned copy, then with no copy at all.
+music: lofi-house
+date: 2026-12-21T06:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-two-pointers, part: 1 }
+cover:
+  figure: lc-valid-palindrome/cover
+  intro: Ignore case, spaces and punctuation. Does the phrase read the same forwards and backwards?
+  size: 40
+sources:
+  - { title: "LeetCode 125: Valid Palindrome", url: "https://leetcode.com/problems/valid-palindrome/" }
+  - { title: "NeetCode: Valid Palindrome", url: "https://neetcode.io/problems/is-palindrome/question" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "Wikipedia: Palindrome", url: "https://en.wikipedia.org/wiki/Palindrome" }
+  - { title: "Python docs: String methods", url: "https://docs.python.org/3/library/stdtypes.html#string-methods" }
+
+cards:
+  - label: The problem
+    title: Clean it up, then read it both ways.
+    text: Make every letter lowercase, and drop anything that is not a letter or a digit. Then check if the rest reads the same forwards and backwards. Top spot, with its comma and exclamation mark, passes.
+    figure: lc-valid-palindrome/the-problem
+
+  - label: The rules
+    title: Up to two hundred thousand characters.
+    text: Any printable character can appear, so expect spaces and punctuation everywhere. The phrase can be long, so one pass is the goal. And if nothing is left after cleaning, the answer is true. An empty string reads the same both ways.
+    figure: lc-valid-palindrome/the-rules
+
+  - label: Think first
+    title: Which characters must match each other?
+    text: Look at the seven cleaned letters. The first must equal the last. The second must equal the second to last. The middle letter has no partner, so it can be anything.
+    figure: lc-valid-palindrome/mirror-pairs
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In the raw phrase, with its comma and exclamation mark, which character must the capital T match?
+        options: [The small t at the end, The exclamation mark]
+        answer: 0
+        why: Punctuation is ignored, so the T pairs with the last letter. Case does not matter, so T equals t.
+
+  - label: The obvious way
+    title: Build a clean copy, then compare it with its reverse.
+    text: Copy only the letters and digits into a new string, in lowercase. Then make a reversed copy. If the two are equal, the phrase is a palindrome.
+    figure: lc-valid-palindrome/copy-way
+
+  - label: The cost
+    title: It works, but it makes two copies.
+    text: The time is fine, about one pass. The waste is memory. The clean copy and the reversed copy can each hold two hundred thousand characters. And even when the first pair differs, the whole phrase is copied before anything is checked.
+    figure: lc-valid-palindrome/copy-cost
+
+  - label: The key idea
+    title: Compare the ends where they stand.
+    text: This is the two pointers pattern, part one of Coding Patterns. Left starts at the first character, and right at the last. Skip anything that is not a letter or a digit. Compare the rest ignoring case, then move both in. No copy is made.
+    figure: lc-valid-palindrome/key-idea
+
+  - label: The walk
+    title: Skip, compare, move in.
+    text: Right starts on the exclamation mark, so it skips. Capital T matches small t, because case is ignored. Then o matches o, and p matches p. Left skips the comma, then the space. Now the pointers meet, so the answer is true.
+    figure: lc-valid-palindrome/walk
+
+  - label: The walk
+    title: One mismatch ends the walk early.
+    text: Now try top pit. Right skips the exclamation mark, and T matches t. Then o meets i. They differ, so return false right away. The rest of the phrase is never read.
+    figure: lc-valid-palindrome/walk-mismatch
+
+  - label: The code
+    title: Each turn of the loop does one thing.
+    text: Left starts at zero and right at the last index. Each turn skips on the left, skips on the right, returns false on a mismatch, or steps both in. When the pointers meet, every pair has matched.
+    figure: lc-valid-palindrome/code
+
+  - label: The cost
+    title: Same time, almost no memory.
+    text: Both ways take linear time. For a long phrase, the copy way holds up to four hundred thousand extra characters. The walk holds just two positions, and it stops at the first mismatch.
+    figure: lc-valid-palindrome/cost
+
+  - label: Watch out
+    title: Digits count, and nothing left is true.
+    text: Only punctuation cleans down to nothing, so the answer is true. Upper and lower case are equal. Digits are kept, so one a two is false. Checking only for letters would drop the digits and wrongly say true.
+    figure: lc-valid-palindrome/edge-cases
+
+  - quiz:
+      - q: What does the copy way waste?
+        options: [Memory for two copies, Time on every pair]
+        answer: 0
+        why: It takes linear time, but it holds a clean copy and a reversed copy of the phrase.
+      - q: The right pointer lands on a comma. What happens?
+        options: [Right skips it, The answer is false]
+        answer: 0
+        why: Only letters and digits are compared. Anything else is skipped.
+      - q: The phrase is only spaces and punctuation. What is the answer?
+        options: ["True", "False"]
+        answer: 0
+        why: Nothing is left after cleaning, and an empty string reads the same both ways.
+
+  - recap:
+      points:
+        - title: Clean as you go.
+          text: Skip anything not a letter or digit.
+        - title: Compare from both ends.
+          text: Ignore case, then move both in.
+        - title: No copy needed.
+          text: Linear time, constant memory.
+      tagline: Two ends, one pass, no copy.

@@ -1,0 +1,118 @@
+title: Container With Most Water
+summary: Pick two lines that hold the most water between them. See why checking every pair is slow, and the one observation that makes it fast.
+music: acoustic
+date: 2026-12-21T06:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-two-pointers, part: 4 }
+cover:
+  figure: lc-container-with-most-water/cover
+  intro: You get a row of lines with different heights. Pick two of them to hold the most water. Which pair wins?
+  size: 36
+sources:
+  - { title: "LeetCode 11: Container With Most Water", url: "https://leetcode.com/problems/container-with-most-water/" }
+  - { title: "NeetCode: Container With Most Water", url: "https://neetcode.io/problems/max-water-container/question" }
+  - { title: "NeetCode solution: Container With Most Water", url: "https://neetcode.io/solutions/container-with-most-water" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+
+cards:
+  - label: The problem
+    title: Two lines and the floor hold water.
+    text: Each number is the height of a line. Pick any two lines. Water fills the space between them, up to the shorter line. Any higher, and it spills over. The water is that height times the distance between the lines.
+    figure: lc-container-with-most-water/two-lines
+
+  - label: The problem
+    title: Tall lines alone are not enough.
+    text: The two tallest lines stand close together, so they hold only sixteen. The two end lines are far apart but short, so they hold eighteen. The best pair here holds twenty eight. Return the most water any pair can hold.
+    figure: lc-container-with-most-water/trade-off
+
+  - label: The rules
+    title: Up to a hundred thousand lines.
+    text: There are at least two lines, and at most a hundred thousand. Heights go from zero to ten thousand. With that many lines, checking every pair takes billions of steps. And the container cannot tilt, so the shorter line always sets the level.
+    figure: lc-container-with-most-water/rules
+
+  - label: Think first
+    title: What sets the water level?
+    text: Take the two end lines, three and eight. They hold eighteen. Now make the taller line even taller. The water does not rise at all, because it still spills over the three. So what would raise it?
+    figure: lc-container-with-most-water/water-level
+
+  - label: Think first
+    title: How can a narrower pair win?
+    text: The two end lines are the widest pair there is. Every other pair is narrower. So to beat eighteen, a narrower pair needs a higher water level. Which line is holding the level down?
+    figure: lc-container-with-most-water/widest
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The end lines are three and eight, six apart. Raise the three to a five. How much water now?
+        options: [Thirty, Forty eight]
+        answer: 0
+        why: The shorter line is now five, so the level is five. Five times six is thirty.
+
+  - label: The obvious way
+    title: Measure every pair, keep the biggest.
+    text: Pair the first line with every line after it, then the second line, and so on. Measure each container and remember the largest. Seven lines make twenty one pairs, and the best one holds twenty eight.
+    figure: lc-container-with-most-water/every-pair
+
+  - label: The obvious way
+    title: Two loops mean n squared work.
+    text: For a hundred thousand lines, that is about five billion pairs. Most of the work is wasted. A short line gets measured with every partner, even when one look already proves none of them can win.
+    figure: lc-container-with-most-water/brute-cost
+
+  - label: The key idea
+    title: Start wide, then move the shorter line in.
+    text: This is the two pointers pattern, part one of Coding Patterns. Put one pointer on each end line, the widest container. Measure it. Then move the pointer on the shorter line one step inward, and measure again.
+    figure: lc-container-with-most-water/key-idea
+
+  - label: Why it works
+    title: The shorter line has nothing better left.
+    text: The left line is three, so this container holds eighteen. Pair that line with any closer line. The water still cannot rise above three, and the width only shrinks. Every one of those containers fits inside this one. So the short line is done. Drop it.
+    figure: lc-container-with-most-water/why-safe
+
+  - label: The walk
+    title: Six steps find twenty eight.
+    text: Measure, keep the best, then move the shorter line. Eighteen is the first best. Twenty beats it. Twenty eight beats that. Then six, too small. Then sixteen, and now the right line is shorter, so right moves. Then five, and the pointers meet. The answer is twenty eight.
+    figure: lc-container-with-most-water/walk
+
+  - label: Why it works
+    title: Each step rules out a whole row.
+    text: Here is the table of every pair again. Each step measures one pair, then drops a line. That crosses out its whole row or column at once. After six steps, every pair is either measured or proven smaller.
+    figure: lc-container-with-most-water/rule-out
+
+  - label: The code
+    title: One loop, two pointers, one best.
+    text: Start left at the first line and right at the last. While they have not met, find the level and the area, and keep the best. Then move whichever pointer sits on the shorter line.
+    figure: lc-container-with-most-water/code
+
+  - label: The cost
+    title: One pass instead of every pair.
+    text: Each step moves one pointer, so there are fewer than n steps. For a hundred thousand lines, that is under a hundred thousand steps instead of five billion. And it needs no extra memory.
+    figure: lc-container-with-most-water/cost
+
+  - label: Watch out
+    title: Moving the taller line misses the answer.
+    text: A common bug moves the taller line instead. On our lines it measures eighteen, fifteen, twelve, and never finds twenty eight. The taller line may still have a better partner, so keep it. When both lines are equal, either one can move.
+    figure: lc-container-with-most-water/watch-out
+
+  - quiz:
+      - q: About how many pairs does the obvious way check for a hundred thousand lines?
+        options: [About five billion, About a hundred thousand]
+        answer: 0
+        why: Every line is paired with every other one. That is about n squared over two pairs.
+      - q: The left line is shorter. Why is it safe to drop it?
+        options: [Its other containers are no bigger, Short lines never win]
+        answer: 0
+        why: With a closer partner, the level stays at or below its height, and the width shrinks. Short lines can win, but not with a closer partner.
+      - q: Both lines are five tall. Which pointer should move?
+        options: [Either one, "Neither, so stop"]
+        answer: 0
+        why: Every closer container with either line is no bigger than this one. So moving either is safe.
+
+  - recap:
+      points:
+        - title: Start at both ends.
+          text: The widest container comes first.
+        - title: Move the shorter line.
+          text: Its closer pairs are no bigger.
+        - title: One pass.
+          text: Linear time, no extra memory.
+      tagline: The shorter line holds you back, so move it.

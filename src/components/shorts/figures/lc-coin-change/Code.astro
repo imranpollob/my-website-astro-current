@@ -1,0 +1,15 @@
+<rect x="8" y="8" width="344" height="254" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">INF = float("inf")</tspan></text>
+<text class="fade code" style="--d:0.32s" x="22" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> coin_change(coins, amount):</tspan></text>
+<rect class="fade" style="--d:1.70s" x="14" y="81" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.44s" x="38" y="96" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dp = [0] + [INF] * amount</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="118" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> a </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, amount + 1):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> coins:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> c &lt;= a:</tspan></text>
+<rect class="fade" style="--d:1.70s" x="14" y="169" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.92s" x="86" y="184" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dp[a] = min(dp[a], dp[a - c] + 1)</tspan></text>
+<text class="fade code" style="--d:1.04s" x="38" y="206" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> dp[amount] == INF:</tspan></text>
+<text class="fade code" style="--d:1.16s" x="54" y="228" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> -1</tspan></text>
+<text class="fade code" style="--d:1.28s" x="38" y="250" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> dp[amount]</tspan></text>
+<text class="fade" style="--d:2.20s" x="180" y="284" text-anchor="middle" font-size="14" font-weight="600" fill="#c4d8cc">coin_change([1, 4, 5], 8) returns 2</text>
