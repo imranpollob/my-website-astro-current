@@ -1,0 +1,134 @@
+title: Maximum Product Subarray
+summary: Find the run of neighbouring numbers with the largest product. Negatives and zeros break the simple tricks, so see what to remember at each number.
+music: acoustic
+date: 2026-12-21T11:55:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 8 }
+cover:
+  figure: lc-maximum-product-subarray/cover
+  intro: A row of numbers, with some below zero and one zero. Pick a run of neighbours with the largest product. What is that product?
+  size: 36
+sources:
+  - { title: "LeetCode 152", url: "https://leetcode.com/problems/maximum-product-subarray/" }
+  - { title: "NeetCode problem page", url: "https://neetcode.io/problems/maximum-product-subarray/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Maximum Subarray short (the sum version)", url: "https://imranpollob.com/shorts/lc-maximum-subarray/" }
+  - { title: "GeeksforGeeks: Max Product Subarray", url: "https://www.geeksforgeeks.org/dsa/maximum-product-subarray/" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+
+cards:
+  - label: The problem
+    title: Multiply a run of neighbours.
+    text: Here are seven numbers. Choose a run of neighbours, and multiply them. Three, minus two, four and minus one multiply to twenty four. No other run beats that. The answer is twenty four.
+    figure: lc-maximum-product-subarray/the-run
+
+  - label: The problem
+    title: A run has no gaps, and it can be one number.
+    text: You cannot skip a number. Three, four and five multiply to sixty. But the numbers between them are skipped, so that is not a run. A run can be a single number, and its product is just that number.
+    figure: lc-maximum-product-subarray/no-gaps
+
+  - label: The rules
+    title: Up to twenty thousand numbers, from minus ten to ten.
+    text: There are at most twenty thousand numbers. That makes about two hundred million runs. Every number is between minus ten and ten, so negatives and zeros both appear. The product of any run fits in a thirty two bit integer.
+    figure: lc-maximum-product-subarray/rules
+
+  - label: Think first
+    title: What does a negative do to a product?
+    text: A run multiplies to minus twenty four. Multiply it by minus one, and it becomes twenty four. A bad run turned good. Now a run multiplies to four. Multiply that by minus one. What does it become?
+    figure: lc-maximum-product-subarray/flip-it
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One run multiplies to minus twenty, and another to five. The next number is minus two. Which run gives the bigger product?
+        options: [The minus twenty run, The five run]
+        answer: 0
+        why: Minus twenty times minus two is forty. Five times minus two is only minus ten.
+
+  - label: The obvious way
+    title: Multiply every run, from every start to every end.
+    text: Pick a start and an end, then multiply every number between them. Seven numbers make twenty eight runs. Each one is multiplied from scratch, and the largest product is kept. The best is twenty four.
+    figure: lc-maximum-product-subarray/every-run
+
+  - label: The obvious way
+    title: Keep a running product for each start.
+    text: Multiplying from scratch repeats work. A run that ends one number later is the same run times one more number. So pick a start, and keep a running product as the end moves right. Twenty eight runs now need twenty eight multiplications, not eighty four.
+    figure: lc-maximum-product-subarray/running-product
+
+  - label: The obvious way
+    title: Every start walks the same road again.
+    text: Look at what repeats. The start at the first number and the start at the second both walk over minus two, four, minus one, zero, five and minus two. Every start walks the rest of the row again. For twenty thousand numbers, that is about two hundred million runs.
+    figure: lc-maximum-product-subarray/same-road
+
+  - label: A quick fix
+    title: Keeping only the best product misses it.
+    text: Try the Maximum Subarray trick. At each number, keep only the best product of a run ending there. Three, then minus two, then four. At minus one, four times minus one is minus four. Starting fresh gives minus one, which is better. So the best stays four. But three, minus two, four and minus one multiply to twenty four.
+    figure: lc-maximum-product-subarray/biggest-only
+
+  - label: The key idea
+    title: Keep the biggest and the smallest.
+    text: This is dynamic programming, part twenty four of Coding Patterns. The answer for each number is built from the one before. Here, save two values for each number. The biggest product of a run ending there, and the smallest. The smallest is the one a negative can flip.
+    figure: lc-maximum-product-subarray/key-idea
+
+  - label: Why it works
+    title: A negative turns the smallest into the biggest.
+    text: Take the runs that end at four. Four alone, minus two times four, and three times both. They multiply to four, minus eight and minus twenty four. Now multiply each by minus one. They become minus four, eight and twenty four. The order flips. The smallest became the biggest.
+    figure: lc-maximum-product-subarray/flip-order
+
+  - label: Why it works
+    title: Only three choices matter at each number.
+    text: The best run ending at a number is one of three. The number alone. Or the number times the biggest run before it. Or the number times the smallest. A positive number wants the biggest, and a negative one wants the smallest. A zero makes all three zero, so older products stop mattering.
+    figure: lc-maximum-product-subarray/three-choices
+
+  - label: The walk
+    title: The smallest dives to minus twenty four.
+    text: First is three. All three values start at three. Next is minus two. Three times minus two is minus six. The biggest is minus two. The smallest is minus six. Next is four. Minus two times four is minus eight. Minus six times four is minus twenty four. The biggest is four. The smallest is minus twenty four. The best is four.
+    figure: lc-maximum-product-subarray/walk-first
+
+  - label: The walk
+    title: Minus one flips the smallest into the biggest.
+    text: Next is minus one. Four times minus one is minus four. Minus twenty four times minus one is twenty four. The biggest is twenty four. The smallest is minus four. The best is twenty four. Next is zero. Every product times zero is zero. The biggest and the smallest both fall to zero. The best stays twenty four.
+    figure: lc-maximum-product-subarray/walk-second
+
+  - label: The walk
+    title: Five and minus two, and the best holds.
+    text: Next is five. Zero times five is zero. Five alone beats that. The biggest is five, and the smallest is zero. Next is minus two. Five times minus two is minus ten. Zero times minus two is zero. The biggest is zero, and the smallest is minus ten. The best stays twenty four. The answer is twenty four.
+    figure: lc-maximum-product-subarray/walk-third
+
+  - label: The code
+    title: One loop, three saved values.
+    text: Start best, the biggest and the smallest at the first number. For each number after it, multiply it by the old biggest and the old smallest. The new biggest is the largest of the number and those two products. The new smallest is the least of the three. Keep the larger of best and the new biggest. Return best.
+    figure: lc-maximum-product-subarray/code
+
+  - label: The cost
+    title: From a trillion multiplications to twenty thousand.
+    text: For twenty thousand numbers, multiplying every run from scratch takes about one point three trillion multiplications. A running product per start takes about two hundred million. One pass takes about twenty thousand steps. The extra memory is three numbers, best, biggest and smallest.
+    figure: lc-maximum-product-subarray/cost
+
+  - label: Watch out
+    title: Updating the biggest first corrupts the smallest.
+    text: A common slip is to change the biggest first. Then the smallest uses the new biggest, not the old one. Try minus two, minus two, minus two. The best product is four. But the slip gives sixteen, which no run makes. Multiply both before you change either.
+    figure: lc-maximum-product-subarray/watch-out
+
+  - quiz:
+      - q: Why is multiplying every run slow?
+        options: [Starts repeat the same numbers, Multiplying is hard]
+        answer: 0
+        why: Each start walks the rest of the row again. That is about n squared runs.
+      - q: Why keep the smallest product too?
+        options: [A negative can flip it into the biggest, A zero needs it]
+        answer: 0
+        why: Minus twenty four times minus one is twenty four. The smallest can become the biggest.
+      - q: The numbers are minus three, zero and minus two. What is the answer?
+        options: [Zero, Minus two]
+        answer: 0
+        why: A run with the zero multiplies to zero, which beats both negatives.
+
+  - recap:
+      points:
+        - title: A negative flips.
+          text: Smallest can become biggest.
+        - title: Save two values.
+          text: Biggest and smallest.
+        - title: A zero starts over.
+          text: Old products become zero.
+      tagline: Mind the smallest product.

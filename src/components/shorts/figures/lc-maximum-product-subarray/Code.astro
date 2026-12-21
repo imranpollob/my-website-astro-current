@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="250" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:6.15s"><rect class="fade" style="--d:2.77s" x="14" y="59" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:7.59s"><rect class="fade" style="--d:6.20s" x="14" y="83" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:10.86s"><rect class="fade" style="--d:7.64s" x="14" y="107" width="332" height="46" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:14.61s"><rect class="fade" style="--d:10.91s" x="14" y="155" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:17.04s"><rect class="fade" style="--d:14.66s" x="14" y="179" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:19.71s"><rect class="fade" style="--d:17.09s" x="14" y="203" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:19.76s" x="14" y="227" width="332" height="22" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> max_product(nums):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = hi = lo = nums[0]</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="100" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> x </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> nums[1:]:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">a = hi * x</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">b = lo * x</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">hi = max(x, a, b)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="196" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">lo = min(x, a, b)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, hi)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="244" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> best</tspan></text>
