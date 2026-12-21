@@ -1,0 +1,128 @@
+title: House Robber II
+summary: Rob the most money from houses in a circle, without taking two next door neighbours. The first and last houses are neighbours too, so we climb from trying every safe set to a short, fast loop.
+music: deep-house
+date: 2026-12-21T11:35:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 4 }
+cover:
+  figure: lc-house-robber-ii/cover
+  intro: Houses stand in a circle, and each holds some money. Rob as much as you can, without robbing two neighbours.
+  size: 40
+sources:
+  - { title: "LeetCode 213: House Robber II", url: "https://leetcode.com/problems/house-robber-ii/" }
+  - { title: "NeetCode: House Robber II", url: "https://neetcode.io/problems/house-robber-ii/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "OEIS A000032: Lucas numbers, which count independent sets in a cycle", url: "https://oeis.org/A000032" }
+  - { title: "Wikipedia: Lucas number", url: "https://en.wikipedia.org/wiki/Lucas_number" }
+
+cards:
+  - label: The problem
+    title: Robbing next door houses sets off the alarm.
+    text: Five houses on a street hold six, two, three, two and seven dollars. Six and two are neighbours, so you cannot take both. Six and three are not neighbours, so that is safe, and makes nine. You want the most you can safely take.
+    figure: lc-house-robber-ii/next-door-alarm
+
+  - label: The problem
+    title: But the street is a circle, so the ends are neighbours.
+    text: Bend the street into a circle. Now the last house, seven, is next door to the first, six. A plain street would let you take six, three and seven, which makes sixteen. Here that sets off the alarm. The best safe total is ten.
+    figure: lc-house-robber-ii/ring-closes
+
+  - label: The rules
+    title: Up to a hundred houses, each up to a thousand dollars.
+    text: There are between one and one hundred houses, and each holds between nothing and a thousand dollars. With one house, nobody is next door, so you rob it. With two or three houses, all are neighbours, so you take just one. A hundred houses are too many to try every set.
+    figure: lc-house-robber-ii/rules
+
+  - label: Think first
+    title: Can a plan rob both end houses?
+    text: No, they are neighbours. So every safe plan skips the first house, or skips the last, or skips both. Imagine a plan that skips the first house. What is left of the circle?
+    figure: lc-house-robber-ii/end-houses
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A plan skips the first house. Which houses can still block the last house?
+        options: [Only the one before it, The first house too]
+        answer: 0
+        why: The first house is skipped, so it blocks nothing. Only the house before the last can block it. The circle is no longer closed.
+
+  - label: The obvious way
+    title: Try every set of houses that is safe.
+    text: List every set with no two next door houses, and add up each one. For five houses there are eleven, counting the set that takes none. Keep the biggest total as you go. Here the best is ten.
+    figure: lc-house-robber-ii/safe-sets
+
+  - label: The cost
+    title: Every extra house multiplies the sets by about one point six.
+    text: Five houses have eleven safe sets. Ten houses have a hundred and twenty three. Twenty houses have over fifteen thousand. A hundred houses have over seven hundred quintillion. And sets that agree on the early houses still add up their money from scratch.
+    figure: lc-house-robber-ii/set-count
+
+  - label: The key idea
+    title: Cut the circle into two straight streets.
+    text: The first and last houses are never both robbed. So drop one of them. Street one drops the first house. Street two drops the last. Solve each as a plain street, and keep the better answer. Each street is a dynamic programming problem, part twenty four of Coding Patterns.
+    figure: lc-house-robber-ii/cut-open
+
+  - label: Why it works
+    title: Every safe plan fits on one of the two streets.
+    text: A safe plan never robs both ends. If it skips the first house, it fits street one. If it skips the last, it fits street two. And every plan on a street is safe in the circle, because the dropped house is never robbed. So the better street holds the best plan.
+    figure: lc-house-robber-ii/covers-every-plan
+
+  - label: The line rule
+    title: Each street is the plain House Robber problem.
+    text: On a street, look at the last house. Either skip it, and keep the best of the houses before. Or rob it, and add its money to the best from two houses back. Keep the bigger. For five, one, four, skipping gives five, and robbing gives nine. That was the problem just before this one.
+    figure: lc-house-robber-ii/line-rule
+
+  - label: The walk
+    title: Street one has no first house.
+    text: Street one is two, three, two, seven. With no houses, the best is zero. With the first, it is two. The second house, three, beats two, so three. The third house, two, plus two, makes four, which beats three. The fourth house, seven, plus three, makes ten, which beats four.
+    figure: lc-house-robber-ii/street-one
+
+  - label: The walk
+    title: Street two has no last house.
+    text: Street two is six, two, three, two. The first house gives six. The second, two, plus nothing, loses to six, so six stays. The third, three, plus six, makes nine. The fourth, two, plus six, makes eight, which loses to nine. Street two gives nine.
+    figure: lc-house-robber-ii/street-two
+
+  - label: The answer
+    title: The better street is the answer.
+    text: Street one gives ten, by robbing three and seven. Street two gives nine, by robbing six and three. Ten is bigger, so the answer is ten. Neither plan robs both ends.
+    figure: lc-house-robber-ii/better-street
+
+  - label: Save space
+    title: Each street needs only two numbers.
+    text: The table only ever read its last two cells. So keep two numbers, the best before the last house, and the latest best. Each house, the new best is the bigger of the latest, or the money plus the one before. For street one, they go zero and zero, zero and two, two and three, three and four, then four and ten.
+    figure: lc-house-robber-ii/two-numbers
+
+  - label: The code
+    title: Cut once, then run the loop on each street.
+    text: The street loop keeps two numbers, and returns the latest. For one house, return its money. Otherwise run the loop without the first house, then without the last. Return the bigger answer.
+    figure: lc-house-robber-ii/code
+
+  - label: The cost
+    title: From quintillions of sets to two hundred steps.
+    text: For a hundred houses, trying every safe set means over seven hundred quintillion sets. The two streets hold ninety nine houses each, so the loops make a hundred and ninety eight steps, and keep just two numbers. The work grows in a straight line with the houses.
+    figure: lc-house-robber-ii/cost
+
+  - label: Watch out
+    title: One house cannot be cut.
+    text: With one house, both streets are empty, so the cut gives zero. But a lone house has no neighbour, so you rob it. Check for one house first, and return its money. With two houses, the cut works. Each street is one house, and the bigger wins.
+    figure: lc-house-robber-ii/single-house
+
+  - quiz:
+      - q: Why is trying every safe set too slow?
+        options: [The sets multiply with every house, Each set is hard to check]
+        answer: 0
+        why: Five houses have eleven safe sets, and a hundred houses have over seven hundred quintillion.
+      - q: Why do two streets cover every safe plan?
+        options: [No safe plan robs both ends, Every plan robs a middle house]
+        answer: 0
+        why: A safe plan skips the first house or the last, so it fits street one or street two.
+      - q: What do you return for one house?
+        options: [Its money, Zero]
+        answer: 0
+        why: Both streets are empty, so cutting gives zero. A lone house has no neighbour, so you rob it.
+
+  - recap:
+      points:
+        - title: The ends are neighbours.
+          text: Never rob both end houses.
+        - title: Cut into two streets.
+          text: Drop the first, or drop the last.
+        - title: One house is special.
+          text: Return its money, no cut.
+      tagline: Cut the circle, then walk the street.
