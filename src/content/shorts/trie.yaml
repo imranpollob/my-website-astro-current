@@ -1,0 +1,131 @@
+title: What is the trie pattern?
+summary: A tree of letters where words that start the same share one path. Insert, search and starts with each walk down one letter at a time.
+music: lofi-house
+date: 2026-12-20T14:40:00Z
+tags: [algorithms, interviews]
+playlist: { id: patterns, part: 17 }
+cover:
+  figure: trie/cover
+  intro: A trie is a tree of letters. Words that start the same share one path, so a search walks down one letter at a time.
+  size: 36
+sources:
+  - { title: "Wikipedia: Trie", url: "https://en.wikipedia.org/wiki/Trie" }
+  - { title: "cp-algorithms: Aho-Corasick", url: "https://cp-algorithms.com/string/aho_corasick.html" }
+  - { title: "20 Essential Coding Patterns to Ace Your Next Coding Interview", url: "https://dev.to/arslan_ah/20-essential-coding-patterns-to-ace-your-next-coding-interview-32a3" }
+  - { title: "GeeksforGeeks: Trie Data Structure", url: "https://www.geeksforgeeks.org/dsa/trie-insert-and-search/" }
+  - { title: "GeeksforGeeks: Auto-complete using Trie", url: "https://www.geeksforgeeks.org/dsa/auto-complete-feature-using-trie/" }
+  - { title: "GeeksforGeeks: Longest Common Prefix", url: "https://www.geeksforgeeks.org/dsa/longest-common-prefix-using-trie/" }
+  - { title: "GeeksforGeeks: Word Boggle", url: "https://www.geeksforgeeks.org/dsa/boggle-using-trie/" }
+  - { title: "Python docs: str.startswith", url: "https://docs.python.org/3/library/stdtypes.html#str.startswith" }
+
+cards:
+  - label: The problem
+    title: Suggest words as someone types.
+    text: Our word list has six words. Card, care, cart, cat, dog and dot. Someone types car. Which words should we suggest? And is car itself on the list?
+    figure: trie/the-question
+
+  - label: The obvious way
+    title: Checking every word works, but slowly.
+    text: Ask each word if it starts with car. Six words take six checks. With a hundred thousand words, every letter typed costs a hundred thousand checks.
+    figure: trie/every-word
+
+  - label: Think first
+    title: What do card, care and cart share?
+    text: They all start with the same three letters. Cat shares the first two. Dog and dot share theirs. What if words that start the same were stored together?
+    figure: trie/shared-starts
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Card, care and cart share one path. How many times are their first three letters stored?
+        options: [Once, Three times]
+        answer: 0
+        why: The shared start is stored once. Only the last letter of each word branches off.
+
+  - label: The idea
+    title: Build a tree of letters.
+    text: Start with an empty root. Each step down adds one letter. A path from the root spells the start of a word. Words that start the same walk the same path, and split where they differ.
+    figure: trie/letter-tree
+
+  - label: The end mark
+    title: Mark the nodes where a word ends.
+    text: Car is a path in this tree, on the way to card. But car is not on our list. So each node keeps a mark that says a word ends here. Six words, six marks.
+    figure: trie/end-mark
+
+  - label: The walk
+    title: Insert adds only the missing letters.
+    text: Walk down from the root, one letter at a time. Reuse a letter's node if it is there, or make a new one. Then mark the last node. Card makes four new nodes. Care reuses three of them, and adds one. Cart does the same. Cat reuses two, and adds one. Dog makes three new nodes. Dot reuses two, and adds one.
+    figure: trie/insert-walk
+
+  - label: The walk
+    title: Search follows the same path down.
+    text: To find card, follow its letters from the root. Every node is there, and the last one is marked. Found. Now search for cow. There is no node for its second letter, so stop. No word starts that way.
+    figure: trie/search-walk
+
+  - label: Starts with
+    title: Starts with does not need the mark.
+    text: Search for car. The walk reaches its last letter, but that node has no mark. So car is not a word here. Starts with only asks if the walk finished. It did, so some words start with car.
+    figure: trie/starts-with
+
+  - label: Why it works
+    title: Each node stands for one start.
+    text: Every word below a node starts with that node's letters. So reaching a node finds the whole group at once. And a missing node rules out the whole group in one step.
+    figure: trie/one-start
+
+  - label: The cost
+    title: A walk costs one step per letter.
+    text: Search and starts with take one step for each letter. Car takes three steps, with six words or a hundred thousand. Scanning the list would take a hundred thousand checks. Building the tree costs one step per letter of every word. The price is memory, one node for every different start.
+    figure: trie/cost
+
+  - label: The code
+    title: Insert makes a node only when one is missing.
+    text: Each node holds its children by letter, and a mark. Insert walks the word from the root. When a letter's child is missing, it makes a new node. At the end, it sets the mark.
+    figure: trie/code-insert
+
+  - label: The code
+    title: Search and starts with share one walk.
+    text: The walk follows each letter, and gives up when a child is missing. Search also needs the last node to be marked. Starts with only needs the walk to finish.
+    figure: trie/code-search
+
+  - label: A second shape
+    title: Autocomplete walks down, then collects.
+    text: To suggest words for car, walk down to the car node. Then visit everything below it, in letter order. Each marked node is a word. Card, care and cart come out, already sorted.
+    figure: trie/autocomplete
+
+  - label: The code
+    title: Collect visits the children in letter order.
+    text: Complete walks to the prefix node. If it is there, collect starts from it. Collect keeps the word when the node is marked. Then it visits each child in sorted order, adding its letter.
+    figure: trie/code-complete
+
+  - label: Where it shows up
+    title: The same tree solves other problems.
+    text: For the longest start that all words share, walk down while a node has one child and no mark. To find words in a letter grid, move through the grid and the tree together, and stop when no word starts that way. Spell checkers and internet routers use tries too.
+    figure: trie/variants
+
+  - label: Spot it
+    title: Ask which words share this start.
+    text: Look for many words, and many questions about how they begin. Autocomplete, starts with, or a word list checked again and again. Then ask the pattern's question. Which words share this start?
+    figure: trie/spot-it
+
+  - quiz:
+      - q: A search ends on a node with no mark. What does that mean?
+        options: [It is only a start, It is a word]
+        answer: 0
+        why: The mark says a word ends here. Without it, the letters are only the start of longer words.
+      - q: How many steps does it take to check if any word starts with car?
+        options: [Three, One per word]
+        answer: 0
+        why: The walk takes one step per letter, however many words are stored.
+      - q: Where are the autocomplete suggestions for car?
+        options: [Below that node, Next to it]
+        answer: 0
+        why: Every word that starts with car sits below the car node, so collect only visits that part.
+
+  - recap:
+      points:
+        - title: Share the starts.
+          text: Each step down adds a letter.
+        - title: Mark the word ends.
+          text: A path alone is only a start.
+        - title: One step per letter.
+          text: However many words are stored.
+      tagline: Prefix questions? Walk a trie.

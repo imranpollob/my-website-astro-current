@@ -1,0 +1,16 @@
+<rect x="8" y="6" width="344" height="279" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">walk(root, s):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="69" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = root</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="88" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">ch </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">s:</tspan></text>
+<text class="fade code" style="--d:0.50s" x="54" y="107" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">ch </tspan><tspan fill="#b9e769">not in </tspan><tspan fill="#e6f5c8">node.children:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="126" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return None</tspan></text>
+<text class="fade code" style="--d:0.70s" x="54" y="145" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = node.children[ch]</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="164" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">node</tspan></text>
+<text class="fade code" style="--d:0.90s" x="22" y="189" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">search(root, word):</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="208" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = walk(root, word)</tspan></text>
+<rect class="fade" style="--d:1.70s" x="14" y="212" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="38" y="227" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">is not None and </tspan><tspan fill="#e6f5c8">node.end</tspan></text>
+<text class="fade code" style="--d:1.20s" x="22" y="252" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">starts_with(root, prefix):</tspan></text>
+<rect class="fade" style="--d:1.70s" x="14" y="256" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.30s" x="38" y="271" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">walk(root, prefix) </tspan><tspan fill="#b9e769">is not None</tspan></text>

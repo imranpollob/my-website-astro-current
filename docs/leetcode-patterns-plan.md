@@ -25,7 +25,7 @@ The owner chose on 2026-12-20: the general coding interview problem-solving patt
 | 14 | Top K Elements | `top-k-elements` | Published 2026-12-20, 19 cards |
 | 15 | K-way Merge | `k-way-merge` | Published 2026-12-20, 18 cards |
 | 16 | Topological Sort | `topological-sort` | Published 2026-12-20, 19 cards |
-| 17 | Trie | | |
+| 17 | Trie | `trie` | Published 2026-12-20, 20 cards |
 | 18 | Backtracking | `backtracking` | Published 2026-12-20, 22 cards |
 | 19 | Monotonic Stack | `monotonic-stack` | Published 2026-12-20, 21 cards |
 | 20 | 0/1 Knapsack (Dynamic Programming) | `knapsack` | Published 2026-12-20, 22 cards |

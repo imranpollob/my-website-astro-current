@@ -2,6 +2,7 @@
   { "match": "authn\\b", "flags": "gi", "say": "auth N" },
   { "match": "authz\\b", "flags": "gi", "say": "auth Z" },
   { "match": "^vs\\.$", "flags": "i", "say": "versus" },
+  { "match": "^[Tt]rie\\b", "flags": "", "say": "try" },
   { "match": "^OAuth", "flags": "", "say": "oh auth" },
   { "match": "^OpenID", "flags": "", "say": "Open I D" },
   { "match": "^openid", "flags": "", "say": "open I D" },
