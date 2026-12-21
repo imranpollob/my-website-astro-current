@@ -1,0 +1,134 @@
+title: Implement Trie Prefix Tree
+summary: Build a word store that can add a word, find a whole word, and tell if any word starts with some letters. We climb from a plain list to a design where every call takes one step per letter.
+music: acoustic
+date: 2026-12-21T10:35:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-trie, part: 1 }
+cover:
+  figure: lc-implement-trie-prefix-tree/cover
+  intro: Build a word store with three calls. One adds a word. One asks if a whole word is stored. One asks if any stored word starts with some letters.
+  size: 36
+sources:
+  - { title: "LeetCode 208: Implement Trie (Prefix Tree)", url: "https://leetcode.com/problems/implement-trie-prefix-tree/" }
+  - { title: "NeetCode: Implement Prefix Tree", url: "https://neetcode.io/problems/implement-prefix-tree/question" }
+  - { title: "Coding Patterns, Part 17: Trie", url: "https://imranpollob.com/shorts/trie/" }
+  - { title: "Wikipedia: Trie", url: "https://en.wikipedia.org/wiki/Trie" }
+  - { title: "Python docs: str.startswith", url: "https://docs.python.org/3/library/stdtypes.html#str.startswith" }
+  - { title: "Python docs: set types", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" }
+
+cards:
+  - label: The problem
+    title: Three calls on a word store.
+    text: Insert adds a word. Search asks if that whole word was added. Starts with asks if any added word begins with these letters. Insert seat. Search sea says no, because only seat was added. Starts with sea says yes, because seat begins with it.
+    figure: lc-implement-trie-prefix-tree/three-calls
+
+  - label: The problem
+    title: A word is a start, but a start is not a word.
+    text: Now insert sea. Search sea says yes, and starts with sea still says yes. Search seats says no, since seats was never added. Starts with sit says no, because no word begins that way.
+    figure: lc-implement-trie-prefix-tree/start-or-word
+
+  - label: The rules
+    title: Long words, many calls, lowercase only.
+    text: Every word and start is one to two thousand letters, lowercase only. At most thirty thousand calls are made, in any order. So each call must stay fast, even with thousands of long words stored.
+    figure: lc-implement-trie-prefix-tree/rules
+
+  - label: Think first
+    title: What do sea, seat and sell share?
+    text: Sea and seat begin with the same three letters. Sell shares two of them. Tea shares none. When a new word arrives, how much of it do we already hold?
+    figure: lc-implement-trie-prefix-tree/shared-starts
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Sea and seat are stored. The new word is sell. How much of it do we already hold as a start?
+        options: [All four letters, The first two letters]
+        answer: 1
+        why: Sea and seat both begin with the same first two letters, so those are held. The last two letters of sell are new.
+
+  - label: The obvious way
+    title: Keep a list, and check every word.
+    text: Insert adds the word to a list. Search looks down the list for it. Starts with checks each word, to see if it begins with those letters. Starts with ten checks seat, sell, sea and tea, and none of them begins that way.
+    figure: lc-implement-trie-prefix-tree/list-way
+
+  - label: The cost
+    title: Every call checks every word.
+    text: A call may read the whole list. Fifteen thousand words stored, then fifteen thousand more calls, make two hundred and twenty five million word checks. A check can read two thousand letters, so that is four hundred and fifty billion letters. And the shared start of sea and seat is compared again, word after word.
+    figure: lc-implement-trie-prefix-tree/list-cost
+
+  - label: A better way
+    title: Remember every start in a set.
+    text: Keep one set of words, and one set of every start. Insert seat adds the word, and its four starts. Now search and starts with are each one lookup, and nothing is scanned.
+    figure: lc-implement-trie-prefix-tree/set-way
+
+  - label: The cost
+    title: Asking is fast, but every insert copies a lot.
+    text: Insert slices out every start of the word. A word of two thousand letters makes two thousand starts, about two million letters. Thirty thousand inserts copy sixty billion letters. Seat and sea make the same three starts again, though they are already in the set.
+    figure: lc-implement-trie-prefix-tree/set-cost
+
+  - label: The key idea
+    title: Store each shared start once, as a path.
+    text: Sea and seat begin the same, so let them share one path of letters. Each letter is a node, and a path from the top spells a start. This is the trie pattern, part seventeen of Coding Patterns. That short showed these three calls on another word list, so here we go deeper.
+    figure: lc-implement-trie-prefix-tree/key-idea
+
+  - label: Why it works
+    title: A path is a start. A mark makes it a word.
+    text: Insert seat, and the path has four nodes. Sea is on that path, but it was never added. So each node keeps a mark, for words that end there. Search sea finds no mark, so no. Starts with sea only needs the walk to finish, so yes.
+    figure: lc-implement-trie-prefix-tree/the-mark
+
+  - label: The walk
+    title: Insert reuses nodes, and adds only the rest.
+    text: Insert seat, and four new nodes appear. Sell reuses the first two, and adds two. Sea reuses all three, so it only gets a mark. Tea shares nothing, and adds three. Nine nodes hold fourteen letters.
+    figure: lc-implement-trie-prefix-tree/insert-walk
+
+  - label: The walk
+    title: A query follows its letters down.
+    text: Search sea follows three nodes and finds a mark, so yes. Search seats follows four, then needs a node below seat that is not there, so no. Starts with tex follows two nodes, finds no x, and stops. So no.
+    figure: lc-implement-trie-prefix-tree/query-walk
+
+  - label: The code
+    title: A node holds its children and a mark.
+    text: Each node keeps its children, by letter, and a mark that starts off. The store begins with one empty node, the root.
+    figure: lc-implement-trie-prefix-tree/code-node
+
+  - label: The code
+    title: Insert makes a node only where one is missing.
+    text: Walk the word from the root. If a letter has no child yet, make one. Then move down. After the last letter, set the mark.
+    figure: lc-implement-trie-prefix-tree/code-insert
+
+  - label: The code
+    title: One walk serves both questions.
+    text: Find follows the letters, and gives up when a child is missing. Search also needs the last node to be marked. Starts with only needs the walk to finish.
+    figure: lc-implement-trie-prefix-tree/code-find
+
+  - label: The cost
+    title: Every call takes one step per letter.
+    text: Insert, search and starts with take at most two thousand steps, however many words are stored. Thirty thousand calls make at most sixty million steps. The list needed four hundred and fifty billion letters, and the sets sixty billion. The price is memory, one node per different start.
+    figure: lc-implement-trie-prefix-tree/cost
+
+  - label: Watch out
+    title: Search must check the mark.
+    text: A common bug returns true whenever the walk finishes. Then search sea says yes when only seat was added. Search needs the walk to finish and the mark to be set.
+    figure: lc-implement-trie-prefix-tree/watch-out
+
+  - quiz:
+      - q: Why is the list slow?
+        options: [Words are too long, Each call checks every word]
+        answer: 1
+        why: A call may scan every stored word, and each check can read many letters. Words that start the same are compared again and again.
+      - q: Only seat was inserted. What does search sea return?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The walk reaches the node for sea, but only the node for seat has a mark. Starts with sea would say yes.
+      - q: Seat is stored. How many new nodes does inserting sea add?
+        options: [Three, None]
+        answer: 1
+        why: All three nodes are on the path already. Insert only sets the mark.
+
+  - recap:
+      points:
+        - title: Share the starts.
+          text: Same start, same path.
+        - title: Mark the word ends.
+          text: A path alone is a start.
+        - title: One step per letter.
+          text: Not one step per word.
+      tagline: Store each start once, then walk it.
