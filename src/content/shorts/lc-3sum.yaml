@@ -1,0 +1,137 @@
+title: 3Sum
+summary: Find every set of three numbers that add up to zero, with no set listed twice. See why trying every triple is slow, and how to skip the repeats.
+music: space-star-sequencer
+date: 2026-12-21T06:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-two-pointers, part: 3 }
+cover:
+  figure: lc-3sum/cover
+  intro: You get a list of numbers. Find every set of three that add up to zero, and list each set only once.
+  size: 40
+sources:
+  - { title: "LeetCode 15: 3Sum", url: "https://leetcode.com/problems/3sum/" }
+  - { title: "NeetCode: 3Sum", url: "https://neetcode.io/problems/three-integer-sum/question" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "Wikipedia: 3SUM", url: "https://en.wikipedia.org/wiki/3SUM" }
+  - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+
+cards:
+  - label: The problem
+    title: Three numbers that add up to zero.
+    text: Pick three numbers from the list, from three different places. Do they add up to zero? Two, zero and two make four, so no. Minus two, zero and two make zero, so yes. Collect every triple that works.
+    figure: lc-3sum/the-problem
+
+  - label: The problem
+    title: A repeat counts only once.
+    text: This list has two minus twos, two zeros and two twos. Take either copy of each, and you build the same triple. That is eight ways, but the answer lists it once. Return every different triple, in any order.
+    figure: lc-3sum/repeats
+
+  - label: The rules
+    title: Up to three thousand numbers.
+    text: The list holds three to three thousand numbers. Checking every triple would take about four and a half billion steps. About nine million steps is fine. Numbers can be negative, so repeats are common. If no triple works, return an empty list.
+    figure: lc-3sum/rules
+
+  - label: Think first
+    title: Fix one number. What is left?
+    text: Take minus four from the list. For a total of zero, the other two must add up to four. So once one number is fixed, the question is only about a pair. Have you met a pair question before?
+    figure: lc-3sum/fix-one
+
+  - label: Think first
+    title: What if equal numbers stood together?
+    text: The two twos sit far apart, so nothing says they are copies. Now put the numbers in order. Equal numbers end up side by side. How could that help you skip a repeat?
+    figure: lc-3sum/side-by-side
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You fix minus four. The other two must add up to what?
+        options: [Four, Zero]
+        answer: 0
+        why: Minus four plus four is zero. So the other two must make four.
+      - q: Put the numbers in order. Where do the two zeros end up?
+        options: [Side by side, At opposite ends]
+        answer: 0
+        why: Equal numbers sit next to each other in order. A repeat is just a number that matches its neighbour.
+
+  - label: The obvious way
+    title: Try every triple of places.
+    text: The plain way picks a first, a second and a third place, then adds them up. Seven numbers make thirty five triples. The first one adds to zero. The next adds to minus four, then two, then zero again. Keep going.
+    figure: lc-3sum/every-triple
+
+  - label: The obvious way
+    title: Nine hits, but only two answers.
+    text: Here are all thirty five sums. Nine of them are zero. But those nine are only two different triples. Minus four, two, two shows up once. Minus two, zero, two shows up eight times. A set keeps each different triple once.
+    figure: lc-3sum/nine-hits
+
+  - label: The obvious way
+    title: Three loops mean n cubed work.
+    text: For three thousand numbers, that is about four and a half billion triples. The work repeats in two ways. Once two numbers are chosen, the third is forced, yet we try them all. And the same triple is found again and again.
+    figure: lc-3sum/brute-cost
+
+  - label: The key idea
+    title: Put them in order, then fix one.
+    text: This is the two pointers pattern, part one of Coding Patterns. Sort the list. Fix the first number, so the other two must add to its opposite. Put one pointer at each end of the rest, and walk them inward. Then fix the next number.
+    figure: lc-3sum/key-idea
+
+  - label: Why it works
+    title: Only look right of the first number.
+    text: In order, every triple has its smallest number first. So when a number is the first, we only need the numbers to its right. The numbers on its left had their turn already.
+    figure: lc-3sum/why-right
+
+  - label: The walk
+    title: Minus four finds one triple.
+    text: Fix minus four. Left starts on the first minus two, right on the last two. The total is minus four, too small, so left moves. Minus four again. Then minus two, then minus two. Now minus four, two and two make zero. A match! Record it.
+    figure: lc-3sum/walk-first
+
+  - label: The walk
+    title: After a match, skip the repeats.
+    text: Fix minus two. Left starts on the second minus two. The total is minus two, too small, so left moves. Now minus two, zero and two make zero. A match! Move both in. Left now sits on another zero, the same as the one just used. It would only find the same triple, so left skips it.
+    figure: lc-3sum/walk-skip
+
+  - label: The walk
+    title: Skip repeated first numbers too.
+    text: Next comes the second minus two. It repeats the first one, so skip it. Fix zero. Zero, zero and two make two, too big, so right moves. Still too big. The pointers meet. The next zero is a repeat, so skip it. The answer has two triples.
+    figure: lc-3sum/walk-rest
+
+  - label: The code
+    title: The outer loop fixes each first number.
+    text: Sort the list. Then take each place as the first number, except the last two. If it equals the number before it, skip it. Otherwise ask the pair search for pairs that add to its opposite.
+    figure: lc-3sum/code-outer
+
+  - label: The code
+    title: The pair search skips repeats after a match.
+    text: Low starts just right of the first number, and high at the end. Too small moves low up. Too big moves high down. On a match, hand back the pair, move both in, and slide low past any repeat.
+    figure: lc-3sum/code-pairs
+
+  - label: The cost
+    title: One pass per first number.
+    text: Each first number costs one pass over the rest. For three thousand numbers, that is at most nine million steps, instead of four and a half billion. Sorting adds only about thirty five thousand. Extra memory is just the sorted copy.
+    figure: lc-3sum/cost
+
+  - label: Watch out
+    title: Forget the skips and repeats appear.
+    text: With no skipping, our list returns minus two, zero, two four times. So skip repeats. But compare with the number before, never the one after. Comparing with the next number loses the triple minus two, minus two, four.
+    figure: lc-3sum/watch-out
+
+  - quiz:
+      - q: About how many triples does the obvious way check for three thousand numbers?
+        options: [About four and a half billion, About nine million]
+        answer: 0
+        why: Every choice of three places is a triple. For three thousand numbers that is about four and a half billion.
+      - q: After a match, the next number on the left repeats the one just used. What happens?
+        options: [Left skips it, The triple is recorded again]
+        answer: 0
+        why: A repeat would build the same triple again, so the pair search slides left past it.
+      - q: The list is zero, zero, zero. What does the walk return?
+        options: ["Zero, zero, zero, once", "Nothing, they all repeat"]
+        answer: 0
+        why: The first zero is fixed, and the other two zeros are its pair. Nothing comes before the first zero, so it is never a repeat.
+
+  - recap:
+      points:
+        - title: Fix one, find a pair.
+          text: The rest is a pair question.
+        - title: Skip repeats twice.
+          text: After a match, and per first.
+        - title: About n squared.
+          text: One walk per first number.
+      tagline: Fix one number, then walk the ends.

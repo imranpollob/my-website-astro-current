@@ -1,0 +1,103 @@
+title: Two Sum
+summary: Find the two numbers in a list that add up to a target, and say where they stand. First by trying every pair, then with one pass.
+music: focus
+date: 2026-12-21T06:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-hashing, part: 3 }
+cover:
+  figure: lc-two-sum/cover
+  intro: A list of numbers and a target. Find the two numbers that add up to it, and say where they stand.
+  size: 40
+sources:
+  - { title: "LeetCode 1: Two Sum", url: "https://leetcode.com/problems/two-sum/" }
+  - { title: "NeetCode: Two Sum", url: "https://neetcode.io/problems/two-integer-sum/question" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: Mapping types, dict", url: "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" }
+
+cards:
+  - label: The problem
+    title: Find the pair, and report where it stands.
+    text: You get a list and a target. Find two numbers that add up to the target. Return their positions, counted from zero. Here the target is ten. Two plus eight makes ten, so the answer is positions three and four.
+    figure: lc-two-sum/the-problem
+
+  - label: The rules
+    title: Up to ten thousand numbers, and one answer.
+    text: The list can hold ten thousand numbers, so checking every pair means about fifty million sums. Numbers can be negative, and as big as a billion. Exactly one pair works. And one position cannot be used twice, so the lone five here cannot pair with itself.
+    figure: lc-two-sum/the-rules
+
+  - label: Think first
+    title: What does each number need as a partner?
+    text: The target is ten. A four needs a six, because ten minus four is six. A nine needs a one. Every number has exactly one partner that would complete it. So for each number, the only question is whether its partner is in the list.
+    figure: lc-two-sum/partners
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The target is ten, and you are looking at a seven. Which number would complete the pair?
+        options: [Three, Seventeen]
+        answer: 0
+        why: Ten minus seven is three. A seven needs a three.
+
+  - label: The obvious way
+    title: Add up every pair, until one works.
+    text: Add the first number to each number after it. Then the second number, and so on. Six numbers make fifteen pairs. Each sum is checked against ten. Two and eight is only the thirteenth pair.
+    figure: lc-two-sum/pairs-way
+
+  - label: The cost
+    title: Every number rescans the list for its partner.
+    text: Look at what repeats. The four scans the list for a six. The nine scans for a one. Each number rescans everything after it, and most scans find nothing. For ten thousand numbers, that is about fifty million pairs.
+    figure: lc-two-sum/pairs-cost
+
+  - label: The key idea
+    title: Remember each number as you pass it.
+    text: Keep a hash map from each number to its position. Looking one up takes constant time on average. Walk the list once. Look up the partner, then store the number. Part one of Coding Patterns, Two Pointers, solves the sorted version of this problem. This list is not sorted, and sorting would scramble the positions we must return.
+    figure: lc-two-sum/key-idea
+
+  - label: Why it works
+    title: Every pair is caught by its later number.
+    text: Every pair has an earlier number and a later one. When the later one arrives, the earlier one is already in the map. So its lookup finds it, and no pair slips past. The lookup comes before the store, so a number never meets itself.
+    figure: lc-two-sum/why-it-works
+
+  - label: The walk
+    title: The map fills as we go.
+    text: Four needs a six. The map is empty, so store four at position zero. Nine needs a one. Not there, so store nine at one. Five needs a five. Not there yet, so store five at two. Two needs an eight. Store two at three. Now eight needs a two. The map has two at position three. Found it. The answer is three and four.
+    figure: lc-two-sum/walk
+
+  - label: The code
+    title: One loop, one map.
+    text: Make an empty map called seen. For each number, work out the partner it needs. If the partner is in seen, return its position and this one. Otherwise, store this number and its position.
+    figure: lc-two-sum/code
+
+  - label: The cost
+    title: One pass instead of every pair.
+    text: Each number is read once, and each lookup takes constant time on average. For ten thousand numbers, that is at most ten thousand steps, not fifty million pairs. The price is memory. The map can hold up to ten thousand entries.
+    figure: lc-two-sum/cost
+
+  - label: Watch out
+    title: Look first, then store.
+    text: Store a number before the lookup, and it can find itself. The five needs a five, finds its own entry, and returns position two twice. Even four and four, with target eight, would return position zero twice. Look first, then store.
+    figure: lc-two-sum/look-first
+
+  - quiz:
+      - q: Why is trying every pair slow?
+        options: [Each number rescans the list, The sums are hard to add]
+        answer: 0
+        why: Every number searches the list again for its partner. That is about n squared pairs.
+      - q: What does the map hold?
+        options: [Number and position, Number and partner]
+        answer: 0
+        why: A lookup of the partner returns the position where it was seen. That is what the answer needs.
+      - q: The list is four and four, with target eight. What is the answer?
+        options: ["Positions zero and one", "No answer"]
+        answer: 0
+        why: The first four is stored before the second arrives. The second four looks up four and finds position zero.
+
+  - recap:
+      points:
+        - title: Look up the partner.
+          text: Target minus the number, in the map.
+        - title: Look first, then store.
+          text: A number never pairs with itself.
+        - title: One pass.
+          text: Linear time, with extra memory.
+      tagline: Remember what you have passed.

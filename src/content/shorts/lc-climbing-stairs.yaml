@@ -1,0 +1,102 @@
+title: Climbing Stairs
+summary: Count the different ways to climb a staircase when each move is one stair or two. Listing the ways is hopeless, and the plain count asks the same questions billions of times, so we climb from the plain way to a much faster count.
+music: deep-house
+date: 2026-12-21T06:50:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 1 }
+cover:
+  figure: lc-climbing-stairs/cover
+  intro: Each move climbs one stair or two. Count the different ways to reach the top of a staircase.
+  size: 40
+sources:
+  - { title: "LeetCode 70: Climbing Stairs", url: "https://leetcode.com/problems/climbing-stairs/" }
+  - { title: "NeetCode: Climbing Stairs", url: "https://neetcode.io/problems/climbing-stairs/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Fibonacci sequence", url: "https://en.wikipedia.org/wiki/Fibonacci_sequence" }
+
+cards:
+  - label: The problem
+    title: Count the ways to climb four stairs.
+    text: Each move climbs one stair or two. Here are all five ways to reach the top. Order counts, so one, one, two is a different way from one, two, one.
+    figure: lc-climbing-stairs/the-question
+
+  - label: The rules
+    title: Up to forty five stairs, so the ways cannot be listed.
+    text: There are between one and forty five stairs. At forty five, there are about one point eight billion ways. So the ways must be counted, not listed. A single stair has just one way.
+    figure: lc-climbing-stairs/rules
+
+  - label: Think first
+    title: How does each way finish?
+    text: Take the five ways to climb four stairs. Each one ends with a one stair move or a two stair move. Cut that last move off. What is left?
+    figure: lc-climbing-stairs/last-move
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You land on stair five with a two stair move. Which stair were you on just before?
+        options: [Stair three, Stair four]
+        answer: 0
+        why: A two stair move starts two stairs below. Five minus two is three.
+
+  - label: The obvious way
+    title: Smaller staircases ask the same question.
+    text: To reach stair six, you came from stair five or stair four. So add the ways to five and the ways to four. Each asks the same question about smaller stairs. The ground and stair one have one way each, so the asking stops there.
+    figure: lc-climbing-stairs/plain-recursion
+
+  - label: The cost
+    title: The same stairs are asked again and again.
+    text: For six stairs, stair four is asked twice, stair three three times, and stair two five times. Stair one is asked eight times. That is twenty five calls for thirteen ways. For forty five stairs, it is over three and a half billion calls.
+    figure: lc-climbing-stairs/repeats
+
+  - label: The key idea
+    title: Count each stair once, from the ground up.
+    text: Stair six needs five and four, and those need smaller stairs. So start at the ground, and write each count down the first time. Never ask twice. This is the Fibonacci pattern from dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-climbing-stairs/count-once
+
+  - label: The walk
+    title: The counts climb the staircase.
+    text: The ground has one way, and so does stair one. Stair two adds those, so two. Stair three adds two and one, so three. Stair four adds three and two, so five. Stair five adds five and three, so eight. Stair six adds eight and five, so thirteen.
+    figure: lc-climbing-stairs/walk
+
+  - label: Save space
+    title: Only the last two counts are ever needed.
+    text: Stair six read only stairs five and four. Nothing below was needed again. So keep two numbers, the one before and the latest. Each step, the latest becomes the one before, and the new latest is their sum. One and one, one and two, two and three, three and five, five and eight, eight and thirteen.
+    figure: lc-climbing-stairs/two-numbers
+
+  - label: The code
+    title: Two numbers and a short loop.
+    text: Start both at one, for the ground and stair one. The loop runs once for each stair after the first. Each pass moves the pair up one stair. The answer is the latest number.
+    figure: lc-climbing-stairs/code
+
+  - label: The cost
+    title: From billions of calls to forty four additions.
+    text: For forty five stairs, plain recursion makes over three and a half billion calls. The loop makes forty four additions, and keeps just two numbers. The work grows in a straight line with the number of stairs.
+    figure: lc-climbing-stairs/cost
+
+  - label: Watch out
+    title: Run the loop one time fewer than the stairs.
+    text: A common slip is looping once for every stair. With one stair, that gives two ways, but there is only one. The ground and stair one are already filled, so only the later stairs need a pass.
+    figure: lc-climbing-stairs/off-by-one
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It asks about the same stairs again and again, It loops too many times]
+        answer: 0
+        why: For six stairs, stair two is asked five times. Counting each stair once removes the repeats.
+      - q: Why can the loop keep only two numbers?
+        options: [Each stair reads only the two below it, Big stairs need no count]
+        answer: 0
+        why: A stair's count is the sum of the two stairs below, so older counts are never read again.
+      - q: For one stair, how many times does the loop run?
+        options: [Zero times, Once]
+        answer: 0
+        why: The loop runs one time fewer than the stairs, which is zero. The answer is already one.
+
+  - recap:
+      points:
+        - title: The last move splits it.
+          text: From one or two below.
+        - title: Count each stair once.
+          text: Build up from the ground.
+        - title: Keep two numbers.
+          text: Only the last two matter.
+      tagline: Add the two stairs below.
