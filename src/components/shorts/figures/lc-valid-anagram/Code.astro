@@ -1,0 +1,18 @@
+<rect x="8" y="10" width="344" height="261" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.44s"><rect class="fade" style="--d:2.02s" x="14" y="62" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:6.84s"><rect class="fade" style="--d:4.49s" x="14" y="112" width="332" height="22" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:9.85s"><rect class="fade" style="--d:6.89s" x="14" y="137" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:13.42s"><rect class="fade" style="--d:9.90s" x="14" y="162" width="332" height="22" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:16.01s"><rect class="fade" style="--d:13.47s" x="14" y="187" width="332" height="47" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:16.06s" x="14" y="237" width="332" height="22" rx="5" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">is_anagram(s, t):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="79" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">len(s) != len(t):</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="104" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#b9e769">False</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="129" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">counts = [0] * 26</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="154" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">ch </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">s:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="179" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">counts[ord(ch) - ord("a")] += 1</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="204" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">ch </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">t:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="229" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">counts[ord(ch) - ord("a")] -= 1</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="254" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">all(c == 0 for c in counts)</tspan></text>
+<text class="fade" style="--d:18.90s" x="180" y="288" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Up for the first word, down for the second.</text>

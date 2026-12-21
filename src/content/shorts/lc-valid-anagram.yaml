@@ -1,0 +1,109 @@
+title: Valid Anagram
+summary: Say whether one word can be rearranged into another. First by crossing off letters, then two faster ways.
+music: marimba
+date: 2026-12-21T07:05:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-hashing, part: 2 }
+cover:
+  figure: lc-valid-anagram/cover
+  intro: Two words. Can the letters of one be rearranged to spell the other?
+  size: 40
+sources:
+  - { title: "LeetCode 242: Valid Anagram", url: "https://leetcode.com/problems/valid-anagram/" }
+  - { title: "NeetCode: Valid Anagram", url: "https://neetcode.io/problems/is-anagram/question" }
+  - { title: "Wikipedia: Anagram", url: "https://en.wikipedia.org/wiki/Anagram" }
+  - { title: "Wikipedia: Sorting algorithm", url: "https://en.wikipedia.org/wiki/Sorting_algorithm" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+
+cards:
+  - label: The problem
+    title: Can one word be rearranged into the other?
+    text: You get two words. Use every letter of the first word once, in any order. Can you spell the second word? Spoons can become snoops. Every letter finds a partner, so the answer is yes. Spoons cannot become spoofs. The n has no partner, so the answer is no.
+    figure: lc-valid-anagram/the-problem
+
+  - label: The rules
+    title: Fifty thousand letters, in lowercase.
+    text: Each word can have fifty thousand letters. Matching every letter against every letter is over a billion steps. Only lowercase letters appear, from a to z, so there are just twenty-six kinds. And two words of different lengths can never match.
+    figure: lc-valid-anagram/the-rules
+
+  - label: Think first
+    title: What must two anagrams have in common?
+    text: Take spoons and snoops. The order is different. Rearranging moves letters around. It never adds a letter, and it never removes one. So what stays the same?
+    figure: lc-valid-anagram/in-common
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two words are anagrams. Which must be true?
+        options: [They have the same length, They start with the same letter]
+        answer: 0
+        why: Rearranging never adds or removes a letter. Where each letter stands can change.
+
+  - label: The obvious way
+    title: Cross off a partner for every letter.
+    text: Take each letter of the first word. Hunt along the second word for an unused copy, and cross it off. The s is found at once. The p takes five looks. The first o takes three. The second o takes four. The n takes two. The last s takes six. Every letter found a partner, so the answer is yes.
+    figure: lc-valid-anagram/crossoff-way
+
+  - label: The cost
+    title: Every letter restarts the hunt.
+    text: Look at what repeats. Each letter starts again from the left, and walks past letters already crossed off. That is twenty-one looks for six letters. For fifty thousand letters, it is about one and a quarter billion looks.
+    figure: lc-valid-anagram/crossoff-cost
+
+  - label: A better rung
+    title: Sort both words, then compare.
+    text: Sort the letters of each word. Spoons and snoops both come out in the same order, so they match. Sorting takes about n log n steps. For two words of fifty thousand letters, that is about one and a half million. But sorting does more work than the question asks. Do we need the order at all?
+    figure: lc-valid-anagram/sort-way
+
+  - label: The key idea
+    title: Count how many of each letter.
+    text: Keep a table with one count for every letter. Go through the first word, and count each letter up. Go through the second word, and count each letter down. If every count ends at zero, the words are anagrams. Finding a letter's count is instant, like a hash map lookup.
+    figure: lc-valid-anagram/key-idea
+
+  - label: The walk
+    title: Count up with the first word.
+    text: The first word is spoons. The s adds one to its count. The p adds one. The o adds one, and the next o makes it two. The n adds one. The last s makes the s count two. The table now holds exactly what spoons is made of.
+    figure: lc-valid-anagram/walk-up
+
+  - label: The walk
+    title: Count down with the second word.
+    text: Now the second word, snoops. The s takes its count down to one. The n takes its count to zero. The first o brings the o count to one. The next o takes it to zero. The p goes to zero. The last s brings the s count to zero. Every count is zero, so the answer is yes.
+    figure: lc-valid-anagram/walk-down
+
+  - label: The code
+    title: Two loops and a check.
+    text: If the lengths differ, return false. Make twenty-six counts, all zero. Loop over the first word and add one for each letter. Subtracting the code of the letter a gives each letter its slot. Loop over the second word and subtract one. Return true when every count is zero.
+    figure: lc-valid-anagram/code
+
+  - label: The cost
+    title: Each letter is read once.
+    text: Each letter is read once, and each count changes instantly. For fifty thousand letters, that is about a hundred thousand steps. The memory is always twenty-six counts, however long the words are. If the words could hold any character, swap the table for a hash map. The same two loops work.
+    figure: lc-valid-anagram/cost
+
+  - label: Watch out
+    title: The same letters are not enough.
+    text: Do not just check which letters appear. Tool and toll use the same three letters. But tool has two o, and toll has two l. The o count ends at one, and the l count ends below zero. Not all zero, so the answer is no.
+    figure: lc-valid-anagram/same-letters
+
+  - quiz:
+      - q: Why is crossing off slow?
+        options: [Every letter restarts the hunt, Spelling is hard]
+        answer: 0
+        why: Each letter searches the second word again from the left. That is about n times n looks.
+      - q: What does a leftover count mean?
+        options: [A letter was counted twice, The words are not anagrams]
+        answer: 1
+        why: Anagrams cancel out exactly. Any count that is not zero means the two words differ.
+      - q: The two words have different lengths. What is the answer?
+        options: ["No, straight away", "Count first, then decide"]
+        answer: 0
+        why: Rearranging never changes the number of letters. So the lengths must match.
+
+  - recap:
+      points:
+        - title: Anagrams share counts.
+          text: Same letters, same amounts.
+        - title: Count up, then down.
+          text: One table, two short loops.
+        - title: All zero means yes.
+          text: Anything else means no.
+      tagline: Count the letters, not the order.
