@@ -1,0 +1,18 @@
+<text x="16" y="16" text-anchor="start" font-size="13" fill="#c4d8cc" class="code">class MedianFinder:</text>
+<rect x="8" y="22" width="344" height="254" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="38" r="4" fill="#ff6f59"/><circle cx="40" cy="38" r="4" fill="#c4d8cc"/><circle cx="54" cy="38" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="20" y="66" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">__init__(self):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="36" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">self.lo, self.hi = [], []</tspan></text>
+<text class="fade code" style="--d:0.44s" x="20" y="106" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">addNum(self, num):</tspan></text>
+<text class="fade code" style="--d:0.56s" x="36" y="126" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">self.lo </tspan><tspan fill="#b9e769">or </tspan><tspan fill="#e6f5c8">num &lt;= -self.lo[0]:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="52" y="146" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heappush(self.lo, -num)</tspan></text>
+<text class="fade code" style="--d:0.80s" x="36" y="166" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="52" y="186" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heappush(self.hi, num)</tspan></text>
+<text class="fade code" style="--d:1.04s" x="36" y="206" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">len(self.hi) &gt; len(self.lo):</tspan></text>
+<rect class="fade" style="--d:11.45s" x="14" y="211" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.16s" x="52" y="226" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">heappush(self.lo, -heappop(self.hi))</tspan></text>
+<text class="fade code" style="--d:1.28s" x="36" y="246" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">elif </tspan><tspan fill="#e6f5c8">len(self.lo) &gt; len(self.hi) + 1:</tspan></text>
+<rect class="fade" style="--d:11.45s" x="14" y="251" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.40s" x="52" y="266" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">heappush(self.hi, -heappop(self.lo))</tspan></text>
+<g class="fade" style="--d:8.06s"><rect x="14" y="111" width="332" height="19" rx="4" fill="none" stroke="#b9e769" stroke-width="1.5"/></g>
+<text class="fade" style="--d:6.53s" x="16" y="288" text-anchor="start" font-size="13" fill="#c4d8cc">lo stores -3 as 3, so its smallest is the largest</text>

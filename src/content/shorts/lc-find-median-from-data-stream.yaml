@@ -1,0 +1,130 @@
+title: Find Median From Data Stream
+summary: Numbers arrive one at a time, and at any moment you may be asked for the middle value so far. We climb from sorting on every question to two calls that both stay fast, then answer the follow up for small numbers.
+music: focus
+date: 2026-12-21T09:30:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-two-heaps, part: 1 }
+cover:
+  figure: lc-find-median-from-data-stream/cover
+  intro: Numbers arrive one at a time. At any moment, you may be asked for the median of every number so far.
+  size: 36
+sources:
+  - { title: "LeetCode 295: Find Median from Data Stream", url: "https://leetcode.com/problems/find-median-from-data-stream/" }
+  - { title: "NeetCode: Find Median in a Data Stream", url: "https://neetcode.io/problems/find-median-in-a-data-stream/question" }
+  - { title: "Coding Patterns, Part 10: Two Heaps", url: "https://imranpollob.com/shorts/two-heaps/" }
+  - { title: "walkccc: LeetCode 295, Find Median from Data Stream", url: "https://walkccc.me/LeetCode/problems/295/" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: bisect", url: "https://docs.python.org/3/library/bisect.html" }
+  - { title: "Wikipedia: Counting sort", url: "https://en.wikipedia.org/wiki/Counting_sort" }
+
+cards:
+  - label: The problem
+    title: Build a tool with two calls.
+    text: The first call, add num, stores one number. The second, find median, returns the median of every number stored so far. Eight and minus three arrive, and find median says two and a half. Then eleven arrives, and the answer is eight.
+    figure: lc-find-median-from-data-stream/the-problem
+
+  - label: The problem
+    title: Two middles? Return their average.
+    text: Sorted, eight and minus three become minus three and eight. With an even count there are two middles, so return their average. Minus three plus eight is five, and half of five is two and a half. So the answer can be a decimal.
+    figure: lc-find-median-from-data-stream/two-middles
+
+  - label: The rules
+    title: Fifty thousand calls, in any order.
+    text: Numbers run from minus one hundred thousand to one hundred thousand. There are at most fifty thousand calls, adds and finds in any order. Find median always comes after at least one add. So both calls must stay fast. A follow up asks about numbers from zero to a hundred.
+    figure: lc-find-median-from-data-stream/rules
+
+  - label: Think first
+    title: How far can the middle move?
+    text: Five sorted numbers have their median in the middle, twenty. Now four arrives on the far left. With six numbers, the median is halfway between fifteen and twenty. It moved only half a step. Then forty arrives on the right, and it steps back to twenty.
+    figure: lc-find-median-from-data-stream/middle-moves
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One new number moves the middle at most half a step. Which numbers can the next median need?
+        options: [The ones beside the middle, Any number in the list]
+        answer: 0
+        why: The middle only shifts to a neighbour. So the next median needs just the numbers right next to it, one on each side.
+
+  - label: The obvious way
+    title: Keep every number, and sort when asked.
+    text: Add num just appends to a list. Find median sorts a copy, then reads the middle. Eight and minus three sort to minus three and eight, so two and a half. Eleven arrives, and the next find sorts all three numbers again.
+    figure: lc-find-median-from-data-stream/sort-way
+
+  - label: The cost
+    title: Every find sorts the same numbers again.
+    text: Each find forgets the order it worked out last time. Sorting n numbers takes about n log n steps. Alternate adds and finds for fifty thousand calls, and the sorts add up to over four billion steps.
+    figure: lc-find-median-from-data-stream/sort-cost
+
+  - label: A better way
+    title: Keep the list sorted, and finds are free.
+    text: Binary search finds where a new number belongs. But inserting there shifts every bigger number right. Here one goes in, so eight and eleven shift. A find then just reads the middle. But with alternating calls, the shifts can reach three hundred million.
+    figure: lc-find-median-from-data-stream/insort-way
+
+  - label: The key idea
+    title: Keep only the two middles within reach.
+    text: The median needs only the largest small number and the smallest large one. Keep the smaller half in a max heap, so its largest is on top. Keep the larger half in a min heap, so its smallest is on top. This is the two heaps pattern, part ten of Coding Patterns.
+    figure: lc-find-median-from-data-stream/key-idea
+
+  - label: Tighten it
+    title: Let the left heap keep the extra number.
+    text: Part ten already solved this problem. Here we tighten it. The left heap holds as many numbers as the right, or one more. Then an odd count reads the left top, and an even count averages the two tops. If an add breaks the rule, move one top across.
+    figure: lc-find-median-from-data-stream/left-extra
+
+  - label: The walk
+    title: Five calls, two moves.
+    text: Eight goes left. Minus three is not bigger, so it goes left too. Now the left has two extra, so eight moves right. Find averages the tops, two and a half. Eleven goes right. Now the right is bigger, so eight moves back. Find reads the left top, eight.
+    figure: lc-find-median-from-data-stream/walk-one
+
+  - label: The walk
+    title: Equal numbers can sit on both sides.
+    text: Another eight equals the left top, so it goes left. Now the left has two extra, so an eight moves right. Equal numbers on both sides are fine. One goes left. Minus six goes left, and eight moves right again. Find averages one and eight, four and a half.
+    figure: lc-find-median-from-data-stream/walk-two
+
+  - label: The code
+    title: Push to a side, then fix the sizes.
+    text: Python's heaps are min heaps, so lo stores each number with its sign flipped. Compare with the left top, and push the number to its side. If hi got bigger, or lo has two extra, pop a top and push it across.
+    figure: lc-find-median-from-data-stream/code-add
+
+  - label: The code
+    title: Find median reads the tops.
+    text: If lo holds the extra number, flip its top back and return it. Otherwise, average the two tops. Dividing by two keeps the half, so the answer stays two and a half.
+    figure: lc-find-median-from-data-stream/code-find
+
+  - label: The cost
+    title: From billions of steps to about a million.
+    text: Alternate adds and finds for fifty thousand calls. Sorting every find takes over four billion steps. The sorted list can need three hundred million shifts. Two heaps need at most three heap steps per add, about fifteen levels each. That is about a million steps.
+    figure: lc-find-median-from-data-stream/cost
+
+  - label: Watch out
+    title: Balancing the sizes alone is not enough.
+    text: A common bug drops each number into whichever heap is smaller, without comparing. Seven goes left, one goes right, and four goes left. The sizes look fine, but find returns seven. The real median is four. Always compare with the left top first.
+    figure: lc-find-median-from-data-stream/watch-out
+
+  - label: Follow up
+    title: Numbers from zero to a hundred? Count them.
+    text: Keep one counter per value, a hundred and one in all. Add num adds one to its counter. Find median adds up the counts from zero until it reaches the middle. With five numbers, the middle is position three, which lands on forty. Each find takes at most a hundred and one steps.
+    figure: lc-find-median-from-data-stream/counts
+
+  - quiz:
+      - q: Why is sorting on every find slow?
+        options: [It redoes the order it found last time, It gives the wrong median]
+        answer: 0
+        why: The answer is right, but each find sorts every number again from scratch.
+      - q: Seven numbers are stored, and the left heap keeps the extra one. Where is the median?
+        options: [The left top, The average of the two tops]
+        answer: 0
+        why: An odd count means the left heap holds one more, so its top is the middle.
+      - q: The tops are minus three and eight, with equal sizes. What does find median return?
+        options: [Two and a half, Two]
+        answer: 0
+        why: Minus three plus eight is five, and half of five is two and a half. The answer is a decimal.
+
+  - recap:
+      points:
+        - title: Don't sort every find.
+          text: It redoes the order each time.
+        - title: Read the two tops.
+          text: The left heap keeps the extra.
+        - title: Compare first.
+          text: Sizes alone give wrong answers.
+      tagline: Keep only the middle within reach.
