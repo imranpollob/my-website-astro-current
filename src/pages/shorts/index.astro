@@ -86,8 +86,11 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
 <script>
   // Search box and tag filter, both kept in the URL (?q=heap&tag=algorithms) so a filtered list
   // can be shared. A tile shows when it has the chosen tag and every typed word appears in its
-  // title, summary, tags or playlist. Direct matches (every word is a whole word there) come
-  // first, then tiles where a word only appears inside a longer one ("tree" in "street").
+  // title, summary, tags or playlist. Results are ranked in four groups, newest first in each:
+  //   0. every word starts a word of the title      ("bina" in "Binary Tree ...")
+  //   1. every word is somewhere in the title       ("tree" in "Street ...")
+  //   2. every word starts a word of the summary, tags or playlist
+  //   3. every word is somewhere in the title, summary, tags or playlist
   const filter = document.querySelector<HTMLElement>("[data-tag-filter]");
   const search = document.querySelector<HTMLInputElement>("[data-short-search]");
   const status = document.querySelector<HTMLElement>("[data-search-status]");
@@ -103,13 +106,15 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
     const words = (search?.value ?? "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tag === tag)));
     let shown = 0;
+    const starts = (text: string) => words.every(w => text.includes(` ${w}`));
+    const inside = (text: string) => words.every(w => text.includes(w));
     tiles.forEach(tile => {
-      const text = ` ${tile.dataset.search ?? ""} `;
+      const title = ` ${tile.dataset.searchTitle ?? ""}`;
+      const rest = ` ${tile.dataset.search ?? ""}`;
       const tagOk = tag === "all" || tile.dataset.tags!.split(" ").includes(tag);
-      const direct = words.every(w => text.includes(` ${w} `));
-      const found = direct || words.every(w => text.includes(w));
-      tile.hidden = !(tagOk && found);
-      tile.style.order = direct ? "" : "1"; // grid order: direct matches first, feed order within each group
+      const rank = starts(title) ? 0 : inside(title) ? 1 : starts(rest) ? 2 : inside(`${title} ${rest}`) ? 3 : -1;
+      tile.hidden = !(tagOk && rank >= 0);
+      tile.style.order = rank > 0 ? String(rank) : ""; // grid order; feed order within each group
       if (!tile.hidden) shown++;
     });
     // While searching, hide the playlists so the results sit right under the box.

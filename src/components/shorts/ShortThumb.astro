@@ -13,11 +13,12 @@ interface Props {
 const { short } = Astro.props;
 const { title, summary, cover, cards, tags, date, playlist } = short.data;
 const part = playlist && `${PLAYLISTS[playlist.id].title} · Part ${playlist.part}`;
-// What the /shorts/ search box matches: the title, summary, tags and playlist.
-const search = searchWords([title, summary, ...tags, part ?? ""].join(" "));
+// What the /shorts/ search box matches: the title first, then the summary, tags and playlist.
+const searchTitle = searchWords(title);
+const search = searchWords([summary, ...tags, part ?? ""].join(" "));
 ---
 
-<li class="short-thumb" data-tags={tags.join(" ")} data-search={search}>
+<li class="short-thumb" data-tags={tags.join(" ")} data-search-title={searchTitle} data-search={search}>
   <a href={shortUrl(short)} data-open-short>
     <Figure name={cover.figure} />
     <div class="meta">
