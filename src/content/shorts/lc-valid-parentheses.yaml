@@ -1,0 +1,115 @@
+title: Valid Parentheses
+summary: Check that every bracket is closed by its own kind, in the right order. First by cancelling touching pairs, then in one pass.
+music: chillhop
+date: 2026-12-21T11:00:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-stack, part: 1 }
+cover:
+  figure: lc-valid-parentheses/cover
+  intro: Round, square and curly brackets. Is every opener closed by its own kind, in the right order?
+  size: 38
+sources:
+  - { title: "LeetCode 20: Valid Parentheses", url: "https://leetcode.com/problems/valid-parentheses/" }
+  - { title: "NeetCode: Valid Parentheses", url: "https://neetcode.io/problems/validate-parentheses/question" }
+  - { title: "NeetCode: Solutions", url: "https://neetcode.io/solutions/valid-parentheses" }
+  - { title: "Coding Patterns, Part 19: Monotonic Stack", url: "https://imranpollob.com/shorts/monotonic-stack/" }
+  - { title: "Wikipedia: Stack", url: "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)" }
+  - { title: "Python docs: Lists as stacks", url: "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks" }
+  - { title: "GeeksforGeeks: Balanced", url: "https://www.geeksforgeeks.org/dsa/check-for-balanced-parentheses-in-an-expression/" }
+
+cards:
+  - label: The problem
+    title: Every opener needs its own closer.
+    text: A string holds round, square and curly brackets. It is valid when every opening bracket is closed by its own kind. The pairs must nest, like boxes inside boxes. Here the round pair sits inside the square pair, which sits inside the curly pair.
+    figure: lc-valid-parentheses/the-problem
+
+  - label: The problem
+    title: Four ways a string can fail.
+    text: A closer can be the wrong kind. Two pairs can cross each other. An opener can be left open at the end. Or a closer can arrive when nothing is open.
+    figure: lc-valid-parentheses/ways-to-fail
+
+  - label: The rules
+    title: Up to ten thousand characters.
+    text: There are at most ten thousand characters, so rereading the string again and again adds up. Only the six bracket characters appear, so every character opens or closes. And there are three kinds, so the kind and the order both matter. The goal is one pass.
+    figure: lc-valid-parentheses/the-rules
+
+  - label: Think first
+    title: Which open bracket does a closer meet?
+    text: Read from the left. Curly, square and round brackets are all open now. Then a closing round bracket arrives. Which of the three open brackets could it close? And what about the other two?
+    figure: lc-valid-parentheses/which-one
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A string starts with an open curly bracket, then an open square bracket. Next comes a closing curly bracket. Can the string still turn out valid?
+        options: ["No, it is already broken", "Yes, later brackets can fix it"]
+        answer: 0
+        why: The closing curly would have to skip over the open square bracket. The square bracket sits inside the curly pair, so it must close first, and nothing later can fix that.
+
+  - label: The obvious way
+    title: Cancel the touching pairs, again and again.
+    text: Find every open bracket that touches its own closer. Remove all of those pairs. Then look again, and repeat until nothing changes. Here, three rounds clear the string, so it was valid.
+    figure: lc-valid-parentheses/cancel-way
+
+  - label: The cost
+    title: Each round reads the whole string again.
+    text: A round removes only the pairs that touch. Take five thousand openers, then five thousand closers. Only the middle pair touches, so each round removes just one pair. That takes five thousand rounds. Together, about twenty five million characters are read, and most of them did nothing new.
+    figure: lc-valid-parentheses/cancel-cost
+
+  - label: The key idea
+    title: The latest open bracket must close first.
+    text: Look at how brackets nest. The pair that opened last always closes first. So keep the open brackets in a pile, and add each new one on top. When a closer arrives, compare it with the top. This is a stack, and the monotonic stack pattern, part nineteen of Coding Patterns, uses the same pile.
+    figure: lc-valid-parentheses/key-idea
+
+  - label: Why it works
+    title: Only the top can be the partner.
+    text: A closer arrives, and the top is a different kind. Could a deeper opener be its partner? No. The top is still open inside the deeper one, so it has to close first. Skipping it makes the pairs cross. So a wrong top means false for good.
+    figure: lc-valid-parentheses/why-top
+
+  - label: The walk
+    title: Push the openers. Pop at each closer.
+    text: Push curly, square and round. The next closer is round, and round is on top, so pop it. Push round again, and pop it at the next closer. Then square matches square, and curly matches curly. The stack ends empty, so the answer is true.
+    figure: lc-valid-parentheses/walk
+
+  - label: The walk
+    title: A wrong kind on top ends it.
+    text: Try square, then curly, then a closing square bracket. Square and curly are pushed. The closing square meets curly on top. They differ, so return false right away. The rest of the string is never read.
+    figure: lc-valid-parentheses/walk-mismatch
+
+  - label: The code
+    title: Push openers, and match every closer.
+    text: A dictionary maps each closer to its opener. An opener is pushed on the stack. A closer needs something to match, so if the stack is empty, return false. Then pop the top, and if it is the wrong kind, return false. At the end, the stack must be empty.
+    figure: lc-valid-parentheses/code
+
+  - label: The cost
+    title: One pass, each bracket pushed or popped once.
+    text: The cancel way reads the string once per round, about twenty five million characters here. The stack touches each character once, so at most ten thousand steps. Memory is about the same, up to ten thousand brackets, so time is the win.
+    figure: lc-valid-parentheses/cost
+
+  - label: Watch out
+    title: Three bugs that look fine.
+    text: Counting each kind says true for square, curly, closing square, closing curly, but that string is false. Popping an empty stack crashes on a lone closer. And forgetting the final check says true while openers are still open.
+    figure: lc-valid-parentheses/watch-out
+
+  - quiz:
+      - q: Why is the cancel way slow?
+        options: [Each round reads the whole string again, It builds a huge stack]
+        answer: 0
+        why: A round removes only the touching pairs. Nested brackets need thousands of rounds, and each one reads the whole string.
+      - q: A closing bracket arrives. Which open bracket must it match?
+        options: [The first one ever pushed, The one on top of the stack]
+        answer: 1
+        why: The pair that opened last must close first, so only the top can be the partner.
+      - q: The string is only two open round brackets. What is the answer?
+        options: ["False", "True"]
+        answer: 0
+        why: Nothing closed them, so the stack is not empty at the end. Return false.
+
+  - recap:
+      points:
+        - title: Last opened, first closed.
+          text: The newest opener closes first.
+        - title: Stack the open ones.
+          text: Push openers, pop at closers.
+        - title: Empty at the end.
+          text: Leftovers mean false.
+      tagline: Open, push. Close, pop.
