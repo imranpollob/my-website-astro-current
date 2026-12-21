@@ -1,0 +1,24 @@
+<rect x="8" y="4" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.38s"><rect class="fade" style="--d:2.45s" x="14" y="54" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:4.38s"><rect class="fade" style="--d:2.45s" x="14" y="75" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.35s"><rect class="fade" style="--d:4.42s" x="14" y="117" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.35s"><rect class="fade" style="--d:4.42s" x="14" y="138" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.66s"><rect class="fade" style="--d:7.40s" x="14" y="159" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.66s"><rect class="fade" style="--d:7.40s" x="14" y="180" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.64s"><rect class="fade" style="--d:9.71s" x="14" y="201" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.64s"><rect class="fade" style="--d:9.71s" x="14" y="222" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.64s"><rect class="fade" style="--d:9.71s" x="14" y="243" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:12.69s" x="14" y="264" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.10s" x="22" y="48" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> insert(intervals, new):</tspan></text>
+<text class="fade code" style="--d:0.22s" x="38" y="69" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">start, end = new</tspan></text>
+<text class="fade code" style="--d:0.34s" x="38" y="90" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">left, right = [], []</tspan></text>
+<text class="fade code" style="--d:0.46s" x="38" y="111" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> s, e </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> intervals:</tspan></text>
+<text class="fade code" style="--d:0.58s" x="54" y="132" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> e &lt; start:</tspan></text>
+<text class="fade code" style="--d:0.70s" x="70" y="153" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">left.append([s, e])</tspan></text>
+<text class="fade code" style="--d:0.82s" x="54" y="174" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">elif</tspan><tspan fill="#e6f5c8"> s &gt; end:</tspan></text>
+<text class="fade code" style="--d:0.94s" x="70" y="195" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">right.append([s, e])</tspan></text>
+<text class="fade code" style="--d:1.06s" x="54" y="216" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:1.18s" x="70" y="237" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">start = min(start, s)</tspan></text>
+<text class="fade code" style="--d:1.30s" x="70" y="258" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">end = max(end, e)</tspan></text>
+<text class="fade code" style="--d:1.42s" x="38" y="279" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> left + [[start, end]] + right</tspan></text>

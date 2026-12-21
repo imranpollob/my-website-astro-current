@@ -1,0 +1,22 @@
+<rect x="8" y="6" width="344" height="214" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:17.49s"><rect class="fade" style="--d:2.80s" x="14" y="55" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:17.54s" x="14" y="95" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:17.54s" x="14" y="115" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:17.54s" x="14" y="135" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:17.54s" x="14" y="155" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:17.54s" x="14" y="175" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.10s" x="22" y="50" font-size="13.5" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> insert_sort_merge(intervals, new):</tspan></text>
+<text class="fade code" style="--d:0.22s" x="38" y="70" font-size="13.5" fill="#e6f5c8"><tspan fill="#e6f5c8">ivs = sorted(intervals + [new])</tspan></text>
+<text class="fade code" style="--d:0.34s" x="38" y="90" font-size="13.5" fill="#e6f5c8"><tspan fill="#e6f5c8">out = []</tspan></text>
+<text class="fade code" style="--d:0.46s" x="38" y="110" font-size="13.5" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> start, end </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> ivs:</tspan></text>
+<text class="fade code" style="--d:0.58s" x="54" y="130" font-size="13.5" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> out </tspan><tspan fill="#b9e769">and</tspan><tspan fill="#e6f5c8"> start &lt;= out[-1][1]:</tspan></text>
+<text class="fade code" style="--d:0.70s" x="70" y="150" font-size="13.5" fill="#e6f5c8"><tspan fill="#e6f5c8">out[-1][1] = max(out[-1][1], end)</tspan></text>
+<text class="fade code" style="--d:0.82s" x="54" y="170" font-size="13.5" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.94s" x="70" y="190" font-size="13.5" fill="#e6f5c8"><tspan fill="#e6f5c8">out.append([start, end])</tspan></text>
+<text class="fade code" style="--d:1.06s" x="38" y="210" font-size="13.5" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> out</tspan></text>
+<g class="out" style="--d:6.54s"><text class="fade" style="--d:2.80s" x="180" y="240" text-anchor="middle" font-size="15" font-weight="600" fill="#e6f5c8">one range out of place</text></g>
+<g class="out" style="--d:9.62s"><text class="fade" style="--d:6.59s" x="180" y="240" text-anchor="middle" font-size="15" font-weight="600" fill="#e6f5c8">a sort that ignores order: n log n</text></g>
+<g class="out" style="--d:14.01s"><text class="fade" style="--d:9.68s" x="180" y="240" text-anchor="middle" font-size="15" font-weight="600" fill="#e6f5c8">10,000 ranges: about 133,000 steps</text></g>
+<text class="fade" style="--d:14.06s" x="180" y="240" text-anchor="middle" font-size="15" font-weight="600" fill="#e6f5c8">Python's sort: about 10,000</text>
+<text class="fade" style="--d:17.54s" x="180" y="276" text-anchor="middle" font-size="14" font-weight="600" fill="#ff6f59">Then the sweep tests every range again.</text>

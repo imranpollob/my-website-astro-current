@@ -1,0 +1,134 @@
+title: Insert Interval
+summary: Drop a new range into a sorted list of ranges, merging what it touches. See why sorting everything again is wasteful, and the shortcut that is not.
+music: focus
+date: 2026-12-21T08:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-merge-intervals, part: 3 }
+cover:
+  figure: lc-insert-interval/cover
+  intro: You get a sorted list of ranges that never overlap, and one new range. Put the new range in, and merge every range it touches.
+  size: 40
+sources:
+  - { title: "LeetCode 57: Insert Interval", url: "https://leetcode.com/problems/insert-interval/" }
+  - { title: "NeetCode: Insert Interval", url: "https://neetcode.io/problems/insert-new-interval/question" }
+  - { title: "NeetCode solution: Insert Interval", url: "https://neetcode.io/solutions/insert-interval" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Tech Interview Handbook: Interval", url: "https://www.techinterviewhandbook.org/algorithms/interval/" }
+  - { title: "Python docs: Sorting HOW TO", url: "https://docs.python.org/3/howto/sorting.html" }
+
+cards:
+  - label: The problem
+    title: A new range swallows what it touches.
+    text: Here are six ranges, sorted, with no overlaps. A new range, five to nine, arrives. It touches six to eight and nine to twelve. All three join into one range, five to twelve. The other ranges stay as they are.
+    figure: lc-insert-interval/swallow
+
+  - label: The problem
+    title: The new range can land three ways.
+    text: It can fall in a gap, and nothing merges. It can overlap one range, and stretch it. Or it can swallow several ranges at once. Whatever it touches becomes one range, and the list stays sorted.
+    figure: lc-insert-interval/three-ways
+
+  - label: The rules
+    title: Sorted, no overlaps, up to ten thousand.
+    text: There are up to ten thousand ranges, and there may be none at all. They arrive sorted by start, and no two overlap. Touching counts as overlap, so ten to eleven and eleven to fourteen would join. That order is a gift.
+    figure: lc-insert-interval/rules
+
+  - label: Think first
+    title: Which ranges can the new one reach?
+    text: The list is sorted, and no two ranges overlap. So the ranges end in order too. Take a range that ends before the new one starts. What does that tell you about every range before it?
+    figure: lc-insert-interval/reach
+
+  - label: Think first
+    title: How can two ranges miss each other?
+    text: Take the new range, and one other range. They miss when there is a gap between them. The gap can be on the left, or on the right. Which two facts tell you there is a gap?
+    figure: lc-insert-interval/miss
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A range ends before the new one starts. Can an earlier range overlap the new one?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The list is sorted and has no overlaps, so earlier ranges end even sooner. They also end before the new one starts.
+
+  - label: The obvious way
+    title: Add it, then sort the list.
+    text: The plain way ignores the order we were given. Put the new range at the end of the list. Then sort everything by start. Five to nine slides in, between three to four and six to eight.
+    figure: lc-insert-interval/add-sort
+
+  - label: The obvious way
+    title: Then sweep, and merge everything.
+    text: Now sweep left to right, like the problem before this one. If a range starts at or before the last block ends, stretch the block. Otherwise start a new block. Here five to nine, six to eight and nine to twelve fold into one block. Then thirteen to fourteen and sixteen to seventeen each start a new block.
+    figure: lc-insert-interval/sweep-all
+
+  - label: The obvious way
+    title: Sorting again is wasted work.
+    text: Only one range was out of place, yet we sort everything. A sort that ignores the order costs n log n, about a hundred and thirty three thousand steps for ten thousand ranges. Python's sort spots the order, and does far better. The sweep still tests every range.
+    figure: lc-insert-interval/sort-cost
+
+  - label: The key idea
+    title: Split the ranges into three groups.
+    text: This is the merge intervals pattern, part five of Coding Patterns. It showed this shape at the end, and here we go deeper. Every range is before the new one, touched by it, or after it. Sorted order puts the groups in that order. So copy the first, absorb the second, copy the third.
+    figure: lc-insert-interval/key-idea
+
+  - label: Why it works
+    title: Growing pulls in no extra ranges.
+    text: The new range grows as it absorbs. Does the growth pull in extra ranges? No. It only grows to the end of a range it absorbed, and no two ranges overlap. So any range the grown one touches, the original touched already.
+    figure: lc-insert-interval/growth
+
+  - label: The walk
+    title: Ranges before the new one are copied.
+    text: Keep a left list, and the new range, five to nine. Zero to two ends at two, before five, so copy it. Three to four ends at four, before five, so copy that too.
+    figure: lc-insert-interval/walk-before
+
+  - label: The walk
+    title: Touched ranges are absorbed.
+    text: Six to eight ends at eight, not before five. It starts at six, not after nine. So it touches. The new range stays five to nine, because nine is the larger end. Nine to twelve starts at nine, so touching counts. The new range stretches to twelve.
+    figure: lc-insert-interval/walk-touch
+
+  - label: The walk
+    title: Ranges after it are copied.
+    text: Thirteen to fourteen starts at thirteen, after twelve, so it goes to the right list. Sixteen to seventeen does too. Now join the left list, the new range, and the right list. That is the answer.
+    figure: lc-insert-interval/walk-after
+
+  - label: A careful case
+    title: Keep the smaller start and the larger end.
+    text: A touched range can stick out on either side. If the new range starts earlier, its start wins. If the touched range ends later, its end wins. And if the new range sits inside, both edges come from the old range.
+    figure: lc-insert-interval/careful
+
+  - label: The code
+    title: One loop, three branches.
+    text: Keep a left list and a right list. If a range ends before start, it goes left. If it starts after end, it goes right. Otherwise it touches, so widen start and end. Return left, the new range, then right.
+    figure: lc-insert-interval/code
+
+  - label: The cost
+    title: One pass, and no sort.
+    text: The loop looks at each range once, so it takes n steps, with no sort at all. Sorting first costs n log n in general. Python's sort comes close to n here, but it is still a second pass. The extra memory is the new list.
+    figure: lc-insert-interval/cost
+
+  - label: Watch out
+    title: Touching ranges must still merge.
+    text: A common slip writes less than or equal, and greater than or equal, in the two skip tests. Take zero to five, eight to eleven, and a new range, five to eight. It touches both, so the answer is one range, zero to eleven. The slip copies both and leaves five to eight alone.
+    figure: lc-insert-interval/touching-bug
+
+  - quiz:
+      - q: What does add, sort and sweep waste?
+        options: [It repeats given work, It needs more memory]
+        answer: 0
+        why: The list arrived in order, with one new range to place. Sorting and sweeping looks at every range again.
+      - q: A range ends at six, and the new range starts at six. What do you do?
+        options: [Absorb it, Copy it left]
+        answer: 0
+        why: They share the point six, so they overlap. Skipping a range needs a strict less than.
+      - q: No range touches the new one. What comes back?
+        options: [Same ranges plus the new one, Only the new range]
+        answer: 0
+        why: Nothing is absorbed. The left list, the new range and the right list make the answer.
+
+  - recap:
+      points:
+        - title: Skip the sort.
+          text: The list is sorted already.
+        - title: Three groups.
+          text: Copy, absorb, copy.
+        - title: Touching counts.
+          text: Skip only if it misses.
+      tagline: Sorted ranges? Copy, absorb, copy.
