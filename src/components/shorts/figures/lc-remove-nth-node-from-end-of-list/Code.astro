@@ -1,0 +1,21 @@
+<rect x="8" y="8" width="344" height="272" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.54s"><rect class="fade" style="--d:2.83s" x="14" y="61" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:5.54s"><rect class="fade" style="--d:2.83s" x="14" y="85" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.28s"><rect class="fade" style="--d:5.64s" x="14" y="109" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.28s"><rect class="fade" style="--d:5.64s" x="14" y="133" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.74s"><rect class="fade" style="--d:7.38s" x="14" y="157" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.74s"><rect class="fade" style="--d:7.38s" x="14" y="181" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.74s"><rect class="fade" style="--d:7.38s" x="14" y="205" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.38s"><rect class="fade" style="--d:9.84s" x="14" y="229" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:11.47s" x="14" y="253" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> remove_nth_from_end(head, n):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="76" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">spare = ListNode(0, head)</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="100" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">back = front = spare</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="124" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> _ </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(n):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="148" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">front = front.next</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="172" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> front.next:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="196" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">front = front.next</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="220" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">back = back.next</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="244" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">back.next = back.next.next</tspan></text>
+<text class="fade code" style="--d:1.10s" x="38" y="268" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> spare.next</tspan></text>

@@ -1,0 +1,124 @@
+title: Remove Nth Node From End of List
+summary: Cut one node out of a linked list, counting from the end. See the plain two pass way, and the gap that finds the spot in one pass.
+music: zen-lullaby-gears
+date: 2026-12-21T07:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-two-pointers, part: 5 }
+cover:
+  figure: lc-remove-nth-node-from-end-of-list/cover
+  intro: You get a chain of nodes and a number n. Cut out the node that is n places from the end, and return the rest of the chain.
+  size: 34
+sources:
+  - { title: "LeetCode 19: Remove Nth Node From End of List", url: "https://leetcode.com/problems/remove-nth-node-from-end-of-list/" }
+  - { title: "NeetCode: Remove Node From End of Linked List", url: "https://neetcode.io/problems/remove-node-from-end-of-linked-list/question" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "GeeksforGeeks: Remove Nth node from end of the Linked List", url: "https://www.geeksforgeeks.org/dsa/remove-nth-node-from-end-of-the-linked-list/" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+  - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+
+cards:
+  - label: The problem
+    title: Count from the end, then cut that node.
+    text: A linked list is a chain of nodes. Each node holds a value and an arrow to the next one. Here n is three. Sixty three is first from the end, forty seven is second, and ninety one is third. Cut ninety one out.
+    figure: lc-remove-nth-node-from-end-of-list/count-back
+
+  - label: The problem
+    title: Cutting a node means skipping it.
+    text: You do not erase a node. You make the node before it point past it. So the job is to reach the node just before the one to remove. Here that is twenty five.
+    figure: lc-remove-nth-node-from-end-of-list/skip-over
+
+  - label: The rules
+    title: A small list, but arrows only go forward.
+    text: There are one to thirty nodes, and n is never bigger than the list. So speed is not the worry. The shape is. Arrows only point forward, and the length is not stored. And when n equals the length, the first node goes.
+    figure: lc-remove-nth-node-from-end-of-list/rules
+
+  - label: Think first
+    title: The end is out of sight.
+    text: You start at the first node and only walk forward. Third from the end is the same spot as fourth from the front. But that only helps if you know the length. And nothing tells you the length.
+    figure: lc-remove-nth-node-from-end-of-list/out-of-sight
+
+  - label: Think first
+    title: A gap stays the same size.
+    text: Put one finger on a node, and another finger three arrows ahead. Slide both forward one step. The gap is still three arrows. Slide again, and it is still three. What could that gap tell you at the end of the list?
+    figure: lc-remove-nth-node-from-end-of-list/same-gap
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One finger is on the last node. Another is three arrows behind it. Counting from the end, which place is the back finger on?
+        options: [Fourth, Third]
+        answer: 0
+        why: The last node is first from the end. Each arrow back adds one, so three arrows back is fourth.
+
+  - label: The obvious way
+    title: Count the nodes, then walk again.
+    text: Put a spare node in front, so every node has one before it. Walk once to count. There are six nodes. Walk again from the spare node, for six minus three steps. You stop on twenty five. Cut the node after it.
+    figure: lc-remove-nth-node-from-end-of-list/two-pass
+
+  - label: The obvious way
+    title: Two passes over the same nodes.
+    text: This works. But the first pass only learns the length. The second pass walks over the same nodes again. For thirty nodes, that is up to fifty nine steps. Can we find the spot in one pass?
+    figure: lc-remove-nth-node-from-end-of-list/two-pass-cost
+
+  - label: The key idea
+    title: Keep two markers n steps apart.
+    text: This is the two pointers pattern, part one of Coding Patterns. Here both pointers start together and walk the same way, with a gap of n between them. When the front one reaches the end, the back one is n behind it.
+    figure: lc-remove-nth-node-from-end-of-list/key-idea
+
+  - label: The walk
+    title: First, the front marker runs ahead.
+    text: Both markers start on the spare node. Move the front marker forward n steps. One, two, three. The back marker waits. Now the gap is three arrows.
+    figure: lc-remove-nth-node-from-end-of-list/head-start
+
+  - label: The walk
+    title: Then both move, one step at a time.
+    text: Move both markers together. The gap stays three. Stop when the front marker is on the last node. The back marker is on twenty five. Its arrow skips ninety one, and the node is cut.
+    figure: lc-remove-nth-node-from-end-of-list/together
+
+  - label: Why it works
+    title: The gap does the counting.
+    text: The last node is first from the end. The back marker is three arrows behind it, so it is fourth from the end. That is the node just before the third. It is exactly the one we need to stand on.
+    figure: lc-remove-nth-node-from-end-of-list/gap-counts
+
+  - label: Why it works
+    title: The spare node covers the first node.
+    text: What if n equals the length? Take three nodes, and cut the third from the end. That is the first node, and nothing stands before it. The spare node does. The back marker never leaves the spare, and the spare skips the first node.
+    figure: lc-remove-nth-node-from-end-of-list/first-node
+
+  - label: The code
+    title: The whole idea fits in ten lines.
+    text: Make a spare node, and start both markers on it. Move front n steps. While front has a next node, move both. Then skip the node after back, and return what follows the spare.
+    figure: lc-remove-nth-node-from-end-of-list/code
+
+  - label: The cost
+    title: Same steps, but one pass.
+    text: Both versions take steps that grow with the length, and need no extra memory. The gain is not speed. It is one pass, not two, with no counting stage. That is the follow up the problem asks for.
+    figure: lc-remove-nth-node-from-end-of-list/cost
+
+  - label: Watch out
+    title: Stop one step early.
+    text: A common bug loops until the front marker falls off the end. Then the back marker lands on the node to remove, and nothing points back at it. Stop while the front marker still has a next node.
+    figure: lc-remove-nth-node-from-end-of-list/watch-out
+
+  - quiz:
+      - q: Why does the obvious way walk the list twice?
+        options: [The first pass only finds the length, Arrows can go backward]
+        answer: 0
+        why: Arrows only point forward, and the length is not stored. So one pass counts, and a second pass finds the spot.
+      - q: The front marker is on the last node, and the gap is n. Where is the back marker?
+        options: [Just before the node to cut, On the node to cut]
+        answer: 0
+        why: The back marker is n arrows behind the last node. That is one place before the nth from the end.
+      - q: When n equals the length, which node does the back marker end on?
+        options: [The spare node, The first node]
+        answer: 0
+        why: The front marker uses all its steps on the head start. The back marker never moves, so the spare skips the first node.
+
+  - recap:
+      points:
+        - title: Carry a gap of n.
+          text: Two markers, n arrows apart.
+        - title: Move both together.
+          text: The front reaches the end first.
+        - title: Stand just before it.
+          text: Back sits just before the cut.
+      tagline: Cannot see the end? Carry a gap.
