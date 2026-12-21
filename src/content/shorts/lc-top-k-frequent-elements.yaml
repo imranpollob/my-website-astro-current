@@ -1,0 +1,135 @@
+title: Top K Frequent Elements
+summary: Find the k values that appear most often in a list. First by sorting every total, then by keeping only the best k, then by using each total as a position.
+music: focus
+date: 2026-12-21T10:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-top-k-elements, part: 5 }
+cover:
+  figure: lc-top-k-frequent-elements/cover
+  intro: A list of numbers, and a number k. Find the k values that show up most often in the list.
+  size: 36
+sources:
+  - { title: "LeetCode 347: Top K Frequent Elements", url: "https://leetcode.com/problems/top-k-frequent-elements/" }
+  - { title: "NeetCode: Top K Elements in List", url: "https://neetcode.io/problems/top-k-elements-in-list/question" }
+  - { title: "Coding Patterns, Part 14: Top K Elements", url: "https://imranpollob.com/shorts/top-k-elements/" }
+  - { title: "Wikipedia: Bucket sort", url: "https://en.wikipedia.org/wiki/Bucket_sort" }
+  - { title: "GeeksforGeeks: K most frequent elements", url: "https://www.geeksforgeeks.org/dsa/find-k-numbers-occurrences-given-array/" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+
+cards:
+  - label: The problem
+    title: Find the values that appear most often.
+    text: Here are ten numbers, and k is two. Four appears four times. Six appears three times. Each of the other three values appears once. So the two most frequent values are four and six. The order of the answer does not matter.
+    figure: lc-top-k-frequent-elements/the-problem
+
+  - label: The rules
+    title: Many numbers, few different ones.
+    text: The list holds up to a hundred thousand numbers. Each lies between minus ten thousand and ten thousand, so at most twenty thousand and one values differ. Rescanning the list for every value would take two billion steps. The answer is unique, and its order does not matter. And k never exceeds the number of different values.
+    figure: lc-top-k-frequent-elements/the-rules
+
+  - label: Think first
+    title: First, how often does each value appear?
+    text: You cannot pick the most frequent values until you know each value's total. Imagine walking the list once, with a notepad. For each number, you add one mark beside its value. At the end, the notepad shows every total.
+    figure: lc-top-k-frequent-elements/notepad
+
+  - label: Think first
+    title: How big can one total be?
+    text: The list has ten numbers. A value that fills the whole list appears ten times. No value can appear eleven times. So every total is a whole number from one to ten. Ours are four, three, one, one and one.
+    figure: lc-top-k-frequent-elements/biggest-total
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A list has twelve numbers. What is the most times one value can appear?
+        options: [Twelve, Twenty four]
+        answer: 0
+        why: Even if every number is the same value, it appears only twelve times. A total never passes the length of the list.
+
+  - label: The obvious way
+    title: Write down a total for each value.
+    text: Walk the list once, from left to right. Six is new, so it starts at one. One is new too. The next six raises its total to two. Nine and four are new. Keep going to the end. Six reaches three, four reaches four, and two appears once.
+    figure: lc-top-k-frequent-elements/count-walk
+
+  - label: The obvious way
+    title: Sort the values by total, and take the first k.
+    text: Now rank the values by total, biggest first. Four has four, six has three, and the rest have one each. The first two in line are four and six. That is the answer.
+    figure: lc-top-k-frequent-elements/sort-walk
+
+  - label: The cost
+    title: Sorting ranks all of them, even the losers.
+    text: The sort puts every value in order, even the three that lose. We only needed the top two. Sorting many different values takes up to n log n steps. The statement asks for better than that.
+    figure: lc-top-k-frequent-elements/sort-cost
+
+  - label: The key idea
+    title: Keep only the best k, not everything.
+    text: We never needed the whole ranking. Keep only k values, and let each new value fight for a place. This is the top k elements pattern, part fourteen of Coding Patterns. A min heap of size k keeps the weakest keeper on top. A new value only has to beat it.
+    figure: lc-top-k-frequent-elements/keep-k
+
+  - label: The walk
+    title: Five values fight for two places.
+    text: Take the five values in order, each with its total. Six has three and one has one, so both go in. The weakest keeper is one, with a total of one. Nine has one. That does not beat one, so skip it. Four has four. That beats one, so one is pushed out. Now the weakest is six, with three. Two has one. That loses to three, so skip it. Four and six are left.
+    figure: lc-top-k-frequent-elements/heap-walk
+
+  - label: The code
+    title: Fill the heap, then replace the top.
+    text: Count first. Then for each value and its total, push the pair while the heap holds fewer than k. After that, if the total beats the top, swap the top for it. The answer is the values left in the heap.
+    figure: lc-top-k-frequent-elements/code-heap
+
+  - label: The cost
+    title: The heap still compares every total.
+    text: Each different value costs one look at the top, and sometimes a heap step of about log k. That beats sorting when k is small. But when k is large, it is close to a full sort. Yet every total is a whole number from one to n. A number like that can be used as a position, so nothing needs comparing.
+    figure: lc-top-k-frequent-elements/heap-cost
+
+  - label: A better rung
+    title: Use each total as an address.
+    text: Make a row of boxes, numbered from zero up to n. Box three holds every value whose total is three. A total tells you which box, so nothing needs comparing. The biggest totals sit in the boxes at the far end.
+    figure: lc-top-k-frequent-elements/boxes
+
+  - label: The walk
+    title: Drop each value into its box.
+    text: Six has a total of three, so it goes to box three. One has one, so it goes to box one. Nine has one, so it joins box one. Four has four, so it goes to box four. Two has one, so it joins box one. Box one now holds three values.
+    figure: lc-top-k-frequent-elements/fill-walk
+
+  - label: The walk
+    title: Read the boxes from the far end.
+    text: Start at the last box, box ten, and walk toward zero. Boxes ten down to five are empty. Box four holds four. That is one value found. Box three holds six. That makes two, and we are done. Four and six, without sorting anything.
+    figure: lc-top-k-frequent-elements/read-walk
+
+  - label: Watch out
+    title: Make n plus one boxes, not n.
+    text: A list of one repeated value is the trap. Seven, seven, seven has three numbers, and the total for seven is three. With only three boxes, numbered zero to two, box three does not exist. The program crashes. So make n plus one boxes.
+    figure: lc-top-k-frequent-elements/need-one-more
+
+  - label: The code
+    title: Count, fill the boxes, read from the end.
+    text: Count the values. Make n plus one empty boxes. Put each value in the box of its total. Then walk the boxes from the end, collecting values until you have k.
+    figure: lc-top-k-frequent-elements/code-buckets
+
+  - label: The cost
+    title: From sorting to a straight line.
+    text: At the limits, with k of ten thousand, sorting takes about three hundred ninety thousand steps. The heap takes about three hundred seventy thousand. The boxes take about two hundred twenty thousand, for the price of a hundred thousand and one boxes. The gap is modest, but only the boxes grow in a straight line.
+    figure: lc-top-k-frequent-elements/cost
+
+  - quiz:
+      - q: Why is sorting more work than needed?
+        options: [It ranks values we throw away, It reads the list twice]
+        answer: 0
+        why: We need only the top k. Ranking all the losers is wasted effort.
+      - q: Why does the heap keep the weakest keeper on top?
+        options: [A new value only has to beat it, The biggest comes out first]
+        answer: 0
+        why: Beat the weakest keeper and you belong in the top k. Lose to it and you are skipped.
+      - q: A list has eight numbers. How many boxes do you make?
+        options: [Nine, Eight]
+        answer: 0
+        why: One value could appear eight times, so box eight must exist. Make n plus one boxes.
+
+  - recap:
+      points:
+        - title: Totals first.
+          text: Then pick the top k.
+        - title: Keep only k.
+          text: A min heap of the best.
+        - title: A total is an address.
+          text: Boxes, read from the end.
+      tagline: Small whole numbers can be positions.

@@ -1,0 +1,16 @@
+<rect x="8" y="10" width="344" height="252" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.81s"><rect class="fade" style="--d:2.83s" x="14" y="60" width="332" height="46" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:8.81s"><rect class="fade" style="--d:3.86s" x="14" y="108" width="332" height="70" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:12.40s"><rect class="fade" style="--d:8.86s" x="14" y="180" width="332" height="46" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:12.45s" x="14" y="228" width="332" height="22" rx="5" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> top_k_heap(nums, k):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="78" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">count = Counter(nums)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="102" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">heap = []</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="126" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> x, c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> count.items():</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="150" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> len(heap) &lt; k:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="174" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heappush(heap, (c, x))</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="198" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">elif</tspan><tspan fill="#e6f5c8"> c &gt; heap[0][0]:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="222" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heapreplace(heap, (c, x))</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="246" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> [x </tspan><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> c, x </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> heap]</tspan></text>
+<text class="fade" style="--d:15.12s" x="180" y="284" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Compare each total with the top.</text>

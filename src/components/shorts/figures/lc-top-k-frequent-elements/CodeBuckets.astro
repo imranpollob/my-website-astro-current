@@ -1,0 +1,17 @@
+<rect x="8" y="8" width="344" height="276" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.54s"><rect class="fade" style="--d:3.27s" x="14" y="57" width="332" height="20" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:6.83s"><rect class="fade" style="--d:4.59s" x="14" y="79" width="332" height="42" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:9.40s"><rect class="fade" style="--d:6.88s" x="14" y="123" width="332" height="42" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:9.45s" x="14" y="167" width="332" height="108" rx="5" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> top_k_buckets(nums, k):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="74" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">count = Counter(nums)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="96" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">n = len(nums)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="118" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">buckets = [[] </tspan><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> _ </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(n + 1)]</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="140" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> x, c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> count.items():</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="162" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">buckets[c].append(x)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="184" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">out = []</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="206" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(n, 0, -1):</tspan></text>
+<text class="fade code" style="--d:0.84s" x="54" y="228" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">out.extend(buckets[c])</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="250" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> len(out) &gt;= k:</tspan></text>
+<text class="fade code" style="--d:1.00s" x="70" y="272" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> out[:k]</tspan></text>
