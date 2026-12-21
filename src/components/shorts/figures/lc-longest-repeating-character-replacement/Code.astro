@@ -1,0 +1,16 @@
+<rect x="8" y="6" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> longest_fast(s, k):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="70" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">counts = &#123;&#125;</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="90" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left = 0</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="110" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">top = 0</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> right </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(len(s)):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="150" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ch = s[right]</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="170" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">counts[ch] = counts.get(ch, 0) + 1</tspan></text>
+<rect class="fade" style="--d:1.94s" x="14" y="175" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="54" y="190" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">top = max(top, counts[ch])</tspan></text>
+<rect class="fade" style="--d:1.94s" x="14" y="195" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.16s" x="54" y="210" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> (right - left + 1) - top &gt; k:</tspan></text>
+<text class="fade code" style="--d:1.28s" x="70" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">counts[s[left]] -= 1</tspan></text>
+<text class="fade code" style="--d:1.40s" x="70" y="250" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left += 1</tspan></text>
+<text class="fade code" style="--d:1.52s" x="38" y="270" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> len(s) - left</tspan></text>

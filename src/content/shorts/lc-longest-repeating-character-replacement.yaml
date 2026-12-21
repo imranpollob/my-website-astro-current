@@ -1,0 +1,128 @@
+title: Longest Repeating Character Replacement
+summary: Change a few letters to build the longest run of one letter. See why testing every stretch is slow, and the one count that makes it fast.
+music: lofi-house
+date: 2026-12-21T07:50:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-sliding-window, part: 3 }
+cover:
+  figure: lc-longest-repeating-character-replacement/cover
+  intro: You get a string of capital letters and a small budget of changes. Change letters to make the longest run of one repeated letter. How long can it get?
+  size: 32
+sources:
+  - { title: "LeetCode 424", url: "https://leetcode.com/problems/longest-repeating-character-replacement/" }
+  - { title: "NeetCode: problem page", url: "https://neetcode.io/problems/longest-repeating-substring-with-replacement/question" }
+  - { title: "NeetCode on GitHub: Python solution", url: "https://github.com/neetcode-gh/leetcode/blob/main/python/0424-longest-repeating-character-replacement.py" }
+  - { title: "Coding Patterns, Part 4: Sliding Window", url: "https://imranpollob.com/shorts/sliding-window/" }
+  - { title: "USACO Guide: Sliding Window", url: "https://usaco.guide/gold/sliding-window" }
+
+cards:
+  - label: The problem
+    title: Change a few letters to build one long run.
+    text: Here is a string and a budget of one change. Change the odd letter in the middle, and four matching letters appear in a row. We may change at most k letters. The answer is the length of the longest run we can build.
+    figure: lc-longest-repeating-character-replacement/the-problem
+
+  - label: The problem
+    title: A bigger budget gives a longer run.
+    text: With no changes, the longest run is two. With one change, it is four. With two changes, we fix both odd letters, and all seven match. So the budget decides how long the run can get. Return that length.
+    figure: lc-longest-repeating-character-replacement/budget
+
+  - label: The rules
+    title: Up to a hundred thousand letters.
+    text: The string has up to a hundred thousand letters, all capitals. The budget can be anything from zero up to the length. Checking every stretch of letters would take billions of steps. But there are only twenty six different letters, so keeping a count for each is cheap.
+    figure: lc-longest-repeating-character-replacement/rules
+
+  - label: Think first
+    title: Which letter should a stretch turn into?
+    text: Take a stretch of six letters. Four of them match, and two are different. Turn the stretch into the matching letter, and only two letters change. Turn it into one of the odd ones, and five change. Which letter should we keep?
+    figure: lc-longest-repeating-character-replacement/keep-which
+
+  - label: Think first
+    title: How many changes does a stretch need?
+    text: Keep the commonest letter, and change all the others. So a stretch needs its length, minus the count of its commonest letter. Our six letters have four of the common one, so they need two changes. They fit when that number is within the budget.
+    figure: lc-longest-repeating-character-replacement/changes-needed
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A stretch has eight letters, and its commonest letter appears five times. How many changes does it need?
+        options: [Three, Five]
+        answer: 0
+        why: Keep the five that match. The other three must change. Eight minus five is three.
+
+  - label: The obvious way
+    title: Test every stretch, keep the longest that fits.
+    text: Try every start and every end. For each stretch, count its letters and work out its changes. Keep the longest one that fits the budget. Nine letters make forty five stretches, and thirty five of them fit. The longest has six letters.
+    figure: lc-longest-repeating-character-replacement/every-stretch
+
+  - label: The obvious way
+    title: Every start counts the same letters again.
+    text: Look at what repeats. The stretch from the first letter to the fourth, and the one from the second to the fifth, share three letters. Yet each one counts its letters from scratch. For a hundred thousand letters, that is about five billion stretches.
+    figure: lc-longest-repeating-character-replacement/repeat-cost
+
+  - label: The key idea
+    title: Slide a window, and keep a count.
+    text: This is the sliding window pattern, part four of Coding Patterns. The window is a stretch that fits the budget. Grow it on the right, one letter at a time, and keep a count for each letter. When it needs too many changes, move the left edge in.
+    figure: lc-longest-repeating-character-replacement/key-idea
+
+  - label: Why it works
+    title: A stretch that fails never recovers.
+    text: Look at one start. Add a letter, and the length goes up by one. The top count goes up by one, at most. So the changes needed can only stay or rise. Once a start fails, every longer stretch from it fails too. So the left edge never has to go back.
+    figure: lc-longest-repeating-character-replacement/why-shrink
+
+  - label: The walk
+    title: Nine letters in, six is the longest.
+    text: Grow the window one letter at a time. The first four letters need at most two changes, so they all fit. The fifth makes it three, too many, so the left edge steps in. Five letters fit again. The next makes it three, so the left edge steps in. Now six letters need two, the best so far. One more makes three, and the left edge steps in twice. The longest window had six letters.
+    figure: lc-longest-repeating-character-replacement/walk
+
+  - label: A faster rung
+    title: Keep the top count instead of finding it.
+    text: Finding the top count looks at up to twenty six counts, at every step. Instead, keep one record of the top count, and never lower it. Then the window never shrinks. When it needs too many changes, it slides, one letter in and one letter out.
+    figure: lc-longest-repeating-character-replacement/faster
+
+  - label: Why it works
+    title: A stale record cannot fake a longer window.
+    text: When a letter leaves, the real top count may fall below the record. That is safe. A window of seven letters, with two changes, needs a top count of five. If the record is four, the window cannot grow past six. Only a new record can make it longer.
+    figure: lc-longest-repeating-character-replacement/why-stale
+
+  - label: The walk
+    title: The window slides, and never shrinks.
+    text: Same letters, same budget. The window grows to four. The fifth letter needs too many changes, so the window slides one step. It grows to five, slides, then grows to six. At the last letter it slides again, and stays at six. The record says four, but the window really has three. The answer is the final length, six.
+    figure: lc-longest-repeating-character-replacement/walk-fast
+
+  - label: The code
+    title: A short loop with a count and a record.
+    text: Keep a count for each letter, a left edge, and the top record. For each new letter on the right, update its count and the record. If the window needs more changes than the budget, drop the left letter and move the left edge. The window never shrinks, so its final length is the answer.
+    figure: lc-longest-repeating-character-replacement/code
+
+  - label: The cost
+    title: From billions of stretches to one pass.
+    text: The obvious way checks about five billion stretches. Rescanning the counts costs up to twenty six looks per letter, about two million six hundred thousand steps. Keeping the record costs one look, so about a hundred thousand steps. The counts take at most twenty six numbers.
+    figure: lc-longest-repeating-character-replacement/cost
+
+  - label: Watch out
+    title: Leaving letters must leave the counts.
+    text: A common bug moves the left edge, but forgets to take that letter out of the counts. On our first string, with one change, the counts keep growing. The code answers six, but the real answer is four. Always remove the letter that leaves.
+    figure: lc-longest-repeating-character-replacement/watch-out
+
+  - quiz:
+      - q: How many stretches does the obvious way check for a hundred thousand letters?
+        options: [Five billion, A hundred thousand]
+        answer: 0
+        why: Every start pairs with every end. That is about n squared over two.
+      - q: Ten letters, the commonest seven times, a budget of two. Does it fit?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Ten minus seven is three changes, more than the budget of two.
+      - q: The budget is zero. What does the answer become?
+        options: [The longest run, Always one]
+        answer: 0
+        why: Nothing may change, so only a run of one letter fits.
+
+  - recap:
+      points:
+        - title: Length minus top count.
+          text: The changes a window needs.
+        - title: Grow right, shrink left.
+          text: Left edge in when too many.
+        - title: Keep the top record.
+          text: Never lower it. One pass.
+      tagline: Count the commonest, change the rest.
