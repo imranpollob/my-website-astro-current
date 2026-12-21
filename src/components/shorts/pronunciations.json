@@ -12,6 +12,7 @@
   { "match": "^eepe\\b", "flags": "i", "say": "e e p e" },
   { "match": "^ep\\b", "flags": "i", "say": "e p" },
   { "match": "^Manacher", "flags": "", "say": "Manaker" },
+  { "match": "^teagosun", "flags": "i", "say": "tea go sun" },
   { "match": "^OAuth", "flags": "", "say": "oh auth" },
   { "match": "^OpenID", "flags": "", "say": "Open I D" },
   { "match": "^openid", "flags": "", "say": "open I D" },

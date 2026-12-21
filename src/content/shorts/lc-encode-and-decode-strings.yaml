@@ -1,0 +1,134 @@
+title: Encode and Decode Strings
+summary: Pack a list of strings into one line of text, and unpack it again. First a comma after each string, then escaping, then a way that never has to look inside a string.
+music: zen-lullaby-gears
+date: 2026-12-21T12:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-design, part: 2 }
+cover:
+  figure: lc-encode-and-decode-strings/cover
+  intro: Pack a list of strings into one line of text. Then unpack that line into the very same list.
+  size: 36
+sources:
+  - { title: "LeetCode 271: Encode and Decode Strings", url: "https://leetcode.com/problems/encode-and-decode-strings/" }
+  - { title: "NeetCode: Encode and Decode Strings", url: "https://neetcode.io/problems/string-encode-and-decode/question" }
+  - { title: "Wikipedia: Delimiter, delimiter collision and escape sequences", url: "https://en.wikipedia.org/wiki/Delimiter" }
+  - { title: "Wikipedia: Escape character", url: "https://en.wikipedia.org/wiki/Escape_character" }
+  - { title: "Wikipedia: Netstring", url: "https://en.wikipedia.org/wiki/Netstring" }
+  - { title: "Python docs: str.index", url: "https://docs.python.org/3/library/stdtypes.html#str.index" }
+
+cards:
+  - label: The problem
+    title: Pack a list into one line, then unpack it.
+    text: You write two functions. The first packs a list of strings into one string. The second gets only that string, and must give back the same list. They run on two machines that share nothing. Here tea, go and sun go in, and the same three come out.
+    figure: lc-encode-and-decode-strings/the-problem
+
+  - label: The rules
+    title: Any character can appear, even a comma.
+    text: A string can hold any character, like letters, digits, commas and hash marks. A string can be empty, and the list can be empty too. And the second function never sees the list, only the one line. So whatever marks an end must survive any content.
+    figure: lc-encode-and-decode-strings/the-rules
+
+  - label: Think first
+    title: How does the reader find where each string ends?
+    text: The line arrives as one long run of characters. Write tea, go and sun side by side, and you get teagosun. The reader cannot tell where tea stops and go starts. What must the line tell the reader?
+    figure: lc-encode-and-decode-strings/think-ends
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The reader sees teagosun. What must the line add?
+        options: [Where each string ends, How many strings there are]
+        answer: 0
+        why: Even if the reader knows there are three strings, it cannot cut teagosun. It must be told where each one ends.
+
+  - label: The obvious way
+    title: Put a comma after each string.
+    text: Write each string, then a comma after it. To read the line, cut it at every comma. Tea, go and sun come out as the same three strings.
+    figure: lc-encode-and-decode-strings/comma-way
+
+  - label: The cost
+    title: A comma inside a string looks like an end.
+    text: Now the second string has a comma inside it. The line gets one comma too many. Cutting at every comma splits that string in two, so four strings come back as five. The reader cannot tell an ending comma from a comma that belongs to a string.
+    figure: lc-encode-and-decode-strings/comma-breaks
+
+  - label: A better way
+    title: Mark the commas that belong to a string.
+    text: Put a backslash before every comma inside a string. Now a plain comma is an ending. A backslash and a comma together are just a comma in the string. A string can hold a backslash too, so each backslash gets a second one.
+    figure: lc-encode-and-decode-strings/escape-idea
+
+  - label: The walk
+    title: The reader checks every character.
+    text: The reader goes through the line one character at a time. A plain character joins the string being built. A backslash says to take the next character as it is. A plain comma ends the string, and it goes into the list.
+    figure: lc-encode-and-decode-strings/escape-walk
+
+  - label: The cost
+    title: It works, but it grows and it fiddles.
+    text: Every character must be looked at. A string of only commas doubles in size. And a string that ends in a backslash must write two, or it swallows the comma after it. What if the reader never had to look inside a string?
+    figure: lc-encode-and-decode-strings/escape-cost
+
+  - label: The key idea
+    title: Say how long it is, then skip over it.
+    text: Write each string's length, then a hash mark, then the string itself. Tea becomes three, hash mark, tea. The reader reads the length, then jumps over exactly that many characters. It never looks inside. Netstrings, a real text format, put the length in front too.
+    figure: lc-encode-and-decode-strings/key-idea
+
+  - label: Why it works
+    title: The first hash mark is always the mark.
+    text: The reader stands at the start of an entry. A length is only digits, so the first hash mark it meets must be the mark. The length says how far to jump. The jump lands on the start of the next entry. A hash mark inside a string is jumped over, never read.
+    figure: lc-encode-and-decode-strings/why-works
+
+  - label: The walk
+    title: Write the length, a hash mark, then the string.
+    text: Take four strings. The first, no, has two characters, so it writes two, hash mark, no. The second has three, with a comma inside. The empty one has zero, so it writes just zero and a hash mark. The last has two characters, one and a hash mark. Join them all.
+    figure: lc-encode-and-decode-strings/walk-encode
+
+  - label: The walk
+    title: Read the length, then jump that far.
+    text: Start at the front. Find the first hash mark. The digits before it say two. Jump over two characters, and that is the first string. The next entry starts right there. Its length is three, so jump three, and the second string has a comma, kept whole.
+    figure: lc-encode-and-decode-strings/read-first
+
+  - label: The walk
+    title: A hash mark inside a string is skipped.
+    text: The next length is zero. Zero characters, so that is the empty string. The last entry says two. Jump over two characters, one and a hash mark. That hash mark is part of the string, so it is skipped. The line ends exactly here, and the list is back.
+    figure: lc-encode-and-decode-strings/read-last
+
+  - label: The code
+    title: Encoding writes the length, a mark, then the string.
+    text: For each string, write its length, a hash mark, then the string itself. Collect the pieces in a list. At the end, join them into one line.
+    figure: lc-encode-and-decode-strings/code-encode
+
+  - label: The code
+    title: Decoding finds a mark, then jumps.
+    text: Keep a position. Find the next hash mark from there. The digits before it are the length. Take that many characters after the mark. Then move the position to the end of them.
+    figure: lc-encode-and-decode-strings/code-decode
+
+  - label: The cost
+    title: Same speed, and much less growth.
+    text: Both ways handle each character once, so time grows with the line. The size differs. Take fifty strings of a hundred commas each. Escaping writes about ten thousand characters. Counting first writes about five thousand two hundred. Each string only adds a count and a mark.
+    figure: lc-encode-and-decode-strings/cost
+
+  - label: Watch out
+    title: Look for the hash mark from where you stand.
+    text: The bug is cutting the whole line at every hash mark. The counts and the strings get glued into wrong pieces. Instead, search for the next hash mark starting at your position. Then jump, and search again from the new place.
+    figure: lc-encode-and-decode-strings/watch-out
+
+  - quiz:
+      - q: Why does the comma way fail?
+        options: [A string can hold a comma, The line gets too long]
+        answer: 0
+        why: A comma inside a string looks just like an ending comma.
+      - q: A string holds a hash mark. What does the reader do?
+        options: [Jumps over it, Starts a new string]
+        answer: 0
+        why: The length says how far to jump, so the reader never looks inside.
+      - q: What does a list with one empty string write?
+        options: [Zero and a hash mark, Nothing at all]
+        answer: 0
+        why: The empty list writes nothing. One empty string writes zero and a mark, so the two stay apart.
+
+  - recap:
+      points:
+        - title: Marks can collide.
+          text: Any character can be inside.
+        - title: Say the length first.
+          text: Then a mark, then the string.
+        - title: Jump, never look.
+          text: The reader skips the inside.
+      tagline: Count first, then skip.

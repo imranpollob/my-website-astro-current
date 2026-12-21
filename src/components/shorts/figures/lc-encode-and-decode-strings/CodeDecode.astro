@@ -1,0 +1,16 @@
+<rect x="8" y="8" width="344" height="242" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.89s"><rect class="fade" style="--d:2.75s" x="14" y="61" width="332" height="50" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:6.09s"><rect class="fade" style="--d:3.94s" x="14" y="113" width="332" height="24" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.24s"><rect class="fade" style="--d:6.14s" x="14" y="139" width="332" height="24" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:10.71s"><rect class="fade" style="--d:8.29s" x="14" y="165" width="332" height="24" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:10.76s" x="14" y="191" width="332" height="24" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">decode(text):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="78" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out, i = [], 0</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="104" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">i &lt; len(text):</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">j = text.index(</tspan><tspan fill="#c4d8cc">"#"</tspan><tspan fill="#e6f5c8">, i)</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="156" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">n = int(text[i:j])</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="182" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out.append(text[j + 1:j + 1 + n])</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="208" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">i = j + 1 + n</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="234" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">out</tspan></text>
+<text class="fade" style="--d:2.85s" x="340" y="104" text-anchor="end" font-size="13" fill="#c4d8cc" font-weight="600">position i</text><text class="fade" style="--d:4.04s" x="340" y="130" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">next # from i</text><text class="fade" style="--d:6.24s" x="340" y="156" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">the length</text><text class="fade" style="--d:10.86s" x="340" y="208" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">start of the next</text>
