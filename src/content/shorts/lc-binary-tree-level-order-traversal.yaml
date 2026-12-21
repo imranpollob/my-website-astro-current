@@ -1,0 +1,126 @@
+title: Binary Tree Level Order Traversal
+summary: List a tree's values one level at a time, top to bottom and left to right. We start with a plain way that walks the top of the tree again and again, then climb to one that visits each node once.
+music: acoustic
+date: 2026-12-21T08:35:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-bfs, part: 1 }
+cover:
+  figure: lc-binary-tree-level-order-traversal/cover
+  intro: A tree has a top node, and every node has at most two children. List its values one level at a time, top to bottom, each level left to right.
+  size: 32
+sources:
+  - { title: "LeetCode 102: Level Order Traversal", url: "https://leetcode.com/problems/binary-tree-level-order-traversal/" }
+  - { title: "NeetCode: Level Order Traversal", url: "https://neetcode.io/problems/level-order-traversal-of-binary-tree/question" }
+  - { title: "Coding Patterns, Part 8", url: "https://imranpollob.com/shorts/tree-bfs/" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Wikipedia: Iterative deepening", url: "https://en.wikipedia.org/wiki/Iterative_deepening_depth-first_search" }
+  - { title: "GeeksforGeeks: Level Order", url: "https://www.geeksforgeeks.org/dsa/level-order-tree-traversal/" }
+  - { title: "Python docs: deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+  - { title: "Python docs: recursion limit", url: "https://docs.python.org/3/library/sys.html#sys.getrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: List the tree one level at a time.
+    text: Forty is the top, so it is level one. Its children, twenty five and sixty, make level two. Level three holds thirty five, fifty and seventy five. Level four holds ten and eighty. The answer is one list for each level, read left to right.
+    figure: lc-binary-tree-level-order-traversal/the-question
+
+  - label: The problem
+    title: Missing nodes leave no blanks.
+    text: Twenty five has no left child. So level three starts at thirty five, with nothing left in its place. A tree with one node gives one list with one value. An empty tree has no levels, so the answer is an empty list, with no lists inside it.
+    figure: lc-binary-tree-level-order-traversal/gaps
+
+  - label: The rules
+    title: Up to two thousand nodes, in any shape.
+    text: A tree holds between zero and two thousand nodes. Values run from minus a thousand to a thousand, and are never compared. The shape is the catch. A balanced tree of two thousand nodes has just eleven levels. A chain of two thousand nodes has two thousand levels.
+    figure: lc-binary-tree-level-order-traversal/rules
+
+  - label: Think first
+    title: Can you pick out just one level?
+    text: Say you want only level three. Start at the top, and go down two steps along every path. The nodes you land on are level three. How would you get every level this way?
+    figure: lc-binary-tree-level-order-traversal/one-level
+
+  - label: Think first
+    title: Where does the next level come from?
+    text: Look at level two, twenty five and sixty. Their children are thirty five, fifty and seventy five. That is exactly level three. So if you hold one level, where would you find the next?
+    figure: lc-binary-tree-level-order-traversal/next-level
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You hold level three, thirty five, fifty and seventy five. Where is level four?
+        options: [Among their children, Among their parents]
+        answer: 0
+        why: A child sits one level below its parent. So the children of one level make up the next level.
+
+  - label: The obvious way
+    title: Walk from the top, once for every level.
+    text: "Level one: go down no steps, and keep forty. Level two: start at the top again, and go down one step. Level three: start at the top again, and go down two steps. Level four takes three steps. A fifth walk finds nothing, so no levels are left."
+    figure: lc-binary-tree-level-order-traversal/rewalk
+
+  - label: The obvious way
+    title: The top of the tree is visited again and again.
+    text: Here the five walks make twenty six visits to eight nodes. Forty is visited five times. For a balanced tree of two thousand nodes, that is about six thousand visits. For a chain of two thousand nodes, it is over two million. The work grows with the square of the nodes.
+    figure: lc-binary-tree-level-order-traversal/rewalk-cost
+
+  - label: The key idea
+    title: Hold one level, and build the next from its children.
+    text: This is the tree breadth first search pattern, part eight of Coding Patterns, which introduced this problem. Hold the current level in a queue. Take its nodes in order, and add their children at the back. Those children are the next level. No walk starts at the top again.
+    figure: lc-binary-tree-level-order-traversal/key-idea
+
+  - label: Why it works
+    title: Left to right stays left to right.
+    text: Say one level is in order. Twenty five comes before sixty. So the children of twenty five join the queue before the children of sixty, left child first. A missing child adds nothing. So the next level is in order, with no gaps.
+    figure: lc-binary-tree-level-order-traversal/in-order
+
+  - label: The walk
+    title: Each round takes one whole level.
+    text: The queue holds forty. Round one takes one node, and adds its children, twenty five and sixty. Round two takes two nodes. Twenty five has no left child, so it adds only thirty five. Sixty adds fifty and seventy five. Level two is twenty five and sixty.
+    figure: lc-binary-tree-level-order-traversal/walk-one
+
+  - label: The walk
+    title: Two more rounds finish the answer.
+    text: Round three takes three nodes, thirty five, fifty and seventy five. Thirty five adds ten. Fifty adds nothing. Seventy five adds eighty. Round four takes ten and eighty, and adds nothing. The queue is empty, so the answer is complete.
+    figure: lc-binary-tree-level-order-traversal/walk-two
+
+  - label: The code
+    title: Count the queue at the start of each round.
+    text: Take exactly as many nodes as the queue holds when the round starts. Children join behind them, so the queue keeps growing during the round. Without the count, every level would run together into one list. An empty tree starts with an empty queue, so the loop never runs, and the answer stays an empty list.
+    figure: lc-binary-tree-level-order-traversal/code
+
+  - label: The cost
+    title: From two million visits to two thousand.
+    text: On a chain of two thousand nodes, the repeated walks make over two million visits. The queue loop makes two thousand, one for each node. Each node joins the queue once, and leaves once. On a balanced tree, it is two thousand against about six thousand. The queue holds only the widest level at a time.
+    figure: lc-binary-tree-level-order-traversal/cost
+
+  - label: A second way
+    title: Or carry the level number down the tree.
+    text: There is another linear way. Walk down the left side first, passing the level number along. Drop each node into the list for its level. That visits forty, twenty five, thirty five and ten, then sixty, fifty, seventy five and eighty. Left always comes before right, so every list fills in order.
+    figure: lc-binary-tree-level-order-traversal/depth-first
+
+  - label: Watch out
+    title: A chain two thousand deep breaks that way.
+    text: The second way calls itself once for each level of depth. A chain of two thousand nodes needs two thousand nested calls. Python's default limit is about one thousand, so it raises a recursion error. The queue loop makes no nested calls, so any depth is safe.
+    figure: lc-binary-tree-level-order-traversal/too-deep
+
+  - quiz:
+      - q: Why is walking from the top for every level slow?
+        options: [It revisits the top nodes, It visits too many leaves]
+        answer: 0
+        why: Every walk starts at the top, so the upper nodes are visited once per level. A chain makes that over two million visits.
+      - q: Why count the queue at the start of a round?
+        options: [Children join the back during the round, The queue is sorted by value]
+        answer: 0
+        why: The count marks where the level ends. Without it, the next level would run into this one.
+      - q: The tree is empty. What is the answer?
+        options: [An empty list, A list holding an empty list]
+        answer: 0
+        why: No nodes means no levels, so nothing goes in the answer.
+
+  - recap:
+      points:
+        - title: Walks repeat the top.
+          text: Every walk starts at the root.
+        - title: Hold one level.
+          text: Its children are the next.
+        - title: Count, then take.
+          text: The count marks the level.
+      tagline: Level by level, once each.
