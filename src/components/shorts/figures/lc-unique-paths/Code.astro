@@ -1,0 +1,11 @@
+<rect x="8" y="14" width="344" height="226" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="58" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> unique_paths(m, n):</tspan></text>
+<rect class="fade" style="--d:1.22s" x="14" y="75" width="332" height="31" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.32s" x="38" y="90" font-size="15" fill="#e6f5c8"><tspan fill="#e6f5c8">row = [1] * n</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="122" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> _ </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(m - 1):</tspan></text>
+<text class="fade code" style="--d:0.56s" x="54" y="154" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, n):</tspan></text>
+<rect class="fade" style="--d:1.22s" x="14" y="171" width="332" height="31" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.68s" x="70" y="186" font-size="15" fill="#e6f5c8"><tspan fill="#e6f5c8">row[c] += row[c - 1]</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="218" font-size="15" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> row[n - 1]</tspan></text>
+<text class="fade" style="--d:2.20s" x="180" y="268" text-anchor="middle" font-size="14" font-weight="600" fill="#c4d8cc">unique_paths(4, 5) returns 35</text>

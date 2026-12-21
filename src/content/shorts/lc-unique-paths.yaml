@@ -1,0 +1,126 @@
+title: Unique Paths
+summary: Count the paths a robot can take across a grid when it moves only right or down. Listing the paths is hopeless, and the plain count asks the same questions again and again, so we climb from the plain way to a much faster count.
+music: focus
+date: 2026-12-21T12:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 11 }
+cover:
+  figure: lc-unique-paths/cover
+  intro: A robot crosses a grid, moving only right or down. Count the different paths from the top left corner to the bottom right.
+  size: 40
+sources:
+  - { title: "LeetCode 62: Unique Paths", url: "https://leetcode.com/problems/unique-paths/" }
+  - { title: "NeetCode: Unique Paths", url: "https://neetcode.io/problems/count-paths/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "USACO Guide: Paths on Grids", url: "https://usaco.guide/gold/paths-grids" }
+  - { title: "Wikipedia: Lattice path", url: "https://en.wikipedia.org/wiki/Lattice_path" }
+  - { title: "Wikipedia: Binomial coefficient", url: "https://en.wikipedia.org/wiki/Binomial_coefficient" }
+  - { title: "Python docs: math.comb", url: "https://docs.python.org/3/library/math.html#math.comb" }
+  - { title: "Python docs: Lists and negative indices", url: "https://docs.python.org/3/tutorial/introduction.html#lists" }
+
+cards:
+  - label: The problem
+    title: Count the paths across a small grid.
+    text: A robot starts in the top left cell of a grid. Each move goes one cell right or one cell down. On a grid with two rows and four columns, it has exactly four paths to the bottom right cell. Here they are, one by one.
+    figure: lc-unique-paths/the-question
+
+  - label: The problem
+    title: Now a bigger grid, with four rows and five columns.
+    text: The robot can wander in many ways. It can go right along the top, then straight down. Or down first, then right. Or zigzag. Each different route is its own path. How many paths are there in all?
+    figure: lc-unique-paths/bigger-grid
+
+  - label: The rules
+    title: Up to a hundred rows and columns, so paths cannot be listed.
+    text: The grid has between one and one hundred rows, and the same for columns. The answer is promised to be at most two billion. So the paths must be counted, not listed one by one. A grid with one row or one column has just one path.
+    figure: lc-unique-paths/rules
+
+  - label: Think first
+    title: What was the robot's last move?
+    text: Every path ends with one last move into the bottom right cell. It was a move down, or a move right. Cut that last move off. What is left?
+    figure: lc-unique-paths/last-move
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Four paths reach the cell above a cell, and six reach the cell to its left. How many reach the cell itself?
+        options: [Ten, Twenty four]
+        answer: 0
+        why: Every path into the cell came from above or from the left. Four plus six makes ten.
+
+  - label: The obvious way
+    title: Ask the cell above and the cell to the left.
+    text: To count the paths to the corner, add the paths to the cell above and the paths to the cell on its left. Each of those asks about its own two neighbours, and so on, back toward the start. The asking stops on the top row and the left column, where there is only one path.
+    figure: lc-unique-paths/plain-recursion
+
+  - label: The cost
+    title: The same cells are asked again and again.
+    text: On this grid, the corner makes sixty nine calls to count thirty five paths. Some cells are asked ten times. On a seventeen by seventeen grid, there are over one point two billion calls.
+    figure: lc-unique-paths/repeats
+
+  - label: The key idea
+    title: Count each cell once, row by row.
+    text: A cell's paths are the cell above plus the cell to its left. So start with the cells that need nothing, and fill the grid in order. Write each count down once, and never ask twice. This is the dynamic programming pattern, part twenty four of Coding Patterns, which first met a grid like this.
+    figure: lc-unique-paths/count-once
+
+  - label: Why it works
+    title: Every path ends with a down move or a right move.
+    text: Take the four paths on the two by four grid. One ends with a down move, and three end with a right move. No path is in both groups, and none is left out. So the two counts just add.
+    figure: lc-unique-paths/two-groups
+
+  - label: The walk
+    title: The top row and the left column are all ones.
+    text: A straight line has just one path. The robot can only go right along the top row. And it can only go down the left column. So every cell on those two edges holds a one.
+    figure: lc-unique-paths/edges
+
+  - label: The walk
+    title: Each other cell adds the cell above and the cell to its left.
+    text: Take row two. One plus one is two. Then three, four and five. In row three, one plus two is three. Then six, ten and fifteen. In row four, it is four, ten, twenty and thirty five. The bottom right cell holds the answer.
+    figure: lc-unique-paths/walk
+
+  - label: Save space
+    title: Only one row is ever needed.
+    text: Each row reads only the row above it. So keep a single row, all ones to start. A cell still holds the value from above, and its left neighbour is already new. Add the two. After one pass, the row reads one, two, three, four, five. After two passes, one, three, six, ten, fifteen. After three passes, one, four, ten, twenty, thirty five.
+    figure: lc-unique-paths/one-row
+
+  - label: The code
+    title: One row and two small loops.
+    text: Make a row of ones, one for each column. Run one pass for each row after the first. In a pass, go from the second cell to the end, and add the left cell into the current one. The answer is the last cell.
+    figure: lc-unique-paths/code
+
+  - label: Another view
+    title: Or count the orders of the moves.
+    text: Every path on the four by five grid makes three moves down and four moves right. That is seven moves. A path is decided by which three of the seven go down. Choosing three of seven slots takes seven times six times five, divided by three times two times one. That is two hundred ten divided by six, which is thirty five.
+    figure: lc-unique-paths/choose-moves
+
+  - label: The cost
+    title: From a billion calls to a few hundred steps.
+    text: On a seventeen by seventeen grid, plain recursion makes over one point two billion calls. The table does two hundred fifty six additions and keeps two hundred eighty nine cells. The single row does the same additions, but keeps only seventeen numbers. The work grows with the number of cells.
+    figure: lc-unique-paths/cost
+
+  - label: Watch out
+    title: Start each pass at the second cell.
+    text: A common slip is to loop over every cell, from the first. Then the first cell adds the cell at position minus one, which Python reads as the last cell. With two rows and three columns, that gives four paths. The true answer is three.
+    figure: lc-unique-paths/start-at-one
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It asks about the same cells again and again, It uses too much memory]
+        answer: 0
+        why: On the four by five grid, some cells are asked ten times. Counting each cell once removes the repeats.
+      - q: Why does the whole top row hold ones?
+        options: [A straight line has one path, The robot starts there]
+        answer: 0
+        why: The robot can only go right along the top row, so each cell there has exactly one path.
+      - q: A grid has one row and seven columns. How many paths?
+        options: [One, Seven]
+        answer: 0
+        why: The robot can only move right, so there is a single path.
+
+  - recap:
+      points:
+        - title: Last move splits it.
+          text: From above or from the left.
+        - title: Count each cell once.
+          text: Fill the grid in order.
+        - title: Keep one row.
+          text: Each pass is the next row.
+      tagline: Add the cells above and left.
