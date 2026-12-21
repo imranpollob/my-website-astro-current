@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="276" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.39s"><rect class="fade" style="--d:2.55s" x="14" y="58" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.56s"><rect class="fade" style="--d:4.44s" x="14" y="102" width="332" height="108" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.36s"><rect class="fade" style="--d:8.61s" x="14" y="212" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:11.41s" x="14" y="234" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">is_subtree_sized(root, sub):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">k = size(sub)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="96" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">go(n):</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="118" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">n </tspan><tspan fill="#b9e769">is None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="70" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">0, False</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cl, fl = go(n.left)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="184" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cr, fr = go(n.right)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="206" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count = cl + cr + 1</tspan></text>
+<text class="fade code" style="--d:0.84s" x="54" y="228" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">hit = count == k </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">is_same(n, sub)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="250" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">count, hit </tspan><tspan fill="#b9e769">or </tspan><tspan fill="#e6f5c8">fl </tspan><tspan fill="#b9e769">or </tspan><tspan fill="#e6f5c8">fr</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="272" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">go(root)[1]</tspan></text>
+<text class="fade" style="--d:2.65s" x="340" y="74" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">the small size</text><text class="fade" style="--d:4.54s" x="340" y="206" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">count here</text>

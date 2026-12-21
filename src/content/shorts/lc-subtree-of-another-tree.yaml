@@ -1,0 +1,119 @@
+title: Subtree of Another Tree
+summary: Find out whether a small binary tree hides inside a big one, all the way down. First the plain way, then two faster ways.
+music: deep-house
+date: 2026-12-21T08:55:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 4 }
+cover:
+  figure: lc-subtree-of-another-tree/cover
+  intro: You get a big binary tree and a small one. Say whether the small tree is hiding somewhere inside the big one.
+  size: 36
+sources:
+  - { title: "LeetCode 572: Subtree of Another Tree", url: "https://leetcode.com/problems/subtree-of-another-tree/" }
+  - { title: "NeetCode: Subtree of a Binary Tree", url: "https://neetcode.io/problems/subtree-of-a-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "GeeksforGeeks: Check if a Binary Tree is Subtree of Another Binary Tree", url: "https://www.geeksforgeeks.org/dsa/check-if-a-binary-tree-is-subtree-of-another-binary-tree/" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Wikipedia: Binary tree", url: "https://en.wikipedia.org/wiki/Binary_tree" }
+
+cards:
+  - label: The problem
+    title: Is the small tree hiding in the big one?
+    text: A subtree is one node together with everything below it. Here three, with its whole branch, is a subtree. Does the big tree hold a piece that looks exactly like the small one?
+    figure: lc-subtree-of-another-tree/the-problem
+
+  - label: The problem
+    title: A match must go all the way down.
+    text: Look at the left six. It has a two and a five, like the small tree. But a nine hangs below the five. So that piece is bigger, and it does not count. The six under the three has nothing extra, so it does.
+    figure: lc-subtree-of-another-tree/all-the-way-down
+
+  - label: The rules
+    title: Never empty, and numbers repeat.
+    text: Neither tree is empty. The big one has up to two thousand nodes, the small one up to a thousand. The whole big tree counts as a subtree of itself. And a number can appear many times, so a matching top number proves little.
+    figure: lc-subtree-of-another-tree/the-rules
+
+  - label: Think first
+    title: Where could the small tree start?
+    text: Picture the small tree's root landing on one node of the big tree. How many nodes could it land on? And for one landing spot, how would you check that everything below matches?
+    figure: lc-subtree-of-another-tree/think-where
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Where can the small tree's root land?
+        options: [On any node of the big tree, Only on the big root]
+        answer: 0
+        why: A subtree can start at any node. So every node is a place to look.
+
+  - label: The obvious way
+    title: Write both trees as lists, then slide.
+    text: Write each tree as a list, with a dash for every empty spot. Slide the small list along the big one. The first start fails at once. The second agrees for five entries, then meets the nine. Later, one start agrees all the way.
+    figure: lc-subtree-of-another-tree/list-slide
+
+  - label: The obvious way
+    title: It tries every start, even the dashes.
+    text: The small list starts with a number, so a start on a dash can never match. That is about half of them. And each start compares from the front again. At the largest sizes that is about one and a half million checks, and about six thousand entries written.
+    figure: lc-subtree-of-another-tree/list-cost
+
+  - label: The key idea
+    title: "Ask at every node: is it the same?"
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. The small tree is inside the big one when the big tree is the same as it, or the left side holds it, or the right side holds it. Same Tree answers the first question.
+    figure: lc-subtree-of-another-tree/key-idea
+
+  - label: The walk
+    title: Check each spot, and stop at the first yes.
+    text: Start at the eight. Not the same as the small tree, so no. Next the left six. The top matches, but it fails below, so no. More on that soon. Then two, five and nine, all no. Then three, no. Now the six under the three. The same all the way down. Yes. The seven is never asked.
+    figure: lc-subtree-of-another-tree/walk
+
+  - label: The walk
+    title: A near miss fails at the nine.
+    text: Back to the left six. Six meets six. Two meets two. Five meets five. Now the nine. The small tree has nothing there. One side has a node and the other has nothing, so no. The extra nine spoils the match.
+    figure: lc-subtree-of-another-tree/near-miss
+
+  - label: The code
+    title: The same check, asked at every node.
+    text: If the big tree is empty, the answer is no. If it is the same as the small tree, the answer is yes. Otherwise try the left side, and only if that fails, the right side. The check is the one from Same Tree.
+    figure: lc-subtree-of-another-tree/code
+
+  - label: The cost
+    title: Every spot starts a fresh compare.
+    text: Take a line of two thousand ones, and a line of a thousand ones with a different last node. Every spot walks down, almost to the end, before it fails. That is about one and a half million steps. Yet a spot with the wrong number of nodes below it could never match.
+    figure: lc-subtree-of-another-tree/cost-each
+
+  - label: A better rung
+    title: Count first, and compare only the right size.
+    text: The small tree has three nodes. A spot with more or fewer nodes below it cannot match. So count each spot, children first. It is one plus the two counts below. Compare only where the count is three. Here that is one spot, and the near miss, with four, is skipped.
+    figure: lc-subtree-of-another-tree/count-walk
+
+  - label: The code
+    title: One count, one extra test.
+    text: First count the small tree. Each call hands back its count, and whether the small tree was found. Compare only when the count equals that number. Then a yes from here, the left or the right is a yes.
+    figure: lc-subtree-of-another-tree/code-sized
+
+  - label: The cost
+    title: One pass, not one pass per spot.
+    text: Spots with the same count never sit inside each other. So their compares never overlap, and together they cost at most one pass over the big tree. On the long line that is about five thousand steps, not one and a half million.
+    figure: lc-subtree-of-another-tree/cost
+
+  - quiz:
+      - q: Why do starts on a dash waste time?
+        options: [It begins with a number, Dashes are hard to read]
+        answer: 0
+        why: Only a number can match a list that begins with a number.
+      - q: A spot matches, but has one extra node below. Is it a match?
+        options: ["No, it is too big", "Yes, the top matches"]
+        answer: 0
+        why: The extra node makes the piece bigger. A subtree must match exactly.
+      - q: Why compare only spots with the right count?
+        options: [A new count rules it out, Equal counts prove a match]
+        answer: 0
+        why: The same tree has the same count. An equal count only says a spot is worth a look.
+
+  - recap:
+      points:
+        - title: Try every spot.
+          text: Same Tree at each node.
+        - title: Go all the way down.
+          text: No extra nodes below.
+        - title: Skip the wrong size.
+          text: Count first, then compare.
+      tagline: Same Tree, asked everywhere.
