@@ -1,0 +1,97 @@
+title: Valid Sudoku
+summary: Check the filled cells of a Sudoku board for repeated digits, first by comparing cells and then by remembering what each region has seen.
+music: space-star-sequencer
+date: 2026-12-21T17:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 5 }
+cover:
+  figure: lc-valid-sudoku/cover
+  intro: Decide whether the filled cells break any Sudoku rules.
+  size: 40
+sources:
+  - { title: "LeetCode 36: Valid Sudoku", url: "https://leetcode.com/problems/valid-sudoku/" }
+  - { title: "NeetCode: Valid Sudoku", url: "https://neetcode.io/problems/valid-sudoku/question" }
+  - { title: "NeetCode solution: Valid Sudoku", url: "https://neetcode.io/solutions/valid-sudoku" }
+  - { title: "Python documentation: Set types", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+cards:
+  - label: The problem
+    title: Check each row, column and box.
+    text: A row, a column, or a three by three box cannot repeat a digit. Here the two fours share a box. The board is invalid, even though those fours are in different rows and columns.
+    figure: lc-valid-sudoku/problem
+  - label: The rules
+    title: Check what is filled, not whether it can be solved.
+    text: The board has nine rows and nine columns. Each cell holds a digit from one to nine or a dot. Ignore the dots. A valid board might still have no solution.
+    figure: lc-valid-sudoku/rules
+  - label: Think first
+    title: Which places can conflict with a digit?
+    text: Pick a filled cell. Another copy matters if it shares the row, the column, or the box. A copy somewhere else can be fine.
+    figure: lc-valid-sudoku/think
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two matching digits share a box but not a row or column. Is the board valid?
+        options: [Invalid, Valid]
+        answer: 0
+        why: A box must not repeat a digit, even across different rows and columns.
+  - label: The obvious way
+    title: Compare each digit with its neighbors.
+    text: For each filled cell, inspect the other cells in its row, column, and box. If any match, return false. If none match after every cell, return true.
+    figure: lc-valid-sudoku/obvious
+  - label: The cost
+    title: The same regions get searched again.
+    text: Each filled cell searches its regions. Nearby cells make us revisit much of the same board. The board is fixed at eighty one cells, so the total is bounded, but the comparisons repeat.
+    figure: lc-valid-sudoku/repeated
+  - label: The key idea
+    title: Remember digits in each region.
+    text: Keep a set for every row, column, and box. For each digit, check its three sets. If any already contains it, return false. Otherwise add it to all three.
+    figure: lc-valid-sudoku/key-idea
+  - label: Why it works
+    title: The later copy finds the earlier copy.
+    text: An earlier digit is stored in its row, column, and box. If a later digit conflicts, at least one of its sets contains that digit. If no set contains it, this digit creates no conflict with earlier cells.
+    figure: lc-valid-sudoku/why
+  - label: The walk
+    title: Follow the first two digits.
+    text: Four goes in row zero, column zero, and box zero. Remember it. Seven goes in row zero, column three, and box one. Remember seven too.
+    figure: lc-valid-sudoku/walk-start
+  - label: The walk
+    title: The next four reveals the conflict.
+    text: The next four is in row one and column one. Neither has a four yet. But box zero already has four. Return false.
+    figure: lc-valid-sudoku/walk-conflict
+  - label: The box
+    title: Find the box from the cell position.
+    text: Divide the row by three and round down. Do the same for the column. Multiply the row group by three, then add the column group. This numbers the nine boxes from zero to eight.
+    figure: lc-valid-sudoku/box-index
+  - label: The code
+    title: Check, then remember.
+    text: Skip each dot. Find the box. Check the row, column, and box sets. If a set contains the digit, return false. Otherwise add the digit to all three. Return true after the scan.
+    figure: lc-valid-sudoku/code
+  - label: The cost
+    title: One scan avoids repeated searches.
+    text: The board has at most eighty one filled cells. For each, we perform up to three set lookups and three additions, each constant time on average. There are nine sets per region type. Since the board is fixed, both time and space are bounded.
+    figure: lc-valid-sudoku/cost
+  - label: Watch out
+    title: Boxes matter independently.
+    text: Checking only rows and columns misses two matching digits in the same box. Also skip dots, since empty cells can repeat anywhere.
+    figure: lc-valid-sudoku/watch
+  - quiz:
+      - q: What work does the obvious way repeat?
+        options: [Region searches, Solving the puzzle]
+        answer: 0
+        why: Each filled cell compares against other cells in its row, column and box.
+      - q: When should a digit be added to its sets?
+        options: [After checking, Before checking]
+        answer: 0
+        why: Adding first would make a digit find itself.
+      - q: Can a valid board be impossible to solve?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The task checks existing cells, not whether a completion exists.
+  - recap:
+      points:
+        - title: Check three regions.
+          text: No repeated digits.
+        - title: Check before adding.
+          text: Remember each digit.
+        - title: Ignore dots.
+          text: Valid may not be solvable.
+      tagline: Catch the later copy.
