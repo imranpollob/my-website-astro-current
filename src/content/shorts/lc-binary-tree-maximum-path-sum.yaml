@@ -1,0 +1,125 @@
+title: Binary Tree Maximum Path Sum
+summary: Find the path through a binary tree whose numbers add up to the most. It can start and end at any node, and some numbers are negative. We go from trying every turning point to a single pass.
+music: zen-lullaby-gears
+date: 2026-12-21T09:20:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 12 }
+cover:
+  figure: lc-binary-tree-maximum-path-sum/cover
+  intro: Each node in a tree holds a number, and some are negative. Find the path whose numbers add up to the most. It can start and end at any node.
+  size: 34
+sources:
+  - { title: "LeetCode 124: Binary Tree Maximum Path Sum", url: "https://leetcode.com/problems/binary-tree-maximum-path-sum/" }
+  - { title: "NeetCode: Binary Tree Maximum Path Sum", url: "https://neetcode.io/problems/binary-tree-maximum-path-sum/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "GeeksforGeeks: Maximum Path Sum in a Binary Tree", url: "https://www.geeksforgeeks.org/dsa/find-maximum-path-sum-in-a-binary-tree/" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Wikipedia: Path (graph theory)", url: "https://en.wikipedia.org/wiki/Path_(graph_theory)" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Find the path with the biggest sum.
+    text: A path follows the links from node to node, and never uses a node twice. It can start and end at any node. Twelve, ten, minus six and eight make twenty four. Eleven, ten and twelve make thirty three, the biggest.
+    figure: lc-binary-tree-maximum-path-sum/the-problem
+
+  - label: The problem
+    title: Negative numbers make shorter paths win.
+    text: Eight alone is eight. Add the minus three below it, and the sum drops to five, so stop at eight. A path can even be a single node. And the best path here never touches the top node, minus six.
+    figure: lc-binary-tree-maximum-path-sum/shorter-wins
+
+  - label: The rules
+    title: Up to thirty thousand nodes, some negative.
+    text: There is at least one node, so there is always a path. Each number runs from minus a thousand to a thousand, so the best sum can be negative. Thirty thousand nodes give about four hundred fifty million pairs of ends. Checking every pair is far too slow.
+    figure: lc-binary-tree-maximum-path-sum/the-rules
+
+  - label: Think first
+    title: Where does a path turn around?
+    text: Follow any path from one end to the other. It climbs toward the top of the tree, reaches one highest node, then heads back down. Twelve, ten, minus six, eight turns at minus six. Eleven, ten, twelve turns at ten. Call that node the path's top.
+    figure: lc-binary-tree-maximum-path-sum/turn-around
+
+  - label: Think first
+    title: What hangs below the top?
+    text: Below its top, the path can go down the left side, the right side, both or neither. Each side is a straight chain going down, with no more turns. So on each side, which chain down adds up to the most?
+    figure: lc-binary-tree-maximum-path-sum/below-the-top
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Take the path eleven, ten, twelve. Which node is its top?
+        options: [Ten, Eleven]
+        answer: 0
+        why: It climbs from eleven up to ten, then goes down to twelve. Ten is the highest node on it.
+
+  - label: The obvious way
+    title: Try every node as the top.
+    text: For each node, walk down its left side to find the best chain, then its right side. A chain below zero is left out. Add both chains to the node. At ten, eleven, ten and twelve make thirty three. At minus six, twenty two, minus six and eight make twenty four. Ten is the best top.
+    figure: lc-binary-tree-maximum-path-sum/every-top
+
+  - label: The cost
+    title: The same chains are walked again and again.
+    text: When ten is the top, its walks visit eleven and twelve. When minus six is the top, the walk goes through ten, eleven and twelve again. In a tree shaped like one long line of thirty thousand nodes, that adds up to about four hundred fifty million steps.
+    figure: lc-binary-tree-maximum-path-sum/walked-again
+
+  - label: The key idea
+    title: Let each node hand its best chain up.
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. Visit the children first. Each child hands up its best chain going down. The node then does two jobs. As a top, it adds both chains to itself, and keeps the best so far. To its parent, it hands up itself plus the larger chain.
+    figure: lc-binary-tree-maximum-path-sum/hand-it-up
+
+  - label: Why it works
+    title: Hand up one side, never both.
+    text: Ten's best bend is eleven, ten, twelve. If ten handed all of it up, minus six would join it at ten. Then three branches meet at ten. That is a fork, not a path, and it would claim thirty five. So ten hands up ten plus twelve, twenty two.
+    figure: lc-binary-tree-maximum-path-sum/one-side
+
+  - label: Why it works
+    title: A chain below zero counts as zero.
+    text: Minus three hands up minus three. Adding it would make eight smaller, so eight counts it as zero, and leaves it out. An empty spot counts as zero too. So a node never takes a chain that hurts.
+    figure: lc-binary-tree-maximum-path-sum/below-zero
+
+  - label: The walk
+    title: The left side settles first.
+    text: Call minus six, then ten, then eleven. Eleven is a leaf, so as a top it makes eleven, the best so far. It hands up eleven. Twelve makes twelve, the new best. Back at ten, the chains are eleven and twelve. As a top, ten makes thirty three, the new best. It hands up ten plus twelve, twenty two.
+    figure: lc-binary-tree-maximum-path-sum/walk-left
+
+  - label: The walk
+    title: Then the right side, and the top node.
+    text: Minus six calls eight, then minus three. Minus three makes minus three, and hands it up. Eight counts it as zero, so as a top, eight makes just eight. It hands up eight. At minus six, twenty two, minus six and eight make twenty four. Thirty three stays the best.
+    figure: lc-binary-tree-maximum-path-sum/walk-right
+
+  - label: Watch out
+    title: Start the best at a real path, not zero.
+    text: Take minus eight, with children minus three and minus five. Every path is negative, and the best is minus three alone. Start the best at zero, and no path ever beats it. You return zero, a path with no nodes. Start at the root's own number instead.
+    figure: lc-binary-tree-maximum-path-sum/watch-out
+
+  - label: The code
+    title: Two jobs in one small function.
+    text: Start the best at the root's number. An empty spot hands up zero. Ask both children, and count a negative chain as zero. Record the bend through this node. Then hand up the node plus the larger chain.
+    figure: lc-binary-tree-maximum-path-sum/code
+
+  - label: The cost
+    title: From millions of steps to one visit each.
+    text: On a line of thirty thousand nodes, trying every top takes about four hundred fifty million steps. One pass visits each node once, so thirty thousand. The calls stack up as deep as the tree is tall. That line is too deep for Python's default limit, so raise it first.
+    figure: lc-binary-tree-maximum-path-sum/cost
+
+  - quiz:
+      - q: Why is trying every top slow?
+        options: [Chains repeat, Paths are missed]
+        answer: 0
+        why: Each chain is walked again for every node above it. One pass walks each node once.
+      - q: Ten's chains are eleven and twelve. What does ten hand up?
+        options: [Twenty two, Thirty three]
+        answer: 0
+        why: A parent can only extend a straight chain. Ten plus the larger side is twenty two. Thirty three is recorded, not handed up.
+      - q: Every number in the tree is negative. What is the answer?
+        options: [The largest number, Zero]
+        answer: 0
+        why: A path needs at least one node. The best is the largest number on its own, which is still negative.
+
+  - recap:
+      points:
+        - title: Every path has a top.
+          text: A chain down each side.
+        - title: Hand up one side.
+          text: Record both, pass one.
+        - title: Drop what hurts.
+          text: A negative chain is zero.
+      tagline: Record the bend, return one side.

@@ -1,0 +1,19 @@
+<rect x="8" y="8" width="344" height="279" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.49s"><g class="fade" style="--d:2.70s"><rect x="14" y="52" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.71s"><g class="fade" style="--d:4.59s"><rect x="14" y="115" width="332" height="20" rx="4" fill="#0f5a4d"/><rect x="14" y="136" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.36s"><g class="fade" style="--d:6.81s"><rect x="14" y="157" width="332" height="20" rx="4" fill="#0f5a4d"/><rect x="14" y="178" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.44s"><g class="fade" style="--d:10.46s"><rect x="14" y="199" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:15.19s"><g class="fade" style="--d:12.54s"><rect x="14" y="220" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<text class="fade code" style="--d:0.20s" x="20" y="46" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def max_path_sum(root):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="35" y="67" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = root.val</tspan></text>
+<text class="fade code" style="--d:0.40s" x="35" y="88" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def gain(n):</tspan></text>
+<text class="fade code" style="--d:0.50s" x="50" y="109" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nonlocal best</tspan></text>
+<text class="fade code" style="--d:0.60s" x="50" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if n </tspan><tspan fill="#e6f5c8">is </tspan><tspan fill="#b9e769">None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.70s" x="65" y="151" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return 0</tspan></text>
+<text class="fade code" style="--d:0.80s" x="50" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left = max(gain(n.left), 0)</tspan></text>
+<text class="fade code" style="--d:0.90s" x="50" y="193" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">right = max(gain(n.right), 0)</tspan></text>
+<text class="fade code" style="--d:1.00s" x="50" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, left + n.val + right)</tspan></text>
+<text class="fade code" style="--d:1.10s" x="50" y="235" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return n.val + max(left, right)</tspan></text>
+<text class="fade code" style="--d:1.20s" x="35" y="256" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">gain(root)</tspan></text>
+<text class="fade code" style="--d:1.30s" x="35" y="277" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return best</tspan></text>
