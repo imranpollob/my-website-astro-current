@@ -1,0 +1,100 @@
+title: Copy List With Random Pointer
+summary: Make an independent copy of a linked list, preserving both kinds of links.
+music: focus
+date: 2026-12-21T17:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 7 }
+cover:
+  figure: lc-copy-list-with-random-pointer/cover
+  intro: Copy a linked list whose nodes can also point to any node in the list.
+  size: 32
+sources:
+  - { title: 'LeetCode 138: Copy List with Random Pointer', url: 'https://leetcode.com/problems/copy-list-with-random-pointer/' }
+  - { title: 'NeetCode: Copy Linked List With Random Pointer', url: 'https://neetcode.io/problems/copy-linked-list-with-random-pointer/question' }
+  - { title: 'Copy List with Random Pointer: Three approaches', url: 'https://dsa.engineeringdeepdive.com/problems/linked-list/copy-random-list/' }
+  - { title: 'Copy List with Random Pointer: Brute force', url: 'https://tamnd.github.io/brain/practice/leetcode/01xx/138/' }
+cards:
+  - label: The problem
+    title: Make a separate list with the same links.
+    text: Each node has a value, a next link, and a random link. The random link can point anywhere in the list. Here the first node points randomly to the last. Make new nodes and reproduce both kinds of links between them.
+    figure: lc-copy-list-with-random-pointer/the-problem
+  - label: The rules
+    title: Nodes can have equal values.
+    text: There can be up to one thousand nodes, or none. Equal values can belong to different nodes. A random link can point to its own node, or to nothing. No link in the copy may point back into the original.
+    figure: lc-copy-list-with-random-pointer/the-rules
+  - label: Think first
+    title: Which four should the copy point to?
+    text: The first four points randomly to the last four. Both have the same value, but they are different nodes. What must the first copied node point to?
+    figure: lc-copy-list-with-random-pointer/think-first
+  - prompt: Think before you tap.
+    quiz:
+      - q: Where should the first copied four point randomly?
+        options: [The copy of the last four, The original last four]
+        answer: 0
+        why: The random link must lead to the corresponding new node, not an original node.
+  - label: The obvious way
+    title: Search for the target in both lists.
+    text: First make the new nodes in order. To copy a random link, start at both heads. Walk the original and copy together until the original reaches its target. The node beside it is the copied target. Repeat for every random link.
+    figure: lc-copy-list-with-random-pointer/scanning
+  - label: The cost
+    title: Each random link can restart the scan.
+    text: The first node may scan the whole list. So may the second, and every node after it. With one thousand nodes, that can mean about a million visits. The repeated search takes quadratic time.
+    figure: lc-copy-list-with-random-pointer/scan-cost
+  - label: The key idea
+    title: Remember the copy of each original node.
+    text: Use a hash map whose keys are original nodes and whose values are their copies. First create every copy and record its partner. Then look up the copy of each next and random target. A missing target maps to nothing.
+    figure: lc-copy-list-with-random-pointer/key-idea
+  - label: Why it works
+    title: Every target has a copy before links are set.
+    text: Even a random link that points forward has a partner in the map. Looking up its original target finds the right new node. The links stay entirely inside the copied list.
+    figure: lc-copy-list-with-random-pointer/why-works
+  - label: The walk
+    title: Make all the copies first.
+    text: Copy the first four and remember its partner. Copy the nine and remember its partner. Copy the last four and remember its partner. Now all three originals have distinct copies.
+    figure: lc-copy-list-with-random-pointer/walk-copies
+  - label: The walk
+    title: Translate the next links.
+    text: The first original leads to nine, so link the first copy to the copy of nine. Nine leads to the last four, so link their copies. The last node has no next link.
+    figure: lc-copy-list-with-random-pointer/walk-next
+  - label: The walk
+    title: Translate the random links.
+    text: The first four points to the last four, so its copy points to the last copy. Nine points to the first four, so copy that link. The last four points to nine, so copy that link too. Every copied link now stays in the new list.
+    figure: lc-copy-list-with-random-pointer/walk-random
+  - label: The code
+    title: Make copies, then wire them.
+    text: The first pass stores a new node for every original. The second pass looks up each next target and random target. Return the copy of the head. The empty target maps to an empty target.
+    figure: lc-copy-list-with-random-pointer/map-code
+  - label: Another rung
+    title: Borrow the next links as temporary storage.
+    text: To use constant extra space, insert each copy directly after its original. Then each random target has its copy right after it. Wire the random links that way. Finally split the lists and restore the original links.
+    figure: lc-copy-list-with-random-pointer/interleave
+  - label: The cost
+    title: One lookup replaces each scan.
+    text: The scan takes quadratic time. The map takes linear time on average, with linear extra space. Interleaving also takes linear time, with constant extra space. All three create a linear number of output nodes.
+    figure: lc-copy-list-with-random-pointer/costs
+  - label: Watch out
+    title: Key by node, not by value.
+    text: Two original nodes can both hold four. A value cannot distinguish their copies. Use the original nodes themselves as keys. And restore the original list after interleaving.
+    figure: lc-copy-list-with-random-pointer/watch-out
+  - quiz:
+      - q: Why can the first method take quadratic time?
+        options: [Repeated scans, Sorting values]
+        answer: 0
+        why: Each target search can restart at the head and walk across the list.
+      - q: What does the map associate?
+        options: [Each original node with its copy, Each value with one copy]
+        answer: 0
+        why: Distinct nodes can hold equal values, so identity matters.
+      - q: What is the copy of an empty list?
+        options: [An empty list, One empty node]
+        answer: 0
+        why: There are no original nodes to copy.
+  - recap:
+      points:
+        - title: Copy the nodes first.
+          text: Pair originals with copies.
+        - title: Translate both links.
+          text: Link to copied targets.
+        - title: Save extra space.
+          text: Interleave, wire, and split.
+      tagline: Reconnect independent nodes.
