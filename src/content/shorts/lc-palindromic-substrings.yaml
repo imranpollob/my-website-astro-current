@@ -1,0 +1,145 @@
+title: Palindromic Substrings
+summary: Count every unbroken stretch of a string that reads the same both ways, repeats included. We start by testing every stretch, then climb to a count that does far less work.
+music: marimba
+date: 2026-12-21T11:45:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-dynamic-programming, part: 6 }
+cover:
+  figure: lc-palindromic-substrings/cover
+  intro: Count every stretch of a string that reads the same forwards and backwards. A stretch that sits in two places counts twice.
+  size: 36
+sources:
+  - { title: "LeetCode 647", url: "https://leetcode.com/problems/palindromic-substrings/" }
+  - { title: "NeetCode", url: "https://neetcode.io/problems/palindromic-substrings/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
+  - { title: "GeeksforGeeks (counts length two up)", url: "https://www.geeksforgeeks.org/dsa/count-palindrome-sub-strings-string/" }
+  - { title: "cp-algorithms: Manacher's Algorithm", url: "https://cp-algorithms.com/string/manacher.html" }
+  - { title: "Wikipedia: Palindrome", url: "https://en.wikipedia.org/wiki/Palindrome" }
+
+cards:
+  - label: The problem
+    title: Count every stretch that reads the same both ways.
+    text: A palindrome reads the same forwards and backwards. A substring is an unbroken run of letters. In peeper, the stretches p, ee, epe and peep all qualify. Count all of them, not just the longest.
+    figure: lc-palindromic-substrings/the-problem
+
+  - label: The problem
+    title: A stretch counts once for each place it sits.
+    text: Single letters count too. In peeper, the p at the front and the p in the fourth place are two different stretches. In a row of four z letters, there are four single z, three pairs, two triples and one whole row. Ten in all.
+    figure: lc-palindromic-substrings/same-place
+
+  - label: The rules
+    title: Up to a thousand letters.
+    text: The letters are all lowercase, and the string is never empty. Every single letter counts, so the answer is at least the length. A thousand letters make about half a million stretches. If they are all the same letter, every stretch counts, so the answer can reach half a million.
+    figure: lc-palindromic-substrings/the-rules
+
+  - label: Think first
+    title: What is left when you peel off the ends?
+    text: Take racecar. Its first and last letters match. Peel them off, and aceca is left, which is a palindrome too. Peel again, and cec is left. Then just e.
+    figure: lc-palindromic-substrings/peel-inside
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The word noon has matching ends, n and n. What else must hold for it to be a palindrome?
+        options: ["Its inside, oo, is a palindrome", "Its inside is longer"]
+        answer: 0
+        why: The ends are only half of it. What sits between them must read the same both ways too.
+
+  - label: The obvious way
+    title: Check one stretch from both ends.
+    text: Put one marker at each end of the stretch. If the letters match, move both inward. If they match all the way to the middle, it counts. Peep passes. Now eepe. Its ends match, but then e meets p, so it fails.
+    figure: lc-palindromic-substrings/check-stretch
+
+  - label: The obvious way
+    title: Try every stretch, and keep a count.
+    text: Try every start and every end. That is twenty one stretches in peeper. Test each one, and every pass adds one to the count. Six are single letters. The other three are ee, epe and peep. The count ends at nine.
+    figure: lc-palindromic-substrings/try-every
+
+  - label: The cost
+    title: Testing every stretch repeats the same work.
+    text: A thousand letters have about half a million stretches. If all the letters are the same, every stretch passes, and that is over eighty three million comparisons. Worse, the work repeats. Testing peep compares its ends, then tests ee again. But ee was already tested on its own.
+    figure: lc-palindromic-substrings/check-cost
+
+  - label: The key idea
+    title: A stretch counts when its ends match and its inside counts.
+    text: This is dynamic programming, part twenty four of Coding Patterns. Peep counts, because its ends match and its inside, ee, counts. Eepe does not, because its inside, ep, does not. So save a yes or no for every stretch, shortest first. The answer is the number of yeses.
+    figure: lc-palindromic-substrings/key-idea
+
+  - label: Why it works
+    title: Short stretches count without a look inside.
+    text: A single letter always counts. Two letters count when they are equal, since nothing sits between them. Only from three letters up do we read the inside. So the short stretches come first, and every longer one reads a shorter one.
+    figure: lc-palindromic-substrings/tiny-stretches
+
+  - label: The walk
+    title: Walk the table by size, and count the yeses.
+    text: Each cell is one stretch, from its start to its end. Size one first. All six letters are yes, so the count is six. Size two has five stretches. Only ee has equal letters, so the count is seven. Size three has four stretches. Only epe has matching ends, and its inside, p, is yes. The count is eight.
+    figure: lc-palindromic-substrings/table-walk
+
+  - label: The walk
+    title: Each long stretch reads one cell inside it.
+    text: Size four has three stretches. Peep has matching ends, and its inside, ee, is yes. The count is nine. Eepe has matching ends too, but its inside, ep, is no. The third one fails on its ends. Sizes five and six all fail on their ends. The final count is nine.
+    figure: lc-palindromic-substrings/table-walk-longer
+
+  - label: The code
+    title: Count each yes as the table fills.
+    text: Make a table of no, and a count of zero. Go by size, from one up. If a stretch's ends differ, skip it. If it has fewer than three letters, or its inside is yes, mark it yes and add one. Return the count.
+    figure: lc-palindromic-substrings/code-table
+
+  - label: The cost
+    title: Fewer steps, but a million cells of memory.
+    text: The table fills about half a million cells for a thousand letters, not over eighty three million comparisons. But it holds a million cells in memory, and only half of them are ever filled. Each yes read just the cell inside it.
+    figure: lc-palindromic-substrings/table-cost
+
+  - label: Another way
+    title: Grow outward from each middle, and count every step.
+    text: Peep grew from ee, with a letter added on each side. So pick a middle, and step outward while the ends match. Each match is one more palindrome, so add one. A middle is a letter, or a gap between two letters. This is two pointers, part one, moving apart.
+    figure: lc-palindromic-substrings/from-middle
+
+  - label: The walk
+    title: Grow from a middle, and count each step.
+    text: Start on the two es. They match, so count one, and step out. Now p and p match, so count two. Left has run off the front, so stop. That middle gave two. Now start on the p in the fourth place. It counts one. Step out, and e matches e, so two. Then e meets r. They differ, so stop, because anything wider would hold that pair too.
+    figure: lc-palindromic-substrings/grow-walk
+
+  - label: The walk
+    title: Try every middle, and add them up.
+    text: Six letters have eleven middles, six letters and five gaps. Each one grows as far as it can. The gap between the es gives two. The p in the fourth place gives two. The five other letters give one each, and the other gaps give none. Two plus two plus five is nine.
+    figure: lc-palindromic-substrings/all-middles
+
+  - label: The code
+    title: Grow outward, and add one per step.
+    text: Expand starts with a count of zero. While left and right are in range, stop at a mismatch. Otherwise add one, and step both outward. Then return the count. The main loop adds the growth from each letter, and from the gap after it. Return the total.
+    figure: lc-palindromic-substrings/code-grow
+
+  - label: Watch out
+    title: Skip the gaps, and the count comes up short.
+    text: Grow only from letters, and you miss every palindrome of even length. In a row of four z letters, the letters give six. The gaps give the other four. Skipping them says six, not ten.
+    figure: lc-palindromic-substrings/gaps-matter
+
+  - label: The cost
+    title: Growing matches the table, with no extra memory.
+    text: For a thousand equal letters, the table and the growing both take about half a million steps, against over eighty three million. The table holds a million cells, and growing holds none. On ordinary text, growing stops almost at once. Manacher's algorithm counts them all in linear time.
+    figure: lc-palindromic-substrings/cost
+
+  - quiz:
+      - q: What is wasteful about testing every stretch?
+        options: [It tests the inside again and again, It reads the string backwards]
+        answer: 0
+        why: Testing peep tests ee again, though ee was already tested on its own.
+      - q: In the table, what does peep read?
+        options: ["Its inside, ee", "The stretch before it"]
+        answer: 0
+        why: Peep counts when its ends match and its inside, ee, is yes. That cell was filled earlier.
+      - q: How many middles does a string of five letters have?
+        options: ["Nine, five letters and four gaps", "Five, one per letter"]
+        answer: 0
+        why: Each letter is a middle for odd palindromes. Each of the four gaps is a middle for even ones.
+
+  - recap:
+      points:
+        - title: Count by place.
+          text: Same text, two places, twice.
+        - title: Match, then look in.
+          text: Matching ends, a yes inside.
+        - title: Grow from middles.
+          text: Letters and gaps, one per step.
+      tagline: Every middle, every step, counted.

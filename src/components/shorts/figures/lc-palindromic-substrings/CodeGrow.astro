@@ -1,0 +1,22 @@
+<rect x="8" y="6" width="344" height="290" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.29s"><rect class="fade" style="--d:2.90s" x="14" y="26" width="332" height="34" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:8.71s"><rect class="fade" style="--d:5.34s" x="14" y="62" width="332" height="52" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:11.44s"><rect class="fade" style="--d:8.76s" x="14" y="116" width="332" height="34" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:13.20s"><rect class="fade" style="--d:11.49s" x="14" y="152" width="332" height="16" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:16.84s"><rect class="fade" style="--d:13.25s" x="14" y="178" width="332" height="88" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:16.89s" x="14" y="268" width="332" height="16" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="22" y="40" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">expand_count(s, left, right):</tspan></text>
+<text class="fade code" style="--d:0.27s" x="38" y="58" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count = 0</tspan></text>
+<text class="fade code" style="--d:0.34s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">left &gt;= 0 </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">right &lt; len(s):</tspan></text>
+<text class="fade code" style="--d:0.41s" x="54" y="94" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">s[left] != s[right]:</tspan></text>
+<text class="fade code" style="--d:0.48s" x="70" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">break</tspan></text>
+<text class="fade code" style="--d:0.55s" x="54" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">count += 1</tspan></text>
+<text class="fade code" style="--d:0.62s" x="54" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left, right = left - 1, right + 1</tspan></text>
+<text class="fade code" style="--d:0.69s" x="38" y="166" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">count</tspan></text>
+<text class="fade code" style="--d:0.76s" x="22" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">count_substrings(s):</tspan></text>
+<text class="fade code" style="--d:0.83s" x="38" y="210" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = 0</tspan></text>
+<text class="fade code" style="--d:0.90s" x="38" y="228" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">i </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(len(s)):</tspan></text>
+<text class="fade code" style="--d:0.97s" x="54" y="246" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">total += expand_count(s, i, i)</tspan></text>
+<text class="fade code" style="--d:1.04s" x="54" y="264" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">total += expand_count(s, i, i + 1)</tspan></text>
+<text class="fade code" style="--d:1.11s" x="38" y="282" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">total</tspan></text>
