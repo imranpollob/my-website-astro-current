@@ -1,0 +1,17 @@
+<rect x="8" y="8" width="344" height="287" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.79s"><rect class="fade" style="--d:2.77s" x="14" y="105" width="332" height="67" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.93s"><rect class="fade" style="--d:5.84s" x="14" y="174" width="332" height="67" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:9.98s" x="14" y="243" width="332" height="44" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">serialize(root):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="75" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out = []</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="98" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">write(node):</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="121" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">is None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="70" y="144" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out.append(</tspan><tspan fill="#c4d8cc">"#"</tspan><tspan fill="#e6f5c8">)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="167" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="190" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out.append(str(node.val))</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="213" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">write(node.left)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="54" y="236" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">write(node.right)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="259" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">write(root)</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="282" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#c4d8cc">","</tspan><tspan fill="#e6f5c8">.join(out)</tspan></text>
+<text class="fade" style="--d:2.88s" x="340" y="144" text-anchor="end" font-size="13" fill="#c4d8cc" font-weight="600">empty</text><text class="fade" style="--d:5.94s" x="340" y="213" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">node, left, right</text><text class="fade" style="--d:10.08s" x="340" y="282" text-anchor="end" font-size="13" fill="#c4d8cc" font-weight="600">6,2,#,…</text>

@@ -1,0 +1,120 @@
+title: Serialize and Deserialize Binary Tree
+summary: Write a binary tree down as one line of text, then build the very same tree back from it. First by numbering every spot, then with a line that stays short for any shape.
+music: space-star-sequencer
+date: 2026-12-21T09:25:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 13 }
+cover:
+  figure: lc-serialize-and-deserialize-binary-tree/cover
+  intro: Turn a binary tree into one line of text. Then read that text and build the very same tree again.
+  size: 30
+sources:
+  - { title: "LeetCode 297: Serialize and Deserialize Binary Tree", url: "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/" }
+  - { title: "NeetCode: Serialize and Deserialize Binary Tree", url: "https://neetcode.io/problems/serialize-and-deserialize-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Coding Patterns, Part 8: Tree Breadth-First Search", url: "https://imranpollob.com/shorts/tree-bfs/" }
+  - { title: "Wikipedia: Binary tree", url: "https://en.wikipedia.org/wiki/Binary_tree" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Write the tree as text, then build it back.
+    text: You write two functions. One turns a binary tree into a line of text. The other reads that text and builds the tree again. The format is up to you. The new tree must match, with the same shape and the same numbers.
+    figure: lc-serialize-and-deserialize-binary-tree/the-problem
+
+  - label: The rules
+    title: Up to ten thousand nodes, and negative numbers.
+    text: A tree has up to ten thousand nodes, and it can be empty. Even no tree must write something. Numbers go from minus a thousand to a thousand, so put a comma between entries, or one and two read as twelve. And ten thousand nodes can form one long line.
+    figure: lc-serialize-and-deserialize-binary-tree/the-rules
+
+  - label: Think first
+    title: Are the numbers alone enough?
+    text: Write the numbers row by row, left to right. Six with a left child two writes six, two. Six with a right child two also writes six, two. The reader cannot tell them apart. What else must the text say?
+    figure: lc-serialize-and-deserialize-binary-tree/think-numbers
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Both trees write six, two. What must the text add?
+        options: [Where the empty spots are, How many nodes there are]
+        answer: 0
+        why: Both trees have two nodes, so a count does not help. Saying which spot is empty pins down the shape.
+
+  - label: The obvious way
+    title: Number every spot, row by row.
+    text: The root sits in spot one. The children of spot k are spots two k and two k plus one. Write every spot in order, up to the last node, with a hash mark for an empty one. To read it back, spot k finds its children at two k and two k plus one.
+    figure: lc-serialize-and-deserialize-binary-tree/spots
+
+  - label: The cost
+    title: A thin tree needs a million spots.
+    text: Now take a line of nodes, each the right child of the one before. They sit in spots one, three, seven and fifteen. The spot number doubles with each node. Twenty nodes need over a million spots. An empty spot still keeps room for its children, and theirs, all the way down.
+    figure: lc-serialize-and-deserialize-binary-tree/spots-cost
+
+  - label: The key idea
+    title: Mark an empty spot once, and nothing below it.
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. Write the node, then its whole left side, then its whole right side. That order is called pre-order. An empty spot gets one hash mark, and the walk turns back.
+    figure: lc-serialize-and-deserialize-binary-tree/key-idea
+
+  - label: Why it works
+    title: A number opens two spots. A mark opens none.
+    text: The reader starts with one open spot, for the root. A number fills a spot and opens two, for its children. A hash mark just fills one. So the reader always knows which spot is next, and the count hits zero right at the end. Five nodes have six empty spots, so eleven entries.
+    figure: lc-serialize-and-deserialize-binary-tree/open-spots
+
+  - label: The walk
+    title: Read the entries in the same order.
+    text: Read six, so make a node, then build its left side. Read two, and do the same. Next is a hash mark, so the left spot of two is empty. Read four for the right spot of two. Two hash marks close both spots of four. Two is finished, and six moves on to its right.
+    figure: lc-serialize-and-deserialize-binary-tree/read-left
+
+  - label: The walk
+    title: Each call stops where its part ends.
+    text: Read nine for the right spot of six. A hash mark leaves the left of nine empty. Thirteen fills the right of nine, and two hash marks close it. Nine returns, then six. Every entry is used once, and the tree is back.
+    figure: lc-serialize-and-deserialize-binary-tree/read-right
+
+  - label: The code
+    title: Writing is a walk that adds to a list.
+    text: For an empty spot, add a hash mark and go back. Otherwise add the number, then write the left side, then the right side. At the end, join the entries with commas.
+    figure: lc-serialize-and-deserialize-binary-tree/code-write
+
+  - label: The code
+    title: Reading takes one entry per call.
+    text: Split the text at the commas. Each call takes the next entry. A hash mark means an empty spot. A number makes a node, and two more calls fill its left and its right.
+    figure: lc-serialize-and-deserialize-binary-tree/code-read
+
+  - label: The cost
+    title: From a million spots to forty one entries.
+    text: For the line of twenty nodes, numbered spots write over a million entries. Marking each empty spot once writes forty one. A tree of n nodes always writes two n plus one entries, and both functions take time in proportion to that.
+    figure: lc-serialize-and-deserialize-binary-tree/cost
+
+  - label: Watch out
+    title: A line ten thousand deep breaks the calls.
+    text: If all ten thousand nodes form one line, the walk makes ten thousand calls in a row. That goes past Python's default limit, and it crashes. Keep the open spots on your own stack instead. Pop a spot and fill it. For a number, push its right spot, then its left.
+    figure: lc-serialize-and-deserialize-binary-tree/too-deep
+
+  - label: Another way
+    title: The problem's own format goes row by row.
+    text: The examples in this problem write trees row by row, with a queue, like the tree breadth first search short, part eight. It is the numbered spots, with no room kept below an empty spot. It stays short too, and needs no deep calls.
+    figure: lc-serialize-and-deserialize-binary-tree/row-by-row
+
+  - quiz:
+      - q: Why do numbered spots blow up on a thin tree?
+        options: [Empty spots still keep room below, The tree has too many nodes]
+        answer: 0
+        why: Twenty nodes are few. The spots below the empty ones are what pile up.
+      - q: The reader reads a hash mark. What happens?
+        options: [That spot stays empty and the call returns, The reader skips to the next row]
+        answer: 0
+        why: A mark fills one spot and opens none, so the call goes back to its parent.
+      - q: How many entries does a tree of five nodes write?
+        options: [Eleven, Five]
+        answer: 0
+        why: Five numbers and six hash marks. A tree of n nodes has n plus one empty spots.
+
+  - recap:
+      points:
+        - title: Mark empty spots.
+          text: One mark, nothing below.
+        - title: Same order back.
+          text: Node, left, right.
+        - title: Deep? Use a stack.
+          text: Skip the deep calls.
+      tagline: Write it as you will read it.
