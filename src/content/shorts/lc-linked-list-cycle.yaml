@@ -1,0 +1,108 @@
+title: Linked List Cycle
+summary: Tell whether a chain of nodes ever loops back on itself. First by remembering every node, then by counting steps, then with two walkers and no memory at all.
+music: deep-house
+date: 2026-12-21T07:35:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-fast-slow-pointers, part: 1 }
+cover:
+  figure: lc-linked-list-cycle/cover
+  intro: You get the first node of a chain. Follow the arrows. Does the chain end, or does it loop back?
+  size: 40
+sources:
+  - { title: "LeetCode 141: Linked List Cycle", url: "https://leetcode.com/problems/linked-list-cycle/" }
+  - { title: "NeetCode: Linked List Cycle Detection", url: "https://neetcode.io/problems/linked-list-cycle-detection/question" }
+  - { title: "Coding Patterns, Part 3: Fast and Slow Pointers", url: "https://imranpollob.com/shorts/fast-slow-pointers/" }
+  - { title: "Wikipedia: Cycle detection", url: "https://en.wikipedia.org/wiki/Cycle_detection" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+
+cards:
+  - label: The problem
+    title: Follow the arrows. Do they ever stop?
+    text: A linked list is a chain of nodes. Each node holds a value and an arrow to the next one. You are given only the first node. Return true if the arrows lead back into the chain. Return false if the chain ends.
+    figure: lc-linked-list-cycle/the-problem
+
+  - label: The rules
+    title: Up to ten thousand nodes, maybe none.
+    text: The list can be empty, and then the answer is false. A single node can point to itself, and that is a loop too. You never learn where a loop starts, because you only get the first node.
+    figure: lc-linked-list-cycle/the-rules
+
+  - label: Think first
+    title: What proves you stood here before?
+    text: Look at these two lists. Both have two nodes holding four. Only one of them loops. So what really tells you that you are back at a node you already passed?
+    figure: lc-linked-list-cycle/same-or-equal
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You meet a node holding seven, and later another node holding seven. Must the list loop?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Different nodes can hold equal values. Only reaching the very same node again proves a loop.
+
+  - label: The obvious way
+    title: Write down every node you pass.
+    text: Walk the chain from the first node. Put each node you pass into a set. If the next node is already in the set, you have been here before. That is a loop. If you reach the end instead, there is none.
+    figure: lc-linked-list-cycle/seen-set
+
+  - label: The cost
+    title: It works, but it remembers every node.
+    text: Each node goes into the set once, so the set grows with the list. Ten thousand nodes means ten thousand entries. The question is only yes or no, yet you keep a record of the whole walk.
+    figure: lc-linked-list-cycle/set-cost
+
+  - label: A cheaper way
+    title: Count steps instead of nodes.
+    text: The list has at most ten thousand nodes. So a walker that takes ten thousand and one steps without reaching the end must be going in circles. You keep only a counter. But a loop always costs ten thousand steps, even a tiny one.
+    figure: lc-linked-list-cycle/step-limit
+
+  - label: The key idea
+    title: Send two walkers at different speeds.
+    text: This is the fast and slow pointers pattern, part three of Coding Patterns. Slow moves one arrow per step. Fast moves two. If fast reaches the end, there is no loop. If fast lands on slow, there is one.
+    figure: lc-linked-list-cycle/key-idea
+
+  - label: The walk
+    title: Fast laps slow inside the loop.
+    text: Same list as before. Both start on five. Step one, slow is on eight and fast is on three. Step two, slow is on three and fast is on two. Step three, slow is on six. Fast goes from two to three to six, so they stand on the same node. There is a loop.
+    figure: lc-linked-list-cycle/walk-loop
+
+  - label: The walk
+    title: With no loop, fast falls off the end.
+    text: Now a list that ends, seven, one, nine, four. Step one, slow is on one and fast is on nine. Step two, slow is on nine. Fast steps past four, onto nothing. Fast ran out, so there is no loop.
+    figure: lc-linked-list-cycle/walk-end
+
+  - label: The code
+    title: One loop, two speeds.
+    text: Both start at the head. The loop runs while fast and the node after it exist. Move slow one and fast two. Then, if they are the same node, return true. When the loop ends, return false.
+    figure: lc-linked-list-cycle/code
+
+  - label: The cost
+    title: Two pointers, and no step limit.
+    text: Slow reaches the loop after the tail. Then fast is less than one lap behind, and the gap closes by one every step. So they meet within n steps in all. The set held ten thousand nodes. Here you hold two pointers.
+    figure: lc-linked-list-cycle/cost
+
+  - label: Watch out
+    title: Move first, then compare.
+    text: Both pointers start on the head. Compare before the first move, and every list looks like a loop. Also test fast and the node after it. Test only fast, and the double step crashes on the last node.
+    figure: lc-linked-list-cycle/watch-out
+
+  - quiz:
+      - q: Why does the set way cost so much memory?
+        options: [One entry per node, Two passes]
+        answer: 0
+        why: It stores every node it passes, so memory grows with the list.
+      - q: Fast reaches the end of the list. What does that tell you?
+        options: [There is no loop, There is a loop]
+        answer: 0
+        why: A loop has no end, so fast could never run off it.
+      - q: A list has one node, and its arrow points to itself. What does the two walker loop return?
+        options: ["True", "False"]
+        answer: 0
+        why: After one step, both pointers stand on that same node, so they meet.
+
+  - recap:
+      points:
+        - title: Same node, not value.
+          text: Equal values are no loop.
+        - title: A set costs memory.
+          text: One entry per node.
+        - title: Two speeds, two pointers.
+          text: Fast lands on slow.
+      tagline: If it loops, the fast one finds you.
