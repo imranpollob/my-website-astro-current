@@ -1,0 +1,110 @@
+title: Invert Binary Tree
+summary: Flip a binary tree like a mirror, so every left side becomes a right side. We start by building a second tree, then find a way that builds nothing new.
+music: zen-lullaby-gears
+date: 2026-12-21T08:40:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 1 }
+cover:
+  figure: lc-invert-binary-tree/cover
+  intro: Flip a tree like a mirror, so every left becomes a right. Return the flipped tree.
+  size: 38
+sources:
+  - { title: "LeetCode 226: Invert Binary Tree", url: "https://leetcode.com/problems/invert-binary-tree/" }
+  - { title: "NeetCode: Invert Binary Tree", url: "https://neetcode.io/problems/invert-a-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Wikipedia: Binary tree", url: "https://en.wikipedia.org/wiki/Binary_tree" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Wikipedia: Call stack", url: "https://en.wikipedia.org/wiki/Call_stack" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Flip the whole tree, like a mirror.
+    text: In a binary tree, each node has at most two children, a left and a right. Inverting swaps them at every node, all the way down. Eight keeps the top. Twelve and six trade sides, and so does everything below them. Return the top node.
+    figure: lc-invert-binary-tree/the-problem
+
+  - label: The rules
+    title: Up to one hundred nodes, and maybe none.
+    text: The tree has between zero and one hundred nodes, so it is never very tall. Values can be negative or repeat, but they are never compared. Only the shape changes. An empty tree is allowed, and its answer is empty too.
+    figure: lc-invert-binary-tree/the-rules
+
+  - label: Think first
+    title: Is swapping the top two enough?
+    text: Swap just the two children of eight. Six goes left, and twelve goes right. Now look inside twelve. Ten is still on its left, and fifteen on its right. Is that a mirror?
+    figure: lc-invert-binary-tree/top-only
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Node six has one child, eleven, on its right. In the mirror, where does eleven go?
+        options: [To the left of six, It stays on the right]
+        answer: 0
+        why: A node with one child still swaps its sides. The empty side and the child trade places, so eleven moves to the left.
+
+  - label: The obvious way
+    title: Build a mirrored copy, one new node at a time.
+    text: Make a new top node with the same value as eight. Its left side is a mirrored copy of the old right side, and its right side is a mirrored copy of the old left side. Keep going down. The old tree is left alone.
+    figure: lc-invert-binary-tree/copy-way
+
+  - label: The cost
+    title: It works, but every node is built again.
+    text: Time is fine, since each node is visited once. The waste is memory. A tree of one hundred nodes makes one hundred new ones, and the old tree is thrown away. Yet the old nodes already hold every value. They only sit on the wrong sides.
+    figure: lc-invert-binary-tree/copy-cost
+
+  - label: The key idea
+    title: Swap the two sides of each node, in place.
+    text: This is the tree depth-first search pattern, part nine of Coding Patterns. A mirror of a tree is its two sides, each mirrored, then swapped. So each call flips its left side, flips its right side, then swaps them. Nothing new is built.
+    figure: lc-invert-binary-tree/key-idea
+
+  - label: The walk
+    title: Flip the left side first.
+    text: Call eight. It asks twelve to flip. Twelve asks ten, a leaf, with nothing to swap. Then fifteen, also a leaf. Both sides of twelve are done, so twelve swaps them. Fifteen is now on the left, and ten on the right.
+    figure: lc-invert-binary-tree/walk-left
+
+  - label: The walk
+    title: Then the right side, and finally the top.
+    text: Back in eight, call six. Six has only a right child, so call eleven, a leaf. Six swaps, and eleven moves to the left. Both sides of eight are done, so eight swaps. Six goes left, and twelve goes right. The tree is inverted.
+    figure: lc-invert-binary-tree/walk-right
+
+  - label: Another rung
+    title: A list of your own can do the same job.
+    text: On a very deep tree, calls can run out. So keep a list as a stack. Pop a node and swap its two children. Then push them. Eight swaps, and six and twelve go on. Twelve pops next, swaps, and pushes fifteen and ten. Ten and fifteen follow, then six and eleven.
+    figure: lc-invert-binary-tree/own-stack
+
+  - label: The code
+    title: Ask both sides, then swap them.
+    text: An empty spot returns nothing. Ask the left side to flip, and ask the right side to flip. Then hang each one on the opposite side, and return the node.
+    figure: lc-invert-binary-tree/code
+
+  - label: The cost
+    title: No new nodes, and nothing visited twice.
+    text: Both ways visit each node once, so the time grows with the number of nodes. The copy builds one hundred new nodes for one hundred. Swapping in place builds none. It only keeps the open calls, as many as the height of the tree.
+    figure: lc-invert-binary-tree/cost
+
+  - label: Watch out
+    title: Do not flip a side you just replaced.
+    text: Say line one sets left to the flipped right side. Line two sets right to the flipped left side. But left was just replaced, so line two flips the same subtree again. Both children are now six, and twelve is lost.
+    figure: lc-invert-binary-tree/the-bug
+
+  - quiz:
+      - q: Why is the mirrored copy wasteful?
+        options: [It builds a whole second tree, It visits every node twice]
+        answer: 0
+        why: Each node is visited once, but every visit makes a new node. The old nodes already held the values.
+      - q: Why is swapping only the top two children not enough?
+        options: [Every node below keeps its old sides, The values end up in the wrong order]
+        answer: 0
+        why: Each node needs its own swap. Inside twelve, ten and fifteen would still be on their old sides.
+      - q: An empty tree is passed in. What does the code return?
+        options: [Nothing at all, A lone node]
+        answer: 0
+        why: The first check catches an empty spot and returns nothing, so the answer is empty too.
+
+  - recap:
+      points:
+        - title: Every node swaps.
+          text: Left and right trade.
+        - title: No copy needed.
+          text: Old nodes change sides.
+        - title: Flip both, then swap.
+          text: Each call trusts its sides.
+      tagline: A mirror is its parts, flipped and swapped.
