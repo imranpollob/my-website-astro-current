@@ -1,0 +1,132 @@
+title: Construct Binary Tree from Preorder and Inorder Traversal
+summary: Rebuild a binary tree from the two lists that two different walks wrote down. Searching and copying for every root is slow, so we climb from the plain way to one that needs only a few thousand steps.
+music: acoustic
+date: 2026-12-21T09:15:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-tree-dfs, part: 11 }
+cover:
+  figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/cover
+  intro: Two lists describe one binary tree, each written by a different walk. Rebuild the tree they came from. Every number appears once.
+  size: 30
+sources:
+  - { title: "LeetCode 105: Preorder and Inorder", url: "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" }
+  - { title: "NeetCode: Preorder and Inorder", url: "https://neetcode.io/problems/binary-tree-from-preorder-and-inorder-traversal/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "GeeksforGeeks: Tree from Inorder and Preorder", url: "https://www.geeksforgeeks.org/dsa/construct-tree-from-given-inorder-and-preorder-traversal/" }
+  - { title: "Python docs: list.index", url: "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists" }
+  - { title: "Python docs: list slices", url: "https://docs.python.org/3/tutorial/introduction.html#lists" }
+  - { title: "Python docs: dict", url: "https://docs.python.org/3/builtins/stdtypes.html#mapping-types-dict-frozendict" }
+  - { title: "Python docs: setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: One tree, written two ways.
+    text: Walk a tree and write each number as you meet it. Pre-order writes a node, then its left side, then its right side. In-order writes the left side, then the node, then the right side. Here is one tree, and both of its lists.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/two-lists
+
+  - label: The problem
+    title: "Now go backwards: rebuild the tree."
+    text: You are given only the two lists, and must return the tree. Try a small one. Pre-order is twenty, seventy, fifty. In-order is seventy, twenty, fifty. The tree is twenty on top, with seventy on its left and fifty on its right.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/rebuild
+
+  - label: The rules
+    title: Up to three thousand nodes, all different.
+    text: The tree has between one and three thousand nodes. Every number is different, from minus three thousand to three thousand. The two lists always fit one tree, so you never check them. And the tree can be one long line.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/the-rules
+
+  - label: Think first
+    title: Who is written first?
+    text: "Look at the pre-order list: thirty, ten, fifty, twenty, sixty, forty. Pre-order writes a node before anything below it. So which node must come first, before all the rest?"
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/who-first
+
+  - label: Think first
+    title: Where is the root in the in-order list?
+    text: Now find thirty in the in-order list. In-order writes a node's whole left side, then the node, then its whole right side. So what must come before thirty, and what must come after?
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/where-root
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In-order is fifty, ten, twenty, thirty, sixty, forty, and thirty is the root. How many numbers are on its left?
+        options: [Three, Four]
+        answer: 0
+        why: Fifty, ten and twenty come before thirty, so they are its left side. Thirty is the fourth number, but it does not count itself.
+
+  - label: The obvious way
+    title: Find the root, then cut both lists in three.
+    text: "Take the first pre-order number, thirty. That is the root. Search the in-order list for it, from the left. It is the fourth number, so three come before it. Cut in-order into those three, thirty, and the last two. Cut pre-order the same way: thirty, the next three, then the rest."
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/cut-three
+
+  - label: The obvious way
+    title: Ask the same question on each half.
+    text: Each half is a smaller copy of the problem. The left half has pre-order ten, fifty, twenty. Its root is ten, found in two looks. Then fifty and twenty each stand alone. The right half is sixty, forty, and works the same way. Six roots, ten looks, and the tree is built.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/calls
+
+  - label: The cost
+    title: The same places are searched for again and again.
+    text: Every call searches the in-order list from the left, and copies four slices. Take a long line leaning left, so each root is the last number. Searching takes three thousand looks, then two thousand nine hundred ninety nine, and on down. That is over four and a half million looks, plus nine million copies.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/search-cost
+
+  - label: The key idea
+    title: Look each place up once, and pass down a window.
+    text: The in-order places never change, so write them all down once, in a lookup table. And do not copy lists. Pass down just two numbers, where the in-order window starts and stops. This is the tree depth first search pattern, part nine of Coding Patterns. Each call takes a window, and hands back the tree inside it.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/key-idea
+
+  - label: Why it works
+    title: Pre-order is read once, in step with the calls.
+    text: How do we find each root without cutting pre-order? Pre-order lists a node, then its whole left side, then its whole right side. Build the left side completely first. Then the next unused number is always the next root. So one pointer, moving forward, is enough.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/one-along
+
+  - label: The walk
+    title: Read a root, look it up, build the left first.
+    text: "Window zero to six. Read thirty, and look it up: place three. The left window is zero to three. Read ten, place one. Its left window is zero to one. Read fifty, place zero. Both its windows are empty, so fifty is a leaf. Back up, and ten's right window is two to three. Read twenty, place two. Another leaf."
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/walk-left
+
+  - label: The walk
+    title: Then the right side starts where the pointer is.
+    text: The left side is done, and the pointer sits on sixty. The right window of thirty is four to six. Read sixty, place four. Its left window is empty, so nothing is built there. Its right window is five to six. Read forty, place five. Both its windows are empty. All six numbers are used, and the tree is complete.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/walk-right
+
+  - label: The code
+    title: Read the next root, and build both sides.
+    text: First make the table of places, and a reader that hands out pre-order. Then build takes a window, from lo up to just before hi. If the window is empty, return nothing. Otherwise read the next root, and look up its place. Build the left side, up to that place. Then build the right side, after it. Start with the whole in-order list.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/code
+
+  - label: The cost
+    title: From millions of looks to a few thousand steps.
+    text: Filling the table takes one step per number. Each number is then read once and looked up once. For three thousand numbers, that is about six thousand steps. The first way needed over four and a half million looks, and nine million copies, on a long line.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/cost
+
+  - label: Watch out
+    title: Build the left side first.
+    text: Pre-order lists the left side before the right. So the left call must go first. Swap the two lines, and the right call reads next. After thirty it reads ten, but ten is not in the right window. It reads on, runs out of numbers, and crashes.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/wrong-order
+
+  - label: Watch out
+    title: One long line goes three thousand deep.
+    text: Each call waits for the call below it. In a line of three thousand nodes, three thousand calls are open at once. Python's default limit is about one thousand, so it crashes. Raise the limit first. A balanced tree of three thousand nodes is only twelve calls deep.
+    figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/too-deep
+
+  - quiz:
+      - q: Why is the first way slow?
+        options: [It searches and copies again for every root, It reads the lists backwards]
+        answer: 0
+        why: Every call searches the in-order list from the left and copies slices. On a long line that adds up to millions.
+      - q: Thirty sits at place three. What is the left window of its call?
+        options: ["Zero to three", "Zero to four"]
+        answer: 0
+        why: The window stops just before the root's place, so it holds places zero, one and two. The right window starts after it.
+      - q: Why must the left call run before the right call?
+        options: [Pre-order lists the left side first, The left side is always bigger]
+        answer: 0
+        why: The pointer moves forward through pre-order, which lists the whole left side before the right. Run the right call first and it takes the left side's numbers.
+
+  - recap:
+      points:
+        - title: Root comes first.
+          text: Pre-order starts with it.
+        - title: Cut at its place.
+          text: In-order splits the sides.
+        - title: Table and window.
+          text: No searching or copying.
+      tagline: Root first, then both sides.
