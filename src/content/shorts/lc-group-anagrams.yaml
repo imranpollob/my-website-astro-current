@@ -1,0 +1,127 @@
+title: Group Anagrams
+summary: Put the words made of the same letters into one group. First by comparing words with each other, then with a smarter way that never compares two words.
+music: lofi-house
+date: 2026-12-21T07:10:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-hashing, part: 4 }
+cover:
+  figure: lc-group-anagrams/cover
+  intro: You get a list of words. Put the words made of the same letters into the same group.
+  size: 38
+sources:
+  - { title: "LeetCode 49", url: "https://leetcode.com/problems/group-anagrams/" }
+  - { title: "NeetCode", url: "https://neetcode.io/problems/anagram-groups/question" }
+  - { title: "Wikipedia: Anagram", url: "https://en.wikipedia.org/wiki/Anagram" }
+  - { title: "Rosetta Code: Anagrams", url: "https://rosettacode.org/wiki/Anagrams" }
+  - { title: "Wikipedia: Counting sort", url: "https://en.wikipedia.org/wiki/Counting_sort" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python: hashable", url: "https://docs.python.org/3/glossary.html#term-hashable" }
+  - { title: "Python: defaultdict", url: "https://docs.python.org/3/library/collections.html#collections.defaultdict" }
+  - { title: "Two Sum", url: "https://imranpollob.com/shorts/lc-two-sum/" }
+
+cards:
+  - label: The problem
+    title: Anagrams are words made of the same letters.
+    text: Two words are anagrams when one can be rearranged into the other. Tops and pots use the same four letters, so they are anagrams. Cat and act are anagrams too. Dog uses other letters, so it matches neither.
+    figure: lc-group-anagrams/anagrams
+
+  - label: The problem
+    title: Put the anagrams in groups.
+    text: You get a list of words. Words that are anagrams of each other go in the same group. Here, tops, pots and stop go together. Cat and act go together. Dog is alone. The order of the groups does not matter, and neither does the order inside a group.
+    figure: lc-group-anagrams/the-task
+
+  - label: The rules
+    title: Ten thousand words, twenty-six letters.
+    text: The list holds up to ten thousand words, so comparing every word with every other means about fifty million pairs. Each word has at most one hundred letters. Only the twenty-six lowercase letters appear. Empty words are allowed, and they are anagrams of each other. A repeated word stays in the answer.
+    figure: lc-group-anagrams/the-rules
+
+  - label: Think first
+    title: What stays the same when letters are shuffled?
+    text: Take tops and pots. Shuffle the letters of one, and you get the other. The order changes, but the letters do not. Both words use exactly the same letters, the same number of times. So what could you write down about a word that ignores its order?
+    figure: lc-group-anagrams/same-bag
+
+  - label: Think first
+    title: Could every word carry a tag for its group?
+    text: Imagine a small tag on each word that names its group. Tops, pots and stop would carry the same tag. Cat and act would carry another. Then you would never need to compare two words directly. What could the tag be made from?
+    figure: lc-group-anagrams/tags
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A tag ignores the order of letters. Which word shares its tag with cat?
+        options: [Act, Cart]
+        answer: 0
+        why: Act has the same three letters. Cart has an extra letter.
+
+  - label: The obvious way
+    title: To compare two words, put their letters in order.
+    text: To test two words, put each one's letters in alphabetical order. If the results are the same, the words are anagrams. Tops and pots give the same result, so they match. Cat gives a different result, so it does not match tops.
+    figure: lc-group-anagrams/compare-two
+
+  - label: The obvious way
+    title: Compare each word with every group so far.
+    text: Compare each word with the first word of every group. A match joins that group. No match starts a new group. Tops starts the first group. Cat fails against tops, so it starts its own. Pots matches tops. Act fails against tops, then matches cat. Dog fails twice, and starts a group. Stop matches tops. That took seven comparisons.
+    figure: lc-group-anagrams/compare-walk
+
+  - label: The cost
+    title: Every word meets every group.
+    text: Look at what repeats. Each new word is compared with the first word of every group so far. And every comparison puts the letters of both words in order again. Tops is put in order again for every new word. With ten thousand words, each in a group of its own, that is about fifty million comparisons.
+    figure: lc-group-anagrams/compare-cost
+
+  - label: The key idea
+    title: Give each word a tag, and file it by tag.
+    text: Put a word's letters in order once, and keep the result as its tag. All anagrams get the same tag. So keep a hash map from each tag to its group. For each word, work out its tag, and drop the word into that group. No two words are ever compared. Two Sum, from this same playlist, used a map in the same way.
+    figure: lc-group-anagrams/key-idea
+
+  - label: Why it works
+    title: Anagrams share a tag, and only anagrams do.
+    text: Putting letters in order throws away the order and nothing else. The tag still lists every letter, as many times as it occurs. So anagrams give the same tag. If two words differ in any letter, or in any count, their tags differ. Cat and cart differ by one letter, so their tags are different.
+    figure: lc-group-anagrams/why-it-works
+
+  - label: The walk
+    title: The map fills as we go.
+    text: Put tops in order. The tag is new, so tops starts a group. Cat gives another new tag, so it starts a group. Pots gives the same tag as tops, so it joins that group. Act has the same tag as cat, so it joins cat. Dog gives a new tag, so it starts a group. Stop gives the same tag as tops, and joins it. Three groups, and no two words were ever compared.
+    figure: lc-group-anagrams/walk
+
+  - label: A faster tag
+    title: Count the letters instead of sorting.
+    text: Putting letters in order is extra work for long words. A cheaper tag is a count of each letter. There are only twenty-six letters, so keep twenty-six counters. Read the word once, and add one to the counter of each letter you see. Tops leaves four counters at one, and all the others at zero. Anagrams end with equal counters, so they get equal tags.
+    figure: lc-group-anagrams/counters
+
+  - label: The code
+    title: One loop, one map.
+    text: Make an empty map of groups. For each word, start with twenty-six zeros. Add one to the counter of each letter. Turn the counters into a tuple, and use it as the key to file the word. At the end, return all the groups. The letters in order work as a key too, with one line instead of the counting.
+    figure: lc-group-anagrams/code
+
+  - label: The cost
+    title: From fifty million comparisons to one pass.
+    text: Take ten thousand words of one hundred letters. In the worst case, comparing words is about fifty million comparisons. Putting each word's letters in order once costs about seven million steps. Counting costs about one million, one step per letter. The price is memory. The map holds every word, and one tag for each group.
+    figure: lc-group-anagrams/cost
+
+  - label: Watch out
+    title: A list cannot be a map key.
+    text: The counters are a list, so it is tempting to use them as the key. But a list can change, and Python refuses with a type error. Turn the list into a tuple first. A tuple cannot change, so it can be a key.
+    figure: lc-group-anagrams/list-key
+
+  - quiz:
+      - q: Why is comparing every word with every group slow?
+        options: [The same words are put in order again and again, Words are too long to read]
+        answer: 0
+        why: Each new word is compared with every group's first word, and both get put in order again. That repeats the same work.
+      - q: What makes two words land in the same group?
+        options: [Their tags are equal, Their first letters match]
+        answer: 0
+        why: A tag ignores the order of letters, so anagrams get equal tags.
+      - q: The list holds two empty words. What is the answer?
+        options: [One group with both, Two groups]
+        answer: 0
+        why: Empty words have no letters, so their tags are equal. They are anagrams of each other.
+
+  - recap:
+      points:
+        - title: Tag by letters.
+          text: Anagrams share a tag that ignores order.
+        - title: File by tag.
+          text: A map from each tag to its group.
+        - title: Tuple, not list.
+          text: A list cannot be a map key.
+      tagline: Name the group, then file the word.

@@ -78,4 +78,5 @@ Follow this order (details in the plan, section 1):
 - Use your own scratch directory, for example `/tmp/claude-1000/problems-<slug>/`.
 - No em dashes in the text. Spoken text has no symbols. Write numbers and operators in words in the narration; figures can show symbols.
 - **Close your headless Chrome before you report** (kill the Chrome you started on your CDP port, by its process id). Earlier builders left theirs running and used up the machine's memory.
+- **Do not break the shared dev server.** One YAML file with a bad indent, or a figure it names that does not exist yet, breaks every short page for every builder. Generate the figures first, then add the YAML. Keep the YAML valid whenever you save it.
 - Never `rm` with a variable in the path.

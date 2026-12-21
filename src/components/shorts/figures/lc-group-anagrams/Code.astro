@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="245" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.93s"><rect class="fade" style="--d:2.17s" x="14" y="81" width="332" height="20" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:6.86s"><rect class="fade" style="--d:3.98s" x="14" y="104" width="332" height="43" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:8.99s"><rect class="fade" style="--d:6.91s" x="14" y="150" width="332" height="43" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:13.32s"><rect class="fade" style="--d:9.04s" x="14" y="196" width="332" height="20" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:16.86s"><rect class="fade" style="--d:13.38s" x="14" y="219" width="332" height="20" rx="5" fill="#0f5a4d" opacity=".9"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">from </tspan><tspan fill="#e6f5c8">collections </tspan><tspan fill="#b9e769">import </tspan><tspan fill="#e6f5c8">defaultdict</tspan></text>
+<text class="fade code" style="--d:0.28s" x="22" y="75" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">group_anagrams(strs):</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="98" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">groups = defaultdict(list)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="121" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">word </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">strs:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="144" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">count = [0] * 26</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="167" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">ch </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">word:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="190" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">count[ord(ch) - ord("a")] += 1</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="213" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">groups[tuple(count)].append(word)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="236" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">list(groups.values())</tspan></text>
+<text class="fade" style="--d:15.91s" x="180" y="270" text-anchor="middle" font-size="13" fill="#c4d8cc">or the key can be the letters in order:</text>
+<text class="fade code" style="--d:16.21s" x="180" y="284" text-anchor="middle" font-size="14" font-weight="600" fill="#b9e769">"".join(sorted(word))</text>
