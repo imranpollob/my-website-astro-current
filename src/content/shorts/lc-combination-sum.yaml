@@ -1,0 +1,120 @@
+title: Combination Sum
+summary: Find every group of numbers that adds up to a target, using each number as often as you like. We climb from a slow search that repeats itself to one that builds each group exactly once.
+music: focus
+date: 2026-12-21T10:50:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-backtracking, part: 2 }
+cover:
+  figure: lc-combination-sum/cover
+  intro: Given some numbers and a target, list every group that adds up to it. A number can be used again and again.
+  size: 40
+sources:
+  - { title: "LeetCode 39: Combination Sum", url: "https://leetcode.com/problems/combination-sum/" }
+  - { title: "NeetCode: Combination Target Sum", url: "https://neetcode.io/problems/combination-target-sum/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "GeeksforGeeks: Combination Sum", url: "https://www.geeksforgeeks.org/dsa/combinational-sum/" }
+  - { title: "USACO Guide: Complete Search", url: "https://usaco.guide/bronze/complete-rec" }
+  - { title: "Python docs: More on lists (slicing copies a list)", url: "https://docs.python.org/3/tutorial/datastructures.html" }
+
+cards:
+  - label: The problem
+    title: Find every group that adds up to ten.
+    text: You have the numbers three, four and five. Pick some of them, using each as often as you like, so they add up to ten. Three, three and four work. So do five and five.
+    figure: lc-combination-sum/the-question
+
+  - label: The problem
+    title: Order makes no new group.
+    text: Three, three and four is the same group as four, three and three. List it once. And if nothing adds up, like four and six with a target of five, the answer is an empty list.
+    figure: lc-combination-sum/same-group
+
+  - label: The rules
+    title: Every number is at least two, so groups stay short.
+    text: Each number is at least two, and the target is at most forty. So a group has at most twenty numbers. The numbers are all different. And there are fewer than one hundred and fifty groups, so the answer stays small.
+    figure: lc-combination-sum/rules
+
+  - label: Think first
+    title: What is left after you pick a number?
+    text: The target is ten. Pick a three, and seven is left to find. That is the same question, with a smaller target. Pick another three, and four is left. When zero is left, you have a group.
+    figure: lc-combination-sum/whats-left
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The target is ten, and you pick a four. What is left to find?
+        options: [Groups that add up to six, Groups that add up to fourteen]
+        answer: 0
+        why: Take away what you picked. Six is left, and it is the same question with a smaller target.
+
+  - label: The obvious way
+    title: Try every number as the next one.
+    text: Pick any number, take it off the target, and ask again for what is left. Three, three and three leaves one, and nothing fits. Three, three and four reach zero. So do three, four and three, and four, three and three. Five and five work too.
+    figure: lc-combination-sum/every-order
+
+  - label: The cost
+    title: The same group is found in every order.
+    text: Three, three and four was found three times, once for each order. So sort each answer, and throw away the copies. That is correct, but wasteful. With five numbers and a target of thirty, it makes over one hundred and twenty thousand calls, for just seventy three groups.
+    figure: lc-combination-sum/repeats
+
+  - label: The key idea
+    title: Only pick forward, never back.
+    text: Keep a start position. After you pick a number, the next pick is that same number or a later one. This is the backtracking pattern, part eighteen of Coding Patterns, which first met this problem. Here we see why it is safe, and what it saves.
+    figure: lc-combination-sum/forward-only
+
+  - label: Why it works
+    title: Every group is built in exactly one order.
+    text: Write any group in the order of the numbers, small to large. That order never steps back, so the search builds it. Any other order steps back somewhere, so the search never builds it. Each group appears once, and none is missed.
+    figure: lc-combination-sum/one-order
+
+  - label: The walk
+    title: Start with three, and keep going.
+    text: Pick three, and seven is left. Pick three again, and four is left. Pick three once more, and one is left. Nothing fits, so undo. Pick four instead, and zero is left. That is the first group. Back at three, four leaves three, and five leaves two. Neither can go on.
+    figure: lc-combination-sum/walk-three
+
+  - label: The walk
+    title: Then four, and then five.
+    text: Now start with four. Six is left. Four and four leave two. Four and five leave one. Both are dead ends. Now start with five. Five is left, so pick five, and zero is left. That is the second group. Twelve calls in all, where the first way made seventeen.
+    figure: lc-combination-sum/walk-four-five
+
+  - label: A faster loop
+    title: Sort first, then stop the loop early.
+    text: Sort the numbers once. Say four is left, and the numbers are three, four, five, seven and nine. Three fits. Four fits. Five is too big, and so is everything after it. So stop the loop at five, and skip seven and nine.
+    figure: lc-combination-sum/early-stop
+
+  - label: The code
+    title: Choose, explore, undo, with a running rest.
+    text: Sort the numbers once, then start with the whole target. Rest is what is still missing. At zero, save a copy of the path. A number bigger than the rest ends the loop. Otherwise add it, explore from that same number, and pop it off.
+    figure: lc-combination-sum/code
+
+  - label: Watch out
+    title: Save a copy of the path.
+    text: The path is one list, and it keeps changing. If you save the list itself, it is emptied as the search backs up. Every saved answer ends up empty. Save a copy instead.
+    figure: lc-combination-sum/copy
+
+  - label: The cost
+    title: From a hundred thousand calls to six hundred.
+    text: Take five numbers and a target of thirty. Building every order takes over one hundred and twenty thousand calls. Going forward only takes six hundred and thirty seven, for the same seventy three groups. The early stop trims the loop checks from one thousand two hundred and ninety one to one thousand and nine.
+    figure: lc-combination-sum/cost
+
+  - quiz:
+      - q: Why is building every ordered sequence slow?
+        options: [It builds each group once per order, It sorts too often]
+        answer: 0
+        why: Three, three and four was built three times. Going forward only builds it once.
+      - q: You picked four from three, four and five. Which numbers may come next?
+        options: [Four and five, Three and four and five]
+        answer: 0
+        why: The same number again is fine, and so is a later one. An earlier number is not, so three is out.
+      - q: The numbers are four and six, and the target is five. What do you return?
+        options: [An empty list, Minus one]
+        answer: 0
+        why: No group adds up, so the list of answers stays empty.
+
+  - recap:
+      points:
+        - title: Order is not a group.
+          text: Same numbers, one group.
+        - title: Only pick forward.
+          text: Same number or a later one.
+        - title: Save a copy.
+          text: Not the path itself.
+      tagline: Build forward, then undo.
