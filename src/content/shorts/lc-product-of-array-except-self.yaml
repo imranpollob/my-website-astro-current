@@ -1,0 +1,138 @@
+title: Product of Array Except Self
+summary: Multiply every number except your own, for every place in a list. See why the plain way repeats work, and the faster way that does not.
+music: marimba
+date: 2026-12-21T11:05:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-prefix-sum, part: 1 }
+cover:
+  figure: lc-product-of-array-except-self/cover
+  intro: You get a list of numbers. For each place, multiply all the other numbers together. What list comes out?
+  size: 34
+sources:
+  - { title: "LeetCode 238: Product of Array Except Self", url: "https://leetcode.com/problems/product-of-array-except-self/" }
+  - { title: "NeetCode: Products of Array Discluding Self", url: "https://neetcode.io/problems/products-of-array-discluding-self/question" }
+  - { title: "Coding Patterns, Part 21: Prefix Sum", url: "https://imranpollob.com/shorts/prefix-sum/" }
+  - { title: "Wikipedia: Prefix sum", url: "https://en.wikipedia.org/wiki/Prefix_sum" }
+  - { title: "USACO Guide: Introduction to Prefix Sums", url: "https://usaco.guide/silver/prefix-sums" }
+
+cards:
+  - label: The problem
+    title: Cover one number, multiply the rest.
+    text: For each place, cover its number and multiply all the others. Cover the three. Two times four times five is forty. Cover the four. Three times two times five is thirty.
+    figure: lc-product-of-array-except-self/cover-one
+
+  - label: The problem
+    title: Every place gets its own answer.
+    text: Do this for every place, and write each product in the same place. The list three, two, four, five becomes forty, sixty, thirty, twenty four.
+    figure: lc-product-of-array-except-self/every-place
+
+  - label: The rules
+    title: Up to a hundred thousand numbers, and no division.
+    text: The list holds from two to a hundred thousand numbers. Each is from minus thirty to thirty, so zeros and negatives can appear. You may not divide. And the time should grow in step with the length of the list.
+    figure: lc-product-of-array-except-self/rules
+
+  - label: Think first
+    title: What goes wrong if you divide?
+    text: Multiply everything, then divide by each number. It sounds easy. But the rules ban division. And a zero breaks it. The total becomes zero, and you cannot divide by the zero.
+    figure: lc-product-of-array-except-self/divide-trap
+
+  - label: Think first
+    title: What is left when one place is covered?
+    text: Cover the four. What is left? Some numbers on its left, and some on its right. Three and two stand on the left. Five stands on the right.
+    figure: lc-product-of-array-except-self/left-and-right
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Cover the four. The numbers on its left multiply to six. The number on its right is five. What is the answer for that place?
+        options: [Thirty, Eleven]
+        answer: 0
+        why: Six times five is thirty. The left side and the right side together are everything except the covered number.
+
+  - label: The obvious way
+    title: Multiply the rest, place by place.
+    text: For each place, start at one and multiply every other number. Skip the place itself. The list of four needs twelve multiplications. It ends with forty, sixty, thirty, twenty four.
+    figure: lc-product-of-array-except-self/every-other
+
+  - label: The obvious way
+    title: Most of that work is repeated.
+    text: A hundred thousand numbers need about ten billion multiplications. And much of it repeats. The third place multiplies three times two. So does the fourth place. The same small products are built again and again.
+    figure: lc-product-of-array-except-self/repeated-work
+
+  - label: The key idea
+    title: Multiply what is before by what is after.
+    text: This is the prefix sum pattern, part twenty one of Coding Patterns, with products in place of sums. For one place, multiply everything before it. Multiply everything after it. Then multiply those two products.
+    figure: lc-product-of-array-except-self/key-idea
+
+  - label: Why it works
+    title: Products cannot be undone, so keep two sides.
+    text: With sums, a stretch is one total minus another. With products, that trick needs division. It is banned, and it fails on zero. So keep the left side and the right side apart. They never overlap, and together they cover every number but one.
+    figure: lc-product-of-array-except-self/two-sides
+
+  - label: The walk
+    title: First, build the products before each place.
+    text: Nothing comes before the first place, so start with one. One times three is three. Three times two is six. Six times four is twenty four. Each place builds on the one before.
+    figure: lc-product-of-array-except-self/walk-before
+
+  - label: The walk
+    title: Next, build the products after each place.
+    text: Now go from the right. Nothing comes after the last place, so start with one. One times five is five. Five times four is twenty. Twenty times two is forty.
+    figure: lc-product-of-array-except-self/walk-after
+
+  - label: The walk
+    title: Then multiply the two rows.
+    text: Each answer is the before product times the after product. One times forty is forty. Three times twenty is sixty. Six times five is thirty. Twenty four times one is twenty four.
+    figure: lc-product-of-array-except-self/walk-multiply
+
+  - label: A better rung
+    title: One list and one number are enough.
+    text: That takes linear time, but it needs two extra lists, each as long as the input. We can drop both. Write the before products into the answer list. Then sweep from the right, carrying the after product in one number.
+    figure: lc-product-of-array-except-self/one-list
+
+  - label: The walk
+    title: Sweep from the right, carrying one number.
+    text: Start with after equal to one. At the last place, twenty four times one stays twenty four. Then after takes in the five. Next, six times five is thirty, and after takes in the four. Then three times twenty is sixty, and after takes in the two. Last, one times forty is forty.
+    figure: lc-product-of-array-except-self/walk-one-list
+
+  - label: Edge case
+    title: Zeros need no special case.
+    text: Try three, zero, four, five. The place with the zero gets three times four times five, which is sixty. Every other place has the zero in its before product or its after product. So they come out zero. No division, no crash.
+    figure: lc-product-of-array-except-self/zeros
+
+  - label: The code
+    title: Two sweeps, one list, one number.
+    text: Fill the answer with before products, going left to right. Then sweep from the right. Multiply after into the answer, then multiply that place's number into after.
+    figure: lc-product-of-array-except-self/code
+
+  - label: The cost
+    title: Two passes instead of one per place.
+    text: For a hundred thousand numbers, the obvious way does about ten billion multiplications. This does about three hundred thousand. And it needs just one extra number, because the answer list does not count.
+    figure: lc-product-of-array-except-self/cost
+
+  - label: Watch out
+    title: Update after second, not first.
+    text: In the right to left sweep, multiply into the answer first. Then update after. Do it the other way, and each place counts its own number. On our list, every answer becomes one hundred twenty.
+    figure: lc-product-of-array-except-self/watch-out
+
+  - quiz:
+      - q: How many multiplications does the obvious way do for a hundred thousand numbers?
+        options: [About ten billion, About a hundred thousand]
+        answer: 0
+        why: Every place multiplies almost every other number. That is about n squared.
+      - q: Why not multiply everything and divide by each number?
+        options: [A zero breaks it, The answer would be too big]
+        answer: 0
+        why: A zero makes the total zero, and you cannot divide by it. Division is banned anyway.
+      - q: In the right to left sweep, what does after start at?
+        options: [One, Zero]
+        answer: 0
+        why: Nothing comes after the last place. Zero would wipe out every answer.
+
+  - recap:
+      points:
+        - title: Before times after.
+          text: Each answer is the product of the left side and the right side.
+        - title: Two sweeps.
+          text: One from each end, in linear time.
+        - title: Carry one number.
+          text: The answer list holds the rest.
+      tagline: Cannot divide? Keep both sides.

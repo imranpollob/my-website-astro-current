@@ -1,0 +1,15 @@
+<rect x="8" y="8" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> product_fast(nums):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">n = len(nums)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="100" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ans = [1] * n</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, n):</tspan></text>
+<rect class="fade" style="--d:2.65s" x="14" y="133" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.68s" x="54" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ans[i] = ans[i - 1] * nums[i - 1]</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">after = 1</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="196" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(n - 1, -1, -1):</tspan></text>
+<rect class="fade" style="--d:7.80s" x="14" y="205" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.04s" x="54" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ans[i] *= after</tspan></text>
+<rect class="fade" style="--d:9.93s" x="14" y="229" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.16s" x="54" y="244" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">after *= nums[i]</tspan></text>
+<text class="fade code" style="--d:1.28s" x="38" y="268" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> ans</tspan></text>
