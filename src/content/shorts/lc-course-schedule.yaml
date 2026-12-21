@@ -1,0 +1,125 @@
+title: Course Schedule
+summary: Can you finish every course when some must come first? We follow every trail of needs, then find a way that handles each course once and spots a loop.
+music: marimba
+date: 2026-12-21T10:25:00Z
+tags: [algorithms, interviews, leetcode, blind-75]
+playlist: { id: lc-topological-sort, part: 1 }
+cover:
+  figure: lc-course-schedule/cover
+  intro: Some courses must be taken before others. Can you finish every course, or do the rules trap you in a loop?
+  size: 40
+sources:
+  - { title: "LeetCode 207: Course Schedule", url: "https://leetcode.com/problems/course-schedule/" }
+  - { title: "NeetCode: Course Schedule", url: "https://neetcode.io/problems/course-schedule/question" }
+  - { title: "Coding Patterns, Part 16: Topological Sort", url: "https://imranpollob.com/shorts/topological-sort/" }
+  - { title: "Wikipedia: Topological sorting", url: "https://en.wikipedia.org/wiki/Topological_sorting" }
+  - { title: "USACO Guide: Topological Sort", url: "https://usaco.guide/gold/toposort" }
+  - { title: "cp-algorithms: Topological Sorting", url: "https://cp-algorithms.com/graph/topological-sort.html" }
+  - { title: "Wikipedia: Cycle (graph theory)", url: "https://en.wikipedia.org/wiki/Cycle_(graph_theory)" }
+
+cards:
+  - label: The problem
+    title: Can you take all seven courses?
+    text: Seven courses are numbered zero to six. The pair zero and two means course zero needs course two first. There are six pairs in all. Can you take every course?
+    figure: lc-course-schedule/the-question
+
+  - label: The problem
+    title: One extra pair can make it impossible.
+    text: Now add the pair one and five. Course one needs course five. But course five already needs course one. Each waits for the other, so neither can start. The answer is false.
+    figure: lc-course-schedule/loop-pair
+
+  - label: The rules
+    title: Up to two thousand courses and five thousand pairs.
+    text: A course in no pair, like six, needs nothing, so it can always be taken. A pair like three and three makes a course need itself. That can never work. With this many courses, the number of steps matters.
+    figure: lc-course-schedule/rules
+
+  - label: Think first
+    title: Where does a trail of needs end?
+    text: Pick a course and look at what it needs. Then look at what those courses need, and keep going. That is a trail. A trail can stop at a course that needs nothing. What else could it do?
+    figure: lc-course-schedule/trail-ends
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You follow the needs from a course and arrive back at that same course. What does it mean?
+        options: [The courses can never all be taken, Nothing is wrong]
+        answer: 0
+        why: The course waits for itself, through the courses on the trail.
+
+  - label: The obvious way
+    title: Follow the needs from every course.
+    text: Try each course in turn. Take course three. It needs five, and five needs one. One needs zero and four. Zero needs two, which needs nothing. Four needs two too. The trail never came back to three, so three is fine.
+    figure: lc-course-schedule/trail-walk
+
+  - label: The obvious way
+    title: A trail that returns means a loop.
+    text: Now use the extra pair. Start at course one. It needs five, and five needs one. We are back at one, so there is a loop. Starting at three would never show it, so every course gets a turn.
+    figure: lc-course-schedule/loop-found
+
+  - label: The cost
+    title: The same courses are walked again and again.
+    text: Course two is reached from five different starts. Zero and four are reached three times each. All the walks together visit fourteen courses, though there are only seven. At the limits, that can be fourteen million steps.
+    figure: lc-course-schedule/repeat
+
+  - label: The key idea
+    title: Count what each course still waits for.
+    text: Instead of chasing trails, count. Each course holds how many courses it still waits for. A course at zero can be taken now. This is the topological sort pattern, part sixteen of Coding Patterns, which also used courses. Here the question is just yes or no.
+    figure: lc-course-schedule/count-needs
+
+  - label: Why it works
+    title: If the courses run out early, there is a loop.
+    text: Say nothing is ready, but courses are left. Each course left still waits for another course that is left. Follow those needs, and you must meet a course twice. That is a loop. If every course is taken, the order itself shows there is no loop.
+    figure: lc-course-schedule/stuck-means-loop
+
+  - label: The walk
+    title: Take a ready course, and lower the counts.
+    text: Two and six start at zero. Take two, and zero and four drop to zero. Take six. It has no courses after it. Take zero, and one drops to one. Take four, and one drops to zero. Take one, and five joins. Take five, and three joins. Take three. All seven are taken.
+    figure: lc-course-schedule/walk
+
+  - label: The walk
+    title: With the loop, the taking stops early.
+    text: Add the pair one and five. Now one waits for three courses. Take two, and zero and four drop to zero. Take six. It has no courses after it. Take zero, and one drops to two. Take four, and one drops to one. Nothing is ready. Only four of seven were taken, so the answer is false. Three is not in the loop, but it waits behind it.
+    figure: lc-course-schedule/walk-loop
+
+  - label: Watch out
+    title: An empty ready list is not a yes.
+    text: The loop ends when no course is ready. That happens at the end of a good run too. So do not return true there. Compare the number taken with the number of courses. A course that needs itself never reaches zero.
+    figure: lc-course-schedule/watch-out
+
+  - label: The code
+    title: First, build the lists and the counts.
+    text: For each pair, note which course comes after, and add one to its count. Each course also keeps a list of the courses after it. Then the ready list starts with every course at zero.
+    figure: lc-course-schedule/code-build
+
+  - label: The code
+    title: Then take from the ready list until it is empty.
+    text: Take the front course and count it. Lower the count of each course after it, and add any that reach zero. At the end, return true only if every course was taken.
+    figure: lc-course-schedule/code-take
+
+  - label: The cost
+    title: From millions of steps to thousands.
+    text: Each course is taken once, and each pair lowers one count once. At the limits, that is seven thousand steps. Following trails from every course took up to fourteen million.
+    figure: lc-course-schedule/cost
+
+  - quiz:
+      - q: Why is following trails from every course slow?
+        options: [It walks the same courses again from each start, It cannot find loops]
+        answer: 0
+        why: Course two was walked from five starts. Counting handles each course once.
+      - q: When can a course be taken?
+        options: [When its count reaches zero, When any one need is done]
+        answer: 0
+        why: Zero means every course it needs is already taken.
+      - q: Seven courses, but only four were taken. What do you return?
+        options: ["False", "True"]
+        answer: 0
+        why: The courses left over wait on a loop. Return true only when every course is taken.
+
+  - recap:
+      points:
+        - title: Trails repeat work.
+          text: Each start walks them again.
+        - title: Take at zero.
+          text: Each take lowers counts.
+        - title: Taken must equal all.
+          text: Leftovers mean a loop.
+      tagline: All taken means no loop.
