@@ -137,7 +137,7 @@ The outline notes in `~/Coding/blockchain-ecosystem/learning/` (modules m1 to m9
 
 ### Part 6: bc-consensus, "How do strangers agree without a boss?"
 
-**Teach.** Many nodes must agree on one order of transactions while some are offline, slow or lying. Safety (no two honest nodes finalise different histories) and liveness (the chain keeps making progress). The Sybil problem: anyone can make a thousand fake identities, so votes must cost something: computing power (proof of work) or locked capital (proof of stake). Two families: longest-chain (Nakamoto) and vote-based (BFT). FLP in one sentence: in a fully asynchronous network no deterministic protocol can guarantee both, so real systems assume messages arrive eventually.
+**Teach.** Many nodes must agree on one order of transactions while some are offline, slow or lying. Safety (no two honest nodes finalise different histories) and liveness (the chain keeps making progress). The Sybil problem: anyone can make a thousand fake identities, so votes must cost something: computing power (proof of work) or locked capital (proof of stake). Two families: longest-chain (Nakamoto) and vote-based (BFT). FLP in one sentence: in a fully asynchronous network (messages arrive, but with no limit on delay) no deterministic protocol can guarantee both if even one node may crash, so real systems assume the delay eventually has a limit (partial synchrony, Dwork, Lynch and Stockmeyer 1988).
 
 **Animate.** Nodes on a map with messages flying between them, some slow, one lying; Mallory spawning many fake identities that win a one-name-one-vote count, then losing when votes cost a resource; a two-branch tree of the two families leading to later parts.
 
