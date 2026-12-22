@@ -1,0 +1,1 @@
+c.Lock undefined (type *counter.Counter has no field or method Lock)

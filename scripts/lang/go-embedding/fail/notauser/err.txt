@@ -1,0 +1,1 @@
+cannot use a (variable of struct type Admin) as User value in argument to greet

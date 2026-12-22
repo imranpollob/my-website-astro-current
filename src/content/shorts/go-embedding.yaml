@@ -1,0 +1,109 @@
+title: How does Go reuse code without inheritance?
+summary: Put one type inside another. Fields and methods come up to the outside, but the inner type never learns about the outer one.
+draft: false
+music: deep-house
+date: 2026-10-31T15:00:00Z
+tags: [go]
+playlist: { id: go, part: 11 }
+cover:
+  figure: go-embedding/cover
+  intro: Go has no subclasses. Instead, you can put one type inside another. Here is what that gives you, and what it does not.
+  size: 34
+sources:
+  - { title: "Effective Go: Embedding", url: "https://go.dev/doc/effective_go#embedding" }
+  - { title: "The Go spec", url: "https://go.dev/ref/spec" }
+  - { title: "Go FAQ", url: "https://go.dev/doc/faq" }
+  - { title: "Go 1.27 release notes", url: "https://go.dev/doc/go1.27" }
+  - { title: "Package io", url: "https://pkg.go.dev/io" }
+  - { title: "Package sync", url: "https://pkg.go.dev/sync" }
+
+cards:
+  - title: An admin borrows a badge.
+    text: A user has a role method that answers member. Its badge method shows the name and asks for the role. An admin holds a user inside, and has its own role method that answers admin. Now we ask an admin for its badge. What prints?
+    figure: go-embedding/borrowed-badge
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The admin is named Ana. What does its badge say?
+        options: ["Ana: admin", "Ana: member"]
+        answer: 1
+        why: Badge runs on the user inside, so it asks the user for the role.
+
+  - title: Leave out the field name to embed.
+    text: Usually a field has a name and a type. Write only the type, and you have embedded it. The admin now holds a whole user, next to its own level. The field still has a name. It is the name of the type, User.
+    figure: go-embedding/embed-field
+
+  - title: Inner fields show up outside.
+    text: You can read the name straight from the admin. That is short for going through the user first. It is one value, not two. Change it the short way, and the long way sees it. Since Go one point twenty seven, you can also set it while you build the admin.
+    figure: go-embedding/promoted-fields
+
+  - title: Inner methods come along too.
+    text: The admin never wrote a badge method, yet it has one. Think of a front desk. You ask there, and your request goes to the person in the back. Part ten showed that having the methods is enough. So an admin fits anything that asks for a badge.
+    figure: go-embedding/promoted-methods
+
+  - title: An admin has a user. It is not one.
+    text: This is composition, which means building a thing out of parts. It is not inheritance. A function that wants a user will not take an admin. The program does not compile. Pass the user inside it instead, and it works.
+    figure: go-embedding/has-not-is
+
+  - title: Your own method wins.
+    text: User and admin both have a role method. Go picks the one closest to the surface. So an admin answers admin. The inner one is hidden, not gone. Go through the user field, and it still answers member.
+    figure: go-embedding/own-method-wins
+
+  - title: The inner type never calls out.
+    text: Follow the badge call. The admin has no badge method, so Go passes it to the user inside. Badge now runs on that user alone. It reads the name, Ana. Then it asks for a role. The user knows nothing about the admin, so it answers member.
+    figure: go-embedding/badge-walk
+
+  - title: Use an interface to reach the outer one.
+    text: Only an interface picks a method while the program runs. So make badge a plain function that takes anything with a role. Hand it the admin, and the admin's own method answers. It says admin. Hand it a plain user, and it says member.
+    figure: go-embedding/interface-dispatch
+
+  - title: Interfaces can embed interfaces.
+    text: A reader can read, and a writer can write. Put both inside a new interface, and it asks for both. The standard library builds its read writer this way. A bytes buffer has both methods, so it fits. We write into it, then read it back.
+    figure: go-embedding/interface-union
+
+  - title: Wrap an interface to change one method.
+    text: A struct can embed an interface too. Here, logged holds any store. It writes its own set method, which prints a note and passes the call on. It never writes get, so get goes straight to the store inside. You change one method and keep the rest.
+    figure: go-embedding/wrap-one-method
+
+  - label: Watch out
+    title: An empty inner interface panics.
+    text: The compiler checks that the methods exist. It does not check that anything is inside. Build logged with no store, and it still compiles. Call get, and there is nobody to pass the call to. The program panics with a nil pointer dereference.
+    figure: go-embedding/nil-inner
+
+  - label: Watch out
+    title: Two of the same name clash.
+    text: A phone embeds a camera and a radio, and both have a start method. They sit at the same depth, so neither one wins. It still compiles while nobody calls start on the phone. Call it, and the build fails. Say which one you mean, and it works.
+    figure: go-embedding/name-clash
+
+  - label: Watch out
+    title: An embedded lock is public.
+    text: Embed a mutex, and its lock and unlock methods come up too. Now any caller of your counter can lock it. Here a caller takes the lock, then asks the counter to count. Counting waits for that same lock, forever. In this tiny program, Go notices and stops with a deadlock error.
+    figure: go-embedding/public-lock
+
+  - title: Name the lock to hide it.
+    text: Give the field a lowercase name, and do not embed it. Code outside the package cannot reach it. The same lock call no longer compiles. The counter still locks itself inside its own method, so counting works.
+    figure: go-embedding/private-lock
+
+  - quiz:
+      - q: An admin embeds a user. Can you pass the admin where a user is expected?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Embedding is not inheritance. Pass the user inside instead.
+      - q: A borrowed method calls role. The outer type has its own role. Which one runs?
+        options: [The inner one, The outer one]
+        answer: 0
+        why: The borrowed method runs on the inner value, which knows only itself.
+      - q: Two embedded types share a method name that nobody calls. Does it compile?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The clash is an error only when you use the name.
+
+  - recap:
+      points:
+        - title: Borrowed, not inherited.
+          text: Fields and methods show up outside.
+        - title: Inner never calls out.
+          text: Only an interface picks at run time.
+        - title: Mind what you expose.
+          text: An embedded lock is public.
+      tagline: A part inside, not a parent above.
