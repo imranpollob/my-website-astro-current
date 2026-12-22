@@ -1,0 +1,18 @@
+<rect x="8" y="18" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="34" r="4" fill="#ff6f59"/><circle cx="40" cy="34" r="4" fill="#c4d8cc"/><circle cx="54" cy="34" r="4" fill="#b9e769"/>
+<g class="out" style="--d:6.00s"><rect class="fade" style="--d:3.00s" x="14" y="47" width="332" height="71" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:8.80s"><rect class="fade" style="--d:6.05s" x="14" y="119" width="332" height="47" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:10.34s"><rect class="fade" style="--d:8.85s" x="14" y="167" width="332" height="47" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:11.42s"><rect class="fade" style="--d:10.39s" x="14" y="215" width="332" height="23" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<g class="out" style="--d:12.94s"><rect class="fade" style="--d:11.47s" x="14" y="239" width="332" height="23" rx="4" fill="#0f5a4d" opacity=".9"/></g>
+<rect class="fade" style="--d:12.99s" x="14" y="263" width="332" height="23" rx="4" fill="#0f5a4d" opacity=".9"/>
+<text class="fade code" style="--d:0.20s" x="38" y="62" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">right </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(m, len(s2)):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="54" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">wrong == 0:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="70" y="110" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#c4d8cc">True</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">new, old = s2[right], s2[right - m]</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="158" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">ch, step </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">(new, 1), (old, -1):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="182" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">i = ord(ch) - 97</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="206" font-size="13" fill="#e6f5c8"><tspan fill="#ff6f59">wrong -= bal[i] != 0</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">bal[i] += step</tspan></text>
+<text class="fade code" style="--d:0.84s" x="70" y="254" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">wrong += bal[i] != 0</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="278" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">wrong == 0</tspan></text>

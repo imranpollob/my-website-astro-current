@@ -1,0 +1,134 @@
+title: Permutation in String
+summary: Is a shuffled copy of one string hiding inside another? See why sorting every stretch is slow, and how one pass finds it.
+music: deep-house
+date: 2026-12-22T01:55:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 26 }
+cover:
+  figure: lc-permutation-in-string/cover
+  intro: You get two strings of small letters. Does the second one hold a shuffled copy of the first, all in one piece?
+  size: 36
+sources:
+  - { title: "LeetCode 567: Permutation in String", url: "https://leetcode.com/problems/permutation-in-string/" }
+  - { title: "NeetCode: Permutation in String", url: "https://neetcode.io/problems/permutation-string/question" }
+  - { title: "NeetCode on GitHub: write-up of the approaches", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/permutation-string.md" }
+  - { title: "Coding Patterns, Part 4: Sliding Window", url: "https://imranpollob.com/shorts/sliding-window/" }
+  - { title: "USACO Guide: Sliding Window", url: "https://usaco.guide/gold/sliding-window" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+
+cards:
+  - label: The problem
+    title: Is a shuffle of the first string hiding inside?
+    text: A permutation is the same letters in any order. Take O, O, T. You could write it as O, O, T, or O, T, O, or T, O, O. We look for any one of them in the longer string. At the end sits O, T, O. So the answer is true.
+    figure: lc-permutation-in-string/the-problem
+
+  - label: The problem
+    title: The letters have to sit side by side.
+    text: Here is another longer string, O, T, B, O, T. It has all the letters we need. But every stretch of three here holds a B, and only one O. The letters are there, just never side by side. So the answer is false.
+    figure: lc-permutation-in-string/side-by-side
+
+  - label: The rules
+    title: Small letters, up to ten thousand of them.
+    text: Both strings hold between one and ten thousand small English letters, so there are at most twenty six kinds. A shuffle has exactly as many letters as the first string, so only stretches of that length matter. And if the first string is longer, the answer is false.
+    figure: lc-permutation-in-string/the-rules
+
+  - label: Think first
+    title: Do you have to try every order?
+    text: Three letters have only a few orders. But ten different letters can be arranged in more than three million ways. Searching for each one is hopeless. Can you test a single stretch without listing the orders?
+    figure: lc-permutation-in-string/every-order
+
+  - label: Think first
+    title: What stays the same when letters are shuffled?
+    text: Watch O, O, T turn into O, T, O, and then into T, O, O. The places change every time. Something else does not change at all. If you can name it, one look at a stretch can settle it.
+    figure: lc-permutation-in-string/stays-same
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A stretch reads o, t, t. Is it a shuffle of o, o, t?
+        options: ["No, it is one o short", "Yes, it has the same letters"]
+        answer: 0
+        why: It has one o and two t's, but we need two o's and one t. A shuffle keeps every letter exactly as often.
+
+  - label: The obvious way
+    title: Sort every stretch and compare.
+    text: Sort the first string, and you get O, O, T. Then cut out each stretch of three, sort it too, and compare. Two strings are shuffles exactly when they sort the same. Five stretches do not match. The sixth one does.
+    figure: lc-permutation-in-string/sort-every
+
+  - label: The obvious way
+    title: Neighbouring stretches are almost the same.
+    text: Look at the first two stretches. They share two of their three letters, yet each is sorted from nothing. With ten thousand letters, and a first string of five thousand, that is about three hundred million steps.
+    figure: lc-permutation-in-string/neighbours
+
+  - label: The key idea
+    title: Keep one window, and swap two letters.
+    text: This is the sliding window pattern, part four of Coding Patterns. Make the window as long as the first string. Order does not matter, only how many of each letter it holds. When it moves, one letter comes in and one goes out.
+    figure: lc-permutation-in-string/key-idea
+
+  - label: The tally
+    title: Give each letter a score.
+    text: The score is how many the window holds, minus how many we need. Zero means just right. Plus means too many, and minus means short. In Z, O, T, there is an extra Z, and O is one short. When every score is zero, we have found it.
+    figure: lc-permutation-in-string/scores
+
+  - label: The walk
+    title: One slide moves only two scores.
+    text: Slide one step. A T comes in, so the T score goes up to plus one. The Z goes out, so its score drops to zero. The O score stays at minus one. All the other letters never moved. So why look at all twenty six scores again?
+    figure: lc-permutation-in-string/slide-once
+
+  - label: A faster rung
+    title: "Keep one number: how many are wrong."
+    text: Call a letter wrong when its score is not zero. Here two are wrong, O and T. When a score changes, take that letter off the number, change the score, and put it back if it is still wrong. When the number reaches zero, we are done.
+    figure: lc-permutation-in-string/one-number
+
+  - label: The walk
+    title: Two more slides, and nothing yet.
+    text: A K comes in, and one O goes out. Now three letters are wrong. Next, an O comes in, and a T goes out. The T score is zero again, so two letters are wrong.
+    figure: lc-permutation-in-string/walk-middle
+
+  - label: The walk
+    title: Five slides in, every score is zero.
+    text: A T comes in and a T goes out, so nothing changes at all. Last, an O comes in, and the K goes out. Both scores hit zero, and nothing is wrong. The window holds O, T, O, so the answer is true.
+    figure: lc-permutation-in-string/walk-end
+
+  - label: The code
+    title: Score the first window.
+    text: If the first string is longer, stop at once. Each score starts at zero. Add the letters of the first window, and subtract the letters we need. Then count the scores that are not zero.
+    figure: lc-permutation-in-string/code-start
+
+  - label: The code
+    title: Then slide, two updates at a time.
+    text: Before each slide, check for zero wrong. Then take the new letter and the old one. For each, remove it from the wrong count, change its score, and put it back if needed. After the loop, check the last window.
+    figure: lc-permutation-in-string/code-slide
+
+  - label: The cost
+    title: Two updates a step, whatever the length.
+    text: Sorting every stretch takes about three hundred million steps. Comparing all twenty six scores after each slide takes about one hundred and fifty thousand. Keeping one number takes only twenty thousand updates. And the memory is just twenty six scores.
+    figure: lc-permutation-in-string/cost
+
+  - label: Watch out
+    title: A zero left in a dictionary breaks the match.
+    text: Some people keep the counts in a plain dictionary. A letter that has gone out stays in it, with a count of zero. Then two tallies that should match look different, and our string returns false. Delete the key when it hits zero, or use a list of twenty six.
+    figure: lc-permutation-in-string/watch-out
+
+  - quiz:
+      - q: Why is sorting every stretch slow?
+        options: [It repeats the last stretch's work, Sorting can miss a match]
+        answer: 0
+        why: Neighbouring stretches share all but one letter at each end, yet each is sorted from nothing.
+      - q: The window slides one step. How many scores can change?
+        options: [All twenty six, Two at most]
+        answer: 1
+        why: Only the letter coming in and the letter going out change. They can even be the same letter.
+      - q: The first string has five letters and the second has three. What is the answer?
+        options: ["It is true", "It is false"]
+        answer: 1
+        why: No stretch of the second string can be five letters long, so nothing can match.
+
+  - recap:
+      points:
+        - title: Match the tally.
+          text: A shuffle keeps how many of each.
+        - title: Slide, don't rebuild.
+          text: One letter in, one letter out.
+        - title: Track what is wrong.
+          text: Zero wrong means found.
+      tagline: Order can change. The tally can't.
