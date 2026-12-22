@@ -1,0 +1,129 @@
+title: Target Sum
+summary: Put a plus or a minus before every number and count the ways to hit a target. Trying every sign doubles with each number, so we look for the work that repeats.
+music: chillhop
+date: 2026-12-22T04:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 97 }
+cover:
+  figure: lc-target-sum/cover
+  intro: Put a plus or a minus before every number. Count how many ways add up to the target.
+  size: 40
+sources:
+  - { title: "LeetCode 494: Target Sum", url: "https://leetcode.com/problems/target-sum/" }
+  - { title: "NeetCode: Target Sum", url: "https://neetcode.io/problems/target-sum/question" }
+  - { title: "GeeksforGeeks: Target Sum", url: "https://www.geeksforgeeks.org/dsa/number-of-ways-to-calculate-a-target-number-using-only-array-elements/" }
+  - { title: "Coding Patterns, Part 20: Knapsack", url: "https://imranpollob.com/shorts/knapsack/" }
+  - { title: "GeeksforGeeks: Count of subsets with given difference", url: "https://www.geeksforgeeks.org/dsa/count-of-subsets-with-given-difference/" }
+  - { title: "cp-algorithms: Knapsack Problem", url: "https://cp-algorithms.com/dynamic_programming/knapsack.html" }
+
+cards:
+  - label: The problem
+    title: Give every number a sign.
+    text: You have the numbers one, one, two and three, and a target of one. Put a plus or a minus before each of them. All pluses make seven, which is too big. Plus one, minus one, minus two, plus three makes one.
+    figure: lc-target-sum/the-question
+
+  - label: The problem
+    title: Count every way that hits it.
+    text: There are three ways to make one. The two ones are separate numbers, so swapping their signs gives a new way. You do not return the list, only the count. Here it is three.
+    figure: lc-target-sum/every-way
+
+  - label: The rules
+    title: At most twenty numbers, with a small sum.
+    text: There are one to twenty numbers, none below zero. Together they add to at most one thousand. The target can be negative too. So every running total stays between minus one thousand and one thousand.
+    figure: lc-target-sum/rules
+
+  - label: Think first
+    title: Does it matter how you got to zero?
+    text: Start with plus one, minus one. Or start with minus one, plus one. Both leave you at zero, with a two and a three still to sign. Can anything that comes next tell them apart?
+    figure: lc-target-sum/how-zero
+
+  - label: Think first
+    title: What do the plus numbers add to?
+    text: Take the three winning ways. In each one, add up only the numbers that got a plus. Look at what you get. Is that just luck?
+    figure: lc-target-sum/plus-numbers
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two starts both reach zero, with the same numbers left. How many ways can each one finish?
+        options: [The same number, It depends on the start]
+        answer: 0
+        why: What comes next only sees the total and the numbers left.
+
+  - label: The obvious way
+    title: Try both signs for every number.
+    text: Start at zero. For the first number, branch into plus one and minus one. Then branch again for the next number, and keep going to the last. Now count the endings that land on one. There are three.
+    figure: lc-target-sum/try-all
+
+  - label: The cost
+    title: Each number doubles the work.
+    text: Four numbers make sixteen endings. Twenty numbers make over a million. And look at the two branches at zero. Everything below them is the same, yet it is worked out twice.
+    figure: lc-target-sum/doubling
+
+  - label: The key idea
+    title: Merge equal totals, and keep a count.
+    text: Only the total so far matters. So keep one count for each total, and add counts when paths meet. This is dynamic programming, a cousin of the knapsack pattern, part twenty of Coding Patterns. Here every number goes in, as a plus or a minus.
+    figure: lc-target-sum/merge-counts
+
+  - label: The walk
+    title: Each count splits two ways.
+    text: Start with one way to make zero. The first one sends it to minus one and plus one. After the second one, zero counts two ways. Then the two splits every count again. After the three, the total of one holds three ways.
+    figure: lc-target-sum/totals-walk
+
+  - label: The cost
+    title: At most two thousand and one totals.
+    text: No total can pass one thousand, up or down. So each number handles at most two thousand and one totals, instead of doubling the paths. Twenty numbers need at most about forty thousand steps. Can we track even less?
+    figure: lc-target-sum/few-totals
+
+  - label: Why it works
+    title: The plus group must add to four.
+    text: Split the numbers into a plus group and a minus group. Together they add to seven. The plus group less the minus group must be one. Add those two facts, and twice the plus group is eight. So the plus group is four.
+    figure: lc-target-sum/plus-group
+
+  - label: Why it works
+    title: So count the groups that make four.
+    text: Pick the plus numbers, and all the rest get a minus. So each group that adds to four is exactly one way. If the sum plus the target is odd, no group works. If the target is beyond the sum, none works either.
+    figure: lc-target-sum/count-groups
+
+  - label: The walk
+    title: One row counts the plus groups.
+    text: Each number is in or out, as in the knapsack short. Keep a cell per sum, zero to four. Zero starts with one way. Go right to left, so no number counts twice, and add the cell that far back. The ones fill sums one and two. The two reaches three and four. The three lifts four to three ways.
+    figure: lc-target-sum/row-walk
+
+  - label: The code
+    title: A short loop counts every way.
+    text: First reject the impossible targets. Then aim for half of the sum plus the target. The row starts with one way to make zero. Each number adds in older counts, from the goal down to its own value.
+    figure: lc-target-sum/code
+
+  - label: The cost
+    title: From a million endings to one short row.
+    text: At twenty numbers, trying every sign makes over a million endings. Merging totals takes at most about forty thousand steps. The plus group row needs about twenty thousand updates at most, in a single list.
+    figure: lc-target-sum/cost
+
+  - label: Watch out
+    title: A zero still has two signs.
+    text: Plus zero and minus zero count as different ways. With zero, zero and one, there are four ways to make one, not one. So never skip a zero. The loop goes down to the number itself, and a zero doubles every cell.
+    figure: lc-target-sum/zero-signs
+
+  - quiz:
+      - q: Why is trying every sign slow?
+        options: [It doubles with every number, It has to sort the numbers first]
+        answer: 0
+        why: Twenty numbers already make over a million endings, and many share the same totals.
+      - q: The numbers add to seven and the target is one. What must the plus group add to?
+        options: [Four, Six]
+        answer: 0
+        why: Half of seven plus one is four. The rest, three, gets a minus.
+      - q: How many ways can the numbers zero and zero make zero?
+        options: [Four, One]
+        answer: 0
+        why: Each zero can take a plus or a minus, so two times two makes four.
+
+  - recap:
+      points:
+        - title: Merge equal totals.
+          text: Same total, add the counts.
+        - title: Only pick the pluses.
+          text: Half of sum plus target.
+        - title: Zeros count twice.
+          text: Each zero doubles the ways.
+      tagline: Count plus groups, not signs.
