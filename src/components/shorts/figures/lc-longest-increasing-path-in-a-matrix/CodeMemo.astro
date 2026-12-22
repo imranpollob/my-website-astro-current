@@ -1,0 +1,19 @@
+<rect x="8" y="6" width="344" height="281" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<rect class="fade" style="--d:11.65s" x="14" y="263.94" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:9.24s" x="14" y="206.94" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:7.35s" x="14" y="187.94" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:5.95s" x="14" y="168.94" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:2.52s" x="14" y="130.94" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:2.52s" x="14" y="111.94" width="332" height="18" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">longest_path_memo(grid):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="69" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = &#123;&#125;</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="107" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">climb(cell):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="126" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">cell </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">best:</tspan></text>
+<text class="fade code" style="--d:0.70s" x="70" y="145" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">best[cell]</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="164" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ahead = 0</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="183" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">n </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">higher(grid, cell):</tspan></text>
+<text class="fade code" style="--d:1.00s" x="70" y="202" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ahead = max(ahead, climb(n))</tspan></text>
+<text class="fade code" style="--d:1.10s" x="54" y="221" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best[cell] = 1 + ahead</tspan></text>
+<text class="fade code" style="--d:1.20s" x="54" y="240" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">best[cell]</tspan></text>
+<text class="fade code" style="--d:1.40s" x="38" y="278" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">max(map(climb, all_cells(grid)))</tspan></text>

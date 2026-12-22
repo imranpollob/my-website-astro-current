@@ -1,0 +1,21 @@
+<rect x="8" y="4" width="344" height="288" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<rect class="fade" style="--d:11.14s" x="14" y="251.516" width="332" height="15.6" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:5.47s" x="14" y="234.916" width="332" height="15.6" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:5.47s" x="14" y="218.316" width="332" height="15.6" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:4.65s" x="14" y="185.116" width="332" height="15.6" rx="4" fill="#0f5a4d"/>
+<rect class="fade" style="--d:2.70s" x="14" y="102.116" width="332" height="15.6" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="48.0" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">high_to_low(grid):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="64.6" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">number(cell):</tspan></text>
+<text class="fade code" style="--d:0.40s" x="54" y="81.2" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">grid[cell[0]][cell[1]]</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="97.80000000000001" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cells = all_cells(grid)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="114.4" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cells.sort(key=number, reverse=True)</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="131.0" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">cells</tspan></text>
+<text class="fade code" style="--d:0.90s" x="22" y="164.20000000000002" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">longest_path(grid):</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="180.8" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = &#123;&#125;</tspan></text>
+<text class="fade code" style="--d:1.10s" x="38" y="197.4" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">cell </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">high_to_low(grid):</tspan></text>
+<text class="fade code" style="--d:1.20s" x="54" y="214.0" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ahead = 0</tspan></text>
+<text class="fade code" style="--d:1.30s" x="54" y="230.60000000000002" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">n </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">higher(grid, cell):</tspan></text>
+<text class="fade code" style="--d:1.40s" x="70" y="247.20000000000002" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">ahead = max(ahead, best[n])</tspan></text>
+<text class="fade code" style="--d:1.50s" x="54" y="263.8" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best[cell] = 1 + ahead</tspan></text>
+<text class="fade code" style="--d:1.60s" x="38" y="280.40000000000003" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">max(best.values())</tspan></text>

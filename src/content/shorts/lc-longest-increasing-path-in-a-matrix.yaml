@@ -1,0 +1,141 @@
+title: Longest Increasing Path in a Matrix
+summary: Step through a grid, always onto a bigger number, and make the path as long as you can. We start by walking every climb, then climb to one short loop that works out each cell once.
+music: zen-lullaby-gears
+date: 2026-12-22T05:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 126 }
+cover:
+  figure: lc-longest-increasing-path-in-a-matrix/cover
+  intro: A grid is full of numbers. Step up, down, left or right, but only onto a bigger number. How many cells can one path visit?
+  size: 34
+sources:
+  - { title: "LeetCode 329: Longest Increasing Path in a Matrix", url: "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/" }
+  - { title: "NeetCode: Longest Increasing Path", url: "https://neetcode.io/problems/longest-increasing-path-in-matrix/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Coding Patterns, Part 16: Topological Sort", url: "https://imranpollob.com/shorts/topological-sort/" }
+  - { title: "Wikipedia: Longest path problem", url: "https://en.wikipedia.org/wiki/Longest_path_problem" }
+  - { title: "Wikipedia: Topological sorting", url: "https://en.wikipedia.org/wiki/Topological_sorting" }
+  - { title: "USACO Guide: Topological Sort", url: "https://usaco.guide/gold/toposort" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Climb through as many cells as you can.
+    text: Start on any cell. Each step goes to the next cell, up, down, left or right, and its number must be bigger. From twenty, climb to thirty, forty, seventy, eighty and ninety. That is six cells, and no path in this grid is longer.
+    figure: lc-longest-increasing-path-in-a-matrix/the-climb
+
+  - label: The problem
+    title: No corners, no ties, and any start.
+    text: Forty cannot step to eighty, because they only touch at a corner. Ninety cannot step to ninety, because equal is not bigger. And the smallest number is not always the best start. From ten, the longest path has only four cells.
+    figure: lc-longest-increasing-path-in-a-matrix/no-shortcuts
+
+  - label: The rules
+    title: Up to two hundred rows and columns.
+    text: That is forty thousand cells, and any of them can be the start. Numbers can repeat. One path can wind through the whole grid, so the answer can be forty thousand. Work on each cell only a few times. A grid with one cell has the answer one.
+    figure: lc-longest-increasing-path-in-a-matrix/rules
+
+  - label: Think first
+    title: Could a path ever come back to a cell?
+    text: You climbed twenty, thirty, forty, and now you stand on seventy. Look at the cells behind you. Each one is smaller than the cell you are on. What would it take to step on one of them again?
+    figure: lc-longest-increasing-path-in-a-matrix/look-behind
+
+  - label: Think first
+    title: What if your neighbours knew their answers?
+    text: Stand on the thirty. Two bigger numbers are next to it, forty and eighty. Say each of them can tell you the longest path that starts there. What is left for you to do?
+    figure: lc-longest-increasing-path-in-a-matrix/ask-next-door
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two bigger cells are next to yours. Their longest paths have two cells and four cells. How long is yours?
+        options: [Five cells, Seven cells]
+        answer: 0
+        why: One path takes only one of them. Take the longer, four, and add your own cell.
+
+  - label: The obvious way
+    title: Walk every climb from every cell.
+    text: Take the thirty. One climb goes to forty, seventy, eighty, ninety. Another goes to forty, seventy, and the top ninety. A third goes to eighty, then ninety. The longest has five cells, so thirty gets five. Do the same from every cell, and keep the longest of all.
+    figure: lc-longest-increasing-path-in-a-matrix/every-climb
+
+  - label: The cost
+    title: The same cells are climbed again and again.
+    text: Twenty can go through thirty, so it walks all of those climbs again. Count every visit, over all the starts. Eighty is visited ten times, and the ninety beside it twelve times. Nine cells take forty one visits.
+    figure: lc-longest-increasing-path-in-a-matrix/visit-counts
+
+  - label: The cost
+    title: One more row and column, nearly four times the work.
+    text: Take a grid where every step right or down goes up. Five by five takes under nine hundred visits. Eight by eight takes over forty eight thousand. At two hundred by two hundred, the number of visits has a hundred and twenty digits.
+    figure: lc-longest-increasing-path-in-a-matrix/growth
+
+  - label: The key idea
+    title: Work each cell out once, and save it.
+    text: Thirty, seventy and fifty all ask the eighty the same thing. So work out the eighty once, and write its answer down. After that, just read it. This is dynamic programming, part twenty four of Coding Patterns. What we save is the longest path that starts at each cell.
+    figure: lc-longest-increasing-path-in-a-matrix/save-it
+
+  - label: Why it works
+    title: The way in never changes the way ahead.
+    text: You can reach the eighty from thirty, from seventy or from fifty. Behind you, every number is below eighty. Ahead, every number is above it. So the path behind can never block the path ahead. The eighty has one answer, two cells, for every way in.
+    figure: lc-longest-increasing-path-in-a-matrix/way-ahead
+
+  - label: The walk
+    title: The first climb saves five cells.
+    text: Start at the forty. It asks seventy, which asks eighty, which asks ninety. Nothing bigger is next to ninety, so save one. Eighty saves two. Seventy still has the top ninety to ask, and that saves one. The longer way ahead is two, so seventy saves three. Forty saves four.
+    figure: lc-longest-increasing-path-in-a-matrix/first-climb
+
+  - label: The walk
+    title: The other cells mostly read.
+    text: Go on through the grid. Thirty reads four and two, so it saves five. Twenty reads five, then asks fifty. Fifty reads two, and saves three. Twenty keeps the five, and saves six. Last, ten reads one and three, and saves four. The largest is six. That took twenty visits, not forty one.
+    figure: lc-longest-increasing-path-in-a-matrix/mostly-read
+
+  - label: The code
+    title: Look for a saved answer first.
+    text: If the cell has a saved answer, return it. If not, ask each higher neighbour, and keep the longest path ahead. Add one for this cell, and save that. At the end, take the largest answer of all the cells.
+    figure: lc-longest-increasing-path-in-a-matrix/code-memo
+
+  - label: The cost
+    title: Fast, but the calls can pile up.
+    text: Each cell is worked out once now. But a call waits until its bigger neighbours answer. If the numbers wind through the whole grid, forty thousand calls can wait at the same time. That is far past Python's default limit, so it stops with a recursion error.
+    figure: lc-longest-increasing-path-in-a-matrix/too-deep
+
+  - label: Better rung
+    title: Start from the biggest number.
+    text: A cell only needs its bigger neighbours. So sort the cells, and go from high to low. Both nineties save one. Eighty reads one, and saves two. Seventy saves three, and so does fifty. Forty saves four. Next, thirty reads four, and saves five. Twenty reads five, and saves six. Ten saves four. Nobody had to wait.
+    figure: lc-longest-increasing-path-in-a-matrix/high-to-low
+
+  - label: The code
+    title: Sort once, then run one loop.
+    text: Sort the cells from high to low. For each cell, read its higher neighbours. Those answers are always there, because bigger numbers came first. Add one, and save. An order like this, where what you need comes first, is a topological order, from part sixteen.
+    figure: lc-longest-increasing-path-in-a-matrix/code-fill
+
+  - label: The cost
+    title: Thousands of visits become thirty six.
+    text: On a six by six grid where every step right or down goes up, the plain way makes over three thousand visits. The loop works out thirty six cells. At full size, forty thousand cells check four neighbours each. That is a hundred and sixty thousand checks, plus one sort.
+    figure: lc-longest-increasing-path-in-a-matrix/cost
+
+  - label: Watch out
+    title: Bigger must mean strictly bigger.
+    text: Say the test also lets equal numbers through. Then ninety steps to the ninety next to it, and that one steps straight back. The calls bounce between them until Python stops with a recursion error. With strictly bigger, no path can loop, so no cell needs a visited mark.
+    figure: lc-longest-increasing-path-in-a-matrix/ties-loop
+
+  - quiz:
+      - q: Why is walking every climb slow?
+        options: [It repeats climbs, It goes downhill]
+        answer: 0
+        why: Every way into a cell walks all of its climbs again. Saving one answer per cell stops that.
+      - q: Every number in the grid is the same. How long is the longest path?
+        options: [One cell, Every cell]
+        answer: 0
+        why: Equal is not bigger, so no step is allowed. Each path is just its own start.
+      - q: Why does the loop start from the biggest number?
+        options: [So answers are ready, Paths start high]
+        answer: 0
+        why: A cell reads only bigger neighbours. Going from high to low, those are already saved.
+
+  - recap:
+      points:
+        - title: One answer per cell.
+          text: The longest path from there.
+        - title: Best ahead, plus one.
+          text: Read the bigger neighbours.
+        - title: Go from high to low.
+          text: No calls pile up.
+      tagline: Always uphill, so never in a loop.
