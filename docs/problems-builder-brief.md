@@ -37,6 +37,7 @@ Follow this order (details in the plan, section 1):
 **No spoilers:** the cover, the intro, the summary and every card before "The key idea" never name the technique or the data structure of the answer.
 
 ## Special cases
+- **Keyword colour in code figures:** if you copy a `colour_line` helper from another short's figures.py, check that it keeps the keyword colour when it merges a space: `parts[-1] = (parts[-1][0] + tok, parts[-1][1])`. Older copies wrote `col` there, which turned every keyword back to plain text.
 - **Deleting files:** write every `rm` with a literal path, like `rm -f /tmp/claude-1000/problems-<slug>/*.png`. An `rm` on a variable path (`$D/*.png`) stops you at a permission prompt that nobody answers.
 - **Animations that appear later:** `drop`, `slide` and `shake` move an element but do not hide it before their delay, so it shows from the first frame. If the element should only appear at its cue, wrap it in a `fade` (or `pop`) group with the same delay.
 - **Figure names:** never start a figure name with a single letter word (like `a-dot` or `one-at-a-time` inside a word); the figure index turns names into PascalCase and back, which breaks them. Use a longer first word.
