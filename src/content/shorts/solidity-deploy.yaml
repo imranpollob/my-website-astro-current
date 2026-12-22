@@ -1,0 +1,99 @@
+title: How does a contract get deployed?
+summary: What a deployment transaction carries, which code stays on the chain, and how the new address is known in advance.
+draft: false
+music: marimba
+date: 2026-09-16T21:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 9 }
+cover:
+  figure: solidity-deploy/cover
+  intro: Deploying is just a transaction. Follow the bytes you send, and see which of them stay on the chain.
+  size: 38
+sources:
+  - { title: "Solidity: Transactions", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#transactions" }
+  - { title: "Solidity: Creating contracts", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#creating-contracts" }
+  - { title: "Solidity: Constant and immutable", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#constant-and-immutable-state-variables" }
+  - { title: "Solidity: Creating via new", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#creating-contracts-via-new" }
+  - { title: "Solidity: Salted creations", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#salted-contract-creations-create2" }
+  - { title: "EIP-1014", url: "https://eips.ethereum.org/EIPS/eip-1014" }
+  - { title: "EIP-684", url: "https://eips.ethereum.org/EIPS/eip-684" }
+  - { title: "OpenZeppelin 4.x: isContract", url: "https://docs.openzeppelin.com/contracts/4.x/api/utils#Address" }
+
+cards:
+  - title: A transaction to nobody.
+    text: Alice sends a transaction and leaves the recipient empty. It has no one to pay and no contract to call. It only carries a long string of bytes. What does the network do with it?
+    figure: solidity-deploy/to-nobody
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens to a transaction with no recipient?
+        options: [It goes to address zero, It creates a contract]
+        answer: 1
+        why: With no recipient, the bytes are run as creation code, and a new contract appears.
+
+  - title: The bytes are a builder.
+    text: The bytes are called creation code. The network runs them once. Whatever they hand back is saved as the contract's code, at a new address. You do not send the finished house. You send the crew that builds it.
+    figure: solidity-deploy/builder
+
+  - title: The constructor stays behind.
+    text: Your source has a constructor and other functions. The creation code holds the setup and the finished code together. Only the finished code is stored. As the short on contract anatomy said, the constructor is not kept. Here it is leaving. The stored code cannot be edited. For upgrades, see the short on proxies.
+    figure: solidity-deploy/stays-behind
+
+  - title: "Walk it: Alice opens a shop."
+    text: Alice sends a price of one hundred. The constructor first checks that the price is above zero. It saves Alice as the owner. It sets the price. Then the code is stored at the new address. If the check had failed, nothing would be stored.
+    figure: solidity-deploy/walk-shop
+
+  - title: Fixed values live in the code.
+    text: A constant is written in when you compile. An immutable starts as a blank, and is filled during deployment. So two shops with different prices get two slightly different codes. Neither one keeps its price in storage.
+    figure: solidity-deploy/stamped-in
+
+  - title: The address is known before it exists.
+    text: A plain deployment takes its address from two things. Who deploys, and that account's nonce, its running count of transactions. So you can work out the address first. Here is Alice's next one, and the one after.
+    figure: solidity-deploy/nonce-address
+
+  - title: A contract can deploy a contract.
+    text: The keyword new does the same job from inside a contract. Here a factory runs the creation code, and a new shop appears. Inside that constructor, the message sender is the factory. So the factory is recorded as the owner.
+    figure: solidity-deploy/factory-new
+
+  - title: Add a salt and skip the counter.
+    text: Add a salt, any thirty-two bytes you choose, and new switches to create two. The address now comes from the factory, the salt, and a hash of the creation code with its arguments. No counter is used. You can promise an address long before you build there.
+    figure: solidity-deploy/salt-address
+
+  - label: Watch out
+    title: Same recipe, same address, once.
+    text: Use the same salt, code and arguments again, and you get the same address. But a contract already lives there, so the second deployment fails. Change the salt or the price, and you get a different address.
+    figure: solidity-deploy/only-once
+
+  - label: Watch out
+    title: A door that checks for code.
+    text: This door wants no contracts. It asks how big the caller's code is, and lets in only zero. Alice has no code, so Alice gets in. A walker contract has some, so it is turned away.
+    figure: solidity-deploy/code-door
+
+  - label: Watch out
+    title: So a constructor walks right in.
+    text: Now a contract calls from inside its own constructor. It has an address, but its code is still empty. Nothing is stored until the constructor ends. The door sees zero and opens. Never use code size to prove a caller is a person.
+    figure: solidity-deploy/sneak-in
+
+  - quiz:
+      - q: Which code is stored at the new address?
+        options: [All of the creation code, What the creation code returns]
+        answer: 1
+        why: The creation code runs once. Only the code it hands back is kept.
+      - q: With a salt, what is no longer part of the address?
+        options: [The deployer's counter, The constructor arguments]
+        answer: 0
+        why: Create two uses the deployer, the salt, and the code with its arguments.
+      - q: A caller has no code. Is it surely a person?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A contract still inside its constructor has no code yet.
+
+  - recap:
+      points:
+        - title: Deploying runs code.
+          text: Only what it returns stays.
+        - title: Addresses are known.
+          text: By counter, or by salt.
+        - title: No code yet.
+          text: Size checks can be fooled.
+      tagline: Send the builder, not the house.
