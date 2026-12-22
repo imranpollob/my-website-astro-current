@@ -1,0 +1,9 @@
+02aa 56b5 eada b1b6 cdd4 faa0 8edc 6ff9
+b21c a275 41fe 388e
+b558 bdd9
+a4d9
+proof for tx3: right:b1b6 left:b21c right:bdd9
+climb: eada a275 b558 a4d9
+first sibling on the wrong side: 9704 not a4d9
+edited tx3: a184 5cde 6ea7 d49d
+changed hashes: 4 of 15

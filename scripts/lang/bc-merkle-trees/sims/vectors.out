@@ -1,0 +1,2 @@
+sha256(abc) matches the NIST example
+block 100000: 4 transactions, header 80 bytes, root matches f3e94742aca4b5ef85488dc37c06c3282295ffec960994b2c0d5ac2a25a95766

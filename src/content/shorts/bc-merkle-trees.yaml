@@ -1,0 +1,112 @@
+title: How does a Merkle tree prove one item?
+summary: How one hash can stand for a whole list, how a few hashes prove one item is in it, and the traps that catch real systems.
+draft: false
+music: deep-house
+date: 2026-12-02T18:00:00Z
+tags: [blockchain, interviews, crypto]
+playlist: { id: blockchain, part: 3 }
+cover:
+  figure: bc-merkle-trees/cover
+  intro: A Merkle tree squeezes a long list into one short fingerprint. Then a handful of hashes can prove that one item is in it.
+  size: 36
+sources:
+  - { title: "Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Bitcoin reference: Merkle trees", url: "https://developer.bitcoin.org/reference/block_chain.html" }
+  - { title: "Bitcoin guide: SPV", url: "https://developer.bitcoin.org/devguide/operating_modes.html" }
+  - { title: "Bitcoin Core: merkle.cpp", url: "https://github.com/bitcoin/bitcoin/blob/master/src/consensus/merkle.cpp" }
+  - { title: "NVD: CVE-2012-2459", url: "https://nvd.nist.gov/vuln/detail/cve-2012-2459" }
+  - { title: "RFC 6962", url: "https://www.rfc-editor.org/rfc/rfc6962.html" }
+  - { title: "OpenZeppelin: MerkleProof.sol", url: "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/MerkleProof.sol" }
+
+cards:
+  - label: The puzzle
+    title: Bob's phone wants proof.
+    text: Alice pays Bob. That transaction sits in a block beside many others. Bob's phone does not store those blocks. It keeps only a short summary of each one, called a header. Can it check the payment without downloading everything?
+    figure: bc-merkle-trees/bob-phone
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The list holds a million items. What must Bob's phone fetch to check one?
+        options: [The whole list, About twenty hashes]
+        answer: 1
+        why: A tree of hashes needs one hash for each level, and a million items make twenty levels.
+      - q: Mallory changes one payment deep in the list. Does the summary in the header change?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The summary is built from every item, so an edit shows up.
+
+  - label: Building it
+    title: Hash them in pairs.
+    text: Part two showed that a hash is a fingerprint of data. First fingerprint each payment. Then join two fingerprints and hash them together. Do that pair by pair, like a knockout tournament, until one is left.
+    figure: bc-merkle-trees/pairs-up
+
+  - title: One root stands for the list.
+    text: That last fingerprint is the Merkle root. Here, eight payments climb through three rounds to reach it. The block header keeps only this root, thirty two bytes, however long the list is. Change any item, and the root changes.
+    figure: bc-merkle-trees/one-root
+
+  - title: Edit one item, and the root moves.
+    text: Mallory changes one amount in the third payment. So that fingerprint changes. Then its parent, then the next parent, and finally the root. Only the hashes on that one path move. The new root no longer matches the header.
+    figure: bc-merkle-trees/edit-one
+
+  - label: The proof
+    title: Send one sibling per level.
+    text: Bob cares about the third payment. A full node, which keeps every block, sends it with three hashes. Its neighbour, then the neighbouring pair, then the other half. These are the siblings along the path to the root. Everything else stays home.
+    figure: bc-merkle-trees/sibling-proof
+
+  - label: The walk
+    title: Climb to the root, step by step.
+    text: Bob's phone hashes the payment. It joins that with the first sibling, on its right, and hashes. The next sibling goes on its left. The last one goes on its right. The result equals the root in the header, so the payment is in the list.
+    figure: bc-merkle-trees/climb-walk
+
+  - title: Double the list, add one hash.
+    text: Each level halves the list. Eight items need three hashes. A thousand and twenty four need ten. A million need just twenty. That proof is six hundred forty bytes. The million fingerprints would be thirty two million bytes.
+    figure: bc-merkle-trees/doubling
+
+  - label: Light client
+    title: Keep headers, ask for proofs.
+    text: A light client stores only headers. A Bitcoin header is eighty bytes, so a year of them is about four megabytes. To check one payment, it asks a full node for a proof. The Bitcoin paper calls this simplified payment verification.
+    figure: bc-merkle-trees/light-client
+
+  - label: Watch out
+    title: Included does not mean valid.
+    text: A proof shows the payment is in that block. Bob's phone cannot check that Alice had the coins. It trusts that full nodes did, and that more blocks were built on top. If attackers control the network, a light client can be fooled.
+    figure: bc-merkle-trees/not-valid
+
+  - label: The odd row
+    title: Bitcoin copies a lonely hash.
+    text: What if a row has an odd number of hashes? Bitcoin pairs the last one with a copy of itself. Six payments make three pairs. Those make three hashes, so the third is copied. It looks harmless.
+    figure: bc-merkle-trees/lonely-hash
+
+  - label: A real bug
+    title: Two lists, one root.
+    text: Take the same six, and repeat the fifth and sixth at the end. The list is longer, yet the root is identical. So is the block hash. A node that rejected the bad copy for good would then refuse the real block. Bitcoin Core now checks for identical pairs.
+    figure: bc-merkle-trees/twin-lists
+
+  - label: Watch out
+    title: A middle hash can pose as an item.
+    text: Two child hashes glued together look like any other data. Hash them, and you get their parent. So in a plain tree, an inner node can be passed off as an item, with a shorter proof. Certificate logs stop this by tagging items and inner nodes differently.
+    figure: bc-merkle-trees/posing-node
+
+  - quiz:
+      - q: Why must each sibling in a proof come with a left or right side?
+        options: [Order matters, Shorter proofs]
+        answer: 0
+        why: Joining the same two hashes the other way round gives a different result, so the check fails.
+      - q: A light client verifies a proof against a header. What has it learned?
+        options: [It is valid, It is in the block]
+        answer: 1
+        why: Validity rests on full nodes and on the blocks built on top.
+      - q: Why could two Bitcoin transaction lists share one root?
+        options: [The hash broke, Odd rows copy a hash]
+        answer: 1
+        why: The hash was fine. The tree rule could not tell a copy from a real repeat.
+
+  - recap:
+      points:
+        - title: One root, whole list.
+          text: Edit any item and the root changes.
+        - title: Proofs grow slowly.
+          text: One sibling hash for each level.
+        - title: Included, not valid.
+          text: A proof only shows the item is there.
+      tagline: Trust one hash, check any item.
