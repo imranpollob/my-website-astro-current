@@ -1,0 +1,23 @@
+---
+// The search box shown on /shorts/ and on each playlist page. The page's own script reads
+// [data-short-search] and writes results into [data-search-status].
+interface Props {
+  label: string;
+  placeholder: string;
+}
+const { label, placeholder } = Astro.props;
+---
+
+<div class="mt-8 max-w-xl" role="search">
+  <label for="shorts-search" class="sr-only">{label}</label>
+  <input
+    id="shorts-search"
+    type="search"
+    placeholder={placeholder}
+    autocomplete="off"
+    spellcheck="false"
+    data-short-search
+    class="w-full rounded-full border border-slate-300 bg-white px-5 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-brand-400 dark:focus:ring-brand-400/30"
+  />
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400" aria-live="polite" data-search-status></p>
+</div>

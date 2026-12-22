@@ -3,6 +3,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import PlaylistThumb from "@components/shorts/PlaylistThumb.astro";
 import ShortThumb from "@components/shorts/ShortThumb.astro";
+import ShortSearch from "@components/shorts/ShortSearch.astro";
 import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
 import { SHORTS } from "@consts";
@@ -25,19 +26,7 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
       <p class="mt-3 text-sm">
         <a class="text-link" href="/shorts/rss.xml">RSS feed</a>
       </p>
-      <div class="mt-8 max-w-xl" role="search">
-        <label for="shorts-search" class="sr-only">Search shorts</label>
-        <input
-          id="shorts-search"
-          type="search"
-          placeholder="Search shorts, e.g. binary search, OAuth, Rust"
-          autocomplete="off"
-          spellcheck="false"
-          data-short-search
-          class="w-full rounded-full border border-slate-300 bg-white px-5 py-2.5 text-base text-slate-900 placeholder:text-slate-500 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-brand-400 dark:focus:ring-brand-400/30"
-        />
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400" aria-live="polite" data-search-status></p>
-      </div>
+      <ShortSearch label="Search shorts" placeholder="Search shorts, e.g. binary search, OAuth, Rust" />
     </Container>
   </section>
 
@@ -85,12 +74,10 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
 
 <script>
   // Search box and tag filter, both kept in the URL (?q=heap&tag=algorithms) so a filtered list
-  // can be shared. A tile shows when it has the chosen tag and every typed word appears in its
-  // title, summary, tags or playlist. Results are ranked in four groups, newest first in each:
-  //   0. every word starts a word of the title      ("bina" in "Binary Tree ...")
-  //   1. every word is somewhere in the title       ("tree" in "Street ...")
-  //   2. every word starts a word of the summary, tags or playlist
-  //   3. every word is somewhere in the title, summary, tags or playlist
+  // can be shared. A tile shows when it has the chosen tag and matches the search; matches are
+  // ranked as src/lib/short-search.ts explains, newest first within each rank.
+  import { foundText, queryWords, rankTile } from "@lib/short-search";
+
   const filter = document.querySelector<HTMLElement>("[data-tag-filter]");
   const search = document.querySelector<HTMLInputElement>("[data-short-search]");
   const status = document.querySelector<HTMLElement>("[data-search-status]");
@@ -103,16 +90,12 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
   if (search) search.value = params.get("q") ?? "";
 
   const apply = () => {
-    const words = (search?.value ?? "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const words = queryWords(search?.value ?? "");
     buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tag === tag)));
     let shown = 0;
-    const starts = (text: string) => words.every(w => text.includes(` ${w}`));
-    const inside = (text: string) => words.every(w => text.includes(w));
     tiles.forEach(tile => {
-      const title = ` ${tile.dataset.searchTitle ?? ""}`;
-      const rest = ` ${tile.dataset.search ?? ""}`;
       const tagOk = tag === "all" || tile.dataset.tags!.split(" ").includes(tag);
-      const rank = starts(title) ? 0 : inside(title) ? 1 : starts(rest) ? 2 : inside(`${title} ${rest}`) ? 3 : -1;
+      const rank = rankTile(tile, words);
       tile.hidden = !(tagOk && rank >= 0);
       tile.style.order = rank > 0 ? String(rank) : ""; // grid order; feed order within each group
       if (!tile.hidden) shown++;
@@ -120,7 +103,7 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
     // While searching, hide the playlists so the results sit right under the box.
     if (playlistsSection) playlistsSection.hidden = words.length > 0;
     if (status) {
-      status.textContent = words.length === 0 && tag === "all" ? "" : shown === 0 ? "No shorts match." : `${shown} ${shown === 1 ? "short" : "shorts"} found.`;
+      status.textContent = words.length === 0 && tag === "all" ? "" : foundText(shown);
     }
     const url = new URL(location.href);
     if (tag === "all") url.searchParams.delete("tag");

@@ -1,0 +1,20 @@
+// Ranking for the shorts search boxes (/shorts/ and each playlist page). A tile carries
+// data-search-title (its title) and data-search (summary, tags and playlist), both lowercased.
+// A tile matches when every typed word appears in it. Rank, lower first:
+//   0. every word starts a word of the title      ("bina" in "Binary Tree ...")
+//   1. every word is somewhere in the title       ("tree" in "Street ...")
+//   2. every word starts a word of the summary, tags or playlist
+//   3. every word is somewhere in the title, summary, tags or playlist
+//  -1. no match
+
+export const queryWords = (query: string): string[] => query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+export function rankTile(tile: HTMLElement, words: string[]): number {
+  const title = ` ${tile.dataset.searchTitle ?? ""}`;
+  const rest = ` ${tile.dataset.search ?? ""}`;
+  const starts = (text: string) => words.every(w => text.includes(` ${w}`));
+  const inside = (text: string) => words.every(w => text.includes(w));
+  return starts(title) ? 0 : inside(title) ? 1 : starts(rest) ? 2 : inside(`${title} ${rest}`) ? 3 : -1;
+}
+
+export const foundText = (shown: number): string => (shown === 0 ? "No shorts match." : `${shown} ${shown === 1 ? "short" : "shorts"} found.`);
