@@ -1,0 +1,150 @@
+title: Reverse Nodes in K Group
+summary: Turn a chain around k nodes at a time, and leave a short group at the end alone. First with a pile of nodes, then with calls that wait, then with one loop and a handful of pointers.
+music: lofi-house
+date: 2026-12-22T02:10:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 37 }
+cover:
+  figure: lc-reverse-nodes-in-k-group/cover
+  intro: You get a chain of nodes and a number k. Turn the chain around k nodes at a time. A group that comes up short stays as it is.
+  size: 38
+sources:
+  - { title: "LeetCode 25: Reverse Nodes in k-Group", url: "https://leetcode.com/problems/reverse-nodes-in-k-group/" }
+  - { title: "NeetCode: Reverse Nodes in K-Group", url: "https://neetcode.io/problems/reverse-nodes-in-k-group/question" }
+  - { title: "Coding Patterns, Part 7: In-place Reversal of a Linked List", url: "https://imranpollob.com/shorts/linked-list-reversal/" }
+  - { title: "takeUforward: Groups of size K", url: "https://takeuforward.org/data-structure/reverse-linked-list-in-groups-of-size-k/" }
+  - { title: "AlgoMaster: Reverse Nodes in k-Group", url: "https://algomaster.io/learn/dsa/reverse-nodes-in-k-group" }
+  - { title: "GeeksforGeeks: Groups, leftovers flipped too", url: "https://www.geeksforgeeks.org/dsa/reverse-a-linked-list-in-groups-of-given-size/" }
+  - { title: "nkmk: The recursion limit in Python", url: "https://note.nkmk.me/en/python-sys-recursionlimit/" }
+
+cards:
+  - label: The problem
+    title: Turn the chain around three nodes at a time.
+    text: Here k is three. The first group is four, seven, one. Turned around, it reads one, seven, four. The next group is eight, five, three, and it becomes three, five, eight. Only nine and six are left. That is not a full group, so they stay in order.
+    figure: lc-reverse-nodes-in-k-group/the-problem
+
+  - label: The problem
+    title: The number k sets the group size.
+    text: Take the same chain. When k is one, every node is its own group, and nothing changes. When k is two, neighbours trade places. When k is eight, the whole chain is one group, so all of it turns around.
+    figure: lc-reverse-nodes-in-k-group/group-sizes
+
+  - label: The rules
+    title: Move the nodes, never the values.
+    text: You may not write new values into the nodes. Only the arrows can change. The chain has up to five thousand nodes, and k is never bigger than the chain. As a follow up, can you do it without extra memory that grows with the input?
+    figure: lc-reverse-nodes-in-k-group/rules
+
+  - label: Think first
+    title: How do you know a group is full?
+    text: Stand on nine, with k still three. A node only knows the next one. So you walk and count. Nine is one, six is two, and then the chain ends. You cannot tell that a group is short until you have counted it.
+    figure: lc-reverse-nodes-in-k-group/think-full
+
+  - label: Think first
+    title: Which node comes after four?
+    text: In the chain you get, four points to seven. In the answer, four points to three. But three is the last node of the next group. When you finish the first group, you have not even reached it yet.
+    figure: lc-reverse-nodes-in-k-group/think-after
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The chain has ten nodes, and k is four. How many nodes at the end stay as they are?
+        options: [Two, None]
+        answer: 0
+        why: Two full groups use eight nodes. The last two are not a full group, so they keep their order.
+
+  - label: The obvious way
+    title: Pile up k nodes, then take them off the top.
+    text: Put four, seven and one on a pile. Now take them off the top and link them up. One, then seven, then four. Do the same with eight, five and three. Then nine and six make a pile of only two. That is too short, so link them in their old order.
+    figure: lc-reverse-nodes-in-k-group/pile-way
+
+  - label: The cost
+    title: The pile can hold the whole chain.
+    text: Time is fine, because each node goes on and comes off at most once. The trouble is memory. The pile holds k nodes. With five thousand nodes and k at five hundred, that is five hundred. With k at five thousand, the pile holds every node.
+    figure: lc-reverse-nodes-in-k-group/pile-cost
+
+  - label: The key idea
+    title: Flip the group in place, then fix its edges.
+    text: This is the in place reversal pattern, part seven of Coding Patterns, which touched on groups. Turn the arrows inside the group, and no pile is needed. The new work is at the edges. The node before the group needs a new arrow, and so does the group's old first node.
+    figure: lc-reverse-nodes-in-k-group/key-idea
+
+  - label: Group by group
+    title: Let a new call fix the rest.
+    text: One call flips one group. The first call flips four, seven, one. Four must wait for the rest, so a second call flips eight, five, three. Eight waits too. The third call finds only nine and six, so it hands back nine. Eight points to nine, and three goes back up. Four points to three, and one is the new head.
+    figure: lc-reverse-nodes-in-k-group/recursive-walk
+
+  - label: The cost
+    title: The pile is gone, but calls stay open.
+    text: Every group keeps one call open until the rest is done. A big k is cheap now. But take five thousand nodes and k at two. That is about two and a half thousand open calls. Python stops at one thousand by default, so it crashes.
+    figure: lc-reverse-nodes-in-k-group/recursion-cost
+
+  - label: A better way
+    title: Stand on the node before the group.
+    text: Nobody has to wait if you remember where to attach the group. Name four nodes. Before is the node in front of the group. First and last are its ends. After is whatever follows. The first group has nothing in front, so add a dummy node there.
+    figure: lc-reverse-nodes-in-k-group/four-names
+
+  - label: The trick
+    title: Start previous at after, not at none.
+    text: A plain reversal starts previous at none. Here, start it on eight, the node after the group. Now four points to eight, seven points to four, and one points to seven. The group's back edge is joined by the very first flip.
+    figure: lc-reverse-nodes-in-k-group/flip-walk
+
+  - label: The walk
+    title: Count, flip, attach, move on.
+    text: Before starts on the dummy. Count three nodes ahead. Four, seven, one, so the group is full. Flip it, and four points to eight. Now attach the front. The dummy points to one. Then before moves to four, which is now the end of the finished part.
+    figure: lc-reverse-nodes-in-k-group/walk-one
+
+  - label: The walk
+    title: The second group attaches to four.
+    text: Count again from four. Eight, five, three, so the group is full. Flip it, and eight points to nine. Now attach the front. Four lets go of eight and points to three. That is the arrow we could not know before. Then before moves to eight.
+    figure: lc-reverse-nodes-in-k-group/walk-two
+
+  - label: The walk
+    title: The count comes up short, so stop.
+    text: Count again from eight. Nine, six, and then none. The group is not full, so touch nothing and stop. The answer starts at the node after the dummy. That is one. The chain reads one, seven, four, three, five, eight, nine, six.
+    figure: lc-reverse-nodes-in-k-group/walk-left
+
+  - label: Why it works
+    title: After every round, the chain is whole.
+    text: Watch the arrow out of four. At the start it points to seven. After round one it points to eight, and every node can still be reached. After round two it points to three. So when a count comes up short, you can just stop. The leftovers are already attached.
+    figure: lc-reverse-nodes-in-k-group/why-whole
+
+  - label: The code
+    title: One loop, four names.
+    text: Put a dummy in front of the head. While there is a full group ahead, name its first node and the node after it. Flip the group. Point before at last, the new front. Then move before to first, the new end. When a group comes up short, return the node after the dummy.
+    figure: lc-reverse-nodes-in-k-group/code
+
+  - label: The code
+    title: Two small helpers do the rest.
+    text: Step ahead follows k arrows, and gives back none if the chain ends early. That is the full group check. Flip is the loop from part seven with one change. Previous starts at after, and the loop ends when current gets there.
+    figure: lc-reverse-nodes-in-k-group/code-helpers
+
+  - label: The cost
+    title: The loop stays small for any k.
+    text: All three take time in line with n. Memory is what differs. At five thousand nodes, the pile is worst when k is large, and open calls are worst when k is small. The loop keeps a handful of pointers for any k. It counts each node once and flips it at most once.
+    figure: lc-reverse-nodes-in-k-group/cost
+
+  - label: Watch out
+    title: Count before you flip.
+    text: Skip the count, and the loop flips the short group too. Nine, six turns into six, nine. That is the answer to a different version of this problem, where leftovers are flipped as well. Here they must stay, so always count first.
+    figure: lc-reverse-nodes-in-k-group/watch-out
+
+  - quiz:
+      - q: Why can the version with calls crash when k is two?
+        options: [One call stays open per group, It flips each group twice]
+        answer: 0
+        why: Five thousand nodes make two and a half thousand groups, and Python stops at a thousand open calls by default.
+      - q: The flip starts with previous on the node after the group. What does that save?
+        options: [Joining the back edge later, Counting the group]
+        answer: 0
+        why: The first flip already points the old first node at the node after the group.
+      - q: Eight nodes, k is four. How many are left over?
+        options: [None, Four]
+        answer: 0
+        why: Two full groups use all eight. The next count finds nothing, so the loop stops.
+
+  - recap:
+      points:
+        - title: Count first.
+          text: A short group stays as it is.
+        - title: Flip toward after.
+          text: The back edge joins itself.
+        - title: Attach, move on.
+          text: Before points to last.
+      tagline: Count, flip, attach, move on.

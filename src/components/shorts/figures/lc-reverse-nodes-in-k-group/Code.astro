@@ -1,0 +1,19 @@
+<rect x="8" y="10" width="344" height="259" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.95s"><rect class="fade" style="--d:2.44s" x="14" y="64" width="332" height="48" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:5.54s"><rect class="fade" style="--d:4.00s" x="14" y="114" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.20s"><rect class="fade" style="--d:5.59s" x="14" y="139" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.29s"><rect class="fade" style="--d:8.25s" x="14" y="164" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.80s"><rect class="fade" style="--d:9.34s" x="14" y="189" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:15.57s"><rect class="fade" style="--d:11.85s" x="14" y="214" width="332" height="23" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:15.62s" x="14" y="239" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">reverse_k_group(head, k):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="79" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">dummy = Node(0, head)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="104" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">before = dummy</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="129" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">last := step_ahead(before, k):</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="154" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">first, after = before.next, last.next</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="179" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">flip(first, after)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="204" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">before.next = last</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="229" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">before = first</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="254" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">dummy.next</tspan></text>
+<text class="fade" style="--d:16.82s" x="180" y="290" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Count, flip, attach, move on.</text>

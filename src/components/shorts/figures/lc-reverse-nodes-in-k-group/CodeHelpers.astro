@@ -1,0 +1,21 @@
+<rect x="8" y="8" width="344" height="287" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.65s"><rect class="fade" style="--d:3.19s" x="14" y="56" width="332" height="55" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.76s"><rect class="fade" style="--d:4.70s" x="14" y="113" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.29s"><rect class="fade" style="--d:9.81s" x="14" y="208" width="332" height="74" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:14.29s"><rect class="fade" style="--d:12.34s" x="14" y="170" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:14.34s" x="14" y="189" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">step_ahead(node, k):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="71" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">k &gt; 0:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="90" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">node = node.next</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="109" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">k -= 1</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="128" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">node</tspan></text>
+<text class="fade code" style="--d:0.68s" x="22" y="166" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">flip(first, after):</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="185" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">prev, curr = after, first</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="204" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">curr </tspan><tspan fill="#b9e769">is not </tspan><tspan fill="#e6f5c8">after:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="223" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nxt = curr.next</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="242" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">curr.next = prev</tspan></text>
+<text class="fade code" style="--d:1.08s" x="54" y="261" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">prev = curr</tspan></text>
+<text class="fade code" style="--d:1.16s" x="54" y="280" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">curr = nxt</tspan></text>
+<text class="fade" style="--d:5.20s" x="340" y="128" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">none: not full</text>
+<text class="fade" style="--d:12.84s" x="340" y="185" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">after, not None</text>
