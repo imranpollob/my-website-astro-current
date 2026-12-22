@@ -1,0 +1,131 @@
+title: Min Stack
+summary: Build a stack that can also report its smallest number in constant time. We start by searching the whole pile, see where that and one quick fix break down, and end with an answer that never searches.
+music: zen-lullaby-gears
+date: 2026-12-22T07:00:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 146 }
+cover:
+  figure: lc-min-stack/cover
+  intro: Build a stack that can also tell you its smallest number, in constant time.
+  size: 40
+sources:
+  - { title: "LeetCode 155: Min Stack", url: "https://leetcode.com/problems/min-stack/" }
+  - { title: "NeetCode: Minimum Stack", url: "https://neetcode.io/problems/minimum-stack/question" }
+  - { title: "NeetCode: Solutions", url: "https://neetcode.io/solutions/min-stack" }
+  - { title: "Scaler: Min Stack", url: "https://www.scaler.com/topics/min-stack/" }
+  - { title: "CP-Algorithms: Minimum Stack", url: "https://cp-algorithms.com/data_structures/stack_queue_modification.html" }
+  - { title: "GeeksforGeeks: Stack with Minimum", url: "https://www.geeksforgeeks.org/dsa/design-a-stack-that-supports-getmin-in-o1-time-and-o1-extra-space/" }
+  - { title: "Vultr Docs: Min Stack", url: "https://docs.vultr.com/problem-set/min-stack" }
+  - { title: "Python: Lists", url: "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks" }
+
+cards:
+  - label: The problem
+    title: A stack only works from the top.
+    text: Push puts a number on the top. Pop takes the top one off. Top reads it and leaves it there. Push five, then eight, then three. Top says three. Pop, and top says eight.
+    figure: lc-min-stack/the-problem
+
+  - label: The problem
+    title: One more call asks for the smallest.
+    text: Get min returns the smallest number anywhere in the pile. Push two, then nine. Get min says two, though it is buried under the nine. Pop twice, and the two is gone. Now get min says five.
+    figure: lc-min-stack/get-min
+
+  - label: The rules
+    title: Every call must take constant time.
+    text: However tall the pile grows, each call must cost about the same. There can be thirty thousand calls. Numbers can be negative or very large. Pop, top and get min only come when the pile holds something.
+    figure: lc-min-stack/rules
+
+  - label: Think first
+    title: The smallest just left. Who is next?
+    text: The pile holds five, eight, then three on top. The smallest is three. Pop it, and the smallest is five again. But how would you know that, without looking through the pile?
+    figure: lc-min-stack/who-is-next
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You push a number, then pop it right away. What is the smallest number in the pile now?
+        options: [The same as before the push, Something you must work out again]
+        answer: 0
+        why: The pile is exactly as it was before the push, so its smallest number is too.
+
+  - label: The obvious way
+    title: Search the whole pile each time.
+    text: Keep a plain list. For get min, read every number and remember the smallest one so far. Read five, then eight, then three, then six. The answer is three. Push, pop and top are already quick.
+    figure: lc-min-stack/scan-way
+
+  - label: The cost
+    title: Every question reads it all again.
+    text: Push fifteen thousand numbers, then ask for the smallest fifteen thousand times. Each question reads the whole pile. That is two hundred and twenty five million reads. The pile never changed, yet we searched it again and again.
+    figure: lc-min-stack/scan-cost
+
+  - label: A better try
+    title: Remember one smallest number.
+    text: Keep one extra number, the smallest so far. A push lowers it when the new number is smaller. Push five, and it is five. Eight changes nothing. Three lowers it to three. Six changes nothing. Get min just reads it.
+    figure: lc-min-stack/one-number
+
+  - label: The catch
+    title: Popping the smallest forces a search.
+    text: Pop the six, and our number is still right. Pop the three, and it is wrong. We must search the rest to find five. On a pile of ten thousand, pushing and popping a new smallest, again and again, costs a hundred million reads.
+    figure: lc-min-stack/pop-catch
+
+  - label: The key idea
+    title: Each item notes the smallest so far.
+    text: When a number goes on, write beside it the smallest number from there down. That is the smaller of the new number and the note below. The top note answers get min. Nothing is ever searched.
+    figure: lc-min-stack/key-idea
+
+  - label: Why it works
+    title: What is under an item never changes.
+    text: A stack only changes at the top. So while an item is in the pile, everything below it stays put. Its note stays true the whole time. Pop the item, and its note leaves with it.
+    figure: lc-min-stack/why-safe
+
+  - label: The walk
+    title: Write the note as each number arrives.
+    text: Push five. Its note is five. Push eight. Five is smaller, so the note says five. Push three. That is a new smallest, so its note says three. Push six. Its note says three.
+    figure: lc-min-stack/walk-push
+
+  - label: The walk
+    title: A pop brings the old answer back.
+    text: Get min reads the top note, three. Pop. The six leaves, and the top note says three. Pop again. The three takes its note with it, and the top note says five. Top reads eight.
+    figure: lc-min-stack/walk-pop
+
+  - label: The code
+    title: One list of pairs, four short methods.
+    text: Each entry is a pair, the number and its note. Push compares the new number with the note on top, then adds the pair. Pop drops the last pair. Top reads its number, and get min reads its note.
+    figure: lc-min-stack/code
+
+  - label: The cost
+    title: No call ever searches the pile.
+    text: There are thirty thousand calls at most. Searching every time can cost two hundred and twenty five million reads. Remembering one number can still cost a hundred million. With a note on every item, each call does a few small steps. The price is one extra number per item.
+    figure: lc-min-stack/cost
+
+  - label: A leaner version
+    title: Write down only the new smallest numbers.
+    text: Keep a second pile just for notes. A number goes on it only if it is no bigger than that pile's top. Push five, eight, three and six. Only five and three are written down. Pop the six, and the notes stay. Pop the three, and it leaves both piles.
+    figure: lc-min-stack/two-piles
+
+  - label: Watch out
+    title: A tie needs its own note.
+    text: The rule is less than or equal, not just less than. Push five, three, and another three. With less than, the second three gets no note. Pop it, and the only note for three goes too. Get min says five, but a three is still there.
+    figure: lc-min-stack/watch-out
+
+  - quiz:
+      - q: Why is searching the pile on every get min too slow?
+        options: [It rereads the same numbers, It gives wrong answers]
+        answer: 0
+        why: The answers are right, but each question reads the whole pile again.
+      - q: Why does an item's note stay true while it is in the pile?
+        options: [Nothing below it can change, The pile is kept sorted]
+        answer: 0
+        why: Only the top changes, so everything under the item stays as it was.
+      - q: The second pile skips ties. What goes wrong?
+        options: [A pop can lose the smallest, Push gets much slower]
+        answer: 0
+        why: Popping one of two equal numbers removes the only note they share.
+
+  - recap:
+      points:
+        - title: Only the top moves.
+          text: What is below an item stays put.
+        - title: Save a note per item.
+          text: The smallest from there down.
+        - title: Ties need notes.
+          text: Use less than or equal.
+      tagline: Write the answer down while you have it.
