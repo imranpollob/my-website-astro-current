@@ -1,0 +1,114 @@
+title: Diameter of Binary Tree
+summary: Find the longest path between any two nodes of a binary tree. We start by trying every node as the turning point, and end with one walk that visits each node once.
+music: space-star-sequencer
+date: 2026-12-22T02:25:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 45 }
+cover:
+  figure: lc-diameter-of-binary-tree/cover
+  intro: Find the longest path between any two nodes of a tree, and count the links on it.
+  size: 34
+sources:
+  - { title: "LeetCode 543: Diameter of Binary Tree", url: "https://leetcode.com/problems/diameter-of-binary-tree/" }
+  - { title: "NeetCode: Diameter of Binary Tree", url: "https://neetcode.io/problems/binary-tree-diameter/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "GeeksforGeeks: Diameter of a Binary Tree", url: "https://www.geeksforgeeks.org/dsa/diameter-of-a-binary-tree/" }
+  - { title: "Wikipedia: Distance (graph theory)", url: "https://en.wikipedia.org/wiki/Distance_(graph_theory)" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Find the longest path between any two nodes.
+    text: In a binary tree, each node has at most two children. The lines that join them are links. A path goes from any node to any other, and uses no link twice. Its length is its number of links. From eighty to forty is three links.
+    figure: lc-diameter-of-binary-tree/the-problem
+
+  - label: The problem
+    title: The longest path can skip the top.
+    text: The top node is called the root. The longest path through it runs from ninety to eighty, five links. But ninety to seventy is six links, and it never visits the root. So the answer here is six.
+    figure: lc-diameter-of-binary-tree/skips-the-root
+
+  - label: The rules
+    title: Up to ten thousand nodes, and values never matter.
+    text: There is at least one node. A lone node has no links, so its answer is zero. The numbers in the nodes are only names here. Ten thousand nodes make about fifty million pairs of ends. Walking a path for every pair is far too slow.
+    figure: lc-diameter-of-binary-tree/the-rules
+
+  - label: Think first
+    title: Where does a path turn around?
+    text: Follow any path from one end to the other. It climbs to one highest node, then heads back down. The path from ninety to seventy turns at thirty. Call that node the top of the path. Every path has exactly one.
+    figure: lc-diameter-of-binary-tree/turn-around
+
+  - label: Think first
+    title: How far can a path reach from its top?
+    text: Below its top, a path goes down one side or both, with no more turns. A side that goes three nodes deep gives three links, counting the link to the top. So what do you need to know about each side?
+    figure: lc-diameter-of-binary-tree/reach-down
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One side of a node goes three nodes deep, and the other two. How long is the longest path that turns there?
+        options: [Five links, Six links]
+        answer: 0
+        why: Three links go down one side and two down the other. That makes five. No extra link for the top itself.
+
+  - label: The obvious way
+    title: Try every node as the top.
+    text: For each node, measure how deep its left side goes, and its right side. Add the two numbers. At fifty, four plus one makes five. At thirty, three plus three makes six. At twenty, two plus zero makes two. Check every node, and keep the biggest.
+    figure: lc-diameter-of-binary-tree/every-top
+
+  - label: The cost
+    title: The same sides are measured again and again.
+    text: Measuring below fifty walks down to ninety. Measuring below thirty walks there again. So does twenty, and so does ten. In a tree shaped like one long line of ten thousand nodes, that adds up to about fifty million steps.
+    figure: lc-diameter-of-binary-tree/measured-again
+
+  - label: The key idea
+    title: Check each turn while you measure.
+    text: This is the tree depth-first search pattern, part nine of Coding Patterns. Measuring a depth already visits every node below. So measure once, children first. Each node adds its two depths, and keeps the best sum. Then it hands its own depth up.
+    figure: lc-diameter-of-binary-tree/two-jobs
+
+  - label: Why it works
+    title: Hand up one side, never both.
+    text: A parent can only continue one straight chain. If thirty handed up both sides, fifty would add a third branch. That is a fork, not a path, and it would claim eight links. So thirty records six, but hands up only four.
+    figure: lc-diameter-of-binary-tree/one-side
+
+  - label: The walk
+    title: Below thirty, the left side settles first.
+    text: Call fifty, thirty, twenty, ten, then ninety. Ninety has no children, so it records zero and hands up one. Ten records one, and hands up two. Twenty records two, and hands up three.
+    figure: lc-diameter-of-binary-tree/walk-left
+
+  - label: The walk
+    title: Then the right side, and the two turns at the top.
+    text: Now the right side of thirty. Forty, sixty and seventy are called. Seventy hands up one, sixty two, and forty three. At thirty, three plus three records six, and hands up four. Eighty hands up one. At fifty, four plus one is five. Six stays the best.
+    figure: lc-diameter-of-binary-tree/walk-right
+
+  - label: The code
+    title: Return the depth, and keep the best.
+    text: The inner function returns a depth. An empty spot returns zero. Ask both children. Then update the best with left plus right. Return one plus the deeper side. The answer is the best, not the depth of the root.
+    figure: lc-diameter-of-binary-tree/code
+
+  - label: The cost
+    title: From fifty million steps to one visit each.
+    text: On a line of ten thousand nodes, trying every top takes about fifty million steps. One walk visits each node once, so ten thousand. But its calls stack up as deep as the tree. A line that long passes Python's default limit, so raise it first.
+    figure: lc-diameter-of-binary-tree/cost
+
+  - quiz:
+      - q: Why is trying every node as the top slow?
+        options: [Depths are measured again, Some paths are missed]
+        answer: 0
+        why: Each node is measured once for every node above it. One walk measures it once.
+      - q: A node's sides are two and four nodes deep. What does it hand up?
+        options: [Five, Six]
+        answer: 0
+        why: It hands up itself plus the deeper side, five. Six is the path it records.
+      - q: What is the answer for a tree with just one node?
+        options: [Zero, One]
+        answer: 0
+        why: The answer counts links, and a lone node has none.
+
+  - recap:
+      points:
+        - title: Every path has a top.
+          text: It reaches down both sides.
+        - title: Record both sides.
+          text: Left depth plus right depth.
+        - title: Hand up one side.
+          text: One plus the deeper side.
+      tagline: Record the sum, return the depth.

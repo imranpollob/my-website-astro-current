@@ -1,0 +1,22 @@
+<rect x="8" y="10" width="344" height="276" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="25" r="4" fill="#ff6f59"/><circle cx="40" cy="25" r="4" fill="#c4d8cc"/><circle cx="54" cy="25" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.71s"><g class="fade" style="--d:2.77s"><rect x="14" y="78" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.89s"><g class="fade" style="--d:5.01s"><rect x="14" y="118" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.89s"><g class="fade" style="--d:5.01s"><rect x="14" y="138" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.49s"><g class="fade" style="--d:7.19s"><rect x="14" y="158" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.49s"><g class="fade" style="--d:7.19s"><rect x="14" y="178" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.14s"><g class="fade" style="--d:8.79s"><rect x="14" y="198" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.38s"><g class="fade" style="--d:11.44s"><rect x="14" y="218" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:13.68s"><rect x="14" y="258" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">diameter(root):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="72" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = 0</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">depth(node):</tspan></text>
+<text class="fade code" style="--d:0.50s" x="54" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">nonlocal </tspan><tspan fill="#e6f5c8">best</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="132" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">node:</tspan></text>
+<text class="fade code" style="--d:0.70s" x="70" y="152" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">0</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left = depth(node.left)</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">right = depth(node.right)</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, left + right)</tspan></text>
+<text class="fade code" style="--d:1.10s" x="54" y="232" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">1 + max(left, right)</tspan></text>
+<text class="fade code" style="--d:1.20s" x="38" y="252" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">depth(root)</tspan></text>
+<text class="fade code" style="--d:1.30s" x="38" y="272" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">best</tspan></text>
