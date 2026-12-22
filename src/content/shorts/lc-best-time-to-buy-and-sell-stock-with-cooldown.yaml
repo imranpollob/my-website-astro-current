@@ -1,0 +1,139 @@
+title: Best Time to Buy and Sell Stock with Cooldown
+summary: Trade a stock as often as you like, but rest one day after every sale. Trying every plan explodes, so we find what really limits each day and keep only what matters.
+music: lofi-house
+date: 2026-12-22T05:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 124 }
+cover:
+  figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/cover
+  intro: A stock has a price each day. Trade as often as you like, but rest one day after every sale. What is the most you can make?
+  size: 30
+sources:
+  - { title: "LeetCode 309: Best Time to Buy and Sell Stock with Cooldown", url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/" }
+  - { title: "NeetCode: Buy and Sell Crypto with Cooldown", url: "https://neetcode.io/problems/buy-and-sell-crypto-with-cooldown/question" }
+  - { title: "NeetCode solution: Stock with Cooldown", url: "https://neetcode.io/solutions/best-time-to-buy-and-sell-stock-with-cooldown" }
+  - { title: "AlgoMaster: Stock with Cooldown", url: "https://algomaster.io/learn/dsa/best-time-to-buy-and-sell-stock-with-cooldown" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "USACO Guide: Introduction to DP", url: "https://usaco.guide/gold/intro-dp" }
+
+cards:
+  - label: The problem
+    title: Buy and sell as often as you like.
+    text: Each number is the price of one share on one day. You may trade many times, but own only one share at a time. Buy at one, sell at five, and you make four. You cannot sell what you do not own.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/trade-often
+
+  - label: The problem
+    title: After a sale, you rest one day.
+    text: Sell on day two, and you cannot buy on day three. On day four, the price is two. Buy there, sell at eight on day five, and make six more. That is ten in total.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/rest-day
+
+  - label: The rules
+    title: Five thousand days hide too many plans.
+    text: There are one to five thousand days, with prices from zero to a thousand. Plans pile up far too fast to check them one by one. You never have to trade, so the answer is never below zero. With one day, there is no sale.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/the-rules
+
+  - label: Think first
+    title: Why not buy every low and sell every high?
+    text: Buy at one, before the rise. Sell at seven, the top. Now you must rest, and day four is the cheap day. That rule earns six. Yet ten was possible. Selling at seven cost you the next buy.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/buy-low-sell-high
+
+  - label: Think first
+    title: What limits your choices today?
+    text: Every day ends in one of three spots. Holding, you own a share. Just sold, you sold today, so tomorrow you must rest. Free, you own nothing and may buy. From holding you wait or sell. From free you wait or buy. From just sold you only rest.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/three-spots
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two plans both end day three free. One has four dollars, the other has none. Who has more moves left?
+        options: [Both have the same, The one with four]
+        answer: 0
+        why: Both may wait or buy, then follow the same rules. Only the money differs.
+
+  - label: The obvious way
+    title: Try every choice on every day.
+    text: Start free. On day one, wait or buy. On day two, every branch splits again, by the same rules. Day three gives seven branches. Follow each branch to the last day and keep the most money. That always works, because it tries every plan.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/every-choice
+
+  - label: The cost
+    title: The same search runs again and again.
+    text: At the start of day four, three branches are holding a share. Each one searches days four and five from scratch. The money so far differs, but the search ahead is exactly the same. Five days take forty seven calls. Thirty days take over sixty two million.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/same-search
+
+  - label: The key idea
+    title: Keep only the richest way into each spot.
+    text: A day ends in only three spots. So for each day, keep three numbers, the most money you can have when holding, just sold, or free. Build each day from the day before. This is the dynamic programming pattern, part twenty four of Coding Patterns.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/keep-richest
+
+  - label: Why it works
+    title: A poorer plan in the same spot never wins.
+    text: Take the three holding branches. They have minus seven, minus five and minus one. They face the same days and the same rules, so each move adds the same to all three. The best still to come is eight. They end at one, three and seven. Keep minus one, drop the rest.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/poorer-never-wins
+
+  - label: Why it works
+    title: Each spot has only one or two ways in.
+    text: Holding comes from holding yesterday, or from buying while free, which costs the price. Just sold comes only from holding, plus the price. Free comes from free yesterday, or from resting after a sale. Take the richer way. No arrow goes from just sold to holding. That is the cooldown.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/ways-in
+
+  - label: The walk
+    title: The table fills one day at a time.
+    text: Before day one, free has zero, and the other two cannot happen yet. Day one, price one. Holding buys from free, so minus one. Free stays zero. Day two, price five. Holding keeps minus one. Just sold is minus one plus five, so four. Free stays zero.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/walk-start
+
+  - label: The walk
+    title: The rest day shows up in the numbers.
+    text: Day three, price seven. Holding keeps minus one. Just sold is six. Free takes yesterday's sale, four. Day four, price two. Holding buys with free money, four minus two, so two. The six from yesterday is still resting, so this buy cannot use it. Just sold is one. Free becomes six.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/walk-middle
+
+  - label: The walk
+    title: Day five finds ten.
+    text: Day five, price eight. Holding keeps two. Just sold is two plus eight, so ten. Free keeps six, not one. The answer is the better of just sold and free. Ten beats six. A share you still hold never counts.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/walk-last-day
+
+  - label: The walk
+    title: Follow the winners back to find the plan.
+    text: Ten came from holding with two. That was a buy on day four, with free money of four. That four came from the sale on day two, after one rest. And minus one was a buy on day one. Buy at one, sell at five, rest, buy at two, sell at eight.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/follow-back
+
+  - label: Save space
+    title: Only yesterday's three numbers are read.
+    text: Day five was built from day four alone. Older days are never read again. So keep just three numbers, and replace all three each day. The table becomes three variables.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/three-numbers
+
+  - label: The code
+    title: Three numbers and one loop.
+    text: Holding and just sold start as impossible, so they begin at minus infinity. Free starts at zero. For each price, build all three new numbers from the old ones, together. The answer is the better of just sold and free.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/code
+
+  - label: The cost
+    title: From millions of calls to thirty steps.
+    text: For thirty days, trying every choice takes over sixty two million calls. The loop takes thirty steps. For five thousand days, the calls form a number over twelve hundred digits long. The loop takes five thousand steps and keeps three numbers.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/cost
+
+  - label: Watch out
+    title: Update all three numbers at once.
+    text: Written as three separate lines, free reads today's sale instead of yesterday's. The next day's buy spends it, and the rest day is gone. On our prices that gives twelve. The right answer is ten.
+    figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/separate-lines
+
+  - quiz:
+      - q: Why is trying every choice slow?
+        options: [It repeats searches, It sorts first]
+        answer: 0
+        why: Different pasts reach the same day in the same spot, and each one searches the rest again.
+      - q: Two plans end a day in the same spot. Which do you keep?
+        options: [The one with more money, The one with fewer trades]
+        answer: 0
+        why: Both have the same future, so the richer plan stays ahead.
+      - q: The price falls every day. What is the answer?
+        options: [Zero, A negative number]
+        answer: 0
+        why: You never have to trade. Doing nothing beats any losing trade.
+
+  - recap:
+      points:
+        - title: Three spots.
+          text: Holding, just sold, or free.
+        - title: Keep the richest.
+          text: One number per spot, per day.
+        - title: No buy after a sale.
+          text: Buying only spends free money.
+      tagline: Same spot? Keep the richer plan.
