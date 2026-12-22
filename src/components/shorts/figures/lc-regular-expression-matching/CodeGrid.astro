@@ -1,0 +1,25 @@
+<rect x="8" y="2" width="344" height="290" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="18" r="4" fill="#ff6f59"/><circle cx="40" cy="18" r="4" fill="#c4d8cc"/><circle cx="54" cy="18" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.53s"><g class="fade" style="--d:2.35s"><rect x="14" y="108.196" width="332" height="14.6" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.39s"><g class="fade" style="--d:5.58s"><rect x="14" y="151.996" width="332" height="29.2" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.60s"><g class="fade" style="--d:8.44s"><rect x="14" y="181.196" width="332" height="29.2" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.04s"><g class="fade" style="--d:10.65s"><rect x="14" y="210.396" width="332" height="29.2" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:16.24s"><g class="fade" style="--d:13.09s"><rect x="14" y="239.596" width="332" height="29.2" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:16.29s"><rect x="14" y="268.796" width="332" height="14.6" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="46.0" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> is_match(s, p):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="60.6" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">pieces = split_pieces(p)</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="75.2" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">m, n = len(s), len(pieces)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="89.8" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">dp = [[False] * (n + 1)</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="104.4" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> _ </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(m + 1)]</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="119.0" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">dp[0][0] = True</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="133.6" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(m + 1):</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="148.2" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> j </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(1, n + 1):</tspan></text>
+<text class="fade code" style="--d:0.84s" x="70" y="162.8" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">ch = pieces[j - 1][0]</tspan></text>
+<text class="fade code" style="--d:0.92s" x="70" y="177.4" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">fits = i &gt; 0 </tspan><tspan fill="#b9e769">and</tspan><tspan fill="#e6f5c8"> ch </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> (s[i - 1], ".")</tspan></text>
+<text class="fade code" style="--d:1.00s" x="70" y="192.0" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> pieces[j - 1].endswith("*"):</tspan></text>
+<text class="fade code" style="--d:1.08s" x="86" y="206.6" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">none = dp[i][j - 1]</tspan></text>
+<text class="fade code" style="--d:1.16s" x="86" y="221.2" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">more = fits </tspan><tspan fill="#b9e769">and</tspan><tspan fill="#e6f5c8"> dp[i - 1][j]</tspan></text>
+<text class="fade code" style="--d:1.24s" x="86" y="235.79999999999998" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">dp[i][j] = none </tspan><tspan fill="#b9e769">or</tspan><tspan fill="#e6f5c8"> more</tspan></text>
+<text class="fade code" style="--d:1.32s" x="70" y="250.4" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">else:</tspan></text>
+<text class="fade code" style="--d:1.40s" x="86" y="265.0" font-size="12" fill="#e6f5c8"><tspan fill="#e6f5c8">dp[i][j] = fits </tspan><tspan fill="#b9e769">and</tspan><tspan fill="#e6f5c8"> dp[i - 1][j - 1]</tspan></text>
+<text class="fade code" style="--d:1.48s" x="38" y="279.6" font-size="12" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> dp[m][n]</tspan></text>

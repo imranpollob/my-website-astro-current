@@ -1,0 +1,149 @@
+title: Regular Expression Matching
+summary: Decide whether a pattern with dots and stars covers a whole word. We climb from trying every count, to deciding one piece at a time, to a fast and exact answer.
+music: chillhop
+date: 2026-12-22T06:00:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 130 }
+cover:
+  figure: lc-regular-expression-matching/cover
+  intro: A dot fits any letter. A star repeats the character before it. Does the pattern cover the whole word?
+  size: 34
+sources:
+  - { title: "LeetCode 10: Regular Expression Matching", url: "https://leetcode.com/problems/regular-expression-matching/" }
+  - { title: "NeetCode: Regular Expression Matching", url: "https://neetcode.io/problems/regular-expression-matching/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Russ Cox: Regular Expression Matching Can Be Simple And Fast", url: "https://swtch.com/~rsc/regexp/regexp1.html" }
+  - { title: "Wikipedia: Regular expression", url: "https://en.wikipedia.org/wiki/Regular_expression" }
+  - { title: "Wikipedia: Kleene star", url: "https://en.wikipedia.org/wiki/Kleene_star" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+
+cards:
+  - label: The problem
+    title: Letters, dots and stars.
+    text: A letter in the pattern stands for itself. A dot fits any one letter. A star means zero or more of the character just before it. So t, dot, e star fits the word tree. It does not fit try, because the y is left over.
+    figure: lc-regular-expression-matching/three-symbols
+
+  - label: The problem
+    title: This pattern covers every letter of tree.
+    text: The pattern is x star, t, dot star, e. The x star takes nothing. The t takes t. The dot star takes two letters, r and e. They do not have to be the same. The last e takes the last e. Nothing is left over, so the answer is yes.
+    figure: lc-regular-expression-matching/cover-tree
+
+  - label: The rules
+    title: The pattern must cover the whole word.
+    text: If even one letter is left over, the answer is no. The word has one to twenty lowercase letters. The pattern has one to twenty characters, so at most ten of them are stars. And a star always has a character before it.
+    figure: lc-regular-expression-matching/the-rules
+
+  - label: Think first
+    title: What does a star belong to?
+    text: A star alone means nothing. It only repeats the character before it. So glue each star to that character. Now six characters become four pieces. A plain piece always takes exactly one letter. Only a starred piece leaves you a choice.
+    figure: lc-regular-expression-matching/glue-stars
+
+  - label: Think first
+    title: Should a star take all it can?
+    text: Try it on tree. The x star finds no x, and t takes t. Then dot star grabs everything left, r, e and e. Now the last e has nothing to take, so this plan says no. But the answer is yes. So how many letters should a star take?
+    figure: lc-regular-expression-matching/greedy-trap
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The word is go. The pattern is g star, g, o. How many letters should the star take?
+        options: [None, One]
+        answer: 0
+        why: The plain g needs the only g in the word. So the star must take none.
+      - q: The pattern is just dot star. Which words does it fit?
+        options: [Only repeats, Any word]
+        answer: 1
+        why: Each copy of the dot can take a different letter.
+
+  - label: The obvious way
+    title: Try every count for every star.
+    text: Pick a count for each star, and the pattern has no stars left. For tree, each star can take zero to four letters. That makes twenty five plain patterns. Check them one by one. Only t, dot, dot, e fits. But with ten stars and twenty letters, there are over sixteen trillion patterns.
+    figure: lc-regular-expression-matching/every-count
+
+  - label: The obvious way
+    title: Decide from the last piece instead.
+    text: A plain piece must fit the last letter. Remove both, and ask about the rest. A starred piece has two choices. Take none, and drop the piece. Or, if the last letter fits, take that one letter and keep the piece. In the end, an empty pattern matches only an empty word.
+    figure: lc-regular-expression-matching/last-piece
+
+  - label: The obvious way
+    title: If one choice fails, try the other.
+    text: The last e fits, so remove both. Now dot star has a choice. Take none, and t must fit e. It fails. So take the e. Take none again, and t must fit r. It fails too. So take the r. Take none now, and t fits t. The word is empty, and x star takes nothing. The answer is yes.
+    figure: lc-regular-expression-matching/two-choices
+
+  - label: The cost
+    title: The same question, twice.
+    text: Take the letter o three times, and the pattern x, o star, o star. Drop a piece, then take a letter. Or do it the other way around. Both reach the same question, and each solves it again. With twenty letters, one bad case makes fifty million calls, for at most two hundred and thirty one questions.
+    figure: lc-regular-expression-matching/call-tree
+
+  - label: The key idea
+    title: Answer each question once, and keep it in a grid.
+    text: A question is just two counts, how many letters and how many pieces are in play. For tree, that is five by five, counting zero. Give each question one cell, and fill it once with yes or no. This is dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-regular-expression-matching/save-it
+
+  - label: Bottom up
+    title: A plain piece looks diagonally.
+    text: Take the plain e at the end of the pattern. With three letters in play, the last one is e, so it fits. Remove both, and you land on the diagonal cell. That is a yes, so this cell is a yes. With only two letters in play, the last one is r. It does not fit, so the cell is a no.
+    figure: lc-regular-expression-matching/plain-diagonal
+
+  - label: Bottom up
+    title: A starred piece looks left or up.
+    text: The cell to the left means take none, and drop the piece. The cell above means take this letter, and keep the piece. That is how one star can take many letters. If either one says yes, the cell is a yes. But looking up only counts when the letter fits. Here x does not fit t, so the cell is a no.
+    figure: lc-regular-expression-matching/star-left-up
+
+  - label: The walk
+    title: Start with no letters.
+    text: No letters and no pieces is a yes. The x star can take none, so it copies that yes from the left. The rest are no. In row t, x does not fit t, so x star is a no. Then t fits t, and the diagonal is a yes. Dot star takes none, and copies the yes from the left. The last e does not fit.
+    figure: lc-regular-expression-matching/grid-start
+
+  - label: The walk
+    title: The yes moves down to the corner.
+    text: In row r, dot star looks up and finds a yes, so it takes the r. In the next row, it looks up again, and takes the e. The plain e fits here too, and its diagonal is a yes. In the last row, dot star is a yes again, and the plain e fits the last e. So the corner is a yes.
+    figure: lc-regular-expression-matching/grid-finish
+
+  - label: Read it back
+    title: Walk back to see who took what.
+    text: The corner came from the diagonal, so the plain e took the last e. Dot star came from above twice, so it took e and r. Then it came from the left, and it was done. The t came from the diagonal, so it took t. And x star came from the left, so it took nothing.
+    figure: lc-regular-expression-matching/walk-back
+
+  - label: The code
+    title: First, glue each star to its character.
+    text: Read the pattern one character at a time. A star joins the piece before it. Anything else starts a new piece. A star always has a character before it, so there is always a piece to join.
+    figure: lc-regular-expression-matching/code-pieces
+
+  - label: The code
+    title: Then two loops fill the grid.
+    text: Start with one yes, for no letters and no pieces. For each cell, first check if the letter fits. A starred piece takes the cell on the left, or the cell above if the letter fits. A plain piece takes the diagonal if the letter fits. The last cell is the answer.
+    figure: lc-regular-expression-matching/code-grid
+
+  - label: Watch out
+    title: The top row needs filling too.
+    text: It is tempting to start at the first letter, and leave the top row as no. But a starred piece can match an empty word. Skip that, and x star never passes the yes along. Then t has no yes on its diagonal, and tree comes out as no. So start the loop at zero letters.
+    figure: lc-regular-expression-matching/top-row
+
+  - label: The cost
+    title: Fifty million calls become a small grid.
+    text: Take twenty letters and ten starred pieces, in a case that only fails at the first letter. Plain recursion makes fifty million calls. Save each answer, and the same recursion makes under four hundred. The grid fills two hundred and thirty one cells, one quick look each.
+    figure: lc-regular-expression-matching/cost
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It repeats questions, It skips letters]
+        answer: 0
+        why: Different choices reach the same letters and pieces. Saving each answer once removes the repeats.
+      - q: A starred piece takes one letter. What happens to the piece?
+        options: [It is dropped, It stays]
+        answer: 1
+        why: It stays, so it can take more letters. That is why its cell looks straight up.
+      - q: The word is empty, and the pattern is x star. Do they match?
+        options: ["Yes", "No"]
+        answer: 0
+        why: A star can take zero letters, so x star matches an empty word.
+
+  - recap:
+      points:
+        - title: Glue each star.
+          text: Letter and star, one piece.
+        - title: Plain goes diagonal.
+          text: The letter must fit.
+        - title: Star looks left or up.
+          text: Drop the piece, or keep it.
+      tagline: Take none, or take one.
