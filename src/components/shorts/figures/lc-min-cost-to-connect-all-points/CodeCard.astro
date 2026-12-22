@@ -1,0 +1,21 @@
+<rect x="8" y="8" width="344" height="279" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="23" r="4" fill="#ff6f59"/><circle cx="40" cy="23" r="4" fill="#c4d8cc"/><circle cx="54" cy="23" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.83s"><g class="fade" style="--d:3.10s"><rect x="14" y="69" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.79s"><g class="fade" style="--d:6.03s"><rect x="14" y="86" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.36s"><g class="fade" style="--d:7.99s"><rect x="14" y="137" width="332" height="34" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.60s"><g class="fade" style="--d:10.56s"><rect x="14" y="188" width="332" height="51" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:12.80s"><rect x="14" y="239" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="20" y="48" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> min_cost_connect_points(points):</tspan></text>
+<text class="fade code" style="--d:0.26s" x="36" y="65" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">n = len(points)</tspan></text>
+<text class="fade code" style="--d:0.32s" x="36" y="82" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = &#123;i: math.inf </tspan><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(n)&#125;</tspan></text>
+<text class="fade code" style="--d:0.38s" x="36" y="99" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best[0] = 0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="36" y="116" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = 0</tspan></text>
+<text class="fade code" style="--d:0.50s" x="36" y="133" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> best:</tspan></text>
+<text class="fade code" style="--d:0.56s" x="52" y="150" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">p = min(best, key=best.get)</tspan></text>
+<text class="fade code" style="--d:0.62s" x="52" y="167" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total += best.pop(p)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="52" y="184" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">px, py = points[p]</tspan></text>
+<text class="fade code" style="--d:0.74s" x="52" y="201" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> q </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> best:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="68" y="218" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">x, y = points[q]</tspan></text>
+<text class="fade code" style="--d:0.86s" x="68" y="235" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">d = abs(px - x) + abs(py - y)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="68" y="252" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best[q] = min(best[q], d)</tspan></text>
+<text class="fade code" style="--d:0.98s" x="36" y="269" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> total</tspan></text>

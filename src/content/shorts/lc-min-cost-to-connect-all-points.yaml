@@ -1,0 +1,139 @@
+title: Min Cost to Connect All Points
+summary: Join every point on a grid and pay as little as you can. First the plain way of trying everything, then a much faster one.
+music: acoustic
+date: 2026-12-22T06:15:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 134 }
+cover:
+  figure: lc-min-cost-to-connect-all-points/cover
+  intro: Six points sit on a grid. Join them all with links, and pay as little as you can.
+  size: 32
+sources:
+  - { title: "LeetCode 1584: Min Cost to Connect All Points", url: "https://leetcode.com/problems/min-cost-to-connect-all-points/" }
+  - { title: "NeetCode: Min Cost to Connect Points", url: "https://neetcode.io/problems/min-cost-to-connect-points/question" }
+  - { title: "Coding Patterns, Part 23: Union-Find", url: "https://imranpollob.com/shorts/union-find/" }
+  - { title: "cp-algorithms: Prim's algorithm", url: "https://cp-algorithms.com/graph/mst_prim.html" }
+  - { title: "Wikipedia: Minimum spanning tree", url: "https://en.wikipedia.org/wiki/Minimum_spanning_tree" }
+  - { title: "Wikipedia: Cayley's formula", url: "https://en.wikipedia.org/wiki/Cayley%27s_formula" }
+
+cards:
+  - label: The problem
+    title: A link costs the steps along the grid.
+    text: Each point has a place on a grid. A link between two points costs the steps across, plus the steps up or down. That is called the Manhattan distance. From R to T is six across and two down, so it costs eight.
+    figure: lc-min-cost-to-connect-all-points/link-price
+
+  - label: The problem
+    title: Everyone must reach everyone.
+    text: You choose which links to buy. At the end, every point must reach every other, by exactly one route. This choice does that, and costs twenty three. This one does too, and costs only eighteen. Eighteen is the answer here.
+    figure: lc-min-cost-to-connect-all-points/reach-all
+
+  - label: The rules
+    title: Six points need exactly five links.
+    text: With fewer, some point is cut off. One more makes a loop, so you paid for a link you do not need. With a thousand points, there are about half a million links to choose from. A single point costs nothing.
+    figure: lc-min-cost-to-connect-all-points/five-links
+
+  - label: Think first
+    title: What if every point grabs its nearest?
+    text: That sounds cheap. Each point buys a link to its closest neighbor. P takes R, and Q takes R too. Over on the right, S, T and U join up. Nobody is left alone. But can P reach U?
+    figure: lc-min-cost-to-connect-all-points/nearest-grab
+
+  - label: Think first
+    title: Which link would you add?
+    text: Now there are two groups that cannot reach each other. Many links could join them, with very different prices. Which one would you buy, and could a different one ever be better?
+    figure: lc-min-cost-to-connect-all-points/two-groups
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: P, Q and R form one group. Must the finished network have a link leaving that group?
+        options: ["No", "Yes"]
+        answer: 1
+        why: Without one, those three could never reach S, T or U.
+
+  - label: The obvious way
+    title: Try every set of five links.
+    text: Pick five of the links, check that they connect everything, and add up the price. This set has a loop, so U is cut off. This one works, and costs nineteen. Check every set, and the cheapest that works costs eighteen.
+    figure: lc-min-cost-to-connect-all-points/try-sets
+
+  - label: The cost
+    title: The number of sets explodes.
+    text: Six points already have three thousand and three sets, and twelve hundred and ninety six of them are real networks. Ten points have a hundred million networks. Every set starts from nothing, so the same links are judged again and again.
+    figure: lc-min-cost-to-connect-all-points/sets-cost
+
+  - label: The key idea
+    title: Grow one network, cheapest way out first.
+    text: Start with any one point. Look only at links from inside the network to outside, and buy the cheapest. Repeat until everyone is inside. This is Prim's algorithm. It builds a minimum spanning tree, the cheapest way to connect every point.
+    figure: lc-min-cost-to-connect-all-points/key-idea
+
+  - label: Why it works
+    title: The cheapest link out is always safe.
+    text: Split the points into inside and outside. Suppose a network skips the cheapest link across, R to S, and uses Q to T instead. Add R to S, and a loop appears. Now drop Q to T. Everyone is still connected, and it costs two less.
+    figure: lc-min-cost-to-connect-all-points/safe-link
+
+  - label: Round by round
+    title: Look at every link that leads out.
+    text: Start at P. Five links lead out, and P to R is cheapest, at four. Two points are inside, and eight links lead out. R to Q costs three. Next comes R to S, at five. Then S to T, and T to U, three each. The total is eighteen.
+    figure: lc-min-cost-to-connect-all-points/round-walk
+
+  - label: The cost
+    title: The same links are measured again.
+    text: Every round measures all the links leading out, from scratch. P to S was measured in round one, in round two, and again in round three. With a thousand points, that is about one hundred and sixty seven million measurements.
+    figure: lc-min-cost-to-connect-all-points/again-cost
+
+  - label: A better way
+    title: Keep one number for each outside point.
+    text: For each outside point, keep the price of its cheapest link into the network. When a new point joins, measure only its own links, and keep whichever is smaller. Then buy the smallest number. Nothing old is measured twice.
+    figure: lc-min-cost-to-connect-all-points/one-number
+
+  - label: The walk
+    title: Start at P, then R and Q join.
+    text: From P, Q needs five, R four, S nine, T twelve and U fifteen. R is smallest, so buy it. R's own links lower Q to three, S to five, T to eight and U to eleven. Q is next. Its links lower T to seven and U to ten.
+    figure: lc-min-cost-to-connect-all-points/walk-start
+
+  - label: The walk
+    title: Then S, T and U join.
+    text: S is now smallest, at five. Its links lower T to three and U to six. T joins at three, and lowers U to three. Then U joins. Four, three, five, three and three add up to eighteen.
+    figure: lc-min-cost-to-connect-all-points/walk-finish
+
+  - label: The code
+    title: Buy the smallest, then update the rest.
+    text: Best holds one number per point still outside. The first point starts at zero. Take out the smallest and add its price. Then measure from it to every point left, and keep the smaller number.
+    figure: lc-min-cost-to-connect-all-points/code-card
+
+  - label: The cost
+    title: Each pair is measured just once.
+    text: Trying every set is hopeless. Measuring all over again takes about one hundred and sixty seven million measurements. One number per point takes about half a million. Time grows with n squared, and extra memory only with n.
+    figure: lc-min-cost-to-connect-all-points/cost-bars
+
+  - label: Another view
+    title: Or sort every link first.
+    text: Take links from cheapest up, and skip any that would close a loop. Here P to Q is skipped. This is Kruskal's algorithm, and the union-find pattern, part twenty three of Coding Patterns, spots the loops fast. But it must sort half a million links.
+    figure: lc-min-cost-to-connect-all-points/sorted-view
+
+  - label: Watch out
+    title: Keep the smaller number.
+    text: A common slip is to overwrite each number with the new distance. Then only the newest point counts, and you build one long chain. On these points it costs twenty three, not eighteen. Always keep the minimum.
+    figure: lc-min-cost-to-connect-all-points/keep-smaller
+
+  - quiz:
+      - q: Why is trying every set of links too slow?
+        options: [Far too many sets, Prices are too large]
+        answer: 0
+        why: Six points already have three thousand sets, and each one is checked from scratch.
+      - q: Which link is safe to buy next?
+        options: [Cheapest one left, Cheapest way out]
+        answer: 1
+        why: A cheap link between two points that are already connected only makes a loop.
+      - q: There is only one point. What is the answer?
+        options: [One, Zero]
+        answer: 1
+        why: It is already connected, so there is nothing to buy.
+
+  - recap:
+      points:
+        - title: Cheapest way out.
+          text: That link is always safe.
+        - title: One number each.
+          text: Keep the smaller price.
+        - title: Each pair once.
+          text: About n squared work.
+      tagline: Buy the cheapest way out.
