@@ -38,6 +38,7 @@ Follow this order (details in the plan, section 1):
 
 ## Special cases
 - **Deleting files:** write every `rm` with a literal path, like `rm -f /tmp/claude-1000/problems-<slug>/*.png`. An `rm` on a variable path (`$D/*.png`) stops you at a permission prompt that nobody answers.
+- **Animations that appear later:** `drop`, `slide` and `shake` move an element but do not hide it before their delay, so it shows from the first frame. If the element should only appear at its cue, wrap it in a `fade` (or `pop`) group with the same delay.
 - **Figure names:** never start a figure name with a single letter word (like `a-dot` or `one-at-a-time` inside a word); the figure index turns names into PascalCase and back, which breaks them. Use a longer first word.
 
 - **No pattern short.** Problems in the Hashing, Graphs, Matrix and Math, and Design groups have no pattern short behind them. On "The key idea" card, name the idea in plain words. If a Coding Patterns short is closely related, point to it once (Two Sum points to Two Pointers for the sorted version). For the pattern short source, use the related short if you point to one, or leave it out.
