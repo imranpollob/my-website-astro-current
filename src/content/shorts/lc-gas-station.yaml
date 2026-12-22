@@ -1,0 +1,133 @@
+title: Gas Station
+summary: Find where an empty car can start and drive a whole loop of gas stations without running dry. See why trying every start repeats work, and what removes it.
+music: acoustic
+date: 2026-12-22T04:55:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 104 }
+cover:
+  figure: lc-gas-station/cover
+  intro: Gas stations sit on a loop of road. Each pump gives gas, and each road burns some. From which station can an empty car drive all the way round?
+  size: 40
+sources:
+  - { title: "LeetCode 134: Gas Station", url: "https://leetcode.com/problems/gas-station/" }
+  - { title: "NeetCode: Gas Station", url: "https://neetcode.io/problems/gas-station/question" }
+  - { title: "NeetCode solution article: Gas Station", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/gas-station.md" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+
+cards:
+  - label: The problem
+    title: Drive one full loop of stations.
+    text: Six stations sit on a one way loop, numbered zero to five. Each pump adds gas, and each road burns some. Your tank starts empty and has no limit. Pick a station, drive clockwise, and come back to it.
+    figure: lc-gas-station/the-loop
+
+  - label: The problem
+    title: From station four, you make it.
+    text: Start at station four. The pump adds seven and the road burns two, so you arrive with five. The next roads leave three, then five, six, two, and one. The tank never drops below zero, so you make it home. The answer is four.
+    figure: lc-gas-station/full-lap
+
+  - label: The problem
+    title: From station zero, you run dry.
+    text: Now start at station zero. You add five, burn three, and arrive with two. Station one leaves you with three. At station two you add one, but the road needs five. You run dry. If every start ends like this, the answer is minus one.
+    figure: lc-gas-station/runs-dry
+
+  - label: The rules
+    title: Up to a hundred thousand stations.
+    text: There are up to a hundred thousand stations, so trying every start could mean billions of roads. Gas and cost are never negative. The answer is a station number, or minus one if no start works. If a start does work, it is the only one. The problem promises that.
+    figure: lc-gas-station/rules
+
+  - label: Think first
+    title: What does one station really do?
+    text: The tank only feels the difference. Take the pump, then subtract the road. Station zero gains two. Station two loses four. Six stations become six plain numbers.
+    figure: lc-gas-station/difference
+
+  - label: Think first
+    title: Can the whole loop pay for itself?
+    text: Add the six differences. Two, one, minus four, minus one, five and minus two make one. One full loop leaves one unit to spare. What would it mean if that total came out below zero?
+    figure: lc-gas-station/loop-sum
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The pumps hold twenty units in all. The roads need twenty two. Which start gets round?
+        options: [None of them, The biggest pump]
+        answer: 0
+        why: Every full loop uses all the pumps and all the roads, so it ends two units short.
+
+  - label: The obvious way
+    title: Try every station as the start.
+    text: Start at zero, and drive until you run dry or get home. Station zero dies at station two. So try station one. It dies at station two as well. Two dies at once, and so does three. Station four drives all six roads and gets home.
+    figure: lc-gas-station/every-start
+
+  - label: The cost
+    title: The same roads are driven again.
+    text: Look at stations one and two. The first try already drove them, and the second try drove them again. In all, that was thirteen roads. With a hundred thousand stations, the same habit can reach about five billion roads.
+    figure: lc-gas-station/repeats
+
+  - label: The key idea
+    title: Run dry, and skip the whole stretch.
+    text: This is the greedy pattern, part twenty two of Coding Patterns. Drive on from a start. When the tank drops below zero, give up that start, and every station you passed. Try the station right after the failure. Never go back.
+    figure: lc-gas-station/skip-stretch
+
+  - label: Why it works
+    title: A later start only has less gas.
+    text: Why drop them all? From zero, you reached station one with two in the tank. Starting at one, you arrive with nothing. Same roads with less gas, so it fails too. You reached every passed station with zero or more, so none of them can do better.
+    figure: lc-gas-station/less-gas
+
+  - label: A better rung
+    title: Jump straight past each failure.
+    text: So jump straight past each failure. Zero runs dry at station two, so jump to three. Three runs dry at once, so jump to four. Four drives the whole loop. That is ten roads instead of thirteen, and never more than two laps.
+    figure: lc-gas-station/jumps
+
+  - label: Why it works
+    title: You can skip the last lap, too.
+    text: Must you drive that last lap? Split the loop at station four. Each stretch before it ran dry, so each adds up below zero. Together they make minus two. From four onward makes three, so the total is one. In the early stations, the tank never drops below that total. So if the total is not negative, four makes it.
+    figure: lc-gas-station/wrap-safe
+
+  - label: The walk
+    title: One pass keeps three numbers.
+    text: "Keep three numbers: the tank, the total, and the start. Station zero gains two. Station one gains one, so the tank is three. Station two loses four, and the tank is minus one. So the start becomes three, and the tank empties. The total keeps the loss, at minus one."
+    figure: lc-gas-station/walk-first
+
+  - label: The walk
+    title: The total has the last word.
+    text: Station three loses one. The tank dips again, so the start becomes four, and the total is minus two. Station four gains five, so the tank is five. The total climbs to three. Station five loses two. The total ends at one. It is not negative, so the answer is four.
+    figure: lc-gas-station/walk-second
+
+  - label: The code
+    title: One loop, one check at the end.
+    text: Set the total, the tank and the start to zero. At each station, take gas minus cost. Add it to both the total and the tank. If the tank drops below zero, start at the next station and empty the tank. At the end, return the start if the total is not negative. Otherwise, return minus one.
+    figure: lc-gas-station/code
+
+  - label: The cost
+    title: From billions of roads to one pass.
+    text: Trying every start can take about five billion roads for a hundred thousand stations. Jumping past failures takes at most two hundred thousand. The single pass visits each station once, and keeps only three numbers.
+    figure: lc-gas-station/cost
+
+  - label: Watch out
+    title: Skip the total check, and it lies.
+    text: Make the pump at station four give five, not seven. The loop now adds up to minus one. Without the total check, the code still answers four. Drive it. Three, one, three, four, zero, and on the last road you run dry. The answer is minus one.
+    figure: lc-gas-station/watch-out
+
+  - quiz:
+      - q: Why is trying every start slow?
+        options: [It drives the same roads again, The loop is too long]
+        answer: 0
+        why: Each new start drives again over roads that earlier tries already covered.
+      - q: From station one, you run dry on the road out of station three. Which start is worth trying next?
+        options: [Station four, Station two]
+        answer: 0
+        why: Starting at two or three means less gas on the same roads, so both fail too.
+      - q: The pumps and roads add up to the same total. Can some start get round?
+        options: ["Yes", "No"]
+        answer: 0
+        why: A total of zero is not negative. Some start gets home with an empty tank.
+
+  - recap:
+      points:
+        - title: Only the difference counts.
+          text: Pump minus road, per station.
+        - title: Run dry, skip the stretch.
+          text: No station you passed can start.
+        - title: Check the total.
+          text: Below zero means minus one.
+      tagline: One pass finds the start.
