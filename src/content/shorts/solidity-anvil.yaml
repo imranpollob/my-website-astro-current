@@ -4,7 +4,7 @@ draft: false
 music: lofi-house
 date: 2026-09-21T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 9 }
+playlist: { id: solidity, part: 15 }
 cover:
   figure: solidity-anvil/cover
   intro: Anvil is a flight simulator for your indexer. You control the blocks, so you can practise a reorg on the ground.

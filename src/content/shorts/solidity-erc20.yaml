@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-09-19T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 7 }
+playlist: { id: solidity, part: 12 }
 cover:
   figure: solidity-erc20/cover
   intro: A token is a table of balances plus a few rules. ERC-20 is the standard that says what those rules look like.

@@ -4,7 +4,7 @@ draft: false
 music: deep-house
 date: 2026-09-26T12:00:00Z
 tags: [solidity, blockchain, security]
-playlist: { id: solidity, part: 17 }
+playlist: { id: solidity, part: 23 }
 cover:
   figure: solidity-reentrancy/cover
   intro: A bank pays you before it updates your balance. Your code asks again, and gets paid again. That is reentrancy.

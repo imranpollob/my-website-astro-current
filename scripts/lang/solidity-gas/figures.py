@@ -370,7 +370,7 @@ figs["RefundCap"] = "\n".join(rc)
 club = snippet("src/Club.sol", "card")
 reward = club[next(i for i, l in enumerate(club) if "function reward" in l):]
 t_block, t_loop, t_grow, t_three, t_thirty, t_never, t_part = (T(12, "A block holds", 0.5), T(12, "reward loop", 1.8), T(12, "it grows", 3.0),
-                                                              T(12, "three people", 4.0), T(12, "With thirty", 5.4), T(12, "cannot run", 7.0), T(12, "Part twenty", 8.6))
+                                                              T(12, "three people", 4.0), T(12, "With thirty", 5.4), T(12, "cannot run", 7.0), T(12, "contract bugs shows", 8.6))
 lo = [code(reward, y0=6, lh=18, marks=[(1, t_loop, None)])]
 lo.append(g("fade", t_block, txt(16, 132, "one block's gas", 13, MUT, "start") + rect(16, 140, 252, 40, P, 8, LW)))
 for i in range(3):
@@ -391,7 +391,7 @@ figs["LoopOverflow"] = "\n".join(lo)
 # ---------- 13 fewer trips to storage ----------
 slow, fast = snippet("src/Shop.sol", "slow"), snippet("src/Shop.sol", "fast")
 shop_slow, shop_fast = MEASURE["shop"]
-t_same, t_slow, t_fast, t_once, t_end = T(13, "Both versions", 0.4), T(13, "The slow one", 1.8), T(13, "The fast one", 5.0), T(13, "writes once", 7.0), T(13, "Part fifteen", 8.4)
+t_same, t_slow, t_fast, t_once, t_end = T(13, "Both versions", 0.4), T(13, "The slow one", 1.8), T(13, "The fast one", 5.0), T(13, "writes once", 7.0), T(13, "more habits", 8.4)
 ft = [g("fade", 0.2, bold(16, 14, "slow", 13, CORAL, "start")), code(slow, y0=20, lh=16, marks=[(1, t_slow, t_fast)])]
 ft.append(g("fade", t_fast - 0.2, bold(16, 102, "fast", 13, LIME, "start")))
 ft.append(g("fade", t_fast - 0.2, code(fast, y0=108, lh=16, d0=t_fast, marks=[(0, t_fast + 0.3, t_once), (5, t_once, None)])))

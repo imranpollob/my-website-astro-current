@@ -4,7 +4,7 @@ draft: false
 music: deep-house
 date: 2026-09-18T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 6 }
+playlist: { id: solidity, part: 11 }
 cover:
   figure: solidity-events/cover
   intro: An event is a receipt a contract prints for the public. Apps and indexers read it. The contract itself cannot.

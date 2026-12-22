@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-09-22T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 10 }
+playlist: { id: solidity, part: 16 }
 cover:
   figure: solidity-reverts/cover
   intro: A revert is a cancel button that also refunds everything. Here is how Solidity uses it.

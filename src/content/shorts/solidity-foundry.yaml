@@ -2,9 +2,9 @@ title: What is Foundry?
 summary: The toolkit for building, testing and tracing Solidity contracts, from install to your first trace.
 draft: false
 music: acoustic
-date: 2026-09-14T12:00:00Z
+date: 2026-09-21T06:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 2 }
+playlist: { id: solidity, part: 14 }
 cover:
   figure: solidity-foundry/cover
   intro: Foundry is a toolkit for building and testing smart contracts. Think of it as a workshop with four tools.

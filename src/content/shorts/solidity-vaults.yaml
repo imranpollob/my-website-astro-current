@@ -4,7 +4,7 @@ draft: false
 music: zen-lullaby-gears
 date: 2026-09-28T18:00:00Z
 tags: [solidity, blockchain, security]
-playlist: { id: solidity, part: 22 }
+playlist: { id: solidity, part: 28 }
 cover:
   figure: solidity-vaults/cover
   intro: A vault takes your tokens and hands you shares. The price of a share decides what you get. Get that price wrong, and your money can go to someone else.
@@ -47,7 +47,7 @@ cards:
     figure: solidity-vaults/gain-redeem
 
   - title: ERC-4626 makes vaults look alike.
-    text: It is the standard interface for vaults. Deposit and redeem fix what you hand in. Mint and withdraw fix what you get back. Each one has a preview function that shows the result first. The shares are an ERC-20 token, so you can send them on. As part seven showed, a shared interface lets any app use any vault that follows it.
+    text: It is the standard interface for vaults. Deposit and redeem fix what you hand in. Mint and withdraw fix what you get back. Each one has a preview function that shows the result first. The shares are an ERC-20 token, so you can send them on. As the ERC-20 short showed, a shared interface lets any app use any vault that follows it.
     figure: solidity-vaults/interface
 
   - title: Rounding always favors the vault.
@@ -56,12 +56,12 @@ cards:
 
   - label: Watch out
     title: Round the other way, and it drains.
-    text: Here one share is worth ten tokens. This broken vault rounds new shares up. Deposit one token, and you get a whole share. Redeem that share, and nine tokens come back. Do it again and again, and the other holders pay for it. Part twenty gave the rule. This is why.
+    text: Here one share is worth ten tokens. This broken vault rounds new shares up. Deposit one token, and you get a whole share. Redeem that share, and nine tokens come back. Do it again and again, and the other holders pay for it. The short on contract bugs gave the rule. This is why.
     figure: solidity-vaults/round-up
 
   - label: Watch out
     title: A first depositor can set a trap.
-    text: The vault is empty. Mallory deposits one token and gets one share. Then Mallory sends a hundred tokens straight to the vault. No new shares appear, yet the vault counts them. So that one share is now worth a hundred and one tokens. Part nineteen showed how to jump ahead of Bob.
+    text: The vault is empty. Mallory deposits one token and gets one share. Then Mallory sends a hundred tokens straight to the vault. No new shares appear, yet the vault counts them. So that one share is now worth a hundred and one tokens. The short on front-running showed how to jump ahead of Bob.
     figure: solidity-vaults/trap
 
   - title: Bob's deposit rounds to zero shares.

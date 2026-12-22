@@ -4,7 +4,7 @@ draft: false
 music: space-star-sequencer
 date: 2026-09-16T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 4 }
+playlist: { id: solidity, part: 6 }
 cover:
   figure: solidity-visibility/cover
   intro: A contract is a vending machine in a public square. Four keywords decide who may press each button.

@@ -4,7 +4,7 @@ draft: false
 music: zen-lullaby-gears
 date: 2026-09-15T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 3 }
+playlist: { id: solidity, part: 2 }
 cover:
   figure: solidity-anatomy/cover
   intro: Think of a contract as a struct with methods, saved to a database after every call. Here are the parts inside one.

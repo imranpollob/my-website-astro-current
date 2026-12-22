@@ -4,7 +4,7 @@ draft: false
 music: space-star-sequencer
 date: 2026-09-26T16:00:00Z
 tags: [solidity, blockchain, security]
-playlist: { id: solidity, part: 18 }
+playlist: { id: solidity, part: 24 }
 cover:
   figure: solidity-signatures/cover
   intro: You can approve a payment without sending anything yourself. You just sign it, and a contract checks the signature.
@@ -72,7 +72,7 @@ cards:
     figure: solidity-signatures/safe-claim
 
   - title: Permit approves with a signature.
-    text: Part seven showed approve, then transfer from. Approve is a transaction, so you pay gas. Permit replaces it with a signature. Someone else can send it, and you need no ether at all. Only tokens that add permit support it.
+    text: The ERC-20 short showed approve, then transfer from. Approve is a transaction, so you pay gas. Permit replaces it with a signature. Someone else can send it, and you need no ether at all. Only tokens that add permit support it.
     figure: solidity-signatures/permit-flow
 
   - title: One signature has a twin.

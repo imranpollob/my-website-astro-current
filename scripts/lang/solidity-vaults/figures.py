@@ -378,7 +378,7 @@ figs["RoundUp"] = "".join(el)
 c = 11
 t_empty, t_dep, t_one, t_send, t_nonew, t_worth, t_saw = (
     T(c, "vault is empty", 0.3), T(c, "deposits one", 1.8), T(c, "one share", 3.0), T(c, "sends a hundred", 5.0),
-    T(c, "No new", 8.5), T(c, "that one share", 10.0), T(c, "Part nineteen", 12.5))
+    T(c, "No new", 8.5), T(c, "that one share", 10.0), T(c, "front-running showed", 12.5))
 
 
 def scale(tilt):

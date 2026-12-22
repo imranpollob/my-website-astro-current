@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-09-22T18:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 11 }
+playlist: { id: solidity, part: 17 }
 cover:
   figure: solidity-payments/cover
   intro: Sending money sounds like one line of code. One stubborn receiver can freeze it for everyone.
@@ -24,7 +24,7 @@ cards:
     figure: solidity-payments/two-results
 
   - title: There are three ways to send.
-    text: Transfer reverts if the payment fails. Send does not revert, it returns false. A low level call also returns a success flag, so check it, as part ten showed. All three run the receiver's code, if it is a contract.
+    text: Transfer reverts if the payment fails. Send does not revert, it returns false. A low level call also returns a success flag, so check it, as the short on reverts showed. All three run the receiver's code, if it is a contract.
     figure: solidity-payments/three-ways
 
   - title: Two of them pack almost no fuel.
@@ -63,7 +63,7 @@ cards:
     figure: solidity-payments/owed-ledger
 
   - title: Withdraw pays only the caller.
-    text: First, look up what the caller is owed. Next, set that entry to zero. Then send the money with a call, and check the flag. Part seventeen shows why the order of lines inside withdraw matters.
+    text: First, look up what the caller is owed. Next, set that entry to zero. Then send the money with a call, and check the flag. The short on reentrancy shows why the order of lines inside withdraw matters.
     figure: solidity-payments/withdraw-walk
 
   - title: A refusal now hurts only the refuser.

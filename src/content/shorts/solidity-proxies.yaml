@@ -4,7 +4,7 @@ draft: false
 music: lofi-house
 date: 2026-09-29T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 23 }
+playlist: { id: solidity, part: 29 }
 cover:
   figure: solidity-proxies/cover
   intro: Deployed code can never change. A proxy keeps the house and its contents, and swaps the contractor who does the work.

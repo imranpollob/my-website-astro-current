@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-09-26T20:00:00Z
 tags: [solidity, blockchain, security]
-playlist: { id: solidity, part: 19 }
+playlist: { id: solidity, part: 25 }
 cover:
   figure: solidity-mev/cover
   intro: Before your transaction lands in a block, it waits where others can read it. Someone can act on it first.
@@ -60,7 +60,7 @@ cards:
 
   - label: The sandwich
     title: First, the bot buys ahead of you.
-    text: The bot spots your swap waiting. It buys first with three hundred of its own, and gets two hundred. Now the pool is low on the token you want. Your trade starts from a worse price. Part twenty shows how a moved price breaks other contracts.
+    text: The bot spots your swap waiting. It buys first with three hundred of its own, and gets two hundred. Now the pool is low on the token you want. Your trade starts from a worse price. The short on contract bugs shows how a moved price breaks other contracts.
     figure: solidity-mev/bot-buys
 
   - label: The walk

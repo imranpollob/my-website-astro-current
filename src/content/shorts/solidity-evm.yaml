@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-09-24T18:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 14 }
+playlist: { id: solidity, part: 20 }
 cover:
   figure: solidity-evm/cover
   intro: You write Solidity, but the chain never runs it. Here is what runs instead.
@@ -23,7 +23,7 @@ sources:
 
 cards:
   - title: Same subtraction, two endings.
-    text: Take three minus ten, written two ways. The first is plain Solidity, and part ten showed that it reverts. The second subtracts inside an assembly block. The numbers are the same. Will it end the same way?
+    text: Take three minus ten, written two ways. The first is plain Solidity, and the short on reverts showed that it reverts. The second subtracts inside an assembly block. The numbers are the same. Will it end the same way?
     figure: solidity-evm/two-endings
 
   - prompt: Think before you tap.
@@ -58,7 +58,7 @@ cards:
     figure: solidity-evm/four-places
 
   - title: Bytecode opens with a switchboard.
-    text: A compiled contract does not start with your function. It reads the four byte selector from the calldata, which part five introduced. It compares it with each selector it knows, and jumps on a match. This is the dispatcher.
+    text: A compiled contract does not start with your function. It reads the four byte selector from the calldata, which the short on selectors introduced. It compares it with each selector it knows, and jumps on a match. This is the dispatcher.
     figure: solidity-evm/switchboard-code
 
   - title: A call gets routed.

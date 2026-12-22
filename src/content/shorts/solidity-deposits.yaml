@@ -4,7 +4,7 @@ draft: false
 music: marimba
 date: 2026-09-20T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 8 }
+playlist: { id: solidity, part: 13 }
 cover:
   figure: solidity-deposits/cover
   intro: A deposit watcher reads Transfer events to credit users. But the token writes its own receipts, and a receipt can lie.

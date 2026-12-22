@@ -1,5 +1,7 @@
 # Solidity series: expansion plan (2026-12-22)
 
+> **Renumbered again on 2026-12-22.** Six beginner parts were added and Foundry moved to Part 14; the current order is in `docs/solidity-beginner-plan.md`. Part numbers in this file are from the 24-part order.
+
 The Solidity playlist grows from 18 to 24 parts. The shorts are **conceptual explainers**, not a tutorial course: each new part teaches one idea a learner needs to understand smart contracts and their security. Syntax tours, tool walkthroughs and command lists are out of scope.
 
 The series rules in section 1 of `docs/solidity-shorts-plan.md` still apply (solc 0.8.39, versioned docs, wording to get right, no symbols in spoken text, code in figures, figure names, tags). One rule is clarified here: **no exact gas numbers on cards**. Relative bars drawn to scale from a real run are fine when the card says "on one run".

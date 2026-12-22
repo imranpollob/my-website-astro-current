@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-09-27T12:00:00Z
 tags: [solidity, blockchain, security]
-playlist: { id: solidity, part: 20 }
+playlist: { id: solidity, part: 26 }
 cover:
   figure: solidity-bugs/cover
   intro: Picture a bank whose blueprints are public, and robbers can practise as often as they like. That is a smart contract.

@@ -415,7 +415,7 @@ figs["OwedLedger"] = "".join(s)
 # ---------- 12. withdraw ----------
 c = 12
 t_look, t_next, t_zero = T(c, "First"), T(c, "Next"), T(c, "to zero")
-t_send, t_check, t_part = T(c, "Then send"), T(c, "check the flag"), T(c, "Part seventeen")
+t_send, t_check, t_part = T(c, "Then send"), T(c, "check the flag"), T(c, "short on reentrancy")
 card, h, ly = code_card(snippet("withdraw"), 4, lh=19, dots=False, hl=[
     (1, 2, t_look, t_next, MID),
     (3, 1, t_next, t_send, MID),
@@ -433,7 +433,7 @@ s.append(g("out", t_send + 0.7, code(301, Y + 48, "0", 14, MUT)))
 s.append(g("fade", t_send + 0.2, walk(coin(301, Y + 43, 12), [(t_send + 0.35, -106, 0)])))
 s.append(g("pop", t_check + 0.3, badge(344, Y + 4, True, 11)))
 # the order note
-s.append(g("up", t_part, chip(8, Y + 74, 344, "the order matters: Part 17", MID, LIME, LIME, 34, 14)))
+s.append(g("up", t_part, chip(8, Y + 74, 344, "the order matters: see reentrancy", MID, LIME, LIME, 34, 14)))
 figs["WithdrawWalk"] = "".join(s)
 
 # ---------- 13. each one collects ----------

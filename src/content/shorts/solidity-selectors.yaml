@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-09-17T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 5 }
+playlist: { id: solidity, part: 10 }
 cover:
   figure: solidity-selectors/cover
   intro: A call does not carry the function's name. It carries a four-byte code, like an item code on a menu.
