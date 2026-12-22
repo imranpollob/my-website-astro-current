@@ -1,0 +1,47 @@
+<rect x="8" y="8" width="344" height="284" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/>
+<circle cx="40" cy="22" r="4" fill="#c4d8cc"/>
+<circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.91s">
+<g class="fade" style="--d:2.20s">
+<rect x="13" y="73.4" width="334" height="19.2" rx="4" fill="#0f5a4d"/>
+</g>
+</g>
+<g class="out" style="--d:8.07s">
+<g class="fade" style="--d:5.96s">
+<rect x="13" y="111.8" width="334" height="19.2" rx="4" fill="#0f5a4d"/>
+</g>
+</g>
+<g class="out" style="--d:12.47s">
+<g class="fade" style="--d:8.12s">
+<rect x="13" y="131.0" width="334" height="76.8" rx="4" fill="#0f5a4d"/>
+</g>
+</g>
+<g class="out" style="--d:15.01s">
+<g class="fade" style="--d:12.53s">
+<rect x="13" y="207.8" width="334" height="38.4" rx="4" fill="#0f5a4d"/>
+</g>
+</g>
+<g class="out" style="--d:19.30s">
+<g class="fade" style="--d:15.06s">
+<rect x="13" y="246.2" width="334" height="19.2" rx="4" fill="#0f5a4d"/>
+</g>
+</g>
+<g class="out" style="--d:22.85s">
+<g class="fade" style="--d:19.35s">
+<rect x="13" y="265.4" width="334" height="19.2" rx="4" fill="#0f5a4d"/>
+</g>
+</g>
+<text class="fade code" style="--d:0.10s" x="20" y="49.0" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">import </tspan><tspan fill="#e6f5c8">heapq</tspan></text>
+<text class="fade code" style="--d:0.15s" x="20" y="68.2" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">min_interval(intervals, queries):</tspan></text>
+<text class="fade code" style="--d:0.20s" x="35" y="87.4" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">todo = sorted(intervals, reverse=</tspan><tspan fill="#b9e769">True</tspan><tspan fill="#e6f5c8">)</tspan></text>
+<text class="fade code" style="--d:0.25s" x="35" y="106.6" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">heap, answer = [], &#123;&#125;</tspan></text>
+<text class="fade code" style="--d:0.30s" x="35" y="125.8" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">q </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">sorted(queries):</tspan></text>
+<text class="fade code" style="--d:0.35s" x="50" y="145.0" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">todo </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">todo[-1][0] &lt;= q:</tspan></text>
+<text class="fade code" style="--d:0.40s" x="65" y="164.2" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">start, end = todo.pop()</tspan></text>
+<text class="fade code" style="--d:0.45s" x="65" y="183.4" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">size = end - start + 1</tspan></text>
+<text class="fade code" style="--d:0.50s" x="65" y="202.6" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heappush(heap, (size, end))</tspan></text>
+<text class="fade code" style="--d:0.55s" x="50" y="221.8" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">heap </tspan><tspan fill="#b9e769">and </tspan><tspan fill="#e6f5c8">heap[0][1] &lt; q:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="65" y="241.0" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heappop(heap)</tspan></text>
+<text class="fade code" style="--d:0.65s" x="50" y="260.2" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">answer[q] = heap[0][0] </tspan><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">heap </tspan><tspan fill="#b9e769">else </tspan><tspan fill="#e6f5c8">-1</tspan></text>
+<text class="fade code" style="--d:0.70s" x="35" y="279.4" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">[answer[q] </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">q </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">queries]</tspan></text>

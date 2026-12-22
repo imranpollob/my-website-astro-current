@@ -1,0 +1,140 @@
+title: Minimum Interval to Include Each Query
+summary: For each query, find the smallest interval that contains it. We check everything the slow way first, then climb to a fast answer.
+music: marimba
+date: 2026-12-22T02:05:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 34 }
+cover:
+  figure: lc-minimum-interval-to-include-each-query/cover
+  intro: You get a list of intervals and a list of query points. For each point, how big is the smallest interval that contains it?
+  size: 32
+sources:
+  - { title: "LeetCode 1851: Minimum Interval to Include Each Query", url: "https://leetcode.com/problems/minimum-interval-to-include-each-query/" }
+  - { title: "NeetCode: Minimum Interval Including Query", url: "https://neetcode.io/problems/minimum-interval-including-query/question" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Wikipedia: Sweep line", url: "https://en.wikipedia.org/wiki/Sweep_line_algorithm" }
+  - { title: "cp-algorithms: Dijkstra, stale heap entries", url: "https://cp-algorithms.com/graph/dijkstra_sparse.html" }
+  - { title: "cp-algorithms: Disjoint Set Union", url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html" }
+
+cards:
+  - label: The problem
+    title: Find the smallest interval around a point.
+    text: Here are four intervals. The size of an interval is how many whole numbers it holds. Take the query six. Two to nine contains it, with size eight. Six to seven contains it, with size two. Four to seven contains it, with size four. The smallest size is two, so that is the answer.
+    figure: lc-minimum-interval-to-include-each-query/the-problem
+
+  - label: The problem
+    title: Every query gets its own answer.
+    text: Now there are four queries. Ten sits only in eight to thirteen, so its answer is six. Six gets two, as before. Three sits only in two to nine, so it gets eight. Nothing contains fifteen, so it gets minus one. Return the answers in the order the queries came.
+    figure: lc-minimum-interval-to-include-each-query/four-queries
+
+  - label: The rules
+    title: Both ends count.
+    text: An interval includes both of its ends. So its size is the end, minus the start, plus one. Nine to nine has size one. Queries come in any order, and they can repeat. There can be a hundred thousand intervals, and a hundred thousand queries.
+    figure: lc-minimum-interval-to-include-each-query/the-rules
+
+  - label: Think first
+    title: What changes between two queries?
+    text: Stand at three. Only two to nine contains it. Now step right to six. Two more intervals have started, and none has ended. Step right again to ten. One more has started, and three have ended. Do you need to check the whole list each time?
+    figure: lc-minimum-interval-to-include-each-query/step-right
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You keep stepping right, and an interval has already ended. Can it contain a later point?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Every later point is even further past its end. Once it ends, it is out for good.
+
+  - label: The obvious way
+    title: For each query, check every interval.
+    text: Take the queries as they come. For ten, look at all four intervals, and keep the smallest that contains it. That is six. For six, look at all four again. The smallest is two. For three, look at all four again. That gives eight. For fifteen, look at all four once more. None contains it, so minus one.
+    figure: lc-minimum-interval-to-include-each-query/check-all
+
+  - label: The cost
+    title: Every query starts from nothing.
+    text: Four queries times four intervals is sixteen checks. Only five of them find an interval that contains the query. The rest look at intervals that have not started yet, or have already ended. For a hundred thousand of each, that is ten billion checks.
+    figure: lc-minimum-interval-to-include-each-query/check-grid
+
+  - label: The key idea
+    title: Answer the queries from left to right.
+    text: This is the merge intervals pattern, part five of Coding Patterns. Sort the intervals by start. Sort the queries too, because no answer depends on another. Then sweep once, from left to right. An interval opens when the sweep reaches its start. Once the sweep passes its end, it is closed for good.
+    figure: lc-minimum-interval-to-include-each-query/key-idea
+
+  - label: The walk
+    title: Keep a list of the open intervals.
+    text: At three, two to nine opens. It is the only one, so the answer is eight. At six, two more open. Look at all three. The smallest size is two. At ten, eight to thirteen opens. Look at all four. Three have ended, so drop them. The answer is six. At fifteen, the last one has ended, so drop it. The list is empty, so minus one.
+    figure: lc-minimum-interval-to-include-each-query/walk-list
+
+  - label: The cost
+    title: A crowded list is still slow.
+    text: Say every interval is long, and covers every query. None of them ever leaves the list. So each query looks at all of them again. Six queries and six intervals make thirty six looks. A hundred thousand of each is ten billion again. But a query only needs the smallest one.
+    figure: lc-minimum-interval-to-include-each-query/crowded-list
+
+  - label: A better rung
+    title: Keep the smallest open interval on top.
+    text: Put the open intervals in a min heap, ordered by size. The smallest is always on top. Store the end next to the size, so you can tell if the top has ended. Say the query is nine. The top has size three, but it ended at seven, so pop it. The next top has size five, and it ends at twelve. The answer is five.
+    figure: lc-minimum-interval-to-include-each-query/smallest-on-top
+
+  - label: Why it works
+    title: An ended interval can wait in the heap.
+    text: Say the query is eleven. Everything in the heap has already started. So if the top has not ended, it contains the query, and nothing below it is smaller. The interval of size seven ended at nine, but it is below the top. Nobody reads it, so it does no harm. If it ever reaches the top, we pop it then.
+    figure: lc-minimum-interval-to-include-each-query/buried-entry
+
+  - label: The walk
+    title: The first two queries only add.
+    text: Back to our four intervals. At three, two to nine has started. Push size eight, which ends at nine. It is on top and has not ended, so the answer is eight. At six, two more have started. Push size four, which ends at seven. Then push size two, which also ends at seven. Size two is now on top, so the answer is two.
+    figure: lc-minimum-interval-to-include-each-query/walk-push
+
+  - label: The walk
+    title: The last two queries clear the top.
+    text: At ten, push size six, which ends at thirteen. The top is size two, but it ended at seven, so pop it. Size four ended at seven too, so pop it. Now size six is on top, and the answer is six. Size eight has ended, but it can wait. At fifteen, size six has ended, so pop it. Size eight has ended, so pop it. The heap is empty, so minus one.
+    figure: lc-minimum-interval-to-include-each-query/walk-pop
+
+  - label: The last step
+    title: Give the answers back in the asked order.
+    text: The sweep answered three, six, ten and fifteen. But the caller asked for ten, six, three and fifteen. So store each answer under its query. Then read them back in the asked order. Six, two, eight, minus one. A repeated query just reads the same answer again.
+    figure: lc-minimum-interval-to-include-each-query/asked-order
+
+  - label: The code
+    title: One sweep, one heap.
+    text: Sort the intervals in reverse, so pop hands you the smallest start. Take the queries in sorted order. First, push every interval that has started, as its size and its end. Next, while the top has ended, pop it. Then the top size is the answer, or minus one if the heap is empty. Last, read the answers in the asked order.
+    figure: lc-minimum-interval-to-include-each-query/code
+
+  - label: The cost
+    title: In once, and out at most once.
+    text: Take a hundred thousand intervals and as many queries. Checking everything takes ten billion checks. A crowded open list can take ten billion looks too. With the heap, there are two sorts, one push for each interval, and at most one pop. That is about seven million steps in all.
+    figure: lc-minimum-interval-to-include-each-query/cost
+
+  - label: Another way
+    title: Or let the smallest interval go first.
+    text: Sort the intervals by size instead. Each one answers every open query inside it. Six to seven answers six. Four to seven finds six already answered. Eight to thirteen answers ten. Two to nine answers three. Fifteen is left over, so minus one. A union find structure jumps over the answered queries quickly.
+    figure: lc-minimum-interval-to-include-each-query/smallest-first
+
+  - label: Watch out
+    title: Use while, not if, to clear the top.
+    text: At ten, two ended intervals sit above the right one. With an if, you pop only once. Size four is left on top, but it ended at seven. You would answer four, which is wrong. With a while, you keep popping until the top has not ended. Then you answer six.
+    figure: lc-minimum-interval-to-include-each-query/while-not-if
+
+  - quiz:
+      - q: Why is checking every interval for each query slow?
+        options: [It repeats checks, It sorts first]
+        answer: 0
+        why: Each query starts from nothing, so n queries times n intervals is n squared checks.
+      - q: An ended interval sits below the top of the heap. What do you do?
+        options: [Leave it, Pop it now]
+        answer: 0
+        why: Only the top is read. If the ended interval ever reaches the top, pop it then.
+      - q: The top interval ends exactly at the query. Do you pop it?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Both ends count, so it still contains the query. Pop only when the end is before the query.
+
+  - recap:
+      points:
+        - title: Reorder the queries.
+          text: Sort them, and sweep once.
+        - title: Smallest size on top.
+          text: A min heap keeps it ready.
+        - title: Clear only the top.
+          text: Ended ones below can wait.
+      tagline: Sort the questions too.
