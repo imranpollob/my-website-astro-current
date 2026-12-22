@@ -1,0 +1,135 @@
+title: Partition Equal Subset Sum
+summary: Split numbers into two groups with equal sums, or say it cannot be done. Trying every pick repeats itself, so we climb to a fast, exact answer.
+music: deep-house
+date: 2026-12-22T04:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 96 }
+cover:
+  figure: lc-partition-equal-subset-sum/cover
+  intro: Can a list of numbers be split into two groups with the same sum? Every number has to go into one of them.
+  size: 34
+sources:
+  - { title: "LeetCode 416: Partition Equal Subset Sum", url: "https://leetcode.com/problems/partition-equal-subset-sum/" }
+  - { title: "NeetCode: Partition Equal Subset Sum", url: "https://neetcode.io/problems/partition-equal-subset-sum/question" }
+  - { title: "Coding Patterns, Part 20: Knapsack", url: "https://imranpollob.com/shorts/knapsack/" }
+  - { title: "Wikipedia: Partition problem", url: "https://en.wikipedia.org/wiki/Partition_problem" }
+  - { title: "Wikipedia: Greedy number partitioning", url: "https://en.wikipedia.org/wiki/Greedy_number_partitioning" }
+  - { title: "cp-algorithms: Knapsack Problem", url: "https://cp-algorithms.com/dynamic_programming/knapsack.html" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+  - { title: "USACO Guide: Bitsets", url: "https://usaco.guide/plat/bitsets" }
+
+cards:
+  - label: The problem
+    title: Split the numbers into two equal groups.
+    text: Here are three, five, three, four and five. Every number goes into one of two groups. Put the two fives in one group. That makes ten. The other three numbers make ten too. So the answer is true.
+    figure: lc-partition-equal-subset-sum/the-question
+
+  - label: The problem
+    title: Sometimes no split works at all.
+    text: Now take three, three, three, three and four. The total is sixteen, so each group needs eight. Three and three make six. Three and four make seven. Three threes make nine. Nothing makes eight, so the answer is false.
+    figure: lc-partition-equal-subset-sum/no-split
+
+  - label: The rules
+    title: Many numbers, but each one is small.
+    text: Every number is a whole number from one to a hundred. So the total is at most twenty thousand. But two hundred numbers can be picked in far too many ways to try one by one.
+    figure: lc-partition-equal-subset-sum/rules
+
+  - label: Think first
+    title: What must each group add up to?
+    text: Both groups have the same sum. Together they hold every number. So look at the total first, before you choose anything.
+    figure: lc-partition-equal-subset-sum/each-group
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The numbers add to twenty three. Can they split into two equal groups?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Two equal groups always add to an even total. Twenty three is odd.
+      - q: The total is twenty. Your group makes ten. What do the other numbers make?
+        options: [Ten, It depends]
+        answer: 0
+        why: The rest make twenty minus ten. So you only need to find one group.
+
+  - label: The obvious way
+    title: Biggest first into the smaller group can fail.
+    text: A tempting shortcut deals the numbers from biggest to smallest. Each one joins the smaller group. Five and five go apart. Four joins the first, and three joins the second. The last three makes nine against eleven. It says no, but the answer is yes.
+    figure: lc-partition-equal-subset-sum/biggest-first
+
+  - label: The obvious way
+    title: Hunt for one group of ten by trying every pick.
+    text: For each number, try taking it, then try leaving it. Take three, take five, and two is left. Three, four and five are all too big. So back up, and leave the five out. Take the next three, then four. That makes ten.
+    figure: lc-partition-equal-subset-sum/try-every
+
+  - label: The cost
+    title: The same question gets asked again.
+    text: Go back to three, three, three, three and four. Take the first three, but not the second. Or take the second, but not the first. Either way, five is left, with the same three numbers. The plain way solves it twice. With thirty one twos, it makes over two and a half billion calls.
+    figure: lc-partition-equal-subset-sum/asked-again
+
+  - label: The key idea
+    title: Only what is left matters, so save each answer.
+    text: A question is two things, the next number and what is left. How you got there does not matter. So answer it once and save it. This is the knapsack pattern, part twenty of Coding Patterns. Half the total is the bag. That short showed this split. Here we build up to it.
+    figure: lc-partition-equal-subset-sum/save-it
+
+  - label: The walk
+    title: The second time, the answer is already saved.
+    text: Start with eight left. Take three, then take again, and two is left. That fails. Leave it instead, and five is left. That fails too. Back at the top, leave the first three. Taking the second leaves five again. It is saved, so answer at once. Twenty five calls, not fifty one.
+    figure: lc-partition-equal-subset-sum/memo-walk
+
+  - label: Bottom up
+    title: Keep one yes or no for each sum.
+    text: Saved answers can reach two million. You can do about the same work in far less memory. Just record which sums can be made so far. Start with only zero as yes, since picking nothing makes zero. Add a number, and every yes also appears that many places higher.
+    figure: lc-partition-equal-subset-sum/one-row
+
+  - label: The walk
+    title: Feed the numbers in one at a time.
+    text: Three turns on three. Five turns on five and eight. The next three adds six, since eight was already on. Then four turns on four, seven, nine and ten. Ten is on, so stop. Behind that ten are three, three and four.
+    figure: lc-partition-equal-subset-sum/row-walk
+
+  - label: Watch out
+    title: Fill from high to low, or a number is used twice.
+    text: Take two and six. Each group would need four. Go from low to high with the two. Zero turns on two. Then that new two turns on four. It used one two twice and says true. From high to low, four sees two still off.
+    figure: lc-partition-equal-subset-sum/high-to-low
+
+  - label: The code
+    title: Fill the row, and stop once half is on.
+    text: We can stop early, as soon as half turns on. An odd total returns false at once. The row starts with only zero on. Each number walks the sums from high to low, and turns a sum on when the sum minus that number is on.
+    figure: lc-partition-equal-subset-sum/code
+
+  - label: A better rung
+    title: Pack the whole row into one number.
+    text: Write each yes as a one bit and each no as a zero bit. To add five, shift a copy of the row up five places. Then combine the copy with the old row using or. Every sum updates at once.
+    figure: lc-partition-equal-subset-sum/shift-it
+
+  - label: The code
+    title: One shift per number, and no inner loop.
+    text: Start with the number one, so only bit zero is set. For each value, shift a copy up by that value. Then combine it with the row using or. At the end, read the bit at half.
+    figure: lc-partition-equal-subset-sum/code-bits
+
+  - label: The cost
+    title: From billions of calls to a short loop.
+    text: For thirty one twos, plain recursion makes over two and a half billion calls. The row checks nine hundred and thirty cells. The bits need thirty one shifts. At the limits, the row is about two million checks, and the bits are two hundred shifts of one long number.
+    figure: lc-partition-equal-subset-sum/cost
+
+  - quiz:
+      - q: Why is the plain way slow?
+        options: [It asks the same questions again, It starts with the wrong number]
+        answer: 0
+        why: Five left with three numbers was solved twice. With more numbers, the repeats explode.
+      - q: Zero and three are on. You add five. What turns on?
+        options: [Five and eight, Only five]
+        answer: 0
+        why: Every yes also appears five places higher. Zero gives five, and three gives eight.
+      - q: Three, three, three, three and four add to sixteen. Can they split into equal groups?
+        options: ["No", "Yes"]
+        answer: 0
+        why: No group makes eight. An even total is needed, but it is not enough.
+
+  - recap:
+      points:
+        - title: Aim for half.
+          text: Odd totals never split.
+        - title: Keep the sums.
+          text: Not which numbers.
+        - title: Even is not enough.
+          text: Sixteen can still fail.
+      tagline: Find one half, and you are done.
