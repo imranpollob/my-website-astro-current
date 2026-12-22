@@ -1,0 +1,108 @@
+title: How does Go do enums and switch?
+summary: How Go's switch behaves, enums built from typed constants and iota, and the traps around break, zero values and missing cases.
+draft: false
+music: focus
+date: 2026-10-29T18:00:00Z
+tags: [go]
+playlist: { id: go, part: 7 }
+cover:
+  figure: go-enums-switch/cover
+  intro: Go has no enum keyword, and its switch has a twist. Here is how both work.
+  size: 36
+sources:
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Effective Go: Switch", url: "https://go.dev/doc/effective_go" }
+  - { title: "A Tour of Go: Switch", url: "https://go.dev/tour/flowcontrol/9" }
+  - { title: "A Tour of Go: If with a short statement", url: "https://go.dev/tour/flowcontrol/6" }
+  - { title: "stringer command", url: "https://pkg.go.dev/golang.org/x/tools/cmd/stringer" }
+  - { title: "Go blog: Generating code", url: "https://go.dev/blog/generate" }
+  - { title: "Package fmt", url: "https://pkg.go.dev/fmt" }
+  - { title: "Uber Go Style Guide: Start Enums at One", url: "https://github.com/uber-go/guide/blob/master/style.md" }
+
+cards:
+  - title: There is no break anywhere.
+    text: The variable n holds one. The switch has a case for one and a case for two. Neither case ends with a break. What does this program print?
+    figure: go-enums-switch/the-puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What does the program print when n is one?
+        options: [Only one, One then two]
+        answer: 0
+        why: Go runs the matching case, then leaves the switch.
+
+  - title: Only the matching case runs.
+    text: Go checks the cases from top to bottom. The first match runs its lines. Then Go jumps past the whole switch. You never write a break to stop it. Think of a vending machine that drops only your snack.
+    figure: go-enums-switch/one-case
+
+  - title: One case can list several values.
+    text: Put several values in one case, separated by commas. Here Saturday and Sunday share an answer. Any other day lands in default, the catch all.
+    figure: go-enums-switch/many-values
+
+  - title: Fallthrough runs the next case too.
+    text: Sometimes you want the next case to run as well. Write fallthrough at the end of a case. Go runs the next lines without checking that case. It moves one step only. You will rarely need it.
+    figure: go-enums-switch/fall-through
+
+  - title: A switch can have no condition.
+    text: Leave out the value after switch. Then each case is a true or false question, and the first true one wins. The score is seventy two. Ninety or more? No. Sixty or more? Yes, so it passes. It reads cleaner than a long if and else chain.
+    figure: go-enums-switch/no-condition
+
+  - title: An if can make its own variable.
+    text: Write a short statement, then a semicolon, then the test. Here n holds the length of the name. It lives only inside the if and its else. Use it afterwards, and the build fails. A switch can start the same way.
+    figure: go-enums-switch/short-statement
+
+  - title: An enum is a type with constants.
+    text: Go has no enum keyword. Instead, make a new type and list its constants. An order is unknown, placed or shipped. The new type keeps states apart from integer variables. But it does not limit the values. A state of seven still compiles.
+    figure: go-enums-switch/typed-constants
+
+  - title: Let iota count for you.
+    text: Typing the numbers by hand gets old. In a const block, iota starts at zero. It goes up by one on each line. The lines below repeat the type and iota. So you get zero, one and two.
+    figure: go-enums-switch/iota-counts
+
+  - title: Make zero mean unknown.
+    text: Part three showed that every variable starts at zero. Suppose placed came first, as zero. Then a brand new order would look placed, though nobody placed it. Put unknown first instead. Now an unset order says so.
+    figure: go-enums-switch/unknown-first
+
+  - title: Give each state a name to print.
+    text: Printing a state shows only its number. So attach a function called String to the type. The print line calls it and shows the name. Part eight explains these attached functions.
+    figure: go-enums-switch/string-method
+
+  - title: A tool can write that function.
+    text: Typing every name again invites mistakes. The stringer tool does it for you. Install it once, add one comment line, and run go generate. It writes a new Go file with the names. Run it again after you add a state.
+    figure: go-enums-switch/stringer-tool
+
+  - title: A missing case gives no warning.
+    text: Later you add a delivered state. The old switch has no case for it. Go builds it, and go vet stays quiet. For that order, the switch does nothing. So add a default case that reports it.
+    figure: go-enums-switch/missing-case
+
+  - title: Break leaves only the switch.
+    text: This loop should stop at the first shipped order. The break sits inside the switch. So it leaves only the switch, not the loop. The shipped order still prints, and so does the next one.
+    figure: go-enums-switch/break-trap
+
+  - title: A label lets break leave the loop.
+    text: Put a label on the loop, here the word loop. Then write break with that label. Now break leaves the whole loop. Only the first order prints.
+    figure: go-enums-switch/break-label
+
+  - quiz:
+      - q: In a const block, what does iota count?
+        options: [The lines, The program runs]
+        answer: 0
+        why: It starts at zero and goes up by one on each line.
+      - q: A break sits in a switch inside a loop. What does it leave?
+        options: [The switch, The loop]
+        answer: 0
+        why: Break leaves the innermost switch. Use a label to leave the loop.
+      - q: A new state has no case and no default. What happens?
+        options: [The build fails, No case runs]
+        answer: 1
+        why: Go gives no warning. A default case can report it.
+
+  - recap:
+      points:
+        - title: One case runs.
+          text: No break needed.
+        - title: Unknown comes first.
+          text: Unset looks unset.
+        - title: Handle every state.
+          text: Nothing warns you.
+      tagline: Name it, then handle it.
