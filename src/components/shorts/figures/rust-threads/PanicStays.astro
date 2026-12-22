@@ -1,0 +1,24 @@
+<rect x="8" y="4" width="344" height="152" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="out" style="--d:9.65s"><g class="fade" style="--d:5.51s"><rect x="14" y="29" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.50s"><g class="fade" style="--d:9.65s"><rect x="14" y="63" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.50s"><g class="fade" style="--d:9.95s"><rect x="14" y="97" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:15.30s"><g class="fade" style="--d:11.50s"><rect x="14" y="131" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:15.30s"><rect x="14" y="63" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:0.15s"><text class="code" x="22" y="25" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">job = thread::spawn(|| -&gt; u32 &#123;</tspan></text></g>
+<g class="fade" style="--d:0.22s"><text class="code" x="38" y="42" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">panic!(</tspan><tspan fill="#c4d8cc">"out of ink"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.29s"><text class="code" x="22" y="59" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">&#125;);</tspan></text></g>
+<g class="fade" style="--d:0.36s"><text class="code" x="22" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">match </tspan><tspan fill="#e6f5c8">job.join() &#123;</tspan></text></g>
+<g class="fade" style="--d:0.43s"><text class="code" x="38" y="93" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">Ok(n) =&gt; println!(</tspan><tspan fill="#c4d8cc">"&#123;n&#125; pages"</tspan><tspan fill="#e6f5c8">),</tspan></text></g>
+<g class="fade" style="--d:0.50s"><text class="code" x="38" y="110" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">Err(_) =&gt; println!(</tspan><tspan fill="#c4d8cc">"it panicked"</tspan><tspan fill="#e6f5c8">),</tspan></text></g>
+<g class="fade" style="--d:0.57s"><text class="code" x="22" y="127" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">&#125;</tspan></text></g>
+<g class="fade" style="--d:0.64s"><text class="code" x="22" y="144" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">println!(</tspan><tspan fill="#c4d8cc">"main still runs"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.40s"><rect x="8" y="164" width="140" height="76" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="18" y="181" text-anchor="start" font-size="13" font-weight="600" fill="#c4d8cc">new thread</text></g>
+<g class="pop" style="--d:5.51s"><g class="shake" style="--d:5.51s"><rect x="8" y="164" width="140" height="76" rx="10" fill="none" stroke="#ff6f59" stroke-width="3"/><rect x="22" y="190" width="112" height="34" rx="5" fill="#ff6f59"/><text class="code" x="78" y="212.4" text-anchor="middle" font-size="15" font-weight="600" fill="#2a0a05">panic!</text></g></g>
+<g class="fade" style="--d:7.47s"><text x="78" y="258" text-anchor="middle" font-size="13" font-weight="600" fill="#ff6f59">stopped</text></g>
+<g class="fade" style="--d:9.65s"><g class="move" style="--d:9.75s;--dx:-76px;--dy:0px"><rect x="100" y="266" width="52" height="28" rx="5" fill="#ff6f59"/><text class="code" x="126" y="285.04" text-anchor="middle" font-size="14" font-weight="600" fill="#2a0a05">Err</text></g></g>
+<g class="fade" style="--d:0.50s"><rect x="160" y="164" width="192" height="130" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text x="342" y="180" text-anchor="end" font-size="12" fill="#c4d8cc">output</text></g>
+<g class="pop" style="--d:6.01s"><text class="code" x="172" y="202" text-anchor="start" font-size="13" font-weight="600" fill="#ff6f59">out of ink</text></g>
+<g class="fade" style="--d:13.86s"><text x="340" y="202" text-anchor="end" font-size="12" fill="#ff6f59">panic</text></g>
+<g class="pop" style="--d:11.50s"><text class="code" x="172" y="236" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">it panicked</text></g>
+<g class="pop" style="--d:12.10s"><text class="code" x="172" y="260" text-anchor="start" font-size="13" font-weight="600" fill="#b9e769">main still runs</text></g>
+<g class="fade" style="--d:17.45s"><text x="256" y="284" text-anchor="middle" font-size="12" fill="#c4d8cc">unwrap: main panics too</text></g>

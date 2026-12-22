@@ -1,0 +1,25 @@
+<rect x="8" y="4" width="344" height="142" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="out" style="--d:4.45s"><g class="fade" style="--d:3.05s"><rect x="14" y="12" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.83s"><g class="fade" style="--d:4.45s"><rect x="14" y="30" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.15s"><g class="fade" style="--d:6.83s"><rect x="14" y="48" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.43s"><g class="fade" style="--d:9.15s"><rect x="14" y="84" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:15.55s"><g class="fade" style="--d:10.43s"><rect x="14" y="102" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:15.55s"><rect x="14" y="120" width="332" height="18" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:0.15s"><text class="code" x="22" y="25" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">name = String::from(</tspan><tspan fill="#c4d8cc">"Ana"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.22s"><text class="code" x="22" y="43" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">job = thread::spawn(</tspan><tspan fill="#b9e769">move </tspan><tspan fill="#e6f5c8">|| &#123;</tspan></text></g>
+<g class="fade" style="--d:0.29s"><text class="code" x="38" y="61" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">format!(</tspan><tspan fill="#c4d8cc">"hi &#123;name&#125;"</tspan><tspan fill="#e6f5c8">)</tspan></text></g>
+<g class="fade" style="--d:0.36s"><text class="code" x="22" y="79" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">&#125;);</tspan></text></g>
+<g class="fade" style="--d:0.43s"><text class="code" x="22" y="97" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">println!(</tspan><tspan fill="#c4d8cc">"waiting"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.50s"><text class="code" x="22" y="115" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">text = job.join().unwrap();</tspan></text></g>
+<g class="fade" style="--d:0.57s"><text class="code" x="22" y="133" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">println!(</tspan><tspan fill="#c4d8cc">"&#123;text&#125;"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.40s"><rect x="8" y="152" width="160" height="74" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text x="18" y="169" text-anchor="start" font-size="13" font-weight="600" fill="#c4d8cc">main</text></g>
+<g class="pop" style="--d:4.45s"><rect x="192" y="152" width="160" height="74" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="202" y="169" text-anchor="start" font-size="13" font-weight="600" fill="#c4d8cc">new thread</text></g>
+<g class="out" style="--d:7.12s"><g class="fade" style="--d:4.95s"><rect x="22" y="182" width="70" height="34" rx="6" fill="none" stroke="#0f5a4d" stroke-width="2" stroke-dasharray="5 4"/><text x="57" y="204" text-anchor="middle" font-size="13" fill="#c4d8cc">moved</text></g></g>
+<g class="out" style="--d:6.83s"><g class="fade" style="--d:3.05s"><g class="move" style="--d:4.45s;--dx:-184px;--dy:0px"><rect x="206" y="182" width="70" height="34" rx="5" fill="#e6f5c8"/><text class="code" x="241" y="204.4" text-anchor="middle" font-size="15" font-weight="600" fill="#00463c">"Ana"</text></g></g></g>
+<g class="out" style="--d:13.82s"><g class="fade" style="--d:6.83s"><rect x="206" y="182" width="100" height="34" rx="5" fill="#b9e769"/><text class="code" x="256" y="204.4" text-anchor="middle" font-size="15" font-weight="600" fill="#00463c">"hi Ana"</text></g></g>
+<g class="out" style="--d:13.82s"><g class="fade" style="--d:10.43s"><text x="88" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="#e6f5c8">join: waiting</text></g></g>
+<g class="fade" style="--d:13.82s"><rect x="206" y="182" width="100" height="34" rx="6" fill="none" stroke="#0f5a4d" stroke-width="2" stroke-dasharray="5 4"/><text x="256" y="204" text-anchor="middle" font-size="13" fill="#c4d8cc">done</text></g>
+<g class="fade" style="--d:13.82s"><g class="move" style="--d:13.92s;--dx:184px;--dy:0px"><rect x="22" y="182" width="100" height="34" rx="5" fill="#b9e769"/><text class="code" x="72" y="204.4" text-anchor="middle" font-size="15" font-weight="600" fill="#00463c">"hi Ana"</text></g></g>
+<g class="fade" style="--d:0.50s"><rect x="8" y="236" width="344" height="58" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text x="342" y="252" text-anchor="end" font-size="12" fill="#c4d8cc">output</text></g>
+<g class="pop" style="--d:9.45s"><text class="code" x="22" y="262" text-anchor="start" font-size="14" font-weight="600" fill="#e6f5c8">waiting</text></g>
+<g class="pop" style="--d:15.95s"><text class="code" x="22" y="284" text-anchor="start" font-size="14" font-weight="600" fill="#b9e769">hi Ana</text></g>

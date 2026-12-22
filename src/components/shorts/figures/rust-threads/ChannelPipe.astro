@@ -1,0 +1,24 @@
+<rect x="8" y="4" width="344" height="135" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="out" style="--d:7.94s"><g class="fade" style="--d:3.36s"><rect x="14" y="12" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.25s"><g class="fade" style="--d:7.94s"><rect x="14" y="29" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.62s"><g class="fade" style="--d:9.25s"><rect x="14" y="63" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.81s"><g class="fade" style="--d:10.62s"><rect x="14" y="97" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.32s"><g class="fade" style="--d:12.81s"><rect x="14" y="114" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:13.32s"><rect x="14" y="63" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:0.15s"><text class="code" x="22" y="25" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">(tx, rx) = mpsc::channel();</tspan></text></g>
+<g class="fade" style="--d:0.22s"><text class="code" x="22" y="42" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">thread::spawn(</tspan><tspan fill="#b9e769">move </tspan><tspan fill="#e6f5c8">|| &#123;</tspan></text></g>
+<g class="fade" style="--d:0.29s"><text class="code" x="38" y="59" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">note = String::from(</tspan><tspan fill="#c4d8cc">"done"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.36s"><text class="code" x="38" y="76" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">tx.send(note).unwrap();</tspan></text></g>
+<g class="fade" style="--d:0.43s"><text class="code" x="22" y="93" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">&#125;);</tspan></text></g>
+<g class="fade" style="--d:0.50s"><text class="code" x="22" y="110" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">let </tspan><tspan fill="#e6f5c8">got = rx.recv().unwrap();</tspan></text></g>
+<g class="fade" style="--d:0.57s"><text class="code" x="22" y="127" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">println!(</tspan><tspan fill="#c4d8cc">"got &#123;got&#125;"</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:0.40s"><rect x="8" y="156" width="104" height="86" rx="10" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="18" y="173" text-anchor="start" font-size="13" font-weight="600" fill="#c4d8cc">thread</text><rect x="248" y="156" width="104" height="86" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text x="258" y="173" text-anchor="start" font-size="13" font-weight="600" fill="#c4d8cc">main</text></g>
+<g class="pop" style="--d:3.36s"><rect x="112" y="188" width="136" height="34" rx="4" fill="#0f5a4d"/><path d="M112 188 L248 188" fill="none" stroke="#b9e769" stroke-width="3" stroke-linecap="round"/><path d="M112 222 L248 222" fill="none" stroke="#b9e769" stroke-width="3" stroke-linecap="round"/></g>
+<g class="pop" style="--d:4.97s"><text class="code" x="130" y="178" text-anchor="middle" font-size="14" font-weight="600" fill="#e6f5c8">tx</text><text class="code" x="230" y="178" text-anchor="middle" font-size="14" font-weight="600" fill="#e6f5c8">rx</text></g>
+<g class="fade" style="--d:5.38s"><text x="140" y="240" text-anchor="middle" font-size="13" fill="#c4d8cc">send</text><text x="214" y="240" text-anchor="middle" font-size="13" fill="#c4d8cc">receive</text></g>
+<g class="fade" style="--d:7.94s"><rect x="104" y="186" width="16" height="38" rx="4" fill="#b9e769"/></g>
+<g class="out" style="--d:12.21s"><g class="fade" style="--d:10.62s"><text x="300" y="210" text-anchor="middle" font-size="13" font-weight="600" fill="#e6f5c8">waiting…</text></g></g>
+<g class="fade" style="--d:9.25s"><g class="move" style="--d:11.71s;--dx:-240px;--dy:0px"><rect x="264" y="188" width="72" height="34" rx="5" fill="#b9e769"/><text class="code" x="300" y="210.04" text-anchor="middle" font-size="14" font-weight="600" fill="#00463c">"done"</text></g></g>
+<g class="fade" style="--d:13.32s"><rect x="24" y="188" width="72" height="34" rx="6" fill="none" stroke="#0f5a4d" stroke-width="2" stroke-dasharray="5 4"/><text x="60" y="210" text-anchor="middle" font-size="13" fill="#c4d8cc">moved</text></g>
+<g class="fade" style="--d:0.50s"><rect x="8" y="252" width="344" height="42" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text x="342" y="268" text-anchor="end" font-size="12" fill="#c4d8cc">output</text></g>
+<g class="pop" style="--d:13.01s"><text class="code" x="22" y="280" text-anchor="start" font-size="14" font-weight="600" fill="#b9e769">got done</text></g>
