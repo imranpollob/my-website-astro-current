@@ -1,0 +1,129 @@
+title: Count Good Nodes in Binary Tree
+summary: Count the nodes in a tree that have nothing bigger above them. We start by checking every node against everything above it, then find a much faster way.
+music: focus
+date: 2026-12-22T02:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 47 }
+cover:
+  figure: lc-count-good-nodes-in-binary-tree/cover
+  intro: Count the nodes that have no bigger number anywhere above them, on the way down from the top of the tree.
+  size: 34
+sources:
+  - { title: "LeetCode 1448: Count Good Nodes in Binary Tree", url: "https://leetcode.com/problems/count-good-nodes-in-binary-tree/" }
+  - { title: "NeetCode: Count Good Nodes In Binary Tree", url: "https://neetcode.io/problems/count-good-nodes-in-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "Wikipedia: Depth-first search", url: "https://en.wikipedia.org/wiki/Depth-first_search" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: A good node has nothing bigger above it.
+    text: A binary tree starts at the root, and each node has at most two children. Look at the way from the root down to a node. Down to this six, we pass five and three. Nothing above is bigger, so six is good. Down to this four, we pass five. Five is bigger, so four is not.
+    figure: lc-count-good-nodes-in-binary-tree/the-problem
+
+  - label: The problem
+    title: Count every good node in the tree.
+    text: The root five has nothing above it, so it is always good. Six is good. The right eight is good. The eight below it is good too, because a tie does not spoil it. That makes four good nodes. The other four each have something bigger above.
+    figure: lc-count-good-nodes-in-binary-tree/count-them
+
+  - label: The rules
+    title: Up to one hundred thousand nodes.
+    text: The tree has between one and one hundred thousand nodes. Values run from minus ten thousand to ten thousand, so they can be negative. Only a bigger number spoils a node, so a tie is fine. And the tree can be one long line.
+    figure: lc-count-good-nodes-in-binary-tree/the-rules
+
+  - label: Think first
+    title: Is it enough to check the parent?
+    text: Look at the four. Its parent is three, and four is bigger than three. That looks like a yes. But the path to the four holds more than the parent. How far up would you need to look?
+    figure: lc-count-good-nodes-in-binary-tree/think-parent
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A four is bigger than its parent, a three. What could still make it not good?
+        options: [A bigger number higher up, A smaller number below it]
+        answer: 0
+        why: Good depends on every node above, all the way to the root. Nothing below a node matters.
+
+  - label: The obvious way
+    title: Check each node against every number above it.
+    text: Visit every node with a list of the numbers above it, and find the biggest. Five has nothing above, so yes. Three is under five, so no. Six beats five and three, so yes. The five below six, no. Four, no. Eight, yes. Seven, no. The last eight ties, so yes. That is four.
+    figure: lc-count-good-nodes-in-binary-tree/paths-walk
+
+  - label: The cost
+    title: The same numbers are read again and again.
+    text: Every node reads its whole list. The root five is read by all seven nodes below it. In one long line of one hundred thousand nodes, that adds up to almost five billion reads. The biggest number on a path gets worked out over and over.
+    figure: lc-count-good-nodes-in-binary-tree/paths-cost
+
+  - label: The key idea
+    title: "Carry one number down: the biggest so far."
+    text: This is the tree depth first search pattern, part nine of Coding Patterns. Ask what each call passes down. Pass down the biggest number above. A node is good if it is at least that big. Its children then get the bigger of the two.
+    figure: lc-count-good-nodes-in-binary-tree/key-idea
+
+  - label: Why it works
+    title: Only the biggest number above matters.
+    text: Above the lower five sit five, three and six. To be good, it must not be smaller than any of them. A number that reaches six also reaches the other two. So the whole list shrinks to one number, six. This five does not reach it.
+    figure: lc-count-good-nodes-in-binary-tree/why-biggest
+
+  - label: The walk
+    title: Down the left side, the number grows.
+    text: Start at five with nothing above. It is good. Its children get five. Three is smaller, so not good. Six gets five and beats it, so good. Its child gets six. That five is smaller, so not good. Back at three, four gets five. Not good.
+    figure: lc-count-good-nodes-in-binary-tree/walk-left
+
+  - label: The walk
+    title: The right side starts from five again.
+    text: Each child gets its number from its own parent, so the six never leaks across. Eight gets five and beats it, so good. Its children get eight. Seven is smaller, so not good. The other eight ties, so good. The total is four.
+    figure: lc-count-good-nodes-in-binary-tree/walk-right
+
+  - label: The walk
+    title: Each call hands a count back up.
+    text: A call counts one if its node is good, then adds its two children. The lower five returns zero, so six returns one. Four returns zero, so three returns one. On the right, seven returns zero and eight returns one, so their parent returns two. The root adds one, one and two.
+    figure: lc-count-good-nodes-in-binary-tree/counts-up
+
+  - label: The code
+    title: One small function passes the number down.
+    text: An empty spot counts zero. Otherwise, the node is good if it is at least best. Then raise best to its value, if that is bigger. Count the left side and the right side with it. Return all three added. The first call has nothing above, so best is minus infinity.
+    figure: lc-count-good-nodes-in-binary-tree/code
+
+  - label: Another way
+    title: Your own stack can carry the pairs.
+    text: A very long tree goes too deep for Python's nested calls. So keep your own stack of pairs, a node and the biggest above it. Pop five, and count it. Push both children with five. Pop three, and push its two with five. Pop six, count it, and push its child with six. Carry on until it is empty.
+    figure: lc-count-good-nodes-in-binary-tree/own-stack
+
+  - label: The code
+    title: Pop, compare, and push both children.
+    text: Start with the root and minus infinity. Pop a pair, and skip an empty spot. If the value is at least best, count it. Then raise best. Push both children with that new best. When the stack is empty, return the count.
+    figure: lc-count-good-nodes-in-binary-tree/code-stack
+
+  - label: The cost
+    title: From five billion reads to one visit each.
+    text: Passing one number down visits each node once, so one hundred thousand visits. On a long line, reading whole lists took almost five billion. Calls stack up as deep as the tree is tall. That is seventeen for the shortest tree, but one hundred thousand for a long line. Your own stack avoids that.
+    figure: lc-count-good-nodes-in-binary-tree/cost
+
+  - label: Watch out
+    title: Do not start the biggest number at zero.
+    text: Values can be negative. Take a root of minus four, with minus two and minus nine below. Start at zero, and no node reaches it, so the count is zero. The right count is two. Start with minus infinity instead.
+    figure: lc-count-good-nodes-in-binary-tree/zero-start
+
+  - quiz:
+      - q: Why is reading a whole list at every node slow?
+        options: [It reads the same numbers again, It visits each node twice]
+        answer: 0
+        why: The root is read by every node below it. A long line of one hundred thousand nodes means almost five billion reads.
+      - q: A node holds seven, and the biggest above it is seven. Is it good?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Only a bigger number spoils a node. A tie is fine.
+      - q: What number do a node's children receive?
+        options: [The bigger of best and its value, Only the node's value]
+        answer: 0
+        why: A small node must not lower the number, or a bigger one higher up would be forgotten.
+
+  - recap:
+      points:
+        - title: Look all the way up.
+          text: Not only at the parent.
+        - title: Carry the biggest.
+          text: One number stands for the path.
+        - title: Ties are good.
+          text: Start at minus infinity.
+      tagline: Pass down what each child needs.

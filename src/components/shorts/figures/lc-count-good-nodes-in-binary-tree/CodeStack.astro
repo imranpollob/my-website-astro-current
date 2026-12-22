@@ -1,0 +1,21 @@
+<rect x="8" y="6" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.19s"><rect class="fade" style="--d:3.00s" x="14" y="55" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.70s"><rect class="fade" style="--d:5.24s" x="14" y="76" width="332" height="82" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:10.01s"><rect class="fade" style="--d:7.75s" x="14" y="160" width="332" height="40" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:1.00s"><rect class="fade" style="--d:10.06s" x="14" y="202" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:13.85s"><rect class="fade" style="--d:1.05s" x="14" y="223" width="332" height="40" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:13.90s" x="14" y="265" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">good_stack(root):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="71" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count, stack = 0, [(root, -inf)]</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">stack:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="113" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node, best = stack.pop()</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">is None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="155" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">continue</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="176" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node.val &gt;= best:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="197" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count += 1</tspan></text>
+<text class="fade code" style="--d:0.84s" x="54" y="218" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, node.val)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="239" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack.append((node.right, best))</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="260" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack.append((node.left, best))</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="281" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">count</tspan></text>
+<text class="fade" style="--d:5.34s" x="340" y="155" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">skip empty</text><text class="fade" style="--d:7.85s" x="340" y="197" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">count</text>

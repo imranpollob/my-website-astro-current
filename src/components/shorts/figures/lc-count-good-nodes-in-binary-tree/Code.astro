@@ -1,0 +1,17 @@
+<rect x="8" y="14" width="344" height="266" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="30" r="4" fill="#ff6f59"/><circle cx="40" cy="30" r="4" fill="#c4d8cc"/><circle cx="54" cy="30" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.24s"><rect class="fade" style="--d:3.20s" x="14" y="71" width="332" height="56" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.29s"><rect class="fade" style="--d:5.29s" x="14" y="129" width="332" height="27" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.31s"><rect class="fade" style="--d:8.34s" x="14" y="158" width="332" height="27" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:13.86s"><rect class="fade" style="--d:11.36s" x="14" y="187" width="332" height="56" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:15.80s"><rect class="fade" style="--d:13.91s" x="14" y="245" width="332" height="27" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:15.85s" x="14" y="42" width="332" height="27" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="58" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">good_nodes(node, best=-inf):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="87" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">is None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="116" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="145" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">good = 1 </tspan><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node.val &gt;= best </tspan><tspan fill="#b9e769">else </tspan><tspan fill="#e6f5c8">0</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="174" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, node.val)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="203" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left = good_nodes(node.left, best)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="232" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">right = good_nodes(node.right, best)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="261" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">good + left + right</tspan></text>
+<text class="fade" style="--d:3.30s" x="340" y="116" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">empty: 0</text><text class="fade" style="--d:8.44s" x="340" y="174" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">raise it</text>
