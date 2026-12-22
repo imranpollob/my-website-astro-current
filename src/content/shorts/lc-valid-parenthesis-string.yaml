@@ -1,0 +1,134 @@
+title: Valid Parenthesis String
+summary: A string of round brackets and stars, where each star can be either bracket or nothing. Can it be made valid? We start by trying every choice, then remember far less at each step.
+music: deep-house
+date: 2026-12-22T05:15:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 108 }
+cover:
+  figure: lc-valid-parenthesis-string/cover
+  intro: Round brackets and stars. A star can stand in for either bracket, or vanish. Can the whole string be made valid?
+  size: 36
+sources:
+  - { title: "LeetCode 678: Valid Parenthesis String", url: "https://leetcode.com/problems/valid-parenthesis-string/" }
+  - { title: "NeetCode: Valid Parenthesis String", url: "https://neetcode.io/problems/valid-parenthesis-string/question" }
+  - { title: "NeetCode: Solutions", url: "https://neetcode.io/solutions/valid-parenthesis-string" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+
+cards:
+  - label: The problem
+    title: A star can be three things.
+    text: The string holds open brackets, close brackets and stars. Each star becomes an open bracket, a close bracket, or nothing at all. Here, drop the first star, and make the second one open. Every bracket then has a partner, so the answer is true.
+    figure: lc-valid-parenthesis-string/the-question
+
+  - label: The problem
+    title: Order matters, not just the totals.
+    text: A close bracket needs an open bracket before it. So close then open fails. A star followed by an open bracket fails too, because nothing comes after to close it. Flip them round, open then star, and it works.
+    figure: lc-valid-parenthesis-string/order-matters
+
+  - label: The rules
+    title: Up to a hundred characters.
+    text: There are only three kinds of character, and at most a hundred of them. Each star has three meanings. Two stars give nine strings. Ten stars give over fifty nine thousand. A long string of stars is far too many to list.
+    figure: lc-valid-parenthesis-string/the-rules
+
+  - label: Think first
+    title: With no stars, how would you check?
+    text: Read from left to right and count the brackets still open. An open bracket adds one, and a close bracket takes one away. The count must never drop below zero. At the end, it must be zero.
+    figure: lc-valid-parenthesis-string/count-check
+
+  - label: Think first
+    title: What must you remember about the past?
+    text: Now add stars. Here are two ways to read the same start. Both leave exactly one bracket open. As you keep reading, does it matter which choices you made?
+    figure: lc-valid-parenthesis-string/two-pasts
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two readings of the first few characters both leave one bracket open. Can the rest of the string treat them differently?
+        options: ["No, only the count", "Yes, the choices too"]
+        answer: 0
+        why: What comes next can only open or close brackets. Only how many are waiting matters, not how you got there.
+
+  - label: The obvious way
+    title: Try every meaning of every star.
+    text: Give each star all three meanings, and check every finished string with the counter. Two stars make nine strings. Seven of them fail. Two of them pass, so the answer is true.
+    figure: lc-valid-parenthesis-string/every-reading
+
+  - label: The cost
+    title: Every star triples the work.
+    text: Each new star triples the number of strings. Ninety nine stars make a number with forty eight digits. Much of that work repeats. Here, five readings are still alive after four characters, but they hold only three different counts.
+    figure: lc-valid-parenthesis-string/triples
+
+  - label: A better rung
+    title: Keep every count that is still possible.
+    text: Read once, and keep the set of open counts that some reading allows. Start with zero. The open bracket makes it one. The star spreads it to zero, one and two. The close bracket lowers each, and drops anything below zero. The next star spreads again, and the last bracket lowers again. Zero is in the set, so the answer is true.
+    figure: lc-valid-parenthesis-string/count-sets
+
+  - label: The cost
+    title: Fast enough, but it lists every count.
+    text: No count can be higher than the number of characters read. So a hundred characters need about fifteen thousand small updates at most, which easily passes. But look at the columns again. Do you really need to list every number?
+    figure: lc-valid-parenthesis-string/set-cost
+
+  - label: The key idea
+    title: There are no gaps, so keep two ends.
+    text: Every set was an unbroken run of numbers. So keep just the lowest count and the highest. This is the greedy pattern, part twenty two of Coding Patterns. The low end reads a star as a close bracket, the high end reads it as an open one, and neither looks back.
+    figure: lc-valid-parenthesis-string/two-ends
+
+  - label: Why it works
+    title: A star cannot tear a gap.
+    text: Take the run one, two, three. A star can lower each count, keep it, or raise it. Those three shifted copies overlap, and fill zero to four with no holes. A bracket just slides the whole run. So it always stays one run.
+    figure: lc-valid-parenthesis-string/no-gaps
+
+  - label: Why it works
+    title: A count below zero is a dead reading.
+    text: Below zero means a close bracket came with no partner, and nothing later can fix that. So if only the low end dips below zero, lift it back to zero, since other readings survive. If even the high end dips below, every reading is dead.
+    figure: lc-valid-parenthesis-string/below-zero
+
+  - label: The walk
+    title: Slide the two ends along the string.
+    text: Try a new string. The open bracket sets both ends to one. The star makes them zero and two. A close bracket pushes low below zero, so lift it, giving zero and one. Another close leaves zero and zero. The open bracket gives one and one. The last star gives zero and two. Low is zero, so true.
+    figure: lc-valid-parenthesis-string/walk-true
+
+  - label: The walk
+    title: Two ways to fail.
+    text: First, a star, two close brackets, then two stars. High falls below zero at the second close, so stop. Second, a star, two open brackets, then one star. That star can close only one of them, so low ends at one. Both are false.
+    figure: lc-valid-parenthesis-string/walk-false
+
+  - label: The code
+    title: One loop, and two numbers.
+    text: Start low and high at zero. Low goes up on an open bracket, and down on anything else. High goes down on a close bracket, and up on anything else. If high drops below zero, return false. Lift low back to zero. At the end, return whether low is zero.
+    figure: lc-valid-parenthesis-string/code
+
+  - label: The cost
+    title: One pass, two numbers.
+    text: Trying every reading needs a number of strings with forty eight digits. Keeping the set takes about fifteen thousand updates. The two ends take one hundred steps. The set was already fast enough, so the real gain is memory and simplicity.
+    figure: lc-valid-parenthesis-string/cost
+
+  - label: Watch out
+    title: Both checks on zero matter.
+    text: Skip the lift, and a star then a close bracket reads as false, though the star can open the pair. Skip the high check, and a close bracket then a star reads as true, though the close bracket came first.
+    figure: lc-valid-parenthesis-string/watch-out
+
+  - quiz:
+      - q: Why is trying every reading slow?
+        options: [Each star triples the number of strings, Checking one string is slow]
+        answer: 0
+        why: Checking one string is quick. The trouble is how many strings there are.
+      - q: The low end drops to minus one, but the high end is two. What now?
+        options: [Lift the low end to zero, Return false]
+        answer: 0
+        why: Only some readings are dead. The others can still succeed.
+      - q: The whole string is a single star. Is it valid?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The star can become nothing, and an empty string is balanced.
+
+  - recap:
+      points:
+        - title: Stars mean three things.
+          text: Listing them all explodes.
+        - title: Counts form one run.
+          text: A star cannot tear a gap.
+        - title: Keep the two ends.
+          text: Lift low. Watch high.
+      tagline: Keep the range, not the choices.
