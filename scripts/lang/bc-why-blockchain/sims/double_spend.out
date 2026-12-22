@@ -1,0 +1,11 @@
+start       Mallory=1 Bob=0 Carol=0
+Bob first   Mallory=0 Bob=1 Carol=0 accepted [True, False]
+Carol first Mallory=0 Bob=0 Carol=1 accepted [True, False]
+no check    Mallory=-1 Bob=1 Carol=1
+node at  8: Mallory=0 Bob=1 Carol=0 (Bob heard first)
+node at 24: Mallory=0 Bob=1 Carol=0 (Bob heard first)
+node at 40: Mallory=0 Bob=1 Carol=0 (Bob heard first)
+node at 60: Mallory=0 Bob=0 Carol=1 (Carol heard first)
+node at 76: Mallory=0 Bob=0 Carol=1 (Carol heard first)
+node at 92: Mallory=0 Bob=0 Carol=1 (Carol heard first)
+one order   Mallory=0 Bob=1 Carol=0 on all 6 nodes

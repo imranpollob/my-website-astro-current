@@ -1,0 +1,120 @@
+title: What problem does a blockchain solve?
+summary: Why signatures alone cannot stop someone spending a coin twice, what one agreed order fixes, what it costs, and when a plain database is better.
+draft: false
+music: acoustic
+date: 2026-12-02T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 1 }
+cover:
+  figure: bc-why-blockchain/cover
+  intro: Two strangers want to pay each other, with no bank in the middle. Watch what breaks, and what fixes it.
+  size: 34
+sources:
+  - { title: "Nakamoto: Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "NIST IR 8202: Blockchain overview", url: "https://nvlpubs.nist.gov/nistpubs/ir/2018/NIST.IR.8202.pdf" }
+  - { title: "ethereum.org: Intro to Ethereum", url: "https://ethereum.org/developers/docs/intro-to-ethereum/" }
+  - { title: "Web: How does public key encryption work?", url: "https://imranpollob.com/shorts/public-key-encryption/" }
+
+cards:
+  - label: The puzzle
+    title: One coin, two promises.
+    text: "Mallory owns a single coin. Mallory sends Bob a message: this coin is yours. At the same moment, Carol gets a message saying the same thing. Both wait for their coin."
+    figure: bc-why-blockchain/coin-promises
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Mallory signed both messages. Is either one forged?
+        options: ["No, both are genuine", "Yes, the second one"]
+        answer: 0
+        why: Mallory really approved both, and that is the trap.
+      - q: There is one coin. Can Bob and Carol both keep it?
+        options: ["Yes, both were signed", "No, one must lose"]
+        answer: 1
+        why: Honouring both would create a coin from nothing.
+
+  - label: With a bank
+    title: A bank keeps one list.
+    text: A list of who owns what is called a ledger. A bank keeps one and takes payments one at a time. Mallory's payment to Bob goes through. Then the payment to Carol finds nothing left, so it is refused.
+    figure: bc-why-blockchain/bank-list
+
+  - label: The catch
+    title: Everyone leans on one keeper.
+    text: That works because everyone trusts the bank. Every payment passes through it. It can also reverse a payment after a dispute. And everyone's money depends on that one company.
+    figure: bc-why-blockchain/single-keeper
+
+  - label: A shared ledger
+    title: So give everyone a copy.
+    text: Instead of one keeper, many computers each hold the whole ledger. Each of these computers is called a node. Think of a club where every member keeps the same notebook. If one is lost, the others remain.
+    figure: bc-why-blockchain/copy-for-all
+
+  - title: A signature is not enough.
+    text: Each payment carries a digital signature, which proves Mallory approved it. But Mallory can sign two different payments for the same coin. Both signatures check out. The keys behind signatures have their own short.
+    figure: bc-why-blockchain/signed-twice
+
+  - label: The double spend
+    title: The copies stop agreeing.
+    text: Mallory sends both payments at once. Some nodes hear about Bob first. The others hear about Carol first. Each node keeps the first and refuses the second. Spending one coin twice is called double spending.
+    figure: bc-why-blockchain/copies-disagree
+
+  - label: The walk
+    title: Same payments, different winner.
+    text: Start with Mallory holding one coin. Replay Bob's payment first. Bob gets it, and Carol's is refused. Now replay Carol's first. Carol gets it, and Bob's is refused. Both replays follow the rules.
+    figure: bc-why-blockchain/two-orders
+
+  - label: The missing piece
+    title: Agree on one order.
+    text: The rules alone cannot pick a winner. The nodes need a single history, one list in one order. The payment that comes first counts, and the later one is refused. Then every node reaches the same balances.
+    figure: bc-why-blockchain/single-order
+
+  - label: The chain
+    title: Blocks record the order.
+    text: A blockchain groups payments, called transactions, into blocks. Each block points back to the one before it, so they form a chain. Read it from the start, and everyone gets the same order. How that order gets picked comes in a later part.
+    figure: bc-why-blockchain/block-order
+
+  - title: Everyone can check the rules.
+    text: No single company has to run this. Full nodes check each new block against the rules. A block that spends the same coin twice gets rejected by every honest node, whoever made it.
+    figure: bc-why-blockchain/all-check
+
+  - label: The price
+    title: It is slower and heavier.
+    text: Every node checks the same payments again. Agreeing takes time, so it is often slower than ordinary systems. Some chains burn electricity to agree. Others lock up money as a deposit. The software is complex too.
+    figure: bc-why-blockchain/the-price
+
+  - label: Watch out
+    title: It is not trustless.
+    text: You drop the trusted middleman, but not all trust. You still trust the cryptography and the software. You also trust that no single group secretly controls most of the power to make blocks.
+    figure: bc-why-blockchain/not-trustless
+
+  - label: Watch out
+    title: It cannot check the real world.
+    text: A blockchain can show that a record was not quietly changed. It cannot tell whether the record was ever true. A farmer can log ten crates while the truck holds two. This is often called the oracle problem.
+    figure: bc-why-blockchain/real-world
+
+  - label: Do you need one?
+    title: Often a database is enough.
+    text: A United States government flowchart asks questions like these. Do several parties add records? Is it hard to agree who should run the list? Do you need a log nobody can tamper with? One no usually means use a database.
+    figure: bc-why-blockchain/database-question
+
+  - quiz:
+      - q: Why can't digital signatures alone stop double spending?
+        options: [Mallory can validly sign two payments, Signatures are easy to forge]
+        answer: 0
+        why: A signature proves who approved a payment, not that it was the only one.
+      - q: Two copies saw the payments in opposite orders. What fixes this?
+        options: [Longer signatures, One order everyone agrees on]
+        answer: 1
+        why: Every node replays the same order and gets the same balances.
+      - q: One company that everyone trusts runs the data. What fits best?
+        options: [A public blockchain, A plain database]
+        answer: 1
+        why: With a trusted keeper, there is no fight about order to settle.
+
+  - recap:
+      points:
+        - title: Signatures fall short.
+          text: They cannot stop a double spend.
+        - title: Agree on one order.
+          text: Every node replays it.
+        - title: Use it only if needed.
+          text: One trusted keeper? Skip it.
+      tagline: Agreement without a middleman.
