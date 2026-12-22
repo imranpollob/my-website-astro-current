@@ -1,0 +1,6 @@
+measured forks 169 blocks 10000 one in 59
+model 1.78%
+mean delay 12.6 median 6.5
+toy interval 600 delay 12.6 blocks 200000 stale 3738 percent 1.9
+toy interval 60 delay 12.6 blocks 200000 stale 31507 percent 15.8
+toy interval 15 delay 12.6 blocks 200000 stale 82048 percent 41.0

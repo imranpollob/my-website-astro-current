@@ -1,0 +1,14 @@
+start height 5 hash 5df6
+A height 6 hash eeac
+B height 6 hash 1c2a
+A2 height 7 hash 990b
+block A tx Alice pays Bob 2
+block A tx Carol pays Alice 1
+block B tx Alice pays Bob 2
+block B tx Carol pays Alice 1
+block B tx Bob pays Carol 3
+back in mempool Bob pays Carol 3
+double spend dropped Mallory pays Bob 5
+double spend winner Mallory pays Mallory 5
+double spend hashes A 9f7b B be6d A2 9999
+confirmations 1 2 3 4 5 6

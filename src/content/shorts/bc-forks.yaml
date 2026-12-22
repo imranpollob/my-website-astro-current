@@ -1,0 +1,118 @@
+title: What happens when two blocks arrive at once?
+summary: Why a blockchain sometimes splits for a moment, how the next block settles it, and why a confirmed payment can still be undone.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-04T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 8 }
+cover:
+  figure: bc-forks/cover
+  intro: Two miners win at nearly the same moment. Now the network holds two versions of the chain. Which one survives?
+  size: 34
+sources:
+  - { title: "Bitcoin: Forking", url: "https://developer.bitcoin.org/devguide/block_chain.html#block-height-and-forking" }
+  - { title: "Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Bitcoin: Memory pool", url: "https://developer.bitcoin.org/devguide/p2p_network.html#memory-pool" }
+  - { title: "Bitcoin: Verifying payment", url: "https://developer.bitcoin.org/devguide/payment_processing.html#verifying-payment" }
+  - { title: "Decker and Wattenhofer, 2013", url: "https://tik-db.ee.ethz.ch/file/49318d3f56c1d525aabf7fda78b23fc0/P2P2013_041.pdf" }
+  - { title: "ethereum.org: History", url: "https://ethereum.org/history/" }
+  - { title: "Go: How does Go code survive a reorg?", url: "https://imranpollob.com/shorts/go-reorg-safe/" }
+  - { title: "Solidity: How do you fake a reorg on your laptop?", url: "https://imranpollob.com/shorts/solidity-anvil/" }
+
+cards:
+  - label: The puzzle
+    title: Two miners win at once.
+    text: Alice sends Bob two coins, and the payment waits for a block. Miners race to make one, as part seven showed. Then two of them win, seconds apart. Both blocks are valid, and both follow the same block.
+    figure: bc-forks/two-winners
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two valid blocks arrive at the same height. Which one counts?
+        options: [Neither yet, The older one]
+        answer: 0
+        why: Nodes have no shared clock to trust. The next block tips the balance.
+      - q: Did somebody attack the network?
+        options: ["Yes, an attack", "No, just chance"]
+        answer: 1
+        why: Two honest miners can win seconds apart.
+
+  - title: News travels hop by hop.
+    text: A miner sends a new block to its neighbours, and they pass it on. That takes time. One study measured about thirteen seconds on average. Until the news arrives, other miners keep working on the old block. Sometimes one of them finds a block too.
+    figure: bc-forks/news-hops
+
+  - title: So the network splits in two.
+    text: Each node follows the block it heard first. It keeps the other one, just in case. In this toy map, seven nodes heard block A first, and five heard block B. For a moment there are two versions of the chain. That is a fork.
+    figure: bc-forks/network-splits
+
+  - title: One height, two blocks.
+    text: Both blocks sit at height six. A height is like a page number, and now two pages carry it. Their block hashes still tell them apart, as part two showed. So software should remember the hash, not only the number.
+    figure: bc-forks/same-height
+
+  - label: The walk
+    title: The next block breaks the tie.
+    text: Miners on each side keep building on their own block. Then a miner on side A wins the next one. Side A now has more work. When that block reaches side B, those nodes see a heavier branch. Part seven showed why the most work wins.
+    figure: bc-forks/next-block
+
+  - label: The walk
+    title: Side B rewinds, then replays.
+    text: A node on side B takes block B off the end of its chain. Then it adds block A, and then the new block on top. This swap is called a reorg. Block B is now stale. It was valid, but it is no longer part of the chain.
+    figure: bc-forks/rewind-replay
+
+  - title: Payments go back to the pool.
+    text: A stale block's payments are not simply lost. The node puts them back in its mempool, where payments wait for a block. Two of these three are already in block A. Only Bob's payment to Carol has to wait again.
+    figure: bc-forks/back-to-pool
+
+  - label: Watch out
+    title: Some payments cannot return.
+    text: Now say Mallory pays Bob in block B. Block A holds a different payment, which sends the same coins back to Mallory. Block A wins. Bob's payment now spends coins that are already gone, so it is thrown out. Bob saw it in a block, and it still vanished.
+    figure: bc-forks/mallory-vanish
+
+  - title: Deeper reorgs are much rarer.
+    text: Sometimes both sides find the next block at once too. Then a node may have to undo two blocks. In a toy race of one million blocks, about eighteen thousand stale branches were one block deep. Only seventy four were two blocks deep.
+    figure: bc-forks/deeper-rarer
+
+  - title: So Bob counts confirmations.
+    text: Part five showed confirmations. The block holding Bob's payment is the first, and each block on top adds one. To undo the payment, all of those blocks would need replacing. So an exchange waits for several before it credits a deposit.
+    figure: bc-forks/count-confirms
+
+  - label: Watch out
+    title: Six is a habit, not a law.
+    text: People often say, wait for six. Bitcoin's developer guide calls that number somewhat arbitrary, yet advises at least six for high value payments. No rule of the chain enforces it. Bitcoin does make miners wait a hundred blocks to spend a new reward, in case that block goes stale.
+    figure: bc-forks/six-habit
+
+  - title: Faster blocks, more ties.
+    text: What matters is the spreading time compared with the time between blocks. In our toy, news takes about thirteen seconds. With ten minute blocks, about two in a hundred go stale. With one minute blocks, sixteen. With fifteen second blocks, forty one.
+    figure: bc-forks/faster-ties
+
+  - label: Watch out
+    title: Rule changes can fork too.
+    text: A software upgrade can also split a chain. A soft fork makes the rules stricter, and if most mining power upgrades, old nodes still follow along. A hard fork accepts what old nodes reject, so the chain can split for good. That is how Ethereum Classic began.
+    figure: bc-forks/rule-forks
+
+  - title: Code must be able to undo.
+    text: Anything that reads a chain has to expect this. Remember each block by its hash. If a new block does not point to your newest one, walk back until the hashes match, then replay. The Go short on surviving a reorg shows how. The Solidity short on faking one lets you practise.
+    figure: bc-forks/code-undo
+
+  - quiz:
+      - q: A node hears block B, then block A, at the same height. What does it build on?
+        options: [Block B, Block A]
+        answer: 0
+        why: It keeps A too, and switches if that branch gets more work.
+      - q: Your payment sits in a stale block. Is it lost?
+        options: ["Yes, always", "Not if valid"]
+        answer: 1
+        why: It can wait in the mempool again. A conflicting spend is what kills it.
+      - q: Who decides that six confirmations are enough?
+        options: [The protocol, The receiver]
+        answer: 1
+        why: The protocol enforces no number. It depends on the risk you accept.
+
+  - recap:
+      points:
+        - title: Most work wins.
+          text: A tie waits for the next block.
+        - title: Stale, not gone.
+          text: Unless a rival spend won.
+        - title: Wait by risk.
+          text: Six is a habit.
+      tagline: The next block settles it.
