@@ -1,0 +1,19 @@
+<rect x="8" y="10" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.56s"><rect class="fade" style="--d:2.65s" x="14" y="60" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.11s"><rect class="fade" style="--d:4.61s" x="14" y="81" width="332" height="104" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.06s"><rect class="fade" style="--d:7.16s" x="14" y="186" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.21s"><rect class="fade" style="--d:9.11s" x="14" y="207" width="332" height="62" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:11.26s" x="14" y="270" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">find_duplicate(nums):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="75" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">slow = fast = 0</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="96" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">True</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="117" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">slow = nums[slow]</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="138" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">fast = nums[nums[fast]]</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="159" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">slow == fast:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="180" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">break</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="201" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">slow = 0</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="222" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">slow != fast:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="243" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">slow = nums[slow]</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="264" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">fast = nums[fast]</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="285" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">slow</tspan></text>

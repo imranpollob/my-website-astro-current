@@ -1,0 +1,139 @@
+title: Find the Duplicate Number
+summary: One number in an array shows up twice or more. Find it without changing the array, using only a few variables.
+music: focus
+date: 2026-12-22T01:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 22 }
+cover:
+  figure: lc-find-the-duplicate-number/cover
+  intro: You get an array of numbers, and one number is in it more than once. Which one, without changing the array?
+  size: 36
+sources:
+  - { title: "LeetCode 287: Find the Duplicate Number", url: "https://leetcode.com/problems/find-the-duplicate-number/" }
+  - { title: "NeetCode: Find Duplicate Integer", url: "https://neetcode.io/problems/find-duplicate-integer/question" }
+  - { title: "NeetCode solution: Find the Duplicate Number", url: "https://neetcode.io/solutions/find-the-duplicate-number" }
+  - { title: "Coding Patterns, Part 3: Fast and Slow Pointers", url: "https://imranpollob.com/shorts/fast-slow-pointers/" }
+  - { title: "Wikipedia: Cycle detection", url: "https://en.wikipedia.org/wiki/Cycle_detection" }
+  - { title: "Wikipedia: Pigeonhole principle", url: "https://en.wikipedia.org/wiki/Pigeonhole_principle" }
+
+cards:
+  - label: The problem
+    title: One number shows up more than once.
+    text: The array holds n plus one numbers, each from one to n. Exactly one number repeats, twice or more. Here are seven numbers from one to six. Four sits in two cells, so return four.
+    figure: lc-find-the-duplicate-number/the-problem
+
+  - label: The rules
+    title: Do not change it, and keep little.
+    text: Two rules make this hard. You may not change the array. And your extra memory must stay tiny, however long the array is. Sorting would change the array. Writing down every number you see would grow with it.
+    figure: lc-find-the-duplicate-number/the-rules
+
+  - label: The rules
+    title: Why must a number repeat at all?
+    text: There are seven cells and only six different numbers. Give each number its own box, and drop the cells in. Six can go into six boxes. The seventh has to share. A real array can hold a hundred thousand and one.
+    figure: lc-find-the-duplicate-number/why-repeat
+
+  - label: Think first
+    title: What else is each number good for?
+    text: Positions count from zero, so ours run from zero to six. Every number inside is from one to six. So each number also names a position in the very same array.
+    figure: lc-find-the-duplicate-number/think-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The numbers run from one to six. Which position does no number ever name?
+        options: [Position zero, Position six]
+        answer: 0
+        why: Numbers start at one, so nothing ever names position zero.
+
+  - label: The obvious way
+    title: Compare every number with the others.
+    text: Take the first number, five, and compare it with each later one. No match. Do the same with three. Then four, and the next cell holds four again. Found it.
+    figure: lc-find-the-duplicate-number/every-pair
+
+  - label: The obvious way
+    title: Five billion pairs is far too slow.
+    text: With a hundred thousand and one cells, there are about five billion pairs. The same cells are read again and again. Every later cell is checked once for each earlier cell.
+    figure: lc-find-the-duplicate-number/pair-cost
+
+  - label: A middle step
+    title: Count the small numbers, then halve.
+    text: Ask how many cells hold three or less. Three cells, for three numbers, so the repeat is higher. Five or less takes six cells, more than five numbers, so it is five or less. Four or less takes five cells. So the repeat is four.
+    figure: lc-find-the-duplicate-number/count-halve
+
+  - label: A middle step
+    title: Seventeen passes beat five billion pairs.
+    text: Each question cuts the range in half. For a hundred thousand numbers, seventeen questions are enough. Each one reads the whole array, about one point seven million reads. Can one walk do better?
+    figure: lc-find-the-duplicate-number/count-cost
+
+  - label: The key idea
+    title: Read each number as the next stop.
+    text: This is the fast and slow pointers pattern, part three of Coding Patterns. Start at position zero. It holds five, so jump to position five. It holds two, so jump to two. Keep going, and the array acts like a linked list.
+    figure: lc-find-the-duplicate-number/key-idea
+
+  - label: Why it works
+    title: Straighten the arrows and see a loop.
+    text: Now spread the cells out. From zero you pass five, then two. Then four, six, one, three, and back to four. There are only seven cells, so the walk must revisit one. It loops.
+    figure: lc-find-the-duplicate-number/straighten
+
+  - label: Why it works
+    title: The start of the loop is the repeat.
+    text: Two arrows point into four, one from the way in and one from the loop. Each comes from a cell holding four. So two cells hold four. Nothing points to zero, so there is always a way in.
+    figure: lc-find-the-duplicate-number/loop-start
+
+  - label: The walk
+    title: Slow steps once, fast steps twice.
+    text: Both start at position zero. Step one, slow is on five and fast on two. Step two, slow is on two and fast on six. Step three, slow is on four and fast on three. Step four, both land on six. But six is not the repeat.
+    figure: lc-find-the-duplicate-number/walk-meet
+
+  - label: Why it works
+    title: The gap between them is a whole lap.
+    text: Part three showed this second walk. Here is why it works. Slow took four steps. Fast took eight. Those four extra steps are one full lap. So walkers from zero and from six, moving together, stay a lap apart. They meet at the start of the loop.
+    figure: lc-find-the-duplicate-number/whole-lap
+
+  - label: The walk
+    title: Walk again, one step each.
+    text: Send slow back to zero. Leave fast on six. Now both take one step at a time. Step one, five and one. Step two, two and three. Step three, both stand on four. Return four.
+    figure: lc-find-the-duplicate-number/walk-start
+
+  - label: Edge case
+    title: More copies change nothing.
+    text: Here four appears three times, and one cell points to itself. Walk from zero, to four, to two, and back to four. The loop starts at four, so the answer is four. Cells you never reach do not matter.
+    figure: lc-find-the-duplicate-number/more-copies
+
+  - label: The code
+    title: Two loops, no extra memory.
+    text: Start both at position zero. Move first, then compare, until they meet. Then send slow back to zero. Move both one step until they match. Return that position.
+    figure: lc-find-the-duplicate-number/code
+
+  - label: The cost
+    title: Two variables and a few passes.
+    text: Slow meets fast within n steps. The second walk is no longer. That is at most half a million reads for our biggest array. Halving needed about one point seven million, and pairs about five billion.
+    figure: lc-find-the-duplicate-number/cost
+
+  - label: Watch out
+    title: Meeting is only halfway.
+    text: Do not return the first meeting spot. Here that is six, but the repeat is four. And move before you compare. Both start on zero, so checking first skips the walk and returns zero.
+    figure: lc-find-the-duplicate-number/watch-out
+
+  - quiz:
+      - q: Why is comparing every pair too slow here?
+        options: [About five billion pairs, It changes the array]
+        answer: 0
+        why: Every cell is paired with every later one, and the array can be very long.
+      - q: Why is the start of the loop the repeated number?
+        options: [Two cells point into it, It is the biggest number]
+        answer: 0
+        why: An arrow into a position comes from a cell holding it. Two arrows mean two copies.
+      - q: The walkers meet for the first time. Is that always the answer?
+        options: ["No", "Yes"]
+        answer: 0
+        why: They can meet anywhere in the loop. The second walk from zero finds its start.
+
+  - recap:
+      points:
+        - title: Numbers are arrows.
+          text: Each names a position.
+        - title: A loop appears.
+          text: Its start is the repeat.
+        - title: Meet, then walk.
+          text: From zero, one step each.
+      tagline: Follow the numbers.
