@@ -1,0 +1,124 @@
+title: Koko Eating Bananas
+summary: Find the slowest eating speed that still clears every pile in time. Count the hours for one speed, try speeds one by one, then get there in a handful of tries.
+music: zen-lullaby-gears
+date: 2026-12-22T03:00:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 59 }
+cover:
+  figure: lc-koko-eating-bananas/cover
+  intro: Koko must finish every pile of bananas before the guards return. Find the slowest eating speed that still makes it.
+  size: 38
+sources:
+  - { title: "LeetCode 875: Koko Eating Bananas", url: "https://leetcode.com/problems/koko-eating-bananas/" }
+  - { title: "NeetCode: Koko Eating Bananas", url: "https://neetcode.io/problems/eating-bananas/question" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "cp-algorithms: Binary search", url: "https://cp-algorithms.com/num_methods/binary_search.html" }
+  - { title: "USACO Guide: Binary Search", url: "https://usaco.guide/silver/binary-search" }
+  - { title: "Wikipedia: Floor and ceiling functions", url: "https://en.wikipedia.org/wiki/Floor_and_ceiling_functions" }
+
+cards:
+  - label: The problem
+    title: Eat every pile before the guards return.
+    text: Koko has four piles, holding nine, five, twelve and eight bananas. The guards come back in six hours. She picks one speed, in bananas per hour, and never changes it. We want the slowest speed that still finishes in time.
+    figure: lc-koko-eating-bananas/the-problem
+
+  - label: The problem
+    title: Each hour goes to just one pile.
+    text: Try eight bananas an hour. The nine pile takes two hours, because one banana is left over. She does not start another pile in that hour. Five takes one hour, twelve takes two, and eight takes one. That is six hours, just in time.
+    figure: lc-koko-eating-bananas/hour-by-hour
+
+  - label: The rules
+    title: Ten thousand piles, a billion bananas each.
+    text: There can be up to ten thousand piles, and one pile can hold a billion bananas. Every pile needs at least one hour, and there are never fewer hours than piles. So the speed of the biggest pile always works. The answer lies between one and that.
+    figure: lc-koko-eating-bananas/the-rules
+
+  - label: Think first
+    title: If nine is fast enough, what else is?
+    text: At nine bananas an hour, Koko clears all four piles in five hours. That is on time. Before you try ten, eleven or twelve, think about what you already know about them.
+    figure: lc-koko-eating-bananas/think-faster
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Speed nine finishes in time. What do you know about speed ten?
+        options: [It finishes in time too, It might be too slow]
+        answer: 0
+        why: A faster speed never needs more hours for any pile.
+
+  - label: The obvious way
+    title: First, count the hours for one speed.
+    text: Take four bananas an hour. Cut each pile into bites of four, and count a smaller last bite too. Nine takes three hours, five takes two, twelve takes three, and eight takes two. Ten hours is more than six, so four is too slow.
+    figure: lc-koko-eating-bananas/count-hours
+
+  - label: The obvious way
+    title: Then try speed one, two, three and up.
+    text: Start at one banana an hour, which needs thirty four hours. Two takes eighteen. Three takes twelve. Keep going, one speed at a time. Seven still takes seven hours. Eight takes six, so eight is the answer. That was eight tries.
+    figure: lc-koko-eating-bananas/try-each
+
+  - label: The cost
+    title: Every new speed counts every pile again.
+    text: The answer can be as large as a billion, and each try reads all ten thousand piles. That is up to ten trillion steps. Yet six being too slow already told us that one to five are too slow too.
+    figure: lc-koko-eating-bananas/repeat-cost
+
+  - label: The key idea
+    title: Search the speeds, not the piles.
+    text: This is the modified binary search pattern, part twelve of Coding Patterns. Line up every speed. First they are all too slow, then they are all fast enough, and the answer flips only once. So check the middle speed, and drop the half that cannot hold the first fast one.
+    figure: lc-koko-eating-bananas/key-idea
+
+  - label: Why it works
+    title: A faster speed never needs more hours.
+    text: Raise the speed, and no pile takes longer. So the total can only stay the same or drop. Once one speed fits in six hours, every faster one fits too. Once one is too slow, every slower one is too slow.
+    figure: lc-koko-eating-bananas/why-flip
+
+  - label: The walk
+    title: Six is too slow, nine is fast enough.
+    text: Low starts at one and high at twelve, the biggest pile. The middle is six. The piles take two, one, two and two hours. Seven is too many, so low moves to seven. Now the middle is nine. It takes five hours, which fits. Nine might be the answer, so high moves onto nine.
+    figure: lc-koko-eating-bananas/walk-first
+
+  - label: The walk
+    title: Two more looks pin down eight.
+    text: The middle of seven and nine is eight. It takes six hours, just in time, so high moves onto eight. The middle of seven and eight is seven. It takes seven hours, too slow, so low moves to eight. Low meets high. The answer is eight, after only four tries.
+    figure: lc-koko-eating-bananas/walk-second
+
+  - label: The code
+    title: The code keeps the smallest speed that fits.
+    text: One small function adds up the hours, rounding each pile up. Low starts at one, because speed zero would never finish. High starts at the biggest pile. While low is below high, try the middle. If it fits, high moves onto it. If not, low moves past it.
+    figure: lc-koko-eating-bananas/code
+
+  - label: The cost
+    title: Thirty tries, not a billion.
+    text: A billion possible speeds need at most thirty tries, because each one drops half of the range. With ten thousand piles, that is about three hundred thousand steps, instead of ten trillion. It only keeps a few numbers in memory.
+    figure: lc-koko-eating-bananas/cost
+
+  - label: Watch out
+    title: Do not throw away a speed that fits.
+    text: Say the guards come back in five hours. Write high equals middle minus one, and the search drops nine, even though nine fits. It answers eight, which takes six hours. Keep the middle, because it may be the smallest that works.
+    figure: lc-koko-eating-bananas/keep-mid
+
+  - label: Watch out
+    title: Round every pile up, never down.
+    text: Divide and drop the rest, and a nine pile at speed five counts as one hour. It really needs two. The total then says speed five takes five hours, so it looks fine. The true total is eight hours. Add the speed minus one before dividing.
+    figure: lc-koko-eating-bananas/round-up
+
+  - quiz:
+      - q: Why is trying speeds one by one slow?
+        options: [It checks one speed at a time, The piles are not sorted]
+        answer: 0
+        why: Every try reads every pile again, and settles only that one speed.
+      - q: The middle speed finishes in time. What does high become?
+        options: [The middle speed, The middle minus one]
+        answer: 0
+        why: It may be the smallest speed that works, so it stays in the range.
+      - q: There are exactly as many hours as piles. What is the answer?
+        options: [The biggest pile, The average pile]
+        answer: 0
+        why: Each pile gets just one hour, so the speed must cover the biggest one.
+
+  - recap:
+      points:
+        - title: Count one speed.
+          text: Round each pile up, then add.
+        - title: Answers flip once.
+          text: Too slow, then fast enough.
+        - title: Search the speeds.
+          text: A billion speeds, thirty tries.
+      tagline: One flip from no to yes? Halve it.

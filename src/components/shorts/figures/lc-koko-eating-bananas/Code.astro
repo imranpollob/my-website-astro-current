@@ -1,0 +1,22 @@
+<rect x="8" y="8" width="344" height="283" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="23" r="4" fill="#ff6f59"/><circle cx="40" cy="23" r="4" fill="#c4d8cc"/><circle cx="54" cy="23" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.15s"><rect class="fade" style="--d:3.17s" x="14" y="37" width="332" height="85" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:6.85s"><rect class="fade" style="--d:5.20s" x="14" y="88" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.25s"><rect class="fade" style="--d:6.90s" x="14" y="147" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:14.88s"><rect class="fade" style="--d:12.30s" x="14" y="164" width="332" height="34" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:17.20s"><rect class="fade" style="--d:14.93s" x="14" y="198" width="332" height="34" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:17.25s" x="14" y="232" width="332" height="34" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="24" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> hours_needed(piles, k):</tspan></text>
+<text class="fade code" style="--d:0.27s" x="44" y="67" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = 0</tspan></text>
+<text class="fade code" style="--d:0.34s" x="44" y="84" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> p </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> piles:</tspan></text>
+<text class="fade code" style="--d:0.41s" x="64" y="101" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total += (p + k - 1) // k</tspan></text>
+<text class="fade code" style="--d:0.48s" x="44" y="118" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> total</tspan></text>
+<text class="fade code" style="--d:0.62s" x="24" y="143" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> min_speed(piles, h):</tspan></text>
+<text class="fade code" style="--d:0.69s" x="44" y="160" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low, high = 1, max(piles)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="44" y="177" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> low &lt; high:</tspan></text>
+<text class="fade code" style="--d:0.83s" x="64" y="194" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">mid = (low + high) // 2</tspan></text>
+<text class="fade code" style="--d:0.90s" x="64" y="211" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> hours_needed(piles, mid) &lt;= h:</tspan></text>
+<text class="fade code" style="--d:0.97s" x="84" y="228" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">high = mid</tspan></text>
+<text class="fade code" style="--d:1.04s" x="64" y="245" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:1.11s" x="84" y="262" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low = mid + 1</tspan></text>
+<text class="fade code" style="--d:1.18s" x="44" y="279" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> low</tspan></text>
