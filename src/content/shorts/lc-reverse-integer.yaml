@@ -1,0 +1,134 @@
+title: Reverse Integer
+summary: Write a whole number's digits backwards, and answer zero if the result does not fit. First the plain way, then a way that never makes a number that is too big.
+music: chillhop
+date: 2026-12-22T06:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 142 }
+cover:
+  figure: lc-reverse-integer/cover
+  intro: Read a whole number's digits backwards and keep the sign. It sounds easy. But what if the new number does not fit?
+  size: 38
+sources:
+  - { title: "LeetCode 7: Reverse Integer", url: "https://leetcode.com/problems/reverse-integer/" }
+  - { title: "NeetCode: Reverse Integer", url: "https://neetcode.io/problems/reverse-integer/question" }
+  - { title: "SEI CERT C: INT32-C, checking for signed overflow before an operation", url: "https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/integers-int/int32-c/" }
+  - { title: "Java Language Specification: integer arithmetic and overflow", url: "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.1" }
+  - { title: "Python docs: integers have unlimited precision", url: "https://docs.python.org/3/builtins/stdtypes.html" }
+  - { title: "Python docs: the modulo and floor division operators", url: "https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations" }
+
+cards:
+  - label: The problem
+    title: Read the digits backwards. Keep the sign.
+    text: Take a whole number and write its digits in the opposite order. The minus sign stays in front. Minus four thousand and seventy becomes minus seven hundred four. The zero that lands in front simply disappears.
+    figure: lc-reverse-integer/the-problem
+
+  - label: The problem
+    title: If it does not fit, answer zero.
+    text: The answer must fit in a thirty two bit signed number. Its top value is about two point one billion. This input fits. Read backwards, it lands just past the top. So the answer is zero.
+    figure: lc-reverse-integer/does-not-fit
+
+  - label: The rules
+    title: At most ten digits, and no bigger box.
+    text: The input also fits in thirty two bits, so it has at most ten digits. Speed is not a worry. The catch is this. Assume you cannot store sixty four bit numbers. So a value past the limit can never be stored, not even for a moment.
+    figure: lc-reverse-integer/the-rules
+
+  - label: Think first
+    title: Which inputs can ever be too big?
+    text: The top value has ten digits. Reading backwards never adds a digit. Now think about a number with nine digits or fewer. Could its reverse be too big?
+    figure: lc-reverse-integer/which-inputs
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can a nine digit number, read backwards, pass the top value?
+        options: ["No, never", "Yes, sometimes"]
+        answer: 0
+        why: Nine digits reach at most about one billion. The top is about two point one billion.
+
+  - label: The obvious way
+    title: Turn it into text, then flip it.
+    text: Drop the sign and write the number as text. Reverse the text. Read it back as a number. Then put the minus sign back.
+    figure: lc-reverse-integer/text-way
+
+  - label: The obvious way
+    title: Then check the range at the end.
+    text: Compare the finished number with the two limits. Inside, return it. Outside, return zero. For minus seven hundred four, all is well. For our ten digit input, the finished number is just past the top.
+    figure: lc-reverse-integer/end-check
+
+  - label: The cost
+    title: It builds the very number it must not.
+    text: Time is fine, at ten digits at most. The trouble is the order. The full reversed number is made first, and checked second. In the worst case it is more than four times the top value. A thirty two bit box cannot hold that.
+    figure: lc-reverse-integer/text-cost
+
+  - label: The key idea
+    title: Move one digit at a time. Ask first.
+    text: This is digit by digit math. Take the last digit off the number, and push it onto the end of the result. But before each push, ask whether the result will still fit. If it would not, stop and answer zero.
+    figure: lc-reverse-integer/key-idea
+
+  - label: The tools
+    title: Divide by ten to move a digit.
+    text: The remainder after dividing by ten is the last digit. Whole division by ten drops that digit. To push, multiply the result by ten, then add the digit. No text is needed.
+    figure: lc-reverse-integer/digit-tools
+
+  - label: The sign
+    title: Set the minus sign aside first.
+    text: In Python, the remainder of a negative number is not its last digit. So remember the sign, and work on the positive number. One input has no positive twin, the lowest one. Its reverse is far too big, so answer zero right away.
+    figure: lc-reverse-integer/sign-aside
+
+  - label: Why it works
+    title: Do not multiply. Divide the limit.
+    text: The push wants result times ten plus the digit, and that may already be too big. So turn the question around. Take the digit away from the limit, then divide by ten. If the result is bigger than that, the push will not fit.
+    figure: lc-reverse-integer/divide-limit
+
+  - label: The walk
+    title: Minus four thousand and seventy.
+    text: Set the sign aside and work on four thousand and seventy. Turn one takes a zero, and result stays zero. Turn two takes a seven. Turn three takes a zero, giving seventy. Turn four takes a four, giving seven hundred four. Put the sign back. Minus seven hundred four.
+    figure: lc-reverse-integer/walk-small
+
+  - label: The walk
+    title: Nine digits go across safely.
+    text: Now the big input, with ten digits. Before every push, the check asks if there is room. The result starts with two, then twenty one, then two hundred fourteen. After nine turns it holds nine digits. Every push fit.
+    figure: lc-reverse-integer/walk-safe
+
+  - label: The walk
+    title: The tenth push is refused.
+    text: One digit is left, a one. Take it from the limit, and divide by ten. The lime number is the most we may hold. Ours is one bigger. So stop, and answer zero. The big number was never made.
+    figure: lc-reverse-integer/walk-refused
+
+  - label: The code
+    title: Check, then push.
+    text: First, handle the lowest input. Then save the sign and drop it. Loop while digits remain. Peel off the last digit. If the push would not fit, return zero. Otherwise push. At the end, put the sign back.
+    figure: lc-reverse-integer/code
+
+  - label: The cost
+    title: Same speed, but it always fits.
+    text: Both ways do very little work, at most ten digits. The difference is the largest number they hold. The text way can hold more than four times the limit. The check first way never goes past it. It needs only a few plain numbers.
+    figure: lc-reverse-integer/cost
+
+  - label: Watch out
+    title: Checking after the push is too late.
+    text: It is tempting to push first and compare afterwards. In Python this seems to work, since its numbers can grow. In Java, the number wraps around to a wrong value, and the test misses it. Ask before you push.
+    figure: lc-reverse-integer/watch-out
+
+  - quiz:
+      - q: What is wrong with the text way?
+        options: [It builds the too big number first, It is far too slow]
+        answer: 0
+        why: Ten digits is very fast. The problem is making a value that cannot be stored.
+      - q: How can you check a push without overflowing?
+        options: ["Multiply, then compare", "Divide the limit, then compare"]
+        answer: 1
+        why: The second form only makes the limit smaller, so nothing goes out of range.
+      - q: In Python, what is minus four hundred seven, modulo ten?
+        options: ["7", "3"]
+        answer: 1
+        why: Python's remainder takes the sign of ten, so strip the sign before peeling digits.
+
+  - recap:
+      points:
+        - title: Peel and push.
+          text: Divide to take, multiply to add.
+        - title: Ask before you push.
+          text: Divide the limit, then compare.
+        - title: Set the sign aside.
+          text: Work on the positive number.
+      tagline: Check the room before you fill it.
