@@ -1,0 +1,19 @@
+<rect x="8" y="6" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.78s"><rect class="fade" style="--d:3.15s" x="13" y="34.88" width="334" height="41" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:7.55s"><rect class="fade" style="--d:4.83s" x="13" y="76.88" width="334" height="41" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:10.44s"><rect class="fade" style="--d:7.60s" x="13" y="118.88" width="334" height="41" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:14.75s"><rect class="fade" style="--d:10.49s" x="13" y="160.88" width="334" height="41" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:14.80s" x="13" y="202.88" width="334" height="83" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="20" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> len(a) &gt; len(b):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="36" y="71" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">a, b = b, a</tspan></text>
+<text class="fade code" style="--d:0.36s" x="20" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = len(a) + len(b)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="20" y="113" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">half = (total + 1) // 2</tspan></text>
+<text class="fade code" style="--d:0.52s" x="20" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low, high = 0, len(a)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="20" y="155" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> low &lt;= high:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="36" y="176" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">i = (low + high) // 2</tspan></text>
+<text class="fade code" style="--d:0.76s" x="36" y="197" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">j = half - i</tspan></text>
+<text class="fade code" style="--d:0.84s" x="36" y="218" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">a_left = a[i - 1] </tspan><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> i &gt; 0 </tspan><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8"> -inf</tspan></text>
+<text class="fade code" style="--d:0.92s" x="36" y="239" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">a_right = a[i] </tspan><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> i &lt; len(a) </tspan><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8"> inf</tspan></text>
+<text class="fade code" style="--d:1.00s" x="36" y="260" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">b_left = b[j - 1] </tspan><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> j &gt; 0 </tspan><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8"> -inf</tspan></text>
+<text class="fade code" style="--d:1.08s" x="36" y="281" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">b_right = b[j] </tspan><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> j &lt; len(b) </tspan><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8"> inf</tspan></text>

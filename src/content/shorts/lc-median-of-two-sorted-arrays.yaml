@@ -1,0 +1,144 @@
+title: Median of Two Sorted Arrays
+summary: Find the middle of two sorted lists taken together. Merge them first, then stop at the middle, then get there in about ten looks instead of two thousand steps.
+music: focus
+date: 2026-12-22T03:10:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 63 }
+cover:
+  figure: lc-median-of-two-sorted-arrays/cover
+  intro: You get two sorted lists. Find the middle number of both together, as if they were one sorted list.
+  size: 34
+sources:
+  - { title: "LeetCode 4: Median of Two Sorted Arrays", url: "https://leetcode.com/problems/median-of-two-sorted-arrays/" }
+  - { title: "NeetCode: Median of Two Sorted Arrays", url: "https://neetcode.io/problems/median-of-two-sorted-arrays/question" }
+  - { title: "NeetCode: solution", url: "https://neetcode.io/solutions/median-of-two-sorted-arrays" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "GeeksforGeeks: Median, different sizes", url: "https://www.geeksforgeeks.org/dsa/median-of-two-sorted-arrays-of-different-sizes/" }
+  - { title: "Wikipedia: Median", url: "https://en.wikipedia.org/wiki/Median" }
+
+cards:
+  - label: The problem
+    title: The median is the middle number.
+    text: Here are two sorted lists. Put all five numbers in one sorted line. Two, six, nine, thirteen, twenty. The middle one is nine. It has two numbers before it and two after, so nine is the median.
+    figure: lc-median-of-two-sorted-arrays/the-middle
+
+  - label: The problem
+    title: An even count has two middle numbers.
+    text: Add twenty four to the second list. Now there are six numbers, and no single one sits in the middle. Take the middle two, nine and thirteen, and average them. The median is eleven.
+    figure: lc-median-of-two-sorted-arrays/even-count
+
+  - label: The rules
+    title: Up to a thousand numbers in each list.
+    text: One list may be empty, but not both. Numbers can repeat or be negative. And the answer must take about log n steps, where n counts both lists. So we cannot walk past every number.
+    figure: lc-median-of-two-sorted-arrays/the-rules
+
+  - label: Think first
+    title: What does the median split?
+    text: Here are two new lists, twelve numbers in all. In one sorted line, the median splits them into a small half and a big half, six numbers each. The answer needs just two of them, the largest of the small half, and the smallest of the big half.
+    figure: lc-median-of-two-sorted-arrays/small-big
+
+  - label: Think first
+    title: How many does each list give?
+    text: The small half has six numbers, and they come from both lists. Each list is sorted, so it always gives its first few. If the first list gives one, the second gives five. If the first gives two, the second gives four. So which pair is right?
+    figure: lc-median-of-two-sorted-arrays/count-share
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The small half has six numbers. The first list gives four of them. How many does the second list give?
+        options: [Two, Four, Six]
+        answer: 0
+        why: Four from the first list leaves two more to make six. Once you know one count, you know the other.
+
+  - label: The obvious way
+    title: Merge both lists, then read the middle.
+    text: Compare the front numbers of both lists, and move the smaller one to a new list. Three, then five, then eight, and so on until all twelve are in line. Then read the middle two, fourteen and seventeen. Their average is fifteen and a half.
+    figure: lc-median-of-two-sorted-arrays/merge-all
+
+  - label: The cost
+    title: Twelve steps, just to read two numbers.
+    text: For two lists of a thousand, that is two thousand steps, and a new list just as long. Yet the answer needs only the middle two. Everything after the middle is wasted work.
+    figure: lc-median-of-two-sorted-arrays/merge-cost
+
+  - label: A better rung
+    title: Stop at the middle, and keep two numbers.
+    text: Take the same steps, but do not build a list. Remember only the last number and the one before it. After seven steps, those are fourteen and seventeen. That is the middle, so stop.
+    figure: lc-median-of-two-sorted-arrays/stop-middle
+
+  - label: The cost
+    title: Less memory, but still a long walk.
+    text: Two lists of a thousand now take about a thousand steps, and no new list. But each step still moves past just one number. We walk through the whole small half, one by one, only to learn how many numbers each list gives.
+    figure: lc-median-of-two-sorted-arrays/walk-cost
+
+  - label: The key idea
+    title: Search for a cut, not for a number.
+    text: This is the modified binary search pattern, part twelve of Coding Patterns. Cut the first list at some place. Then the second cut is set too, because the left side must hold six. Take one more from the first list, and you take one less from the second. So we search for just one cut, and halve the places it can be.
+    figure: lc-median-of-two-sorted-arrays/key-idea
+
+  - label: Why it works
+    title: Four numbers tell you if a cut is right.
+    text: Take the six numbers from before, cut into three and three. Every left number must be at most every right number. Inside each list, that is already true. So check across. Six is at most twenty, and nine is at most thirteen. This cut is right.
+    figure: lc-median-of-two-sorted-arrays/four-check
+
+  - label: Why it works
+    title: One wrong cut rules out a whole side.
+    text: Cut the first list after four numbers. Twenty three is on the left, but twelve is on the right. So the first list gives too many. Cutting even later only makes it worse, so this place and every later one are out. If the second list gives too many, the earlier places go instead.
+    figure: lc-median-of-two-sorted-arrays/wrong-side
+
+  - label: The walk
+    title: Three cuts find the middle.
+    text: There are six places to cut the first list. Try the middle, two. Seventeen is bigger than fourteen, so zero to two are out. Next try four. Twenty three is bigger than twelve, so four and five are out. Only three is left. Fourteen is at most seventeen, and twelve is at most twenty three. The cut fits.
+    figure: lc-median-of-two-sorted-arrays/walk
+
+  - label: The answer
+    title: The answer sits right at the cut.
+    text: On the left, the largest number is fourteen. On the right, the smallest is seventeen. Those are the middle two, so the median is their average. Fifteen and a half. With an odd count, give the left side one extra number. Then its largest number is the median.
+    figure: lc-median-of-two-sorted-arrays/read-answer
+
+  - label: Edge case
+    title: At the end of a list, use infinity.
+    text: Cut the first list after one number. Eighteen is bigger than eleven, so the cut moves to the end. Nothing is on its right, so use infinity, bigger than any number. The check still works. The middle two are fifteen and eighteen, so the median is sixteen and a half. An empty left side gets minus infinity.
+    figure: lc-median-of-two-sorted-arrays/end-of-list
+
+  - label: The code
+    title: Cut both lists, then read four numbers.
+    text: The shorter list goes first, and half is how many numbers go on the left. Low and high hold the places still possible. Cut the first list at the middle place, and the second cut gives the rest. Then read the four numbers beside the cuts, or infinity.
+    figure: lc-median-of-two-sorted-arrays/code-cut
+
+  - label: The code
+    title: Then move the cut, or answer.
+    text: If the first list's left number is too big, take fewer from the first list. If the second list's left number is too big, take more. Otherwise the cut fits, so leave the loop. An odd count returns the largest left number. An even count averages it with the smallest right number.
+    figure: lc-median-of-two-sorted-arrays/code-answer
+
+  - label: The cost
+    title: Two thousand steps become ten.
+    text: Take two lists of a thousand. Merging everything takes two thousand steps. Stopping at the middle takes about a thousand. Cutting takes at most ten tries, because each try drops at least half of the places left. And it builds no new list.
+    figure: lc-median-of-two-sorted-arrays/cost
+
+  - label: Watch out
+    title: Always cut the shorter list.
+    text: Here the long list has five numbers, and the short one has one. Cut the long list by mistake. After four of its numbers, the short list must give minus one. That is not a real place. Python reads the last number instead, so there is no error, just a wrong answer. Cut the short list, and every place works.
+    figure: lc-median-of-two-sorted-arrays/watch-out
+
+  - quiz:
+      - q: Stopping at the middle needs no new list. Why is it still slow?
+        options: [One number per step, It makes a copy]
+        answer: 0
+        why: It stops halfway, but still takes about a thousand steps for two lists of a thousand.
+      - q: The second list's left number is bigger than the first list's right number. What should the first list do?
+        options: [Give more, Give fewer]
+        answer: 0
+        why: The second list gives too many. When the first gives more, the second gives fewer.
+      - q: The cut is at the very end of the first list. What stands in for the number on its right?
+        options: [Infinity, Zero]
+        answer: 0
+        why: Infinity is bigger than any number, so that check always passes. Zero could fail it.
+
+  - recap:
+      points:
+        - title: Cut, do not merge.
+          text: One cut sets the other.
+        - title: Check across the cut.
+          text: Left must not beat right.
+        - title: Halve the shorter list.
+          text: At most ten tries, not two thousand.
+      tagline: Find the cut, read the median.
