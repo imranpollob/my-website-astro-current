@@ -1,0 +1,135 @@
+title: Redundant Connection
+summary: A tree of computers got one extra cable. Find the cable to take out, first the plain way, then a much faster one.
+music: chillhop
+date: 2026-12-22T05:20:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 111 }
+cover:
+  figure: lc-redundant-connection/cover
+  intro: A tree shaped network of computers got one extra cable. Which cable can you take out?
+  size: 34
+sources:
+  - { title: "LeetCode 684: Redundant Connection", url: "https://leetcode.com/problems/redundant-connection/" }
+  - { title: "NeetCode: Redundant Connection", url: "https://neetcode.io/problems/redundant-connection/question" }
+  - { title: "Coding Patterns, Part 23: Union-Find", url: "https://imranpollob.com/shorts/union-find/" }
+  - { title: "Wikipedia: Tree (graph theory)", url: "https://en.wikipedia.org/wiki/Tree_(graph_theory)" }
+  - { title: "cp-algorithms: Disjoint Set Union", url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html" }
+  - { title: "Wikipedia: Disjoint sets", url: "https://en.wikipedia.org/wiki/Disjoint-set_data_structure" }
+  - { title: "Wikipedia: Degeneracy and k-cores", url: "https://en.wikipedia.org/wiki/Degeneracy_(graph_theory)" }
+
+cards:
+  - label: The problem
+    title: Everyone connected, and no loop.
+    text: Seven computers are numbered one to seven. Six cables join them. Any computer can reach any other. And there is no loop, so there is only one route between two computers. A network like this is called a tree.
+    figure: lc-redundant-connection/the-tree
+
+  - label: The problem
+    title: Then one extra cable is added.
+    text: A seventh cable joins two and five. Now there is a loop. Take out a cable of the loop, and it is a tree again. Take out a cable outside the loop, and a computer is cut off.
+    figure: lc-redundant-connection/the-extra
+
+  - label: The rules
+    title: Several can go. Return the last listed.
+    text: The cables come as a list, and computers are numbered from one. Four cables in this list are on the loop. Any of them could go. The rule is to return the one listed last. Here that is two to five. There can be a thousand cables.
+    figure: lc-redundant-connection/the-rules
+
+  - label: Think first
+    title: What if the cables arrive one by one?
+    text: Forget the finished network for a moment. Plug the cables in one at a time, in list order. At first there is no loop. At some point, one appears. Which cable brings it?
+    figure: lc-redundant-connection/think-order
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Three of a loop's four cables are plugged in. Is there a loop yet?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Not yet. A loop needs every one of its cables, so it appears only when its last cable goes in.
+
+  - label: The obvious way
+    title: Take out one cable, and check.
+    text: Start from the end of the list. Take out five to seven, and walk the rest from computer one. Seven is never reached. Take out one to six, and six is lost. Take out two to five. Every computer is reached, so it is a tree, and that is the answer.
+    figure: lc-redundant-connection/try-remove
+
+  - label: The cost
+    title: Every try walks the network again.
+    text: Each try lists the neighbors again, and walks the network again. Put the loop at the start of a long list, and almost every cable gets tried. With a thousand cables, that is about one and a half million steps.
+    figure: lc-redundant-connection/try-cost
+
+  - label: A better way
+    title: Search before plugging in a cable.
+    text: Now plug the cables in one at a time. Before each one, search for a route between its two ends. Four cables find no route, so they go in. For two to five, a route already exists, through three and four. That cable closes the loop. Return it.
+    figure: lc-redundant-connection/search-first
+
+  - label: The cost
+    title: Each search covers old ground.
+    text: It is one pass over the list, but each search walks computers that earlier searches already walked. On one long line of a thousand computers, that is half a million visits. All we ask each time is, are these two already connected?
+    figure: lc-redundant-connection/search-cost
+
+  - label: The key idea
+    title: Give each connected group one name.
+    text: This is the union-find pattern, part twenty-three of Coding Patterns, which introduced this problem. Each computer points to a parent. One that points to itself is a root, and it names its group. Two computers with the same root are already connected.
+    figure: lc-redundant-connection/key-idea
+
+  - label: Why it works
+    title: The first repeat is the loop's last cable.
+    text: One extra cable means only one loop. That loop appears when its last listed cable arrives. Every cable before it joins two separate groups. So the first cable whose two ends share a root is exactly the one we must return.
+    figure: lc-redundant-connection/why-last
+
+  - label: The walk
+    title: Four cables, four joins.
+    text: Every computer starts as its own root. Cable one to two has different roots, so two points to one. Four to five, and five points to four. Two to three, and three points to one. Then three to four. Their roots are one and four. The smaller group goes under, so four points to one.
+    figure: lc-redundant-connection/walk-join
+
+  - label: The walk
+    title: Same root, so that is the cable.
+    text: Now cable two to five. Two climbs to root one. Five climbs to four, then to one, and its path gets shorter on the way. Both roots are one, so they are already connected. Return two to five. The last two cables are never read.
+    figure: lc-redundant-connection/walk-loop
+
+  - label: The code
+    title: Find climbs to the root.
+    text: Every computer starts as its own parent, in a group of one. Labels start at one, so the lists have one extra slot. Find climbs until a computer is its own parent. On the way, it points each one at its grandparent.
+    figure: lc-redundant-connection/code-find
+
+  - label: The code
+    title: Same root? Return that cable.
+    text: For each cable, find both roots. If they match, return the cable. Otherwise put the smaller group under the bigger one, and add the sizes. That is the whole solution.
+    figure: lc-redundant-connection/code-cables
+
+  - label: The cost
+    title: From a million steps to a few thousand.
+    text: Taking cables out can cost one and a half million steps. Searching first can cost half a million visits. Union-find needs at most two thousand finds. With the two shortcuts, each find is nearly constant on average.
+    figure: lc-redundant-connection/cost
+
+  - label: Another view
+    title: Cut the dead ends, and keep the loop.
+    text: A computer with one cable cannot be on a loop, so cut it off. Six and seven go. Now one has only one cable, so it goes too. What is left is the loop. Return its last listed cable. This is fast too.
+    figure: lc-redundant-connection/trim-ends
+
+  - label: Watch out
+    title: Join the roots, not the two computers.
+    text: A common slip is to point one end straight at the other. Cable one to three points three at one. Cable two to three points three at two, and forgets one. Then one to two looks new, and the loop is missed. Always join root to root.
+    figure: lc-redundant-connection/watch-out
+
+  - quiz:
+      - q: Several cables could be taken out. Which one do you return?
+        options: [The last listed, Any of them]
+        answer: 0
+        why: Each of them leaves a tree, but the task asks for the one listed last.
+      - q: Why is taking out one cable at a time slow?
+        options: [The list is unsorted, The walks repeat]
+        answer: 1
+        why: Every try lists the neighbors and walks the network from the start.
+      - q: A cable's two ends have the same root. What does that mean?
+        options: [A loop closes, Two groups join]
+        answer: 0
+        why: The two were already connected, so this cable makes a second route.
+
+  - recap:
+      points:
+        - title: Last one on the loop.
+          text: Any loop cable leaves a tree.
+        - title: Same root, stop.
+          text: That cable closes the loop.
+        - title: Join root to root.
+          text: Smaller group goes under.
+      tagline: Closes the loop? Return it.
