@@ -1,0 +1,17 @@
+<rect x="8" y="8" width="344" height="264" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">cut(start):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="75" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">start == n:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="54" y="98" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">answers.append(path[:])</tspan></text>
+<text class="fade code" style="--d:0.56s" x="54" y="121" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="144" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">end </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(start + 1, n + 1):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="167" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">piece = s[start:end]</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="190" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">piece == piece[::-1]:</tspan></text>
+<text class="fade code" style="--d:1.04s" x="70" y="213" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">path.append(piece)</tspan></text>
+<text class="fade code" style="--d:1.16s" x="70" y="236" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cut(end)</tspan></text>
+<text class="fade code" style="--d:1.28s" x="70" y="259" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">path.pop()</tspan></text>
+<g class="out" style="--d:7.19s"><g class="fade" style="--d:4.30s"><rect x="14" y="59" width="332" height="68" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g></g>
+<g class="out" style="--d:8.71s"><g class="fade" style="--d:7.29s"><rect x="14" y="128" width="332" height="22" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g></g>
+<g class="out" style="--d:11.30s"><g class="fade" style="--d:8.81s"><rect x="14" y="151" width="332" height="45" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g></g>
+<g class="fade" style="--d:11.40s"><rect x="14" y="197" width="332" height="68" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g>
+<text class="fade" style="--d:2.60s" x="180" y="288" text-anchor="middle" font-size="13" font-weight="600" fill="#c4d8cc">n = len(s), then start with cut(0)</text>

@@ -1,0 +1,140 @@
+title: Palindrome Partitioning
+summary: Cut a word so that every piece reads the same backwards, and list every way to do it. We start with the plain way, then make it much faster.
+music: marimba
+date: 2026-12-22T04:05:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 89 }
+cover:
+  figure: lc-palindrome-partitioning/cover
+  intro: Cut a word into pieces so that every piece reads the same backwards. Then list every way to do it.
+  size: 36
+sources:
+  - { title: "LeetCode 131: Palindrome Partitioning", url: "https://leetcode.com/problems/palindrome-partitioning/" }
+  - { title: "NeetCode: Palindrome Partitioning", url: "https://neetcode.io/problems/palindrome-partitioning/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "GeeksforGeeks: All Palindromic Partitions of a String", url: "https://www.geeksforgeeks.org/dsa/given-a-string-print-all-possible-palindromic-partition/" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Wikipedia: Palindrome", url: "https://en.wikipedia.org/wiki/Palindrome" }
+  - { title: "Python docs: Common sequence operations (slicing)", url: "https://docs.python.org/3/builtins/stdtypes.html#common-sequence-operations" }
+
+cards:
+  - label: The problem
+    title: Cut a word so every piece reads the same backwards.
+    text: A palindrome reads the same forwards and backwards. Cut the word level into l, eve and l, and every piece is one. Cut it into l e v and e l, and neither piece is.
+    figure: lc-palindrome-partitioning/the-question
+
+  - label: The problem
+    title: List every way, not just one.
+    text: Level has three ways. Five single letters. Then l, eve and l. And the whole word as one piece. The pieces stay in word order, and together they use every letter once.
+    figure: lc-palindrome-partitioning/every-answer
+
+  - label: The rules
+    title: At most sixteen letters.
+    text: The word has one to sixteen small letters. A single letter always reads the same both ways, so there is always an answer. Sixteen letters have fifteen gaps, so there are at most thirty two thousand seven hundred and sixty eight ways. Trying many cuts is fine.
+    figure: lc-palindrome-partitioning/rules
+
+  - label: Think first
+    title: What is left after the first cut?
+    text: Say you cut off the first letter, l. What remains is e v e l. Its pieces must read the same backwards too. So it is the same question, on a shorter word.
+    figure: lc-palindrome-partitioning/whats-left
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You cut off l from level. In how many places can the next piece end?
+        options: [Four, One]
+        answer: 0
+        why: It can end after e, after v, after e, or after l. It is the same choice as before, on a shorter word.
+
+  - label: The obvious way
+    title: At every gap, cut or do not.
+    text: The word level has four gaps between its letters. At each gap you either cut, or you do not. That makes two times two times two times two, sixteen ways. Build every one, then check all of its pieces.
+    figure: lc-palindrome-partitioning/gap-switches
+
+  - label: The obvious way
+    title: Only three of the sixteen pass.
+    text: Here are all sixteen ways. Most have a piece that reads differently backwards. Only three pass. Every letter alone. Then l, eve and l. And the whole word.
+    figure: lc-palindrome-partitioning/sixteen-ways
+
+  - label: The cost
+    title: A bad first piece is built again and again.
+    text: Take l and e as the first piece. Backwards it reads e l, so it fails. Yet four of the sixteen ways start with it, and each one is built. Two more start with l e v, and one with l e v e. Seven ways were doomed from their first piece.
+    figure: lc-palindrome-partitioning/doomed
+
+  - label: The key idea
+    title: Check each piece before you go on.
+    text: Cut one piece. If it reads the same backwards, keep it, and cut the rest the same way. If not, drop it at once. Then take it back and try a longer one. This is the backtracking pattern, part eighteen of Coding Patterns.
+    figure: lc-palindrome-partitioning/check-first
+
+  - label: Why it works
+    title: A bad piece can never be fixed.
+    text: Later cuts only touch the letters after it. So l e stays l e, whatever follows, and skipping it loses nothing. And every answer has exactly one first piece. Try each good one, and you find every answer, once.
+    figure: lc-palindrome-partitioning/never-fixed
+
+  - label: Why it works
+    title: No path ever gets stuck.
+    text: A single letter always reads the same backwards. So after any good pieces, you can cut the rest into single letters. Every piece you keep leads to an answer. The only waste is the checks that fail.
+    figure: lc-palindrome-partitioning/never-stuck
+
+  - label: The walk
+    title: First, cut off single letters.
+    text: Cut off l, and it passes. Then e, then v, then e, then l. The word is used up, so save these five pieces. Take back l, and e. Try e l instead, and it fails. Take back v. Try v e, then v e l. Both fail. Take back e too.
+    figure: lc-palindrome-partitioning/walk-singles
+
+  - label: The walk
+    title: Then try eve.
+    text: We are back after l. Try e v, and it fails. Try eve, and it passes. Only l is left, so cut it, and save l, eve, l. Take them back. Try e v e l, and it fails. Everything that starts with l is done.
+    figure: lc-palindrome-partitioning/walk-eve
+
+  - label: The walk
+    title: Last, the whole word.
+    text: Now longer first pieces. L e fails. L e v fails. L e v e fails. Then level, the whole word. It reads the same backwards, and nothing is left. That is the third answer, after sixteen checks in all.
+    figure: lc-palindrome-partitioning/walk-whole
+
+  - label: The code
+    title: Check, cut the rest, take it back.
+    text: Cut from a start position. At the end of the word, save a copy of the path. Otherwise try every end. A step of minus one reverses a piece. If it matches, add it, cut the rest, then pop it off.
+    figure: lc-palindrome-partitioning/code
+
+  - label: Watch out
+    title: The end must reach past the last letter.
+    text: A slice leaves out its end position, so the loop must run to one past the last letter. Stop one short, and no piece can hold the last letter. The start never reaches the end, and the answer is empty.
+    figure: lc-palindrome-partitioning/short-loop
+
+  - label: A faster check
+    title: The same stretch is checked again and again.
+    text: In level, the last l was checked twice. Now take racecar, anna and kayak as one word. The search makes six hundred and forty eight checks. But there are only one hundred and thirty six different stretches.
+    figure: lc-palindrome-partitioning/repeat-checks
+
+  - label: A faster check
+    title: Remember a yes or no for every stretch.
+    text: Before cutting, fill a table, shortest stretches first. A stretch reads the same backwards when its end letters match, and its inside does too. The inside is shorter, so it is already filled. Now each check is one look.
+    figure: lc-palindrome-partitioning/table
+
+  - label: The cost
+    title: From seventy thousand piece checks to six hundred.
+    text: For those sixteen letters, trying every way looks at over seventy thousand pieces. Checking first needs six hundred and forty eight checks, for the same sixty answers. But if all sixteen letters match, every way is an answer, and none can be skipped.
+    figure: lc-palindrome-partitioning/cost
+
+  - quiz:
+      - q: Why is trying every way to cut wasteful?
+        options: [It builds ways after a bad piece, It sorts the letters]
+        answer: 0
+        why: Once a piece fails, no later cut can save it, yet every way after it is still built.
+      - q: A piece does not read the same backwards. What happens?
+        options: [Try a longer piece, Cut the rest anyway]
+        answer: 0
+        why: Nothing after it can fix it, so move on to the next end.
+      - q: At the same length, which word has more answers?
+        options: [All letters the same, All letters different]
+        answer: 0
+        why: With one repeated letter, every piece passes, so every way counts. All different letters give just one.
+
+  - recap:
+      points:
+        - title: Check first.
+          text: A bad piece ends the path.
+        - title: Then take it back.
+          text: Try a longer piece.
+        - title: Use a table.
+          text: Check each stretch once.
+      tagline: Check, cut, take back.
