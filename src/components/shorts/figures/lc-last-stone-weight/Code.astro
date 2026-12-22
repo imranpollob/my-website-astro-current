@@ -1,0 +1,17 @@
+<rect x="8" y="8" width="344" height="244" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:10.11s"><g class="fade" style="--d:5.91s"><rect x="14" y="80" width="332" height="41" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.01s"><g class="fade" style="--d:10.11s"><rect x="14" y="143" width="332" height="41" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:14.05s"><g class="fade" style="--d:12.01s"><rect x="14" y="185" width="332" height="41" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:14.05s"><rect x="14" y="227" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="20" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">import </tspan><tspan fill="#e6f5c8">heapq</tspan></text>
+<text class="fade code" style="--d:0.28s" x="20" y="73" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">last_stone_weight(stones):</tspan></text>
+<text class="fade code" style="--d:0.36s" x="36" y="94" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heap = [-stone </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">stone </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">stones]</tspan></text>
+<text class="fade code" style="--d:0.44s" x="36" y="115" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heapify(heap)</tspan></text>
+<text class="fade code" style="--d:0.52s" x="36" y="136" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">len(heap) &gt; 1:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="52" y="157" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">y = -heapq.heappop(heap)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="52" y="178" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">x = -heapq.heappop(heap)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="52" y="199" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">y != x:</tspan></text>
+<text class="fade code" style="--d:0.84s" x="68" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">heapq.heappush(heap, -(y - x))</tspan></text>
+<text class="fade code" style="--d:0.92s" x="36" y="241" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#b9e769">-heap[0] </tspan><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">heap </tspan><tspan fill="#b9e769">else </tspan><tspan fill="#b9e769">0</tspan></text>
+<g class="fade" style="--d:6.21s"><text class="code" x="180" y="276" text-anchor="middle" font-size="16" fill="#b9e769" font-weight="600">14 → −14, now the smallest</text></g>

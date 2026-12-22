@@ -1,0 +1,109 @@
+title: Last Stone Weight
+summary: Smash the two heaviest stones again and again, and find what is left. We start by sorting the pile on every turn, then find a way to get the next two without ordering everything.
+music: marimba
+date: 2026-12-22T03:25:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 71 }
+cover:
+  figure: lc-last-stone-weight/cover
+  intro: Smash the two heaviest stones, again and again. What weight is left at the end?
+  size: 40
+sources:
+  - { title: "LeetCode 1046: Last Stone Weight", url: "https://leetcode.com/problems/last-stone-weight/" }
+  - { title: "NeetCode: Last Stone Weight", url: "https://neetcode.io/problems/last-stone-weight/question" }
+  - { title: "Coding Patterns, Part 14: Top K Elements", url: "https://imranpollob.com/shorts/top-k-elements/" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: Sorting HOWTO", url: "https://docs.python.org/3/howto/sorting.html" }
+  - { title: "Wikipedia: Binary heap", url: "https://en.wikipedia.org/wiki/Binary_heap" }
+
+cards:
+  - label: The problem
+    title: Smash the two heaviest stones.
+    text: Here is a pile of stones, each with a weight. Take the two heaviest, fourteen and nine, and smash them. The lighter one is destroyed. The heavier one keeps the difference, five, and stays in the pile.
+    figure: lc-last-stone-weight/the-problem
+
+  - label: The problem
+    title: Equal stones destroy each other.
+    text: The two heaviest are now seven and seven. They are equal, so both vanish. Next, six and five leave a one. Then four and one leave a three. One stone is left, so the answer is three.
+    figure: lc-last-stone-weight/equal-stones
+
+  - label: The rules
+    title: At most one stone survives.
+    text: There are up to thirty stones, each weighing one to a thousand. Every turn removes at least one stone. So there are at most twenty nine turns. If nothing is left, return zero. Eight, five and three smash down to nothing.
+    figure: lc-last-stone-weight/rules
+
+  - label: Think first
+    title: Where does the new stone go?
+    text: Line the stones up, lightest first. Fourteen and nine are easy to find, right at the end. But their leftover, five, is a new stone. It belongs in the middle of the line, and a later turn may need it.
+    figure: lc-last-stone-weight/think-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: After a smash, which stones can be the next two heaviest?
+        options: ["Any stone, the leftover too", Only the stones already waiting]
+        answer: 0
+        why: The leftover goes back in. A big one can be picked again right away.
+
+  - label: The obvious way
+    title: Sort, smash the end, repeat.
+    text: The plain way is to sort before every turn. Then fourteen and nine sit at the end. Pop both, and append five. Sort again, and five slides into place. Smash seven and seven. Sort, and six and five leave one. Sort, and four and one leave three.
+    figure: lc-last-stone-weight/sort-way
+
+  - label: The cost
+    title: Every sort checks the whole pile again.
+    text: After a smash, at most one stone is out of place. Yet the sort must walk the whole pile to find that out. Python's sort is quick on a nearly sorted list, but it still looks at every stone. And it does that on every turn.
+    figure: lc-last-stone-weight/sort-cost
+
+  - label: The key idea
+    title: Only the heaviest needs to be on top.
+    text: A turn asks for just two stones, the heaviest and the next. The rest can wait in a loose order. A max heap does this, with the heaviest on top, and each change takes about log n steps. This is the top k elements pattern, part fourteen of Coding Patterns.
+    figure: lc-last-stone-weight/key-idea
+
+  - label: The walk
+    title: Pop twice, then push the difference.
+    text: All six stones go in a heap, with fourteen on top. Pop it. The last stone, four, takes its place and sinks, so nine rises. Pop nine too, and a seven rises. Now push the difference, five. Its parent is bigger, so it stays put.
+    figure: lc-last-stone-weight/walk-pop
+
+  - label: The walk
+    title: A tie pushes nothing back.
+    text: Pop seven, then seven again. They are equal, so push nothing. Pop six and five, and push the difference, one. Pop four and one, and push three. One stone is left, so return three.
+    figure: lc-last-stone-weight/walk-tie
+
+  - label: The code
+    title: Flip the signs to get a max heap.
+    text: Python's heap functions keep the smallest on top. So store each weight as a negative number, and the heaviest comes first. Pop two, flip them back, and push the difference if they differ. At the end, return the last weight, or zero.
+    figure: lc-last-stone-weight/code
+
+  - label: The cost
+    title: The gap opens as the pile grows.
+    text: At thirty stones, both are instant, about six hundred weight comparisons against three hundred. Now picture ten thousand stones. Sorting every turn takes about twenty six million comparisons. The heap takes about one hundred forty thousand.
+    figure: lc-last-stone-weight/cost
+
+  - label: Watch out
+    title: The heap can end empty.
+    text: If the last two stones are equal, both vanish. Then the heap is empty, and reading its top crashes. Eight, five and three end exactly like that. So check for an empty heap, and return zero.
+    figure: lc-last-stone-weight/watch-out
+
+  - quiz:
+      - q: Why is sorting on every turn wasteful?
+        options: [It rechecks stones already in order, It gives the wrong answer]
+        answer: 0
+        why: The answer is right, but at most one stone was out of place.
+      - q: In the max heap, which stone sits on top?
+        options: [The heaviest, The lightest]
+        answer: 0
+        why: The top is always the heaviest, so two pops give the two to smash.
+      - q: Only two stones remain, six and six. What do you return?
+        options: [Zero, Six]
+        answer: 0
+        why: Equal stones destroy each other, so nothing is left.
+
+  - recap:
+      points:
+        - title: Only two stones matter.
+          text: The heaviest and the next one.
+        - title: Keep the heaviest on top.
+          text: A max heap, about log n a step.
+        - title: Nothing left? Zero.
+          text: Check before reading the top.
+      tagline: Heaviest on top, smash, repeat.
