@@ -1,15 +1,12 @@
-<g class="up" style="--d:0.3s">
-<rect x="15" y="12" width="330" height="58" rx="10" fill="#003a32"/>
-<text x="30" y="35" text-anchor="start" font-size="15" fill="#b9e769">Repeated comparisons</text>
-<text x="30" y="57" text-anchor="start" font-size="14" fill="#e6f5c8">For each filled cell, scan its regions.</text>
-</g>
-<g class="up" style="--d:0.8s">
-<rect x="15" y="82" width="330" height="58" rx="10" fill="#003a32"/>
-<text x="30" y="105" text-anchor="start" font-size="15" fill="#b9e769">Remembered digits</text>
-<text x="30" y="127" text-anchor="start" font-size="14" fill="#e6f5c8">At most 81 cells, three lookups each.</text>
-</g>
-<g class="up" style="--d:1.3s">
-<rect x="15" y="152" width="330" height="58" rx="10" fill="#003a32"/>
-<text x="30" y="175" text-anchor="start" font-size="15" fill="#b9e769">Fixed board</text>
-<text x="30" y="197" text-anchor="start" font-size="14" fill="#e6f5c8">Both time and space are bounded.</text>
-</g><text class="fade" style="--d:2.00s" x="180" y="280" text-anchor="middle" font-size="15" fill="#b9e769">One scan avoids repeated region scans.</text>
+<text x="180" y="22" text-anchor="middle" font-size="14" fill="#c4d8cc" font-weight="600">cell reads on a full board</text>
+<text class="fade" style="--d:3.70s" x="8" y="52" text-anchor="start" font-size="13" fill="#e6f5c8">look around every digit</text>
+<g class="grow" style="--d:4.00s"><rect x="8" y="60" width="344" height="26" rx="3" fill="#ff6f59"/></g>
+<text class="fade" style="--d:4.70s" x="344" y="79" text-anchor="end" font-size="16" fill="#2a0a05" font-weight="600">2,025</text>
+<text class="fade" style="--d:7.77s" x="8" y="114" text-anchor="start" font-size="13" fill="#e6f5c8">one group at a time</text>
+<g class="grow" style="--d:8.07s"><rect x="8" y="122" width="41.28" height="26" rx="3" fill="#e6f5c8"/></g>
+<text class="fade" style="--d:8.57s" x="57.28" y="141" text-anchor="start" font-size="17" fill="#e6f5c8" font-weight="600">243</text>
+<text class="fade" style="--d:11.17s" x="8" y="176" text-anchor="start" font-size="13" fill="#e6f5c8">one pass with 27 sets</text>
+<g class="grow" style="--d:11.47s"><rect x="8" y="184" width="13.76" height="26" rx="3" fill="#b9e769"/></g>
+<text class="fade" style="--d:11.97s" x="29.76" y="203" text-anchor="start" font-size="17" fill="#b9e769" font-weight="600">81</text>
+<g class="fade" style="--d:13.26s"><text x="352" y="182" text-anchor="end" font-size="13" fill="#c4d8cc">+ at most 3 set checks each</text></g>
+<g class="up" style="--d:15.96s"><rect x="8" y="236" width="344" height="54" rx="12" fill="#003a32"/><text x="180" y="258" text-anchor="middle" font-size="13" fill="#c4d8cc">price: memory</text><text x="180" y="280" text-anchor="middle" font-size="15" fill="#e6f5c8" font-weight="600">up to 81 × 3 = 243 stored digits</text></g>
