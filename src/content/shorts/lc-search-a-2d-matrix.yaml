@@ -1,0 +1,137 @@
+title: Search a 2D Matrix
+summary: Say whether a number is in a grid whose rows are in order. First by reading every cell, then by using the order, until a handful of looks is enough.
+music: acoustic
+date: 2026-12-22T02:55:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 58 }
+cover:
+  figure: lc-search-a-2d-matrix/cover
+  intro: A grid of numbers is in order, row after row. Say whether one number is inside it, and do it fast.
+  size: 36
+sources:
+  - { title: "LeetCode 74: Search a 2D Matrix", url: "https://leetcode.com/problems/search-a-2d-matrix/" }
+  - { title: "NeetCode: Search a 2D Matrix", url: "https://neetcode.io/problems/search-2d-matrix/question" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "GeeksforGeeks: Search in a sorted matrix", url: "https://www.geeksforgeeks.org/dsa/search-element-sorted-matrix/" }
+  - { title: "Wikipedia: Binary search", url: "https://en.wikipedia.org/wiki/Binary_search" }
+
+cards:
+  - label: The problem
+    title: Is the number in the grid?
+    text: You get a grid of numbers and a target. Say true if the target is in the grid, and false if it is not. Look for twenty seven. It is there, in the third row. Now look for twenty. It is nowhere, so the answer is false.
+    figure: lc-search-a-2d-matrix/the-problem
+
+  - label: The rules
+    title: Every row starts above the one before.
+    text: Each row goes from small to big, and repeats are allowed. Each row also starts higher than where the row before it ended. A grid can have a hundred rows and a hundred columns. And the answer must take logarithmic time, so we cannot read every cell.
+    figure: lc-search-a-2d-matrix/the-rules
+
+  - label: Think first
+    title: What does the end of a row say?
+    text: Look at the first row. It ends at eight. We want twenty seven, which is bigger. Every other number in that row is eight or less. So what can one look rule out?
+    figure: lc-search-a-2d-matrix/row-end
+
+  - label: Think first
+    title: Which row could hold twenty seven?
+    text: Each row covers a stretch, from its first number to its last. The stretches are two to eight, twelve to nineteen, twenty three to thirty one, and thirty six to forty four. Do any two of them overlap?
+    figure: lc-search-a-2d-matrix/row-stretches
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A row ends at nineteen, and we want twenty seven. Can it be in that row?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Nineteen is the biggest number there, so the whole row is below twenty seven.
+      - q: What about the rows above that one?
+        options: [Ruled out too, Check them]
+        answer: 0
+        why: Each row starts higher than the last one ended, so the rows above are even smaller.
+
+  - label: The obvious way
+    title: Read every cell until one matches.
+    text: Start at the top left and check each number, row by row. Stop at the first match. Twenty seven is the eighth number, so that takes eight looks. A missing number costs all twelve.
+    figure: lc-search-a-2d-matrix/read-all
+
+  - label: The cost
+    title: It works, but it wastes the order.
+    text: On the biggest grid, that is ten thousand looks. One look at eight would have ruled out the whole first row. We read two and five for nothing, and we do it again in the next row.
+    figure: lc-search-a-2d-matrix/read-all-cost
+
+  - label: The key idea
+    title: One look can drop half.
+    text: This is the modified binary search pattern, part twelve of Coding Patterns. One look at the middle of a sorted range drops half of it. Our grid has order in two directions, down the rows and along each row.
+    figure: lc-search-a-2d-matrix/key-idea
+
+  - label: A better rung
+    title: First, halve the rows to find one.
+    text: Take the middle row and check its two ends. It runs from twelve to nineteen, and twenty seven is bigger. So that row and every row above it are out. The next middle row runs from twenty three to thirty one. Twenty seven fits, so only this row can hold it.
+    figure: lc-search-a-2d-matrix/pick-the-row
+
+  - label: A better rung
+    title: Then halve inside that row.
+    text: Now search the three numbers in that row. The middle one is twenty seven. Found. That took two looks at rows and one look at a cell.
+    figure: lc-search-a-2d-matrix/search-the-row
+
+  - label: The cost
+    title: Two searches, at most fourteen looks.
+    text: On a hundred by hundred grid, finding the row takes at most seven looks. Searching inside it takes at most seven more. That is fourteen instead of ten thousand. But we wrote two loops, each with its own ends. Could one search do it all?
+    figure: lc-search-a-2d-matrix/two-cost
+
+  - label: The best rung
+    title: The grid is one long sorted line.
+    text: Read the grid row by row, like a page of text. Each row starts higher than the last one ended. So the numbers keep going up across every row break. The whole grid is one sorted line, with spots zero to eleven.
+    figure: lc-search-a-2d-matrix/one-line
+
+  - label: Why it works
+    title: A spot turns back into a cell.
+    text: We never build that line. Each row holds three numbers, so divide the spot by three. The whole part is the row, and what is left over is the column. Spot seven gives row two, column one. Both count from zero, and that cell holds twenty seven.
+    figure: lc-search-a-2d-matrix/spot-to-cell
+
+  - label: The walk
+    title: Four looks find twenty seven.
+    text: Low is spot zero, and high is spot eleven. The middle is spot five, which holds nineteen. That is too small, so low moves past it. Spot eight holds thirty one. Too big, so high moves before it. Spot six holds twenty three. Too small, so low moves up. Spot seven holds twenty seven. Found, so the answer is true.
+    figure: lc-search-a-2d-matrix/walk
+
+  - label: The walk
+    title: A missing number empties the line.
+    text: Now look for twenty. Spot five holds nineteen, too small, so low moves to spot six. Spot eight holds thirty one, too big, so high moves to spot seven. Spot six holds twenty three, too big, so high moves to spot five. Low has passed high, so the answer is false.
+    figure: lc-search-a-2d-matrix/walk-missing
+
+  - label: The code
+    title: One loop over the whole line.
+    text: Count the rows and columns. Low starts at the first spot, and high at the last. Find the middle spot, then divide by the number of columns to get its cell. If the cell holds the target, return true. If it is too small, move low past the middle. If it is too big, move high before it. When low passes high, return false.
+    figure: lc-search-a-2d-matrix/code
+
+  - label: The cost
+    title: Ten thousand looks become fourteen.
+    text: Reading every cell can take ten thousand looks. Two searches take at most fourteen. One search over the line also takes at most fourteen. What you gain is simpler code, with one loop and one pair of ends.
+    figure: lc-search-a-2d-matrix/cost
+
+  - label: Watch out
+    title: Divide by the columns, not the rows.
+    text: Our grid has four rows and three columns. Divide by four by mistake, and spot three becomes row zero, column three. That cell does not exist, so looking for twelve crashes. On a square grid both counts match, so the bug hides.
+    figure: lc-search-a-2d-matrix/watch-out
+
+  - quiz:
+      - q: Why is reading every cell slow?
+        options: [It skips order, Uses memory]
+        answer: 0
+        why: The order lets one look rule out many cells. Reading them all ignores that.
+      - q: A grid has five columns. Which cell is spot twelve?
+        options: ["Row two, column two", "Row three, column zero"]
+        answer: 0
+        why: Twelve divided by five is two, with two left over. Both count from zero.
+      - q: The target falls between two rows. What happens?
+        options: [Returns false, It crashes]
+        answer: 0
+        why: In the line, a gap between rows is just a gap. The search runs out of spots.
+
+  - recap:
+      points:
+        - title: One sorted line.
+          text: Each row starts above the last.
+        - title: Look in the middle.
+          text: Each look drops half the spots.
+        - title: Divide by columns.
+          text: That gives the row and column.
+      tagline: Rows that chain? Treat them as one line.

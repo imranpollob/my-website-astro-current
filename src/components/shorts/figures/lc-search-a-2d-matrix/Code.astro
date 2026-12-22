@@ -1,0 +1,21 @@
+<rect x="8" y="8" width="344" height="270" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.15s"><g class="fade" style="--d:2.40s"><rect x="12" y="35" width="336" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.21s"><g class="fade" style="--d:4.35s"><rect x="12" y="55" width="336" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.48s"><g class="fade" style="--d:7.41s"><rect x="12" y="75" width="336" height="59" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:14.56s"><g class="fade" style="--d:11.68s"><rect x="12" y="135" width="336" height="39" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:17.49s"><g class="fade" style="--d:14.76s"><rect x="12" y="175" width="336" height="39" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:19.55s"><g class="fade" style="--d:17.69s"><rect x="12" y="215" width="336" height="39" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:99.00s"><g class="fade" style="--d:19.75s"><rect x="12" y="255" width="336" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<text class="fade code" style="--d:0.20s" x="20" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">rows, cols = len(matrix), len(matrix[0])</tspan></text>
+<text class="fade code" style="--d:0.27s" x="20" y="70" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low, high = 0, rows * cols - 1</tspan></text>
+<text class="fade code" style="--d:0.34s" x="20" y="90" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> low &lt;= high:</tspan></text>
+<text class="fade code" style="--d:0.41s" x="36" y="110" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">mid = (low + high) // 2</tspan></text>
+<text class="fade code" style="--d:0.48s" x="36" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">value = matrix[mid // cols][mid % cols]</tspan></text>
+<text class="fade code" style="--d:0.55s" x="36" y="150" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> value == target:</tspan></text>
+<text class="fade code" style="--d:0.62s" x="52" y="170" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> True</tspan></text>
+<text class="fade code" style="--d:0.69s" x="36" y="190" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> value &lt; target:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="52" y="210" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">low = mid + 1</tspan></text>
+<text class="fade code" style="--d:0.83s" x="36" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.90s" x="52" y="250" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">high = mid - 1</tspan></text>
+<text class="fade code" style="--d:0.97s" x="20" y="270" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> False</tspan></text>
