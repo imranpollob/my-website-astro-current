@@ -1,0 +1,2 @@
+closure: 2
+args: 1

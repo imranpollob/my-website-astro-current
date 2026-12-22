@@ -1,0 +1,111 @@
+title: How do Go functions remember things?
+summary: Functions are values, and a closure keeps the variables it uses. Counters, variadic calls, method values, defer and options.
+draft: false
+music: chillhop
+date: 2026-10-30T16:00:00Z
+tags: [go]
+playlist: { id: go, part: 9 }
+cover:
+  figure: go-closures/cover
+  intro: A Go function can hold on to a value between calls. Here is how that works, one step at a time.
+  size: 36
+sources:
+  - { title: "Tour of Go: function values", url: "https://go.dev/tour/moretypes/24" }
+  - { title: "Tour of Go: closures", url: "https://go.dev/tour/moretypes/25" }
+  - { title: "The Go spec", url: "https://go.dev/ref/spec" }
+  - { title: "Effective Go: defer", url: "https://go.dev/doc/effective_go#defer" }
+  - { title: "Go blog: Defer, Panic, and Recover", url: "https://go.dev/blog/defer-panic-and-recover" }
+  - { title: "Rob Pike: design of options", url: "https://commandcenter.blogspot.com/2014/01/self-referential-functions-and-design.html" }
+  - { title: "Dave Cheney: functional options", url: "https://dave.cheney.net/2014/10/17/functional-options-for-friendly-apis" }
+
+cards:
+  - title: This function makes a counter.
+    text: The counter function starts a number called n at zero. It returns another function, which adds one and hands the number back. Then we call that function three times in one line. What do you think gets printed?
+    figure: go-closures/make-counter
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The counter function has already returned. What do the three calls print?
+        options: ["1 1 1", "1 2 3"]
+        answer: 1
+        why: The inner function keeps the same n alive, so it grows on every call.
+
+  - title: A function is a value.
+    text: Like a number, a function can live in a variable. Here the variable holds the doubling function. Call it, and five becomes ten. Now put the squaring function in the same variable. The same call gives twenty five.
+    figure: go-closures/function-value
+
+  - title: Pass a function that has no name.
+    text: A function without a name is called an anonymous function. Here we write one right inside the call to apply. Apply runs it on each number in the slice. One becomes ten, two becomes twenty, and three becomes thirty. You pick the rule, and apply does the loop.
+    figure: go-closures/anonymous-apply
+
+  - title: A closure keeps the variable, not a copy.
+    text: Greet is a function that prints the message, a variable outside it. We make greet while the message says hi. Then we change the message to bye. Call greet, and it prints bye. It holds the key to the locker, not a photo of what was inside.
+    figure: go-closures/closure-variable
+
+  - title: The counter keeps its number alive.
+    text: Call counter, and it creates n, set to zero. It returns the inner function and finishes. Its variables would normally be finished too. But the inner function still uses n, so n stays. Each call adds one and returns it. One. Two. Three.
+    figure: go-closures/counter-walk
+
+  - title: Each counter gets its own number.
+    text: Call counter twice, and you get two separate variables. The first counter says one, then two. The second counter starts fresh and says one. They never share.
+    figure: go-closures/two-counters
+
+  - title: Three dots accept any number of arguments.
+    text: Three dots before the type make a function variadic. Inside, the arguments arrive as one slice. Call sum with two, three and four, and they are gathered up. The total is nine. Call it with nothing, and the slice is nil. The total is zero.
+    figure: go-closures/variadic-gather
+
+  - title: Add three dots to pass a slice.
+    text: Sum expects separate numbers, not a slice. Hand it the slice alone, and the program does not compile. Put three dots after the slice, and Go passes it in. Now the total is nine.
+    figure: go-closures/spread-slice
+
+  - label: Watch out
+    title: A spread slice is shared, not copied.
+    text: With three dots, Go makes no new slice. The function looks at your row of lockers, as in Part four. Reset writes a zero into the first locker. Back in main, your first score is now zero. To keep yours safe, pass a clone.
+    figure: go-closures/spread-shares
+
+  - title: A method can be a value too.
+    text: Name a method without calling it, and you get a function. It remembers which counter it came from. This method uses a pointer receiver. Call the saved function twice, and the real counter reaches two.
+    figure: go-closures/method-value
+
+  - label: Watch out
+    title: A value receiver is copied right away.
+    text: Now the method has a value receiver. Go copies the counter the moment you save the method. After that, we set the real counter to five. Call the saved method, and it still prints zero.
+    figure: go-closures/value-receiver-copy
+
+  - title: Defer saves its arguments at once.
+    text: We set x to one and defer two prints. The first passes x as an argument, so Go saves a one now. The second is a closure, which keeps the variable itself. Then x becomes two. At the end, the last defer runs first. The closure prints two, and the other prints one.
+    figure: go-closures/defer-arguments
+
+  - label: A real use
+    title: An option is a function that sets one thing.
+    text: A server has many settings, and most have good defaults. An option is a function that changes one of them. With port takes a number and returns such a function. The returned function is a closure, so it keeps that number.
+    figure: go-closures/option-function
+
+  - label: A real use
+    title: The constructor applies each option.
+    text: New server starts with the default port, eighty eighty. Then it runs every option you passed, one by one. Pass nothing, and the port stays the same. Pass the port option, and it becomes nine thousand.
+    figure: go-closures/apply-options
+
+  - quiz:
+      - q: A closure uses a variable that changes later. Which value does it see?
+        options: [The new value, The old value]
+        answer: 0
+        why: A closure keeps the variable itself, not a copy.
+      - q: How do you hand a whole slice to a variadic function?
+        options: [Three dots after it, Pass it alone]
+        answer: 0
+        why: The three dots pass the slice itself. Without them it does not compile.
+      - q: You defer a print of x while x is one. Then x becomes two. What prints?
+        options: [One, Two]
+        answer: 0
+        why: Arguments to a deferred call are saved when the defer line runs.
+
+  - recap:
+      points:
+        - title: Variables live on.
+          text: Closures see later changes.
+        - title: Dots spread.
+          text: A spread slice is shared.
+        - title: Saved early.
+          text: Defer arguments, value receivers.
+      tagline: Functions can remember.
