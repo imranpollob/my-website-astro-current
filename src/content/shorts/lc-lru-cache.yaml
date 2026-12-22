@@ -1,0 +1,140 @@
+title: LRU Cache
+summary: Build a tiny store that throws out whatever was used longest ago. Start with one slow row, and end with calls that each take only a few steps.
+music: space-star-sequencer
+date: 2026-12-22T07:05:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 148 }
+cover:
+  figure: lc-lru-cache/cover
+  intro: A small store holds only a few things. When it is full, one has to go. Which one?
+  size: 40
+sources:
+  - { title: "LeetCode 146: LRU Cache", url: "https://leetcode.com/problems/lru-cache/" }
+  - { title: "NeetCode: LRU Cache", url: "https://neetcode.io/problems/lru-cache/question" }
+  - { title: "Wikipedia: Cache replacement policies", url: "https://en.wikipedia.org/wiki/Cache_replacement_policies" }
+  - { title: "Wikipedia: Doubly linked list", url: "https://en.wikipedia.org/wiki/Doubly_linked_list" }
+  - { title: "Python docs: time complexity of built-in types", url: "https://docs.python.org/3/builtins/time-complexity.html" }
+  - { title: "Python docs: how dictionaries are implemented", url: "https://docs.python.org/3/faq/design.html" }
+  - { title: "Coding Patterns, Part 7: In-place Reversal of a Linked List", url: "https://imranpollob.com/shorts/linked-list-reversal/" }
+
+cards:
+  - label: The problem
+    title: A small store with limited room.
+    text: A cache is a small, quick store. Put saves a value under a key. Get hands the value back, or minus one when the key is not there. This one has room for three keys. LRU means least recently used, the rule for who leaves.
+    figure: lc-lru-cache/the-problem
+
+  - label: The problem
+    title: Full, so the one unused longest leaves.
+    text: The store holds keys one, two and three. Then get one is called, so key one is fresh again. Now put key four, and there is no room. Key two was used longest ago, so it leaves. Key one came in first, but it was just used, so it stays.
+    figure: lc-lru-cache/who-leaves
+
+  - label: The rules
+    title: Every call must stay quick.
+    text: The store can hold three thousand keys, and get and put can be called two hundred thousand times. Both must take the same short time on average, however full it is. A get counts as a use. So does a put on a key already there. It changes the value, and nobody leaves.
+    figure: lc-lru-cache/rules
+
+  - label: Think first
+    title: What must you remember to pick who leaves?
+    text: The values alone are not enough. Line the keys up, from next to leave on the left to safest on the right. Now think about each call. Which key moves when you get one, or put one? Where does it go?
+    figure: lc-lru-cache/think-order
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Room for two keys. Put A, put B, get A, then put C. Who leaves?
+        options: [A, B]
+        answer: 1
+        why: Getting A made it fresh, so B was used longest ago.
+
+  - label: The obvious way
+    title: Keep one row, oldest use first.
+    text: Ask for key one. Read along the row. Three is not it, one is. Pull it out, four slides left to fill the gap, and one goes to the new end. Now put five. It joins the end. The row is too long, so the front pair leaves, and everyone slides left.
+    figure: lc-lru-cache/one-row
+
+  - label: The cost
+    title: Every hit walks and slides the whole row.
+    text: With three pairs that is nothing. With three thousand, finding and sliding together take three thousand steps. A key near the end means a long read. A key near the front means a long slide. Two hundred thousand calls make up to six hundred million steps.
+    figure: lc-lru-cache/row-cost
+
+  - label: A better way
+    title: Look values up, keep a row for order.
+    text: Add a lookup table from each key to its value. Finding is instant now, even for a missing key. But the row of keys still remembers the order. To make key one the newest, you walk to it, pull it out, and slide the rest along. Moving is still slow.
+    figure: lc-lru-cache/table-row
+
+  - label: The key idea
+    title: Let the table point right at the key.
+    text: Give each pair its own box, and let the table point at it. Chain the boxes from oldest use to newest, with arrows both ways. An empty guard box sits at each end. Now a box lifts out, its neighbors join, and nothing slides. This is a doubly linked list. Part seven of Coding Patterns, Linked List Reversal, rewires arrows too.
+    figure: lc-lru-cache/key-idea
+
+  - label: Why it works
+    title: Two arrows let a box leave at once.
+    text: To remove a box, the box before it must point past it. With forward arrows only, key one cannot tell who points at it, so you walk from the start to find out. With a back arrow, key one knows key three at once. Change two arrows, and it is out.
+    figure: lc-lru-cache/two-arrows
+
+  - label: The walk
+    title: "Get one: lift it out, hang it at the end."
+    text: Ask for key one. The table points straight at its box. Key three now points on to key four. Key four points back to key three. Key one is out. Now it joins the new end. It points back to four, and on to the guard. Four points on to one, and the guard points back to one. Six arrow changes, and the answer is ten.
+    figure: lc-lru-cache/walk-get
+
+  - label: The walk
+    title: "Put five: add it, then drop the oldest."
+    text: The store is full. Put five. The table gets a new entry, and its box hangs at the new end. Now there are four keys, one too many. The oldest box sits right after the old guard, and it holds key three. Join the guard to key four. Then delete three from the table. Nothing was searched.
+    figure: lc-lru-cache/walk-put
+
+  - label: The walk
+    title: Update a key, then ask for a lost one.
+    text: Put key one again, with the new value fifteen. Its old box lifts out, and a fresh box joins the new end. The count stays three, so nobody leaves. Now ask for key three. The table has no entry for it, so answer minus one. No arrow moves.
+    figure: lc-lru-cache/walk-update
+
+  - label: The code
+    title: Each box holds a pair and two arrows.
+    text: The table is a Python dictionary from key to box. Two guard boxes mark the old end and the new end, and start out pointing at each other. So every real box always has a neighbor on both sides, and neither end needs special care.
+    figure: lc-lru-cache/code-setup
+
+  - label: The code
+    title: Two small moves do all the work.
+    text: Unlink joins a box's two neighbors to each other. Add newest slips a box in just before the new guard. It sets the box's two arrows, then points the old last box and the guard at it. Each takes a fixed number of steps.
+    figure: lc-lru-cache/code-moves
+
+  - label: The code
+    title: "Get: find, move to the end, answer."
+    text: If the key is not in the table, answer minus one. Otherwise take its box. Unlink it, add it as the newest, and return its value.
+    figure: lc-lru-cache/code-get
+
+  - label: The code
+    title: "Put: hang a fresh box, trim the oldest."
+    text: If the key is already there, unlink its old box first. Make a new box, record it in the table, and add it as the newest. If the table now has too many keys, unlink the box after the old guard, and delete its key from the table.
+    figure: lc-lru-cache/code-put
+
+  - label: The cost
+    title: Six arrow changes, not thousands of steps.
+    text: Get and put find the box in one lookup, and change at most six arrows, however big the store. Two hundred thousand calls make at most one point two million changes, against six hundred million steps for the row. Memory is one box and one table entry for each key.
+    figure: lc-lru-cache/cost
+
+  - label: Watch out
+    title: Delete the key from the table too.
+    text: Drop the oldest box from the chain, but forget the table, and key two is still listed. Ask for it, and you get twenty, not minus one. The table also counts four keys, so now even an update throws a key out. So each box remembers its own key, to delete the entry.
+    figure: lc-lru-cache/forgot-delete
+
+  - quiz:
+      - q: Why is a single row slow for a full cache?
+        options: [Finding and moving walk the row, The pairs use too much memory]
+        answer: 0
+        why: A hit reads up to the key, then slides everything after it.
+      - q: Why does each box have a back arrow too?
+        options: [To store the value twice, To reach the box before at once]
+        answer: 1
+        why: Unlinking changes the box before, so you must know which one it is.
+      - q: Room for one key. Put one, put two, then get one. What comes back?
+        options: [Minus one, One]
+        answer: 0
+        why: Putting two made the store too full, so one, the oldest, left.
+
+  - recap:
+      points:
+        - title: The table finds it.
+          text: One lookup, any size.
+        - title: The chain orders it.
+          text: Lift out, hang at the end.
+        - title: The oldest end pays.
+          text: Drop it from both places.
+      tagline: A table for speed, a chain for order.
