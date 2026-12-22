@@ -1,0 +1,112 @@
+title: What does unsafe Rust actually allow?
+summary: The five extra powers of unsafe Rust, the checks that stay on, safe wrappers, calling C, and how Miri finds hidden bugs.
+draft: false
+music: focus
+date: 2026-11-24T18:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 23 }
+cover:
+  figure: rust-unsafe/cover
+  intro: Unsafe is a key, not an off switch. It opens five extra doors, and leaves the other rules in place.
+  size: 36
+sources:
+  - { title: "The Rust Book: Unsafe Rust", url: "https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html" }
+  - { title: "Rustonomicon: What unsafe can do", url: "https://doc.rust-lang.org/nomicon/what-unsafe-does.html" }
+  - { title: "Rustonomicon: Working with unsafe", url: "https://doc.rust-lang.org/nomicon/working-with-unsafe.html" }
+  - { title: "Rustonomicon: Send and Sync", url: "https://doc.rust-lang.org/nomicon/send-and-sync.html" }
+  - { title: "Reference: Undefined behavior", url: "https://doc.rust-lang.org/reference/behavior-considered-undefined.html" }
+  - { title: "Miri", url: "https://github.com/rust-lang/miri" }
+  - { title: "Reth: libmdbx wrapper", url: "https://github.com/paradigmxyz/reth/blob/1dbe28b8d186a135b22d35b13dd6fab91553177a/crates/storage/libmdbx-rs/src/environment.rs" }
+  - { title: "Revm: stack", url: "https://github.com/bluealloy/revm/blob/08c17c1629385a59902324409ed5167dbd1d1963/crates/interpreter/src/interpreter/stack.rs" }
+  - { title: "Alloy core: CI", url: "https://github.com/alloy-rs/core/blob/1718e53d94550758de4bbaa87e888d37f4bc505d/.github/workflows/ci.yml" }
+
+cards:
+  - label: Think first
+    title: Does unsafe switch the rules off?
+    text: Part four showed a mistake. We borrow the first item of a list, push a new item, then use the borrow. The compiler refused. Now we wrap the same lines in an unsafe block. Does it compile?
+    figure: rust-unsafe/same-mistake
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens when you build it?
+        options: [Unsafe lets it pass, It still will not compile]
+        answer: 1
+        why: Unsafe adds a few powers. It never turns the borrow checker off.
+
+  - title: The borrow checker stays on.
+    text: The build fails with the same borrow error. References, types and lifetimes are still checked. The compiler even warns that this unsafe block is unnecessary, since nothing inside needs it. Think of a staff key. It opens a few extra doors. The alarms stay on.
+    figure: rust-unsafe/still-on
+
+  - title: Unsafe opens five extra doors.
+    text: The Rust Book lists five powers. Follow a raw pointer. Call an unsafe function. Use a global that can change. Implement an unsafe trait. Read a field of a union. The compiler cannot check that you use these correctly, so you must. Get it wrong, and you have undefined behavior. Then the program may do anything.
+    figure: rust-unsafe/five-doors
+
+  - title: Raw pointers promise nothing.
+    text: A reference always points to a live value. A raw pointer is just an address. It may be null. It may point to freed memory. And two may point to one value and change it. Making one is safe. Following it needs unsafe. Here we write six through one pointer, and read six through the other.
+    figure: rust-unsafe/raw-pointers
+
+  - title: An unsafe function has terms to meet.
+    text: This function skips the bounds check, so an empty list would break it. The note above it states the terms. Whoever calls it must write unsafe, which means, I read the terms. A safety comment says why they hold. Our list has two items, so all is well. Forget the unsafe block, and the build fails.
+    figure: rust-unsafe/terms-to-meet
+
+  - title: Safe Rust can be too careful.
+    text: We want to change the left half and the right half of one list. They never overlap, so this is fine. But the compiler only sees two mutable borrows of the same list, and refuses. It would rather reject good code than accept bad code. When you are sure and it is not, unsafe can help.
+    figure: rust-unsafe/too-careful
+
+  - title: Wrap unsafe in a safe function.
+    text: Split takes the list and a middle. It gets the length, and a raw pointer to the start. It checks that the middle is inside. Then unsafe builds two slices, one from the start, one from the middle. They cannot overlap. The caller changes both, and never writes unsafe. The standard library has this, as split at mut.
+    figure: rust-unsafe/safe-wrapper
+
+  - title: C code is outside the checks.
+    text: Rust can call functions written in C. An extern block lists their names and types. Rust cannot check that list, so the block is marked unsafe. Here we call the absolute value function. Minus three goes across, and three comes back. The call needs unsafe too, unless you mark the function as safe. That is your word, not a check.
+    figure: rust-unsafe/call-c
+
+  - title: Two rarer doors, globals and unions.
+    text: A mutable static is a global that any code can change. Two threads at once would be a data race, so each use needs unsafe. A Mutex is safer. A union keeps its fields in the same bytes. Write a decimal, read it as a whole number, and one becomes a huge number. Rust cannot know which field is right.
+    figure: rust-unsafe/rarer-doors
+
+  - title: Unsafe impl is a signed promise.
+    text: Part twenty two showed Send, the marker for crossing threads. A type that holds a raw pointer does not get it, so sending it fails to build. Write unsafe impl Send, and it builds. The compiler checked nothing new. It took your word. Here the slot is the only owner, so the promise is true. A false one can cause a data race.
+    figure: rust-unsafe/signed-promise
+
+  - label: Watch out
+    title: It ran fine, and it is still wrong.
+    text: Back to the first list, now with a raw pointer to the first item. No borrow is left, so it compiles. Push asks for more room, and the old space is freed. The pointer still aims there. On our machine it printed one, the right answer, by pure luck. This is undefined behavior. Next time it could print anything.
+    figure: rust-unsafe/ran-fine
+
+  - title: Miri catches what a test run misses.
+    text: Miri runs your program and watches for undefined behavior. It needs nightly Rust. Here it stops at the last line. The memory has been freed, it says. It shows where the memory was made, and where it was freed. But it only checks the lines that run, and it cannot call most C code. No complaint is not proof.
+    figure: rust-unsafe/miri-watches
+
+  - label: Watch out
+    title: Safe code can break unsafe code.
+    text: Pick checks the position, then skips the bounds check. Now change less than to less than or equal. Only a safe line changed. Ask for position three in a list of three, and the unsafe line reads past the end. A debug build caught it, but that check is optional. So review everything it trusts.
+    figure: rust-unsafe/safe-line-breaks
+
+  - title: Keep it small, and review it hard.
+    text: Blockchain projects use unsafe too, in small places. Reth stores data in a database written in C, and its wrapper holds the unsafe calls. Revm, which runs contract code, has stack functions that skip checks, and each states its terms. Alloy runs its core tests under Miri. Small blocks with a reason are easier to find and easier to check.
+    figure: rust-unsafe/keep-it-small
+
+  - quiz:
+      - q: What does an unsafe block change?
+        options: [It adds five powers, It stops all checks]
+        answer: 0
+        why: References, types and lifetimes are still checked inside it.
+      - q: You make a raw pointer, but never follow it. Do you need unsafe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Making one is safe. Following it is the step that needs unsafe.
+      - q: Miri finds no problem. Is the code proven correct?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Miri only checks the lines that ran, with the inputs you gave.
+
+  - recap:
+      points:
+        - title: Five extra doors.
+          text: The other checks stay on.
+        - title: Wrap it up small.
+          text: Unsafe inside, safe outside.
+        - title: Say why, then test it.
+          text: Safety comments, and Miri.
+      tagline: With unsafe, the promise is yours.

@@ -1,0 +1,23 @@
+error: Undefined Behavior: memory access failed: alloc299 has been freed, so this pointer is dangling
+ --> examples/dangling.rs:6:29
+  |
+6 |     println!("{}", unsafe { *first });
+  |                             ^^^^^^ Undefined Behavior occurred here
+  |
+  = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+  = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+help: alloc299 was allocated here:
+ --> examples/dangling.rs:3:20
+  |
+3 |     let mut list = vec![1, 2, 3];
+  |                    ^^^^^^^^^^^^^
+help: alloc299 was deallocated here:
+ --> examples/dangling.rs:5:5
+  |
+5 |     list.push(4);
+  |     ^^^^^^^^^^^^
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
