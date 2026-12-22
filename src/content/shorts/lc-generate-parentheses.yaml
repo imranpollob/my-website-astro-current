@@ -1,0 +1,125 @@
+title: Generate Parentheses
+summary: Write every well formed string of bracket pairs. We start by building every string and checking it, then find a way that never finishes a bad one.
+music: focus
+date: 2026-12-22T03:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 84 }
+cover:
+  figure: lc-generate-parentheses/cover
+  intro: You get a number of bracket pairs. Write out every string where all of them match up.
+  size: 36
+sources:
+  - { title: "LeetCode 22: Generate Parentheses", url: "https://leetcode.com/problems/generate-parentheses/" }
+  - { title: "NeetCode: Generate Parentheses", url: "https://neetcode.io/problems/generate-parentheses/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "GeeksforGeeks: Balanced parentheses", url: "https://www.geeksforgeeks.org/dsa/print-all-combinations-of-balanced-parentheses/" }
+  - { title: "Wikipedia: Dyck language", url: "https://en.wikipedia.org/wiki/Dyck_language" }
+  - { title: "Wikipedia: Catalan number", url: "https://en.wikipedia.org/wiki/Catalan_number" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+
+cards:
+  - label: The problem
+    title: Write every valid string of two pairs.
+    text: Openers are left brackets, and closers are right ones. You get two of each. Arrange them so that every pair matches, and list every way. There are just two. One pair sits inside the other, or they sit side by side.
+    figure: lc-generate-parentheses/the-problem
+
+  - label: The problem
+    title: Valid means nothing closes too early.
+    text: Read from left to right, and count the openers still waiting. An opener adds one. A closing bracket takes one away. The count must never go below zero. And it must end at zero.
+    figure: lc-generate-parentheses/the-count
+
+  - label: The rules
+    title: Up to eight pairs, and every string counts.
+    text: The number of pairs is between one and eight. Every valid string must be returned. One pair gives a single string. Three pairs give five. Eight pairs give one thousand four hundred and thirty. So the answer itself grows fast.
+    figure: lc-generate-parentheses/rules
+
+  - label: Think first
+    title: Can a bad start be saved?
+    text: Say you have three pairs to place, and your string starts with a closing bracket. Five more brackets are still to come. Is there any way to arrange them so the string becomes valid?
+    figure: lc-generate-parentheses/bad-start
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A string starts with a closing bracket. How many ways to finish it are valid?
+        options: [None, A few]
+        answer: 0
+        why: The count drops below zero at the first bracket. Nothing added later can change that.
+
+  - label: The obvious way
+    title: Write every string, then check each one.
+    text: Each spot holds an opening or a closing bracket. For two pairs that is four spots, and sixteen strings. Build them all. Then run the counting check on each one. Only two pass.
+    figure: lc-generate-parentheses/every-string
+
+  - label: The cost
+    title: Half of all strings fail at the first bracket.
+    text: With three pairs there are sixty four strings, and only five pass. Thirty two of them start with a closing bracket. Each one is still written to the end, then thrown away. With eight pairs you build over sixty five thousand strings, to keep one thousand four hundred and thirty.
+    figure: lc-generate-parentheses/waste
+
+  - label: The key idea
+    title: Check while you write, not after.
+    text: Add one bracket at a time. If a bracket would break the string, do not write it. Then nothing that would follow it is ever built. This is the backtracking pattern, part eighteen of Coding Patterns.
+    figure: lc-generate-parentheses/check-early
+
+  - label: The key idea
+    title: Two counts decide the next bracket.
+    text: Count the openers and closers you have written. You may add an opener while you have one left. You may add a closing bracket only if an opener is still waiting. That means fewer closers than openers.
+    figure: lc-generate-parentheses/two-rules
+
+  - label: Why it works
+    title: Every allowed string can be finished.
+    text: Openers left over can always be added. Then each waiting opener gets its closing bracket. So you never reach a dead end. And every valid string obeys both rules at every step, so none is missed.
+    figure: lc-generate-parentheses/no-dead-end
+
+  - label: The walk
+    title: First, open as far as you can.
+    text: Start empty. Add an opener, a second, and a third. No openers are left, so only closers fit. Add them, one, two, three. All three pairs are used. That is the first answer.
+    figure: lc-generate-parentheses/walk-first
+
+  - label: The walk
+    title: Then step back and close sooner.
+    text: Take brackets back until only two openers remain. Now try a closing bracket. Add the last opener, then two closers. That is the second answer. Step back to three brackets, and use a closing bracket again. Then an opener, and one more closing bracket. That is the third.
+    figure: lc-generate-parentheses/walk-inside
+
+  - label: The walk
+    title: Last, try closing right after one opener.
+    text: Now keep only the first opener. Close it, then open again. One more opener and two closers give the fourth answer. Step back, and add a closing bracket instead. Then one last pair gives the fifth. Nothing is left to try.
+    figure: lc-generate-parentheses/walk-side
+
+  - label: The code
+    title: Choose, explore, undo, with two rules.
+    text: When all closers are used, join the brackets and save the string. If an opener is left, add it, go deeper, and pop it off. If closers are behind openers, do the same with a closing bracket.
+    figure: lc-generate-parentheses/code
+
+  - label: Watch out
+    title: Compare closers with openers, not the total.
+    text: If you only check that some closers are left, a string can close before it opens. With three pairs, that version returns twenty strings, and fifteen are wrong. A closing bracket needs a waiting opener.
+    figure: lc-generate-parentheses/wrong-rule
+
+  - label: The cost
+    title: No finished string is wasted.
+    text: With eight pairs, the first way builds over sixty five thousand strings. The new way finishes only the one thousand four hundred and thirty valid ones. It passes through fewer than seven thousand partial strings on the way.
+    figure: lc-generate-parentheses/cost
+
+  - quiz:
+      - q: Why is building every string first so wasteful?
+        options: [Doomed strings are still finished, Checking one string is slow]
+        answer: 0
+        why: Half of them start with a closer, yet each one is still written to the end.
+      - q: When may you add a closing bracket?
+        options: [When an opener is waiting, Whenever closers are left]
+        answer: 0
+        why: Only then does it have a partner. So closers written must be fewer than openers written.
+      - q: The number of pairs is one. What comes back?
+        options: [One string, An empty list]
+        answer: 0
+        why: An opener followed by a closer is the only valid way.
+
+  - recap:
+      points:
+        - title: Check as you write.
+          text: A bad start is never built.
+        - title: Two counts.
+          text: Openers left, closers behind.
+        - title: Undo, then try again.
+          text: Pop and take the next choice.
+      tagline: Write only what can finish.
