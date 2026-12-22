@@ -1,0 +1,1 @@
+in call to Both, type Rect of Rect{…} does not match inferred type Square for T

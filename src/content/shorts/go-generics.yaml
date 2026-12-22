@@ -1,0 +1,110 @@
+title: When should you use Go generics?
+summary: Write one function or type for many types, set the rules with constraints, and know when an interface is the better tool.
+draft: false
+music: zen-lullaby-gears
+date: 2026-10-31T21:00:00Z
+tags: [go]
+playlist: { id: go, part: 13 }
+cover:
+  figure: go-generics/cover
+  intro: One function can serve many types. Here is how that works, and when an interface is the better tool.
+  size: 36
+sources:
+  - { title: "Go tutorial: Getting started with generics", url: "https://go.dev/doc/tutorial/generics" }
+  - { title: "Go blog: An Introduction To Generics", url: "https://go.dev/blog/intro-generics" }
+  - { title: "Go blog: When To Use Generics", url: "https://go.dev/blog/when-generics" }
+  - { title: "The Go spec", url: "https://go.dev/ref/spec" }
+  - { title: "Go 1.27 release notes", url: "https://go.dev/doc/go1.27" }
+  - { title: "Package cmp", url: "https://pkg.go.dev/cmp" }
+  - { title: "Package slices", url: "https://pkg.go.dev/slices" }
+  - { title: "Package maps", url: "https://pkg.go.dev/maps" }
+
+cards:
+  - title: Two copies, one difference.
+    text: This function finds the biggest whole number in a list. Now we need the same for decimals. So we copy it and change only the type. Every other line stays the same. Part ten showed that generics can fix this. Let us go further.
+    figure: go-generics/two-copies
+
+  - title: Now make the biggest number generic.
+    text: Here is the same function, with T in place of the number type. We let T be any type at all. It reads well. But it does not build. Why?
+    figure: go-generics/biggest-any
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What stops this function from building?
+        options: [Lists cannot be generic, Some types have no order]
+        answer: 1
+        why: The function uses greater than, and many types do not support it.
+
+  - title: A type parameter is a blank to fill in.
+    text: Square brackets hold a type parameter, here called T. Think of a blank on a form. Each call writes a real type in the blank. Pass whole numbers, and T is int. Pass words, and T is string. This function returns the first item.
+    figure: go-generics/blank-slot
+
+  - title: Go usually fills the blank for you.
+    text: Go reads the type from the arguments. This is called type inference. You may still write it in square brackets. But some functions take no argument to read from. This one only returns a T. Then you must name the type, or the build fails.
+    figure: go-generics/type-inference
+
+  - title: A constraint is a promise about T.
+    text: The word after T is the constraint. It says which types may fill the blank. Inside, you may only do what all of them can do. Any includes every type, so greater than is out. Use the Ordered constraint instead. It allows numbers and strings. Now it builds.
+    figure: go-generics/constraint-gate
+
+  - title: Step through the biggest item.
+    text: Call it with three, nine and four. The best so far starts as three. Nine is bigger, so it takes over. Four is not, so nine stays. The function returns nine. Call it with two words, and the same lines pick kiwi, which sorts after fig.
+    figure: go-generics/biggest-walk
+
+  - title: Comparable types work with equals.
+    text: Sometimes you only need to find a match. The comparable constraint allows the types that work with equals. Strings do. So does a small struct of numbers. A slice does not, so a list of slices is turned away.
+    figure: go-generics/comparable-match
+
+  - title: A bar means one of these.
+    text: You can give a list of types its own name. The bar between them reads as or. Number means a whole number or a decimal. Now make your own temperature type, built on a decimal. It is turned away.
+    figure: go-generics/union-bar
+
+  - title: A tilde lets your own types in.
+    text: Put a tilde before each type. It means that type, or any type built on it. Now the temperature type fits. The sum comes back as a temperature, not a plain decimal. The Ordered constraint is written this way too.
+    figure: go-generics/tilde-door
+
+  - title: Types can have a blank too.
+    text: A stack is a pile. You add on top and take from the top. Make it generic, and one stack serves every type. Name the type when you create it. Push one, then two. Pop gives two, then one. When it is empty, pop says false. A stack of numbers refuses a word.
+    figure: go-generics/stack-walk
+
+  - label: New in Go 1.27
+    title: Methods can have their own blank.
+    text: Since Go one point twenty seven, a method may declare its own type parameter. Here a list gets a map method that changes each item. The list holds numbers. The function you pass decides the new type. Pass one that makes text, and out come strings.
+    figure: go-generics/method-blank
+
+  - label: Watch out
+    title: A generic method cannot fill an interface.
+    text: This interface asks for a map method from numbers to text. The generic method could do that job. It still does not count. Go never matches a generic method to an interface. And an interface method cannot have its own blank.
+    figure: go-generics/method-no-fit
+
+  - title: Check the standard library first.
+    text: Many generic helpers are already written. The slices package sorts, finds the biggest and looks for a value. The maps package hands you the keys of a map. Their order is not fixed, so collect them sorted.
+    figure: go-generics/ready-made
+
+  - title: Different code? Use an interface.
+    text: Squares and rectangles each work out area their own way. You only call that method, so take an interface. A list of shapes can hold both at once. A type parameter means one type per call, so this version rejects the pair. Keep generics for code that is the same for every type.
+    figure: go-generics/interface-wins
+
+  - quiz:
+      - q: Age is built on int. A constraint lists int with no tilde. Does Age fit?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Without a tilde, only int itself fits.
+      - q: A function only calls one method on its input. What should it take?
+        options: [An interface, A type parameter]
+        answer: 0
+        why: Calling a method is what interfaces are for.
+      - q: A function takes no arguments and returns a T. Can Go work out T from the call?
+        options: ["Yes", "No"]
+        answer: 1
+        why: There is no argument to read, so you name the type.
+
+  - recap:
+      points:
+        - title: One body.
+          text: Each call fills the blank.
+        - title: Set the rules.
+          text: Constraints limit what T does.
+        - title: Methods differ?
+          text: Use an interface.
+      tagline: Write plain code first.

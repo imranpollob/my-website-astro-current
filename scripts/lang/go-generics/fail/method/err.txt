@@ -1,0 +1,3 @@
+List[int] does not implement Mapper (wrong type for method Map)
+		have Map[U any](func(int) U) ([]U)
+		want Map(func(int) string) []string
