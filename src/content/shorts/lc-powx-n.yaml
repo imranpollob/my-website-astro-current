@@ -1,0 +1,134 @@
+title: "Pow(x, n)"
+summary: Raise a number to a whole number power yourself, even a power of two billion or a negative one. One step at a time is too slow, so we find a shortcut and climb to it.
+music: lofi-house
+date: 2026-12-22T06:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 144 }
+cover:
+  figure: lc-powx-n/cover
+  intro: Raise a number to a whole number power, without a ready made power function. The power can be enormous, or below zero.
+  size: 40
+sources:
+  - { title: "LeetCode 50: Pow(x, n)", url: "https://leetcode.com/problems/powx-n/" }
+  - { title: "NeetCode: Pow(x, n)", url: "https://neetcode.io/problems/pow-x-n/question" }
+  - { title: "cp-algorithms: Binary Exponentiation", url: "https://cp-algorithms.com/algebra/binary-exp.html" }
+  - { title: "Wikipedia: Exponentiation by squaring", url: "https://en.wikipedia.org/wiki/Exponentiation_by_squaring" }
+  - { title: "Wikipedia: Two's complement", url: "https://en.wikipedia.org/wiki/Two%27s_complement" }
+  - { title: "Python docs: Numeric types", url: "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex" }
+
+cards:
+  - label: The problem
+    title: Multiply one number by itself, again and again.
+    text: You get a number, x, and a whole number, n. Return x to the power n. Three to the fourth is three, times three, times three, times three. That is eighty one.
+    figure: lc-powx-n/the-question
+
+  - label: The problem
+    title: A negative power means one divided by the product.
+    text: Two to the minus three is one over two times two times two. That is one eighth. And a power of zero gives one.
+    figure: lc-powx-n/negative-and-zero
+
+  - label: The rules
+    title: The power can be over two billion, either way.
+    text: The power fits in a signed thirty two bit integer, so it can be huge or below zero. The number x stays between minus one hundred and one hundred. The answer stays within ten thousand of zero. So a huge power with a sizeable answer needs x close to one or minus one.
+    figure: lc-powx-n/rules
+
+  - label: The obvious way
+    title: Start at one, and multiply n times.
+    text: Let us find two to the thirteenth. Start with one. Multiply by two, again and again, thirteen times in all. The total grows two, four, eight, and ends at eight thousand one hundred ninety two.
+    figure: lc-powx-n/one-by-one
+
+  - label: The cost
+    title: One multiplication for every step of the power.
+    text: A power of thirteen takes thirteen steps. That is fine. But the largest power takes over two billion. And it repeats work. In two to the eighth, the first four twos make sixteen, and so do the last four.
+    figure: lc-powx-n/step-cost
+
+  - label: Think first
+    title: Could one group of twos answer for two?
+    text: Look at eight twos in a row. Cut them down the middle. Each side holds four twos. If you know one side, what do you know about the other?
+    figure: lc-powx-n/two-groups
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Three cubed is twenty seven. How do you get three to the sixth from that?
+        options: ["27 × 27", "27 × 2"]
+        answer: 0
+        why: Six threes are two groups of three threes, and each group is twenty seven.
+
+  - label: The key idea
+    title: Work out half the power once, then square it.
+    text: For an even power, work out the half size power once, then multiply it by itself. So two to the eighth is sixteen times sixteen. This is called exponentiation by squaring, or fast power.
+    figure: lc-powx-n/half-once
+
+  - label: Why it works
+    title: An odd power leaves one spare x over.
+    text: Thirteen splits into six, six and one left over. So two to the thirteenth is two to the sixth, squared, times two. These are just the rules of powers, so nothing is lost.
+    figure: lc-powx-n/spare-one
+
+  - label: The walk
+    title: Halve the power until it reaches zero.
+    text: To get thirteen, we need six. For six, we need three. For three, we need one. For one, we need zero. Zero is easy, the answer is one. Even two billion gets there in about thirty halvings.
+    figure: lc-powx-n/walk-down
+
+  - label: The walk
+    title: Then climb back up, squaring each answer.
+    text: Zero gives one. One is odd, so one squared times two is two. Three is odd, so two squared times two is eight. Six is even, so eight squared is sixty four. Thirteen is odd, so sixty four squared times two is eight thousand one hundred ninety two.
+    figure: lc-powx-n/walk-up
+
+  - label: Negative power
+    title: For a negative power, flip the number first.
+    text: Two to the minus three is one half to the third. So turn x into one over x, and make the power positive. In some languages, the most negative integer has no positive twin. Python integers have no size limit.
+    figure: lc-powx-n/flip-first
+
+  - label: The code
+    title: The recursion is just a few lines.
+    text: Flip first if the power is negative. A power of zero returns one. Find the half power once and keep it. Square it. If the power is odd, multiply by x one more time.
+    figure: lc-powx-n/halving-code
+
+  - label: No stack
+    title: A loop can do it with no waiting calls.
+    text: The recursion keeps calls waiting on each other. Instead, write thirteen as eight plus four plus one. So two to the thirteenth is two to the eighth, times two to the fourth, times two.
+    figure: lc-powx-n/bits-split
+
+  - label: The walk
+    title: Keep squaring a base, and take it when odd.
+    text: Start with result one, base two. Thirteen is odd, so result takes two. Square the base to four, halve to six. Six is even, so skip. Base sixteen, power three. Odd, so result is thirty two. Base two hundred fifty six, power one. Odd, so result is eight thousand one hundred ninety two.
+    figure: lc-powx-n/loop-walk
+
+  - label: The code
+    title: The loop needs only a few variables.
+    text: Flip first if the power is negative. While the power is above zero, check if it is odd. If it is, take the base into the result. Then square the base and halve the power.
+    figure: lc-powx-n/loop-code
+
+  - label: The cost
+    title: From two billion multiplications to sixty two.
+    text: One at a time, the largest power takes over two billion multiplications. Squaring takes at most sixty two. Both new versions multiply about as much. But the loop keeps no stack of calls.
+    figure: lc-powx-n/cost
+
+  - label: Watch out
+    title: Calling the half twice throws the saving away.
+    text: Writing power of half, times power of half, works it out twice. Then each level below does that again. For thirteen, it takes twenty eight multiplications, more than going one at a time.
+    figure: lc-powx-n/half-twice
+
+  - quiz:
+      - q: Why is multiplying one step at a time too slow?
+        options: [The power is huge, x has decimals]
+        answer: 0
+        why: Each step adds one more copy, so the steps grow with the power itself.
+      - q: The power is odd. What happens after squaring the half?
+        options: [Times x again, Subtract one]
+        answer: 0
+        why: Two halves leave one copy of x over, so multiply it in.
+      - q: The power is negative. What do you do first?
+        options: [Flip x, Return zero]
+        answer: 0
+        why: A negative power is one over x, raised to the positive power.
+
+  - recap:
+      points:
+        - title: Find the half once.
+          text: Then multiply it by itself.
+        - title: Odd needs one more.
+          text: Multiply the spare x in.
+        - title: Negative flips x.
+          text: Then the power is positive.
+      tagline: Halve the power, square the answer.
