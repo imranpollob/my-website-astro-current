@@ -1,0 +1,110 @@
+title: What does everyday Rust look like?
+summary: Variables that stay put, shadowing, simple types, functions, blocks that give values, loops and constants.
+draft: false
+music: space-star-sequencer
+date: 2026-11-13T16:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 2 }
+cover:
+  figure: rust-basics/cover
+  intro: Variables, types, functions and loops. Here are the everyday pieces, and the habit that surprises newcomers.
+  size: 36
+sources:
+  - { title: "The Rust Book: Variables and mutability", url: "https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html" }
+  - { title: "The Rust Book: Data types", url: "https://doc.rust-lang.org/book/ch03-02-data-types.html" }
+  - { title: "The Rust Book: Functions", url: "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html" }
+  - { title: "The Rust Book: Control flow", url: "https://doc.rust-lang.org/book/ch03-05-control-flow.html" }
+  - { title: "Rust Reference: Block expressions", url: "https://doc.rust-lang.org/reference/expressions/block-expr.html" }
+  - { title: "Rust Reference: Range expressions", url: "https://doc.rust-lang.org/reference/expressions/range-expr.html" }
+  - { title: "Rust by Example: Casting", url: "https://doc.rust-lang.org/rust-by-example/types/cast.html" }
+  - { title: "Rust std: u64", url: "https://doc.rust-lang.org/std/primitive.u64.html" }
+
+cards:
+  - title: Can this program change its gas?
+    text: This program names a value gas and sets it to one hundred. It prints it. Then it sets gas to one hundred and fifty, and prints again. Will you see two lines?
+    figure: rust-basics/locked-hook
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens when you build it?
+        options: [It prints two lines, It does not compile]
+        answer: 1
+        why: A variable cannot change unless you ask for that.
+
+  - title: A variable is locked by default.
+    text: The word let gives a value a name, and that name is locked. Think of a sealed jar with a label. Putting a new number in is a compile error. Rust says you cannot assign twice to an immutable variable.
+    figure: rust-basics/locked-by-default
+
+  - title: The word mut unlocks it.
+    text: Add the word mut after let, and the variable may change. Now the program prints one hundred, then one hundred and fifty. The word also tells every reader that this value will change.
+    figure: rust-basics/mut-unlocks
+
+  - title: A second let makes a new variable.
+    text: Using let again with the same name is called shadowing. Fee starts at five. A new fee is five plus one, which is six. Inside the braces, another new fee doubles it, so it prints twelve. At the closing brace that one is gone, and outside prints six.
+    figure: rust-basics/shadow-walk
+
+  - title: Only a new let can change the type.
+    text: A shadow is a new variable, so it may hold another kind of value. Here memo starts as text, then becomes its length, five. Try the same with mut, and the build fails. A mutable variable keeps its type.
+    figure: rust-basics/retype-by-shadow
+
+  - title: Every value has one type.
+    text: A scalar type holds one value, like a whole number, a decimal, true or false, or a character. Often the compiler works the type out. With no other clue, whole numbers get thirty two bits and decimals sixty four. Each number type has a fixed size, and part fourteen shows what happens past it.
+    figure: rust-basics/scalar-types
+
+  - label: Watch out
+    title: Rust never mixes number types for you.
+    text: Here a small fee is added to a large total. Their integer types differ, so the build stops. Rust will not convert between number types on its own. You convert the small one on purpose, and then the sum works.
+    figure: rust-basics/no-mixing
+
+  - title: A function spells out every type.
+    text: A function takes inputs and gives back a result. Each input needs a type, and so does the result, written after an arrow. Think of a machine with labelled slots. Gas and price go in, and their product comes out.
+    figure: rust-basics/function-types
+
+  - title: A block can produce a value.
+    text: A block is code inside braces. A line with let and a semicolon does its work and gives nothing back. The last line has no semicolon, so its value leaves the block. Base plus tip becomes one hundred and five, and total takes it.
+    figure: rust-basics/block-value
+
+  - label: Watch out
+    title: One semicolon throws the value away.
+    text: Put a semicolon after a function's last line, and the value is thrown away. The function now returns the empty unit value, written as two parentheses. You promised a number, so the build fails. The compiler even tells you to remove the semicolon.
+    figure: rust-basics/lost-value
+
+  - title: An if has a value too.
+    text: An if can sit on the right side of let. Gas is one hundred and fifty, above one hundred, so speed becomes fast. Both branches must give the same type. The condition must be true or false, so a bare number will not do.
+    figure: rust-basics/if-value
+
+  - title: A loop can hand back a value.
+    text: The word loop repeats until you break. Tries goes to one, then two, then three. At three, break carries a value out, tries times ten. So result is thirty.
+    figure: rust-basics/loop-value
+
+  - title: While checks first. For walks a range.
+    text: A while loop runs as long as its condition holds, so this one counts three, two, one. A for loop takes each number from a range. Two dots stop before the end. Add an equals sign, and the end is included.
+    figure: rust-basics/while-and-for
+
+  - title: A constant is fixed when you compile.
+    text: A constant is declared with const, always with its type, and it never changes. Its value must be known while the program is compiled. It can live outside every function, so all of them can read it. By habit, its name is in capital letters.
+    figure: rust-basics/constant-fixed
+
+  - quiz:
+      - q: You write let twice with the same name. What is the second one?
+        options: [A new variable, The old one changed]
+        answer: 0
+        why: Shadowing makes a new variable, so even its type can change.
+      - q: A function promises a number, but its last line ends with a semicolon. What happens?
+        options: [It returns zero, It does not compile]
+        answer: 1
+        why: The value is thrown away, so the promised number is missing.
+      - q: A range goes from one to four with two dots. Which numbers does a for loop visit?
+        options: ["1, 2, 3", "1, 2, 3, 4"]
+        answer: 0
+        why: Two dots stop before the end.
+
+  - recap:
+      points:
+        - title: Fixed unless mut.
+          text: A new let shadows it.
+        - title: Blocks give values.
+          text: Drop the last semicolon.
+        - title: Types are exact.
+          text: Convert on purpose.
+      tagline: Fixed first. Changed on purpose.

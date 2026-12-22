@@ -1,0 +1,6 @@
+3 i32 4
+0.5 f64 8
+true bool 1
+A char 4
+7 u64 8
+3 usize 8
