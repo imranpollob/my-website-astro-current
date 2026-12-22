@@ -1,0 +1,140 @@
+title: N Queens
+summary: Place n queens on an n by n board so that no two attack each other, and list every way. We climb from building every board to a search that skips the bad ones.
+music: lofi-house
+date: 2026-12-22T04:10:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 90 }
+cover:
+  figure: lc-n-queens/cover
+  intro: Put n queens on an n by n board, so that no two attack each other. Can you list every way to do it?
+  size: 40
+sources:
+  - { title: "LeetCode 51: N-Queens", url: "https://leetcode.com/problems/n-queens/" }
+  - { title: "NeetCode: N-Queens", url: "https://neetcode.io/problems/n-queens/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "NeetCode: N-Queens solution", url: "https://neetcode.io/solutions/n-queens" }
+  - { title: "Wikipedia: Eight queens puzzle", url: "https://en.wikipedia.org/wiki/Eight_queens_puzzle" }
+  - { title: "OEIS A000170: number of answers", url: "https://oeis.org/A000170" }
+  - { title: "GeeksforGeeks: N Queen problem", url: "https://www.geeksforgeeks.org/dsa/n-queen-problem-backtracking-3/" }
+
+cards:
+  - label: The problem
+    title: Place the queens so that none attack.
+    text: Take a board with five rows and five columns, and place five queens. A queen attacks along its row, its column, and both diagonals, all the way to the edge. So every other queen must stay off those lines. Here is one way that works.
+    figure: lc-n-queens/queen-lines
+
+  - label: The problem
+    title: Return every answer, written as text.
+    text: Write each row as a string. Use a Q for the queen, and a dot for every empty square. So one answer is a list of five strings. Five queens have ten answers. Return all ten, in any order.
+    figure: lc-n-queens/board-to-text
+
+  - label: The rules
+    title: The board goes from one to nine.
+    text: One queen has one answer. Two queens have none, because the first one attacks every other square. Three queens have none either, so you return an empty list. Nine queens have three hundred and fifty two answers.
+    figure: lc-n-queens/sizes
+
+  - label: Think first
+    title: What do squares on one diagonal share?
+    text: Count rows and columns from zero. Start at row one, column zero. Step one row down and one column right. Then do it again, and again. Both numbers keep changing. But something about the pair stays the same. What is it?
+    figure: lc-n-queens/same-diagonal
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Now step one row down and one column left. What stays the same?
+        options: [Row plus column, Row minus column]
+        answer: 0
+        why: The row number grows by one, and the column number shrinks by one. So their sum never changes.
+
+  - label: The obvious way
+    title: Fill every row, then check the board.
+    text: Two queens in one row attack, so each row holds exactly one queen. Each queen has five columns to pick from. Try every mix, like the wheels of a counter. When a board is full, check it. That makes three thousand one hundred and twenty five boards.
+    figure: lc-n-queens/fill-and-check
+
+  - label: The cost
+    title: One bad pair ruins many boards.
+    text: Put the first queen in column zero, and the second in column one. They attack. Still, the other three rows get filled in one hundred and twenty five ways, and every one fails. Thirteen of the twenty five starts are bad like this. Nine queens make over three hundred and eighty seven million boards.
+    figure: lc-n-queens/bad-starts
+
+  - label: The key idea
+    title: Check each queen as you place it.
+    text: Do not wait for a full board. Skip a square that is attacked. If a row has no safe square, take back the last queen. If that one has nowhere else to go, take back the one before, and move it on. This is the backtracking pattern, part eighteen of Coding Patterns, which placed four queens.
+    figure: lc-n-queens/check-early
+
+  - label: The cost
+    title: Every test looks back at the queens.
+    text: Four queens stand, and we test the last row. Each square is compared with the queens above, one by one, until one attacks. This row alone takes twelve looks. With nine queens, the whole search takes two hundred and forty three thousand looks, at the same few queens.
+    figure: lc-n-queens/look-back
+
+  - label: Better rung
+    title: Every diagonal has its own number.
+    text: Some diagonals run down to the right. Call them down diagonals. On each one, row minus column never changes. The others run up to the right. Call them up diagonals. There, row plus column never changes. So one number names a whole diagonal.
+    figure: lc-n-queens/line-numbers
+
+  - label: Better rung
+    title: Three sets remember the taken lines.
+    text: Keep a set of columns, a set of down diagonals, and a set of up diagonals. A new queen adds one number to each. To test a square, look up its own three numbers. If any is taken, skip the square. If all three are free, it is safe. No queen is looked at again.
+    figure: lc-n-queens/three-sets
+
+  - label: Why it works
+    title: Taking a queen back frees only its lines.
+    text: Safe queens never share a line. So every number in the sets belongs to just one queen. Take back the last queen, and remove its three numbers. The lines of the other queens stay taken. The sets always match the board.
+    figure: lc-n-queens/take-back
+
+  - label: The walk
+    title: The first answer comes without a dead end.
+    text: Row zero takes column zero. In row one, column zero is taken, and column one is on a down diagonal. Column two is free. In row two, only column four is free. Row three takes column one. Row four takes column three. Every row has a queen, so save this answer.
+    figure: lc-n-queens/walk-first
+
+  - label: The walk
+    title: Then step back for the next answer.
+    text: Do not stop here. Take back the queens in rows four, three and two, because nothing else fits there. The queen in row one moves on to column three. Row two takes column one, row three column four, and row four column two. A second answer. Keep going, and all ten come out.
+    figure: lc-n-queens/walk-next
+
+  - label: The code
+    title: Skip a square on a taken line.
+    text: If every row is filled, draw the board and save it. Otherwise, try each column in this row. Work out the two diagonal numbers. If the column or a diagonal is taken, go on to the next column.
+    figure: lc-n-queens/code-check
+
+  - label: The code
+    title: Add it, go deeper, then take it all back.
+    text: Add the queen, and add its three numbers to the sets. Then fill the next row. When that call returns, remove the queen and the same three numbers. Four things go in, and four come out.
+    figure: lc-n-queens/code-undo
+
+  - label: The code
+    title: Set up, then draw each answer.
+    text: Start with three empty sets and no queens. Place row zero, and return what was saved. To draw an answer, turn each column number into a row of text. Put dots to the left, then the Q, then dots to the right.
+    figure: lc-n-queens/code-draw
+
+  - label: The cost
+    title: Fewer boards, and cheaper tests.
+    text: The obvious way builds over three hundred and eighty seven million boards for nine queens. Checking early tests about seventy two thousand squares. The sets need one hundred and eleven thousand lookups, against two hundred and forty three thousand looks. That gap grows with the board.
+    figure: lc-n-queens/cost
+
+  - label: Watch out
+    title: Forget one remove, lose answers.
+    text: Leave out the line that frees the up diagonals. The first answer still comes out right. But its up diagonals stay taken, even on an empty board. They block squares that no queen attacks. Five queens now give one answer, not ten. With one queen, the bug does not even show.
+    figure: lc-n-queens/missing-remove
+
+  - quiz:
+      - q: Why is filling every board so slow?
+        options: [Bad starts get finished, It skips answers]
+        answer: 0
+        why: Two early queens that attack ruin every board that starts with them. The obvious way builds all of those boards anyway.
+      - q: Two squares have the same row minus column. What does that mean?
+        options: [They share a diagonal, They share a row]
+        answer: 0
+        why: Row minus column stays the same along a diagonal that runs down to the right.
+      - q: There are three queens and a three by three board. What do you return?
+        options: [An empty list, Three empty boards]
+        answer: 0
+        why: No board works for three queens. So there are no answers to put in the list.
+
+  - recap:
+      points:
+        - title: Check early.
+          text: Never finish a bad board.
+        - title: Number the lines.
+          text: Column, difference, sum.
+        - title: Free all three.
+          text: What goes in comes out.
+      tagline: Remember the lines, not the queens.
