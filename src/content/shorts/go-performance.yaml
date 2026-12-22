@@ -1,0 +1,114 @@
+title: How do you make Go code faster?
+summary: Measure with benchmarks and profiles, then allocate less with size hints, the stack and pooled buffers, and set the collector's limits.
+draft: false
+music: focus
+date: 2026-11-08T16:00:00Z
+tags: [go]
+playlist: { id: go, part: 23 }
+cover:
+  figure: go-performance/cover
+  intro: Do not guess where a program is slow. Go ships tools that measure it, and a few habits that often pay off.
+  size: 36
+sources:
+  - { title: "Go Diagnostics", url: "https://go.dev/doc/diagnostics" }
+  - { title: "Go GC guide", url: "https://go.dev/doc/gc-guide" }
+  - { title: "Go blog: pprof", url: "https://go.dev/blog/pprof" }
+  - { title: "Go blog: stack allocation", url: "https://go.dev/blog/allocation-optimizations" }
+  - { title: "Go FAQ: stack or heap", url: "https://go.dev/doc/faq#stack_or_heap" }
+  - { title: "testing", url: "https://pkg.go.dev/testing" }
+  - { title: "runtime/pprof", url: "https://pkg.go.dev/runtime/pprof" }
+  - { title: "cmd/compile", url: "https://pkg.go.dev/cmd/compile" }
+  - { title: "runtime/debug", url: "https://pkg.go.dev/runtime/debug" }
+  - { title: "sync", url: "https://pkg.go.dev/sync#Pool" }
+  - { title: "strings", url: "https://pkg.go.dev/strings#Builder" }
+  - { title: "Go spec: make", url: "https://go.dev/ref/spec#Making_slices_maps_and_channels" }
+
+cards:
+  - title: A thousand numbers, one slice.
+    text: This function squares a thousand numbers. It starts with an empty slice and appends one result at a time. An empty slice has no room at all. How many times do you think Go asks for new memory?
+    figure: go-performance/thousand-squares
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A thousand appends to an empty slice. How many memory allocations?
+        options: [One thousand, Nine]
+        answer: 1
+        why: Append grows in steps. Go 1.27.5 keeps the first 4 items in a small temporary buffer, then asks 9 times.
+
+  - title: Append grows in steps.
+    text: Watch nine appends, printing the room after each. The first makes room for one item. When the row is full, the next append builds a bigger one and copies everything over. Room for two. Then four. The fourth append just fills a free locker. Then eight, three easy appends, and sixteen.
+    figure: go-performance/growth-walk
+
+  - title: Measure before you change anything.
+    text: Part twenty two showed how to write a benchmark. Add the memory flag, and each result also reports allocations. Now you get three numbers for one call. The time it took, the bytes it asked for, and how many times it asked.
+    figure: go-performance/measure-first
+
+  - title: A profile shows where time goes.
+    text: A benchmark says how slow, not why. A processor profile samples the running program and notes where it is. Here our own function is only a small share. Clearing memory, copying it and collecting garbage fill much of the list.
+    figure: go-performance/cpu-profile
+
+  - title: A memory profile names the line.
+    text: A memory profile records where allocations came from. Ask the profile tool to list your function, and it prints the bytes beside each source line. Here one line is behind almost all of it, the append. Now you know what to fix.
+    figure: go-performance/memory-profile
+
+  - title: Give the slice its room up front.
+    text: If you know the size, tell make. Ask for length zero and room for a thousand. Now there is one allocation instead of nine, and about a third of the bytes. Append just fills the row. Then measure again to prove it.
+    figure: go-performance/give-room
+
+  - label: Watch out
+    title: Length is not room.
+    text: Call make with a single number and you set the length, not just the room. The slice starts with three zeros already in it. Append then adds after them. For empty room, ask for length zero and room for three.
+    figure: go-performance/three-zeros
+
+  - title: Maps and builders take a hint too.
+    text: A map also grows as you fill it. Pass make a size hint. For a thousand entries, allocations fell from twenty two to six here. Part six used a strings builder. Call its grow method first, and twelve allocations became one.
+    figure: go-performance/size-hints
+
+  - title: The stack is cheap. The heap costs more.
+    text: Think of your desk and a storeroom. The desk is the stack, cleared as soon as a function returns. The storeroom is the heap, and a garbage collector has to tidy it. A value goes to the heap when Go cannot prove it is done with after the return.
+    figure: go-performance/desk-storeroom
+
+  - title: Ask the compiler what escapes.
+    text: Build with the m flag, and the compiler explains its choices. The first function returns a copy, so its point stays on the stack. The second returns a pointer, so its point must outlive the call and moves to the heap. This is called escape analysis.
+    figure: go-performance/escape-report
+
+  - title: Borrow buffers from a pool.
+    text: Some code needs a short lived buffer on every call. A sync pool keeps used ones to lend out again, like umbrellas by a door. Get borrows one, and put gives it back. Here allocations per call fell from two to zero. The pool may drop items at any time, so never store real data there.
+    figure: go-performance/buffer-pool
+
+  - label: Watch out
+    title: Reset what you borrow.
+    text: A borrowed buffer can still hold what the last user wrote. This function forgets to empty it. The first call greets Ann. The second should greet only Bob, but Ann comes out again. Call reset right after you borrow.
+    figure: go-performance/dirty-buffer
+
+  - title: One dial trades memory for processor time.
+    text: The collector runs again when the heap has grown enough. A target percentage decides how much is enough. At the default of one hundred, new memory can roughly match what survived last time. Double it, and collecting work roughly halves, but memory costs more.
+    figure: go-performance/target-dial
+
+  - title: A memory limit is a soft ceiling.
+    text: You can also give Go a total memory limit. As memory nears it, the collector runs more often to stay under. The limit is soft, so a program can still pass it. In a container you control, leave five to ten percent spare.
+    figure: go-performance/soft-ceiling
+
+  - quiz:
+      - q: What should you do before changing code for speed?
+        options: [Measure it, Rewrite it]
+        answer: 0
+        why: Benchmarks and profiles show where the cost really is.
+      - q: What does make with the number three put in a slice?
+        options: [Nothing yet, Three zeros]
+        answer: 1
+        why: One number sets the length. Ask for length zero to get empty room.
+      - q: Why reset a buffer from a pool?
+        options: [Old data stays, It frees memory]
+        answer: 0
+        why: A pooled buffer keeps what the last user wrote.
+
+  - recap:
+      points:
+        - title: Measure first.
+          text: Benchmark, then profile.
+        - title: Allocate less.
+          text: Size hints and pooled buffers.
+        - title: Know the two dials.
+          text: Target percentage, memory limit.
+      tagline: Measure, fix, measure again.

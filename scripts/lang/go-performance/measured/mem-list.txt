@@ -1,0 +1,12 @@
+Total: 5.43GB
+ROUTINE ======================== example.com/go-performance/run/puzzle.squares in run/puzzle/main.go
+    5.43GB     5.43GB (flat, cum) 99.95% of Total
+         .          .     14:func squares(n int) []int {
+         .          .     15:	var out []int
+         .          .     16:	for i := range n {
+    5.43GB     5.43GB     17:		out = append(out, i*i)
+         .          .     18:	}
+         .          .     19:	return out
+         .          .     20:}
+         .          .     21:
+         .          .     22:// end

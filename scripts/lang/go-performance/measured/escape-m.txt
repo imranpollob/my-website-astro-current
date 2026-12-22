@@ -1,0 +1,6 @@
+# example.com/go-performance/run/escape
+run/escape/main.go:26:13: inlining call to fmt.Println
+run/escape/main.go:18:2: moved to heap: q
+run/escape/main.go:26:13: ... argument does not escape
+run/escape/main.go:26:17: a.X + a.Y escapes to heap
+run/escape/main.go:26:26: b.X + b.Y escapes to heap

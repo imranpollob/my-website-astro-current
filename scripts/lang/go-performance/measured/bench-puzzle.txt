@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+pkg: example.com/go-performance/run/puzzle
+cpu: AMD Ryzen 5 3600 6-Core Processor              
+BenchmarkGrow-12     	  218673	      5313 ns/op	   25152 B/op	       9 allocs/op
+BenchmarkSized-12    	  526158	      2860 ns/op	    8192 B/op	       1 allocs/op
+PASS
+ok  	example.com/go-performance/run/puzzle	2.675s

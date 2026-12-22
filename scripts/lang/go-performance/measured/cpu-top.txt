@@ -1,0 +1,19 @@
+File: puzzle.test
+Type: cpu
+Duration: 3.12s, Total samples = 6080ms (195.16%)
+Showing nodes accounting for 3600ms, 59.21% of 6080ms total
+Dropped 133 nodes (cum <= 30.40ms)
+Showing top 12 nodes out of 148
+      flat  flat%   sum%        cum   cum%
+     740ms 12.17% 12.17%      740ms 12.17%  runtime.memclrNoHeapPointers
+     480ms  7.89% 20.07%      480ms  7.89%  runtime.memmove
+     460ms  7.57% 27.63%     3010ms 49.51%  example.com/go-performance/run/puzzle.squares
+     380ms  6.25% 33.88%      380ms  6.25%  runtime.futex
+     260ms  4.28% 38.16%      260ms  4.28%  runtime.madvise
+     260ms  4.28% 42.43%      360ms  5.92%  runtime.typePointers.next
+     240ms  3.95% 46.38%      700ms 11.51%  runtime.scanObject
+     240ms  3.95% 50.33%      360ms  5.92%  runtime.scanblock
+     170ms  2.80% 53.12%      520ms  8.55%  runtime.(*sweepLocked).sweep
+     150ms  2.47% 55.59%      150ms  2.47%  runtime.procyieldAsm
+     110ms  1.81% 57.40%      120ms  1.97%  runtime.(*spanSet).reset
+     110ms  1.81% 59.21%      110ms  1.81%  runtime.typePointers.nextFast (inline)

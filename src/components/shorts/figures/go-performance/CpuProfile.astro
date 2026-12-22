@@ -1,0 +1,23 @@
+<g class="fade" style="--d:6.65s"><rect x="8" y="6" width="344" height="52" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text class="code" x="18" y="27" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">go test -bench Grow -cpuprofile cpu.out</text><text class="code" x="18" y="46" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">go tool pprof -top cpu.out</text></g>
+<g class="fade" style="--d:7.05s"><text x="12" y="78" text-anchor="start" font-size="12" font-weight="600" fill="#c4d8cc">share of samples inside each function</text></g>
+<g class="fade" style="--d:7.15s"><text class="code" x="12" y="102" text-anchor="start" font-size="12" font-weight="600" fill="#c4d8cc">memclrNoHeapPointers</text></g>
+<g class="fade" style="--d:12.66s"><text class="code" x="12" y="102" text-anchor="start" font-size="12" font-weight="600" fill="#e6f5c8">memclrNoHeapPointers</text><text x="12" y="117" text-anchor="start" font-size="12" font-weight="600" fill="#ff6f59">clearing memory</text></g>
+<g class="grow" style="--d:12.66s"><rect x="182" y="92" width="121.7" height="22" rx="4" fill="#ff6f59"/></g>
+<text class="fade code" style="--d:12.96s" x="309.7" y="108" text-anchor="start" font-size="13" font-weight="600" fill="#ff6f59">12%</text>
+<g class="fade" style="--d:7.25s"><text class="code" x="12" y="139" text-anchor="start" font-size="12" font-weight="600" fill="#c4d8cc">memmove</text></g>
+<g class="fade" style="--d:13.76s"><text class="code" x="12" y="139" text-anchor="start" font-size="12" font-weight="600" fill="#e6f5c8">memmove</text><text x="12" y="154" text-anchor="start" font-size="12" font-weight="600" fill="#ff6f59">copying memory</text></g>
+<g class="grow" style="--d:13.76s"><rect x="182" y="129" width="78.9" height="22" rx="4" fill="#ff6f59"/></g>
+<text class="fade code" style="--d:14.06s" x="266.9" y="145" text-anchor="start" font-size="13" font-weight="600" fill="#ff6f59">8%</text>
+<g class="fade" style="--d:7.35s"><text class="code" x="12" y="176" text-anchor="start" font-size="12" font-weight="600" fill="#c4d8cc">squares</text></g>
+<g class="fade" style="--d:9.89s"><text class="code" x="12" y="176" text-anchor="start" font-size="12" font-weight="600" fill="#e6f5c8">squares</text><text x="12" y="191" text-anchor="start" font-size="12" font-weight="600" fill="#b9e769">our function</text></g>
+<g class="grow" style="--d:9.89s"><rect x="182" y="166" width="75.7" height="22" rx="4" fill="#b9e769"/></g>
+<text class="fade code" style="--d:10.19s" x="263.7" y="182" text-anchor="start" font-size="13" font-weight="600" fill="#b9e769">8%</text>
+<g class="fade" style="--d:7.45s"><text class="code" x="12" y="213" text-anchor="start" font-size="12" font-weight="600" fill="#c4d8cc">scanObject</text></g>
+<g class="fade" style="--d:14.55s"><text class="code" x="12" y="213" text-anchor="start" font-size="12" font-weight="600" fill="#e6f5c8">scanObject</text><text x="12" y="228" text-anchor="start" font-size="12" font-weight="600" fill="#ff6f59">garbage collector</text></g>
+<g class="grow" style="--d:14.55s"><rect x="182" y="203" width="39.5" height="22" rx="4" fill="#ff6f59"/></g>
+<text class="fade code" style="--d:14.85s" x="227.5" y="219" text-anchor="start" font-size="13" font-weight="600" fill="#ff6f59">4%</text>
+<g class="fade" style="--d:7.55s"><text class="code" x="12" y="250" text-anchor="start" font-size="12" font-weight="600" fill="#c4d8cc">sweep</text></g>
+<g class="fade" style="--d:15.05s"><text class="code" x="12" y="250" text-anchor="start" font-size="12" font-weight="600" fill="#e6f5c8">sweep</text><text x="12" y="265" text-anchor="start" font-size="12" font-weight="600" fill="#ff6f59">garbage collector</text></g>
+<g class="grow" style="--d:15.05s"><rect x="182" y="240" width="28" height="22" rx="4" fill="#ff6f59"/></g>
+<text class="fade code" style="--d:15.35s" x="216" y="256" text-anchor="start" font-size="13" font-weight="600" fill="#ff6f59">3%</text>
+<text class="fade" style="--d:15.45s" x="180" y="291" text-anchor="middle" font-size="12" font-weight="600" fill="#c4d8cc">Picked rows from one run's top list.</text>

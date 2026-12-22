@@ -1,0 +1,19 @@
+<g class="fade" style="--d:3.95s"><rect x="8" y="6" width="344" height="33" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text class="code" x="18" y="27" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">go test -bench Grow -memprofile mem.out</text></g>
+<g class="fade" style="--d:6.38s"><rect x="8" y="46" width="344" height="52" rx="8" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text class="code" x="18" y="67" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">go tool pprof -sample_index=alloc_space</text><text class="code" x="18" y="86" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">   -list squares mem.out</text></g>
+<g class="fade" style="--d:6.78s"><rect x="8" y="106" width="344" height="160" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/></g>
+<g class="fade" style="--d:12.12s"><rect x="12" y="178" width="336" height="21" rx="4" fill="#0f5a4d" stroke="#ff6f59" stroke-width="1.5"/></g>
+<text class="fade code" style="--d:9.15s" x="58" y="130" text-anchor="end" font-size="13" font-weight="600" fill="#c4d8cc">.</text>
+<text class="fade code" style="--d:6.88s" x="78" y="130" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">func </tspan><tspan fill="#e6f5c8">squares(n int) []int &#123;</tspan></text>
+<text class="fade code" style="--d:9.15s" x="58" y="151" text-anchor="end" font-size="13" font-weight="600" fill="#c4d8cc">.</text>
+<text class="fade code" style="--d:6.95s" x="94" y="151" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">var </tspan><tspan fill="#e6f5c8">out []int</tspan></text>
+<text class="fade code" style="--d:9.15s" x="58" y="172" text-anchor="end" font-size="13" font-weight="600" fill="#c4d8cc">.</text>
+<text class="fade code" style="--d:7.01s" x="94" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">i := </tspan><tspan fill="#b9e769">range </tspan><tspan fill="#e6f5c8">n &#123;</tspan></text>
+<text class="fade code" style="--d:9.45s" x="64" y="193" text-anchor="end" font-size="13" font-weight="600" fill="#ff6f59">5.43GB</text>
+<text class="fade code" style="--d:7.08s" x="110" y="193" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out = append(out, i*i)</tspan></text>
+<text class="fade code" style="--d:9.15s" x="58" y="214" text-anchor="end" font-size="13" font-weight="600" fill="#c4d8cc">.</text>
+<text class="fade code" style="--d:7.16s" x="94" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">&#125;</tspan></text>
+<text class="fade code" style="--d:9.15s" x="58" y="235" text-anchor="end" font-size="13" font-weight="600" fill="#c4d8cc">.</text>
+<text class="fade code" style="--d:7.22s" x="94" y="235" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">out</tspan></text>
+<text class="fade code" style="--d:9.15s" x="58" y="256" text-anchor="end" font-size="13" font-weight="600" fill="#c4d8cc">.</text>
+<text class="fade code" style="--d:7.29s" x="78" y="256" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">&#125;</tspan></text>
+<text class="fade" style="--d:15.62s" x="180" y="288" text-anchor="middle" font-size="13" font-weight="600" fill="#c4d8cc">Bytes added up over the whole benchmark.</text>

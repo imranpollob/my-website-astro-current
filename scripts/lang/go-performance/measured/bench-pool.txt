@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+pkg: example.com/go-performance/run/pool
+cpu: AMD Ryzen 5 3600 6-Core Processor              
+BenchmarkNewBuffer-12    	 7657110	       155.6 ns/op	     112 B/op	       2 allocs/op
+BenchmarkPool-12         	10556128	       104.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	example.com/go-performance/run/pool	2.294s
