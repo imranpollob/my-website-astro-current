@@ -58,14 +58,14 @@ const pageTitle = `${seoTitle}: ${count} Short Explainers`;
 </PageLayout>
 
 <script>
-  // Search this playlist's parts, kept in the URL (?q=heap) so a search can be shared. Matches are
+  // Search this playlist's parts. The search starts empty on every visit and refresh. Matches are
   // ranked as src/lib/short-search.ts explains, in part order within each rank.
   import { foundText, queryWords, rankTile } from "@lib/short-search";
 
   const search = document.querySelector<HTMLInputElement>("[data-short-search]");
   const status = document.querySelector<HTMLElement>("[data-search-status]");
   const tiles = [...document.querySelectorAll<HTMLElement>("[data-shorts] > li")];
-  if (search) search.value = new URLSearchParams(location.search).get("q") ?? "";
+  if (search) search.value = "";
 
   const apply = () => {
     const words = queryWords(search?.value ?? "");
@@ -78,11 +78,19 @@ const pageTitle = `${seoTitle}: ${count} Short Explainers`;
     });
     if (status) status.textContent = words.length === 0 ? "" : foundText(shown);
     const url = new URL(location.href);
-    if (words.length) url.searchParams.set("q", search!.value.trim());
-    else url.searchParams.delete("q");
-    history.replaceState(history.state, "", url);
+    if (url.searchParams.has("q")) {
+      url.searchParams.delete("q"); // older links carried the search
+      history.replaceState(history.state, "", url);
+    }
   };
 
   search?.addEventListener("input", apply);
+  // Coming back with the Back button can restore the page as it was left; start the search over.
+  window.addEventListener("pageshow", e => {
+    if (e.persisted && search?.value) {
+      search.value = "";
+      apply();
+    }
+  });
   apply();
 </script>

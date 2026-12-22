@@ -73,9 +73,10 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
 </PageLayout>
 
 <script>
-  // Search box and tag filter, both kept in the URL (?q=heap&tag=algorithms) so a filtered list
-  // can be shared. A tile shows when it has the chosen tag and matches the search; matches are
-  // ranked as src/lib/short-search.ts explains, newest first within each rank.
+  // Search box and tag filter. The tag is kept in the URL (?tag=algorithms) so a filtered list can
+  // be shared; the search is not, so it starts empty on every visit and refresh. A tile shows when
+  // it has the chosen tag and matches the search; matches are ranked as src/lib/short-search.ts
+  // explains, newest first within each rank.
   import { foundText, queryWords, rankTile } from "@lib/short-search";
 
   const filter = document.querySelector<HTMLElement>("[data-tag-filter]");
@@ -87,7 +88,7 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
   const params = new URLSearchParams(location.search);
   let tag = params.get("tag") ?? "all";
   if (!buttons.some(b => b.dataset.tag === tag)) tag = "all";
-  if (search) search.value = params.get("q") ?? "";
+  if (search) search.value = "";
 
   const apply = () => {
     const words = queryWords(search?.value ?? "");
@@ -108,8 +109,7 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
     const url = new URL(location.href);
     if (tag === "all") url.searchParams.delete("tag");
     else url.searchParams.set("tag", tag);
-    if (words.length) url.searchParams.set("q", search!.value.trim());
-    else url.searchParams.delete("q");
+    url.searchParams.delete("q"); // older links carried the search
     history.replaceState(history.state, "", url);
   };
 
@@ -120,5 +120,12 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
     }),
   );
   search?.addEventListener("input", apply);
+  // Coming back with the Back button can restore the page as it was left; start the search over.
+  window.addEventListener("pageshow", e => {
+    if (e.persisted && search?.value) {
+      search.value = "";
+      apply();
+    }
+  });
   apply();
 </script>
