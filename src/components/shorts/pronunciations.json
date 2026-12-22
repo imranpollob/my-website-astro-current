@@ -71,6 +71,7 @@
   { "match": "^API\\b", "flags": "", "say": "A P I" },
   { "match": "^SafeERC-?20", "flags": "", "say": "Safe E R C twenty" },
   { "match": "^ERC-?20\\b", "flags": "", "say": "E R C twenty" },
+  { "match": "^ERC-?4626\\b", "flags": "", "say": "E R C forty-six twenty-six" },
   { "match": "^ERC", "flags": "", "say": "E R C" },
   { "match": "^ABI\\b", "flags": "", "say": "A B I" },
   { "match": "^abigen", "flags": "", "say": "A B I gen" },
