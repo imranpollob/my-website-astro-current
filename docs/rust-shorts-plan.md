@@ -4,6 +4,8 @@ Source outline: `~/Coding/blockchain-ecosystem/learning/languages/rust.md` (11 s
 Plan date: 2026-12-09. **19 shorts, all published 2026-12-09** (dated 2026-11-13 to 2026-12-01). Approved by the owner on 2026-12-09.
 This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 3–7 run per short.
 
+> **Expanded 2026-12-22 to 30 parts.** New parts were inserted mid-series and the existing parts renumbered. The new parts, their topics and the final order are in `docs/lang-shorts-plan.md`; part numbers below are the original ones.
+
 ## 1. Series rules
 
 **Facts.** rust.md is the outline, not a source. Its own header says the crate snippets (serde, tokio, thiserror, alloy) were never compiled. Every fact comes from the sources listed under each short. All 76 source URLs below returned HTTP 200 on 2026-12-09. Step 1 of each short still checks that the page says what the card claims. Facts with no support are dropped.

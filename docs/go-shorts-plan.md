@@ -4,6 +4,8 @@ Source outline: `~/Coding/blockchain-ecosystem/learning/languages/go.md` (11 ste
 Plan date: 2026-12-09. **19 shorts, 199 cards, 161 figures.** Part 1 (go-why) is published; parts 2–19 are in production.
 This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 3–7 run per short.
 
+> **Expanded 2026-12-22 to 27 parts.** New parts were inserted mid-series and the existing parts renumbered. The new parts, their topics and the final order are in `docs/lang-shorts-plan.md`; part numbers below are the original ones.
+
 ## 1. Series rules
 
 **Facts.** go.md is the outline, not a source: its header says its fragments were never compiled. Every fact comes from the sources listed under each short. All 62 source URLs below returned HTTP 200 on 2026-12-09. Step 1 of each short still checks that the page says what the card claims. Facts with no support are dropped.
