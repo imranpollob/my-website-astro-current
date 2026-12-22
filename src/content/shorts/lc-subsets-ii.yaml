@@ -1,0 +1,130 @@
+title: Subsets II
+summary: List every different subset when some numbers repeat. We start by building every choice and throwing repeats away, then learn how to never build them at all.
+music: chillhop
+date: 2026-12-22T02:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 55 }
+cover:
+  figure: lc-subsets-ii/cover
+  intro: You get numbers, and some may repeat. List every group you can pick from them, with each different group only once.
+  size: 40
+sources:
+  - { title: "LeetCode 90: Subsets II", url: "https://leetcode.com/problems/subsets-ii/" }
+  - { title: "NeetCode: Subsets II", url: "https://neetcode.io/problems/subsets-ii/question" }
+  - { title: "Coding Patterns, Part 11: Subsets", url: "https://imranpollob.com/shorts/subsets/" }
+  - { title: "GeeksforGeeks: Find all unique subsets", url: "https://www.geeksforgeeks.org/dsa/find-all-unique-subsets-of-a-given-set/" }
+  - { title: "NeetCode solution article: Subsets II", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/subsets-ii.md" }
+  - { title: "Wikipedia: Multiset", url: "https://en.wikipedia.org/wiki/Multiset" }
+  - { title: "USACO Guide: Complete Search with Recursion", url: "https://usaco.guide/bronze/complete-rec" }
+
+cards:
+  - label: The problem
+    title: List every different subset.
+    text: You get three, eight and three. A subset keeps some of the numbers and drops the rest. Eight alone is one. Both threes together is another. Keeping nothing counts too. Your job is to return them all.
+    figure: lc-subsets-ii/the-question
+
+  - label: The problem
+    title: Equal numbers make equal subsets.
+    text: Take the first three with eight. Now take the other three with eight. Both hold one three and one eight, so they are the same subset. List it once. But two threes together is fine, since the list really holds two.
+    figure: lc-subsets-ii/same-group
+
+  - label: The rules
+    title: At most ten numbers, and repeats are allowed.
+    text: There are at most ten numbers, each from minus ten to ten. Equal numbers are the whole challenge here. Ten numbers is small, so we can list everything. But no subset may show up twice. The order of the answers does not matter.
+    figure: lc-subsets-ii/rules
+
+  - label: Think first
+    title: Does it matter which three you take?
+    text: Say you keep just one three. You can take the left one or the right one. Cover up where it came from. Can you still tell the two picks apart?
+    figure: lc-subsets-ii/which-three
+
+  - label: Think first
+    title: What if the two threes touched?
+    text: Right now the two threes sit apart, with eight between them. Put the numbers in order instead. The threes now touch. How might that help you notice that you are about to repeat yourself?
+    figure: lc-subsets-ii/stand-together
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The list is three, three and three. How many different subsets does it have?
+        options: [Four, Eight]
+        answer: 0
+        why: Nothing, one three, two threes, or all three. Which ones you took makes no difference.
+
+  - label: The obvious way
+    title: Choose in or out for every place.
+    text: Treat the two threes as different things. For each place, choose in or out. Three places give eight choices. Each choice makes one group, so write all eight down.
+    figure: lc-subsets-ii/all-choices
+
+  - label: The obvious way
+    title: Sort each group, then drop repeats.
+    text: Eight then three looks new, but sorted, it is three then eight, which is already there. The lone three at the bottom is a repeat too. Keep a record of what you have, and six groups remain.
+    figure: lc-subsets-ii/drop-repeats
+
+  - label: The cost
+    title: Most of the work gets thrown away.
+    text: Now take ten sevens. This way still builds one thousand and twenty four groups, but only eleven are different. Picking five of the sevens happens two hundred and fifty two ways, and every one gives the same group. That choice of which copy is the wasted work.
+    figure: lc-subsets-ii/waste
+
+  - label: The key idea
+    title: Leave one copy, leave them all.
+    text: Sort first, so copies touch. At each number, take it and move on, or leave it. If you leave it, jump past all of its copies too. This is the subsets pattern, part eleven of Coding Patterns. That short fixed repeats while copying lists. Here the fix goes inside the in or out search.
+    figure: lc-subsets-ii/jump-copies
+
+  - label: Why it works
+    title: Only the count of each number matters.
+    text: A subset holds no threes, one three, or two. Take, then take, gives two. Take, then leave, gives one. Leave at the start gives none. Leaving the first and taking the second would give one three again. So the jump removes only repeats.
+    figure: lc-subsets-ii/how-many
+
+  - label: The walk
+    title: First, everything that takes the first three.
+    text: Take the first three. Take the second. Take eight, and save all three. Undo eight, and save three, three. Now undo the second three and leave it. Take eight, and save three, eight. Undo eight, and save one three.
+    figure: lc-subsets-ii/walk-take
+
+  - label: The walk
+    title: Then leave three, and its copy.
+    text: Go back to the start and leave the first three. Now jump straight to eight. The crossed out branch would take the second three, and only build repeats. Take eight, and save it. Leave eight, and save nothing at all. Six subsets, each one once.
+    figure: lc-subsets-ii/walk-leave
+
+  - label: The code
+    title: Take, undo, then step past the copies.
+    text: Sort first. The function looks at one number. Past the end, it saves a copy of the path. Otherwise it takes the number and goes deeper. Then it pops it off. Before going on without it, it steps past every equal number.
+    figure: lc-subsets-ii/code
+
+  - label: Watch out
+    title: Forget to sort, and repeats come back.
+    text: The skip only checks the very next number. In three, eight, three, the copies are not neighbours, so nothing gets skipped. All eight groups come out, repeats and all. Sort first.
+    figure: lc-subsets-ii/no-sort
+
+  - label: Another way
+    title: A loop can skip equal numbers too.
+    text: Many solutions pick the next number with a loop, and save the path on every call. At one step of the loop, a value may start only once. So the second three is skipped there. It can still follow the first three, one step deeper.
+    figure: lc-subsets-ii/loop-form
+
+  - label: The cost
+    title: About two calls for each subset.
+    text: Take ten numbers. The obvious way always makes two thousand and forty seven calls. Jumping past copies makes about two calls per subset. Ten sevens need just twenty one. Five pairs need four hundred and eighty five. With no repeats at all, nothing is saved, because every subset really is different.
+    figure: lc-subsets-ii/cost
+
+  - quiz:
+      - q: Why does choosing in or out for every place waste work?
+        options: [It builds equal groups again and again, It misses some groups]
+        answer: 0
+        why: It finds every group. But equal numbers make many choices that give the same group.
+      - q: You decide to leave a five, and two more fives follow it. Where do you go next?
+        options: [Past all the fives, To the next five]
+        answer: 0
+        why: Taking a later five would only rebuild groups that the first five already covers.
+      - q: The list is five and five. How many subsets do you return?
+        options: [Three, Four]
+        answer: 0
+        why: No five, one five, or two fives. That makes three.
+
+  - recap:
+      points:
+        - title: Sort first.
+          text: Copies end up touching.
+        - title: Leave one, leave all.
+          text: Jump past the copies.
+        - title: Only counts matter.
+          text: Not which copy you took.
+      tagline: Same values, same subset.
