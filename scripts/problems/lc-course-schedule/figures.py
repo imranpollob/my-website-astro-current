@@ -356,7 +356,7 @@ lp.append(txt(74, 194, "the new pair", 13, MUT, anchor="start", cls="fade", d=t_
 lp.append(arrow(5, 1, POS, LIME, 3, cls="draw", d=t_new + 0.2, bend=BEND))
 lp.append(g("out", t_old + 1.3, g("fade", t_old, arrow(1, 5, POS, LIME, 3.4, bend=BEND))))
 lp.append(g("fade", t_wait, arrow(5, 1, POS, CORAL, 2.6, bend=BEND) + arrow(1, 5, POS, CORAL, 2.6, bend=BEND)))
-lp.append(g("shake", t_wait + 0.2, node(1, "bad") + node(5, "bad")))
+lp.append(g("fade", t_wait, g("shake", t_wait + 0.2, node(1, "bad") + node(5, "bad"))))
 lp.append(g("pop", t_false, f'<rect x="212" y="176" width="140" height="58" rx="12" fill="{CORAL}"/>'
             + bold(282, 202, "false", 22, INK) + txt(282, 222, "a loop of two", 13, INK)))
 lp.append(caption("Each waits for the other.", t_wait + 0.5, y=270, color=CORAL))
@@ -438,7 +438,7 @@ lf.append(g("fade", t8s, node(1, "hit") + ring(1)))
 lf.append(g("fade", t8n, arrow(5, 1, POS, LIME, 3.6, bend=BEND) + node(5, "hit")))
 lf.append(g("out", t8l - 0.3, g("fade", t8b, arrow(1, 5, POS, LIME, 3.6, bend=BEND) + ring(1, POS, LIME, 9))))
 lf.append(g("fade", t8l, arrow(5, 1, POS, CORAL, 3.2, bend=BEND) + arrow(1, 5, POS, CORAL, 3.2, bend=BEND) + node(1, "bad") + node(5, "bad")))
-lf.append(g("shake", t8l, ring(1, POS, CORAL, 5) + ring(5, POS, CORAL, 5)))
+lf.append(g("fade", t8l, g("shake", t8l, ring(1, POS, CORAL, 5) + ring(5, POS, CORAL, 5))))
 lf.append(g("pop", t8l, f'<rect x="212" y="176" width="140" height="58" rx="12" fill="{CORAL}"/>'
             + bold(282, 202, "false", 22, INK) + txt(282, 222, "back at 1", 13, INK)))
 lf.append(txt(8, 192, "from 1:", 13, MUT, anchor="start", cls="fade", d=t8s))
