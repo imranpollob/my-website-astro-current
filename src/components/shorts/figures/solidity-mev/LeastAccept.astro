@@ -1,0 +1,16 @@
+<rect x="8" y="4" width="344" height="86" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="out" style="--d:5.33s"><g class="fade" style="--d:2.75s"><rect x="14" y="11" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:5.33s"><g class="fade" style="--d:2.75s"><rect x="14" y="29" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.19s"><g class="fade" style="--d:5.33s"><rect x="14" y="47" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:6.19s"><rect x="14" y="65" width="332" height="18" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:0.15s"><text class="code" x="20" y="24" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">out = reserveB * amountIn</tspan></text></g>
+<g class="fade" style="--d:0.22s"><text class="code" x="36" y="42" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">/ (reserveA + amountIn);</tspan></text></g>
+<g class="fade" style="--d:0.29s"><text class="code" x="20" y="60" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">(out &lt; minOut)</tspan></text></g>
+<g class="fade" style="--d:0.36s"><text class="code" x="36" y="78" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">revert </tspan><tspan fill="#e6f5c8">TooLittle(out, minOut);</tspan></text></g>
+<g class="fade" style="--d:2.75s"><text x="14" y="112" text-anchor="start" font-size="13" fill="#c4d8cc">what the pool would pay you</text></g>
+<g class="out" style="--d:10.50s"><g class="fade" style="--d:2.95s"><rect x="14" y="122" width="300" height="26" rx="6" fill="#b9e769"/><text class="code" x="26" y="140" text-anchor="start" font-size="14" font-weight="600" fill="#00463c">200</text></g></g>
+<g class="fade" style="--d:10.50s"><rect x="14" y="122" width="150" height="26" rx="6" fill="#ff6f59"/><text class="code" x="26" y="140" text-anchor="start" font-size="14" font-weight="600" fill="#2a0a05">100</text></g>
+<g class="fade" style="--d:7.83s"><path d="M299 116 V164" stroke="#e6f5c8" stroke-width="3" stroke-dasharray="5 4"/><text class="code" x="299" y="180" text-anchor="middle" font-size="13" font-weight="600" fill="#e6f5c8">minOut 190</text></g>
+<g class="fade" style="--d:13.12s"><g class="shake" style="--d:13.12s"><rect x="8" y="192" width="344" height="34" rx="10" fill="#003a32" stroke="#ff6f59" stroke-width="2"/><text class="code" x="180" y="214" text-anchor="middle" font-size="13" font-weight="600" fill="#ff6f59">✗ revert TooLittle(100, 190)</text></g></g>
+<g class="fade" style="--d:15.06s"><rect x="8" y="234" width="344" height="30" rx="10" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/><text class="code" x="180" y="254" text-anchor="middle" font-size="13" fill="#e6f5c8">bot: 300 in, 300 out, no gain</text></g>
+<g class="fade" style="--d:15.86s"><text x="180" y="282" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Your only cost: the gas.</text></g>

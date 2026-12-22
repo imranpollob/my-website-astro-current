@@ -1,0 +1,6 @@
+← [Revert] TooLate()
+← [Revert] TooLittle(100, 190)
+← [Revert] Expired()
+← [Revert] TooEarly()
+← [Revert] Wrong()
+← [Revert] Closed()

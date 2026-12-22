@@ -1,0 +1,20 @@
+<rect x="8" y="2" width="344" height="150" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<g class="out" style="--d:6.40s"><g class="fade" style="--d:5.34s"><rect x="14" y="60" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.40s"><g class="fade" style="--d:5.34s"><rect x="14" y="77" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.18s"><g class="fade" style="--d:6.40s"><rect x="14" y="9" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:12.18s"><rect x="14" y="111" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:12.18s"><rect x="14" y="128" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:14.31s"><rect x="14" y="43" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="fade" style="--d:0.15s"><text class="code" x="20" y="22" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">function </tspan><tspan fill="#e6f5c8">claim(</tspan><tspan fill="#b9e769">string calldata </tspan><tspan fill="#e6f5c8">word)</tspan></text></g>
+<g class="fade" style="--d:0.22s"><text class="code" x="36" y="39" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">external </tspan><tspan fill="#e6f5c8">&#123;</tspan></text></g>
+<g class="fade" style="--d:0.29s"><text class="code" x="36" y="56" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">(solved) </tspan><tspan fill="#b9e769">revert </tspan><tspan fill="#e6f5c8">TooLate();</tspan></text></g>
+<g class="fade" style="--d:0.36s"><text class="code" x="36" y="73" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">(keccak256(bytes(word)) != want)</tspan></text></g>
+<g class="fade" style="--d:0.43s"><text class="code" x="52" y="90" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">revert </tspan><tspan fill="#e6f5c8">Wrong();</tspan></text></g>
+<g class="fade" style="--d:0.50s"><text class="code" x="36" y="107" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">solved = true;</tspan></text></g>
+<g class="fade" style="--d:0.57s"><text class="code" x="36" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">(</tspan><tspan fill="#b9e769">bool </tspan><tspan fill="#e6f5c8">ok,) = msg.sender.call&#123;</tspan></text></g>
+<g class="fade" style="--d:0.64s"><text class="code" x="52" y="141" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">value: 1 ether&#125;(</tspan><tspan fill="#c4d8cc">""</tspan><tspan fill="#e6f5c8">);</tspan></text></g>
+<g class="fade" style="--d:6.40s"><rect x="8" y="180" width="168" height="30" rx="8" fill="#003a32" stroke="#e6f5c8" stroke-width="2"/><text class="code" x="92" y="199.68" text-anchor="middle" font-size="13" font-weight="600" fill="#e6f5c8">you: claim("tulip")</text></g>
+<g class="fade" style="--d:9.21s"><g class="move" style="--d:9.31s;--dx:-176px;--dy:0px"><rect x="184" y="180" width="168" height="30" rx="8" fill="#003a32" stroke="#ff6f59" stroke-width="2"/><text class="code" x="268" y="199.68" text-anchor="middle" font-size="13" font-weight="600" fill="#ff6f59">bot: claim("tulip")</text></g></g>
+<g class="pop" style="--d:10.47s"><text x="268" y="227" text-anchor="middle" font-size="13" font-weight="600" fill="#ff6f59">+ bigger tip</text></g>
+<g class="up" style="--d:12.18s"><g class="fade" style="--d:12.18s"><rect x="8" y="234" width="344" height="26" rx="6" fill="#ff6f59"/><text class="code" x="20" y="252" text-anchor="start" font-size="13" font-weight="600" fill="#2a0a05">1st  bot</text><text class="code" x="340" y="252" text-anchor="end" font-size="13" font-weight="600" fill="#2a0a05">gets 1 ether</text></g></g>
+<g class="fade" style="--d:14.31s"><g class="shake" style="--d:14.31s"><rect x="8" y="266" width="344" height="26" rx="6" fill="#003a32" stroke="#ff6f59" stroke-width="2"/><text class="code" x="20" y="284" text-anchor="start" font-size="13" font-weight="600" fill="#e6f5c8">2nd  you</text><text class="code" x="340" y="284" text-anchor="end" font-size="13" font-weight="600" fill="#ff6f59">✗ TooLate()</text></g></g>

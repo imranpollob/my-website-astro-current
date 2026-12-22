@@ -1,0 +1,126 @@
+title: Who sees your transaction first?
+summary: Why a waiting transaction can be read, copied and reordered, how a sandwich on a swap works, and how to protect a contract and its users.
+draft: false
+music: focus
+date: 2026-09-26T20:00:00Z
+tags: [solidity, blockchain, security]
+playlist: { id: solidity, part: 19 }
+cover:
+  figure: solidity-mev/cover
+  intro: Before your transaction lands in a block, it waits where others can read it. Someone can act on it first.
+  size: 36
+sources:
+  - { title: "ethereum.org: MEV", url: "https://ethereum.org/developers/docs/mev/" }
+  - { title: "ethereum.org: Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "ethereum.org: Oracles", url: "https://ethereum.org/developers/docs/oracles/" }
+  - { title: "Solidity: Block values", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html#block-and-transaction-properties" }
+  - { title: "Solidity: Blind auction", url: "https://docs.soliditylang.org/en/v0.8.39/solidity-by-example.html#blind-auction" }
+  - { title: "EIP-4399", url: "https://eips.ethereum.org/EIPS/eip-4399" }
+  - { title: "Uniswap: Pools", url: "https://developers.uniswap.org/docs/get-started/concepts/how-uniswap-works" }
+  - { title: "Uniswap: Pricing", url: "https://developers.uniswap.org/docs/protocols/v2/concepts/pricing" }
+  - { title: "Uniswap: Swap safety", url: "https://developers.uniswap.org/docs/protocols/v2/guides/swapping" }
+  - { title: "Uniswap: Errors", url: "https://developers.uniswap.org/docs/protocols/v2/guides/troubleshooting" }
+  - { title: "Consensys: Frontrunning", url: "https://consensysdiligence.github.io/smart-contract-best-practices/attacks/frontrunning/" }
+  - { title: "Flashbots Protect", url: "https://docs.flashbots.net/flashbots-protect/overview" }
+
+cards:
+  - label: The puzzle
+    title: Same swap, half the tokens.
+    text: You trade three hundred of one token and expect two hundred of another. The swap succeeds, with no bug and no revert. Yet only one hundred arrive. Who took the rest?
+    figure: solidity-mev/same-swap
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You send a swap. Who can read it before it is in a block?
+        options: [Anyone watching the network, Only the block builder]
+        answer: 0
+        why: It waits in a public pool until a builder picks it up.
+      - q: Two waiting transactions use the same pool. Who decides which runs first?
+        options: [Whoever sent theirs first, Whoever builds the block]
+        answer: 1
+        why: The builder chooses the order, and a higher tip usually moves you up.
+
+  - title: Your transaction waits in the open.
+    text: After you sign, your transaction is broadcast to the network. It sits in a pool of pending transactions, called the mempool. Think of a waiting room with glass walls. Anyone can look in and read what you plan to do.
+    figure: solidity-mev/open-waiting
+
+  - title: The block builder picks the order.
+    text: A block builder chooses which transactions go in, which stay out, and in what order. A higher tip usually moves you up. The money this choice can make is called maximal extractable value.
+    figure: solidity-mev/block-order
+
+  - label: Front-running
+    title: A bot copies you and goes first.
+    text: This puzzle pays one ether to the first caller with the secret word. You send it. A bot reads it in the mempool, copies it and pays a bigger tip. Its call runs first, so yours reverts as too late.
+    figure: solidity-mev/copy-first
+
+  - label: The pool
+    title: A swap pool keeps a product fixed.
+    text: A swap pool holds two tokens, and you trade one for the other. The two amounts multiplied together must stay the same. So a bigger trade gets a worse rate. Sixty buys fifty four, but three hundred buys only two hundred.
+    figure: solidity-mev/fixed-product
+
+  - label: The sandwich
+    title: First, the bot buys ahead of you.
+    text: The bot spots your swap waiting. It buys first with three hundred of its own, and gets two hundred. Now the pool is low on the token you want. Your trade starts from a worse price. Part twenty shows how a moved price breaks other contracts.
+    figure: solidity-mev/bot-buys
+
+  - label: The walk
+    title: You buy, then the bot sells.
+    text: Your swap runs next and gets only one hundred. Then the bot sells its two hundred back to the pool, and receives four hundred eighty. It put in three hundred, so it made one hundred eighty.
+    figure: solidity-mev/you-then-bot
+
+  - label: The defence
+    title: Say the least you will accept.
+    text: Your swap names a minimum amount out. If the pool would pay less, the whole swap reverts. Ask for at least one hundred ninety. After the bot buys, the pool would pay one hundred, so your swap reverts. The bot sells back and gets only its three hundred.
+    figure: solidity-mev/least-accept
+
+  - label: Watch out
+    title: A small sandwich still fits.
+    text: A bot can buy just a little, so you still land above your limit. Here it puts in fifteen. You get one hundred ninety two, and the bot takes back thirty one. A limit caps the damage. Set it close to the fair price.
+    figure: solidity-mev/small-sandwich
+
+  - label: Watch out
+    title: Give your swap an expiry time.
+    text: A transaction can wait a long time while prices move. A deadline makes it revert after that time. Choose it before you send. A deadline read inside the transaction is always now, so it can never expire.
+    figure: solidity-mev/expiry-time
+
+  - label: Commit, then reveal
+    title: Seal your answer before you show it.
+    text: First you send only a hash of your address, the word and a secret salt, like a sealed envelope. Once new envelopes are refused, you reveal. A bot that copies your reveal fails, because the seal includes your address. The salt stops it guessing the word.
+    figure: solidity-mev/sealed-answer
+
+  - label: Watch out
+    title: Block values are not secret.
+    text: This coin flip picks a winner with a value from the block. Every transaction in that block can read it. So a bot contract checks it first, and bets only when it will win. In twenty test blocks, it never lost.
+    figure: solidity-mev/block-values
+
+  - title: Bring randomness from outside.
+    text: The validator that proposes the block, called the proposer, can also nudge that value a little. For prizes that matter, use a verifiable randomness service. It sends a number with a proof. Commit and reveal helps too, if nobody can back out.
+    figure: solidity-mev/outside-random
+
+  - title: Some skip the waiting room.
+    text: A private relay sends your transaction straight to block builders, past the public mempool. Bots watching the mempool cannot see it there. But now you trust the relay, and whoever receives it.
+    figure: solidity-mev/private-relay
+
+  - quiz:
+      - q: What can a bot do with your transaction while it waits?
+        options: [Copy the idea and go first, Change what you signed]
+        answer: 0
+        why: It cannot alter your signed transaction, but it can send its own and pay to run sooner.
+      - q: Your minimum is one hundred ninety, and the pool would pay one hundred. What happens?
+        options: [You get one hundred, The swap reverts]
+        answer: 1
+        why: The contract checks the limit, so the whole swap is undone. The gas is still spent.
+      - q: Why is a block value poor randomness?
+        options: [Others can read or nudge it, It changes too slowly]
+        answer: 0
+        why: A contract in the same block reads it too, and the proposer has some influence.
+
+  - recap:
+      points:
+        - title: Waiting is public.
+          text: Others can read it.
+        - title: Set your limits.
+          text: Minimum out, and a deadline.
+        - title: Seal your secrets.
+          text: Commit first, then reveal.
+      tagline: Assume someone is watching.
