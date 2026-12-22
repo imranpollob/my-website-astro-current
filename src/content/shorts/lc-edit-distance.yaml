@@ -1,0 +1,146 @@
+title: Edit Distance
+summary: Find the fewest single letter edits that turn one word into another. We climb from trying every edit, to asking about the last letters, to a fast and exact answer.
+music: focus
+date: 2026-12-22T05:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 128 }
+cover:
+  figure: lc-edit-distance/cover
+  intro: You can add, remove or change one letter at a time. What is the fewest edits that turn one word into another?
+  size: 40
+sources:
+  - { title: "LeetCode 72: Edit Distance", url: "https://leetcode.com/problems/edit-distance/" }
+  - { title: "NeetCode: Edit Distance", url: "https://neetcode.io/problems/edit-distance/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Edit distance", url: "https://en.wikipedia.org/wiki/Edit_distance" }
+  - { title: "Wikipedia: Levenshtein distance", url: "https://en.wikipedia.org/wiki/Levenshtein_distance" }
+  - { title: "Wikipedia: Wagner-Fischer algorithm", url: "https://en.wikipedia.org/wiki/Wagner%E2%80%93Fischer_algorithm" }
+  - { title: "Wikipedia: Breadth-first search", url: "https://en.wikipedia.org/wiki/Breadth-first_search" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+  - { title: "Python docs: setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: Turn store into tones, one letter at a time.
+    text: You may insert a letter, delete a letter, or replace one letter with another. Each edit costs one. Delete the s, and you have tore. Change the r to n, and you have tone. Add an s, and there is tones.
+    figure: lc-edit-distance/three-edits
+
+  - label: The problem
+    title: Swapping letter for letter costs more.
+    text: Line the words up, position by position. Not one letter matches, so that plan needs five replacements. But delete the first s, and the other letters slide left. Now t, o and e line up for free. Three edits beat five.
+    figure: lc-edit-distance/slide-over
+
+  - label: The rules
+    title: Up to five hundred letters each.
+    text: Both words use lowercase letters, and either one can be empty. Then the answer is just the length of the other word. You want only the count, not the list of edits. With five hundred letters, that count can reach five hundred.
+    figure: lc-edit-distance/the-rules
+
+  - label: Think first
+    title: What if both words end in the same letter?
+    text: Take store and tone. Both end in e. Do you need to touch that e at all? Set it aside, and what is left is each word without that e. That is the same kind of question, only smaller.
+    figure: lc-edit-distance/same-end
+
+  - label: Think first
+    title: What if the last letters differ?
+    text: Now take store and tones. They end in e and s, so the ending must be fixed. You could add an s, drop the e, or turn the e into an s. Each move costs one, and each leaves a smaller question.
+    figure: lc-edit-distance/fix-ending
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two words end in the same letter. Without it, they need two edits. How many do the full words need?
+        options: [Three, Two]
+        answer: 1
+        why: The shared last letter stays where it is and costs nothing. The answer is still two.
+      - q: The last letters differ. After the three possible moves, the smaller questions need three, two and four edits. What is the fewest for the full words?
+        options: [Three, Two]
+        answer: 0
+        why: Pick the cheapest smaller question, two, and add one for the move you made.
+
+  - label: The obvious way
+    title: Try every edit, one round at a time.
+    text: Only the letters of tones are worth writing. With those, fifty two new words are one edit from store, and tones is not there. Two edits add over a thousand more, still with no tones. The third round adds about fifteen thousand, and finds it. Each extra edit multiplies the work.
+    figure: lc-edit-distance/rounds
+
+  - label: The obvious way
+    title: Work from the last letters instead.
+    text: If the last letters match, cut both and pay nothing. If not, try an insert, a delete and a replace. Each one costs one, plus its smaller question. Keep the cheapest. When one word is empty, the answer is the length of the other.
+    figure: lc-edit-distance/plain-recursion
+
+  - label: The cost
+    title: The same questions keep coming back.
+    text: Store and tones split into three smaller questions. The one that cuts a letter from both words shows up at once, then again one level down. In all, there are over a thousand calls, but no more than thirty six different questions. At five hundred letters with no matches, the call count has over three hundred digits.
+    figure: lc-edit-distance/call-tree
+
+  - label: The key idea
+    title: Solve each pair once, in a grid.
+    text: A question is just two counts, how many letters of each word are in play. Counting zero, that is six by six, thirty six pairs. Give each pair one cell, and fill it once. This is dynamic programming, part twenty four of Coding Patterns, on two words.
+    figure: lc-edit-distance/save-it
+
+  - label: A faster try
+    title: Saving helps, but calls run deep.
+    text: Keep the same recursion and save every answer. Store and tones drop from over a thousand calls to fifty nine. But at five hundred letters each, with nothing in common, the calls chain a thousand deep. That passes Python's default limit, and it crashes. A loop over the grid does not.
+    figure: lc-edit-distance/memo-deep
+
+  - label: Bottom up
+    title: Each cell looks at three neighbours.
+    text: The cell above means delete a letter. The cell to the left means insert one. The diagonal means replace the letter, or keep it free when the two match. So a match copies the diagonal. Anything else is one plus the smallest of the three.
+    figure: lc-edit-distance/three-neighbours
+
+  - label: Why it works
+    title: A matching last letter is safe to keep.
+    text: Why not delete or insert there anyway? Those routes cost the cell above, or the cell to the left, plus one. One extra letter changes an answer by at most one. So that neighbour is at least the diagonal minus one. Those routes can never beat the free copy.
+    figure: lc-edit-distance/free-keep
+
+  - label: The walk
+    title: Edges first, then row by row.
+    text: The top row turns nothing into tones, one insert per letter. The left column deletes store, one letter at a time. In row s, only the last cell matches, so it copies the diagonal, four. Row t matches at its first cell and copies a one. Row o matches at its second, another one. Every other cell is one plus its smallest neighbour.
+    figure: lc-edit-distance/grid-start
+
+  - label: The walk
+    title: The last two rows reach the corner.
+    text: Row r has no match at all, so each cell adds one to its smallest neighbour. Under the n, that is one plus one, two. Row e matches under the e, and copies that two. In the last cell, e and s differ. The smallest neighbour is the two on the left, plus one. The answer is three.
+    figure: lc-edit-distance/grid-finish
+
+  - label: Read it back
+    title: Walk back from the corner to see the edits.
+    text: The corner three came from the left, so insert s. Next, a free e took us up the diagonal. Then r became n, for one. The o and the t came free. At the top, deleting the first s cost one. Those are the three edits.
+    figure: lc-edit-distance/walk-back
+
+  - label: The code
+    title: Two loops fill the grid.
+    text: The top row counts inserts, and the left column counts deletes. Then go row by row. A match copies the diagonal. Otherwise take one plus the smallest of replace, delete and insert. The last cell is the answer.
+    figure: lc-edit-distance/code
+
+  - label: Watch out
+    title: The edges are not zeros.
+    text: In the longest common subsequence grid, the first row and column were zero. Here they count edits. Leave them at zero, and store into tones comes out as two, not three. Turning an empty word into three letters still takes three inserts.
+    figure: lc-edit-distance/edge-bug
+
+  - label: The cost
+    title: From hundreds of digits to a grid.
+    text: For store and tones, plain recursion makes over a thousand calls, and the grid has thirty six cells. At five hundred letters each, the grid has about a quarter of a million cells, each a quick look. If you only need the count, keeping two rows is enough.
+    figure: lc-edit-distance/cost
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [Repeated questions, Wrong letter order]
+        answer: 0
+        why: The same pair of word beginnings comes back many times. Saving each answer once removes the repeats.
+      - q: The last letters differ. What goes in the cell?
+        options: [Largest plus one, Smallest plus one]
+        answer: 1
+        why: Insert, delete and replace each cost one, so take the cheapest of the three and add one.
+      - q: One word is empty. What is the answer?
+        options: [Other word's length, Zero]
+        answer: 0
+        why: Every letter of the other word needs one insert or one delete.
+
+  - recap:
+      points:
+        - title: A match is free.
+          text: Copy the diagonal cell.
+        - title: Else pay one.
+          text: Smallest neighbour, plus one.
+        - title: Edges count edits.
+          text: Zero, one, two, not zeros.
+      tagline: Answer the small words first.
