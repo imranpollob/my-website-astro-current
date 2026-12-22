@@ -1,0 +1,139 @@
+title: Daily Temperatures
+summary: For each day, count how long until a warmer one. Look ahead from every day first, see what repeats, then answer many waiting days at once in a single pass.
+music: zen-lullaby-gears
+date: 2026-12-22T04:20:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 93 }
+cover:
+  figure: lc-daily-temperatures/cover
+  intro: You get one temperature for each day. For every day, how many days until a warmer one comes?
+  size: 36
+sources:
+  - { title: "LeetCode 739: Daily Temperatures", url: "https://leetcode.com/problems/daily-temperatures/" }
+  - { title: "NeetCode: Daily Temperatures", url: "https://neetcode.io/problems/daily-temperatures/question" }
+  - { title: "Coding Patterns, Part 19: Monotonic Stack", url: "https://imranpollob.com/shorts/monotonic-stack/" }
+  - { title: "AlgoMaster: Daily Temperatures", url: "https://algomaster.io/learn/dsa/daily-temperatures" }
+  - { title: "GeeksforGeeks: Warmer days", url: "https://www.geeksforgeeks.org/dsa/count-of-days-remaining-for-the-next-day-with-higher-temperature/" }
+  - { title: "USACO Guide: Stacks", url: "https://usaco.guide/gold/stacks" }
+
+cards:
+  - label: The problem
+    title: How long until a warmer day?
+    text: Here is one week. Take the first sixty one. The first warmer day is sixty three, three days later, so its answer is three. Sixty six never sees a warmer day, so its answer is zero.
+    figure: lc-daily-temperatures/the-question
+
+  - label: The rules
+    title: Up to a hundred thousand days.
+    text: That is too many days to compare every pair. Temperatures run from thirty to one hundred, so repeats are common. Warmer means strictly higher. An equal day does not count.
+    figure: lc-daily-temperatures/rules
+
+  - label: Think first
+    title: Where do these three searches end?
+    text: Look at sixty one, sixty one and fifty eight, three days in a row. Walk right from each one until you meet a warmer day. Where does each search stop?
+    figure: lc-daily-temperatures/same-end
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You read one day at a time. Sixty six, sixty one, sixty one and fifty eight have no answer yet. Today is sixty three. Which can you answer now?
+        options: [All but sixty six, Only fifty eight, All four]
+        answer: 0
+        why: Sixty three is warmer than fifty eight and both sixty ones, and no day in between was. Sixty six is warmer than today, so it keeps waiting.
+
+  - label: The obvious way
+    title: Look ahead from every day.
+    text: From each day, read to the right until a day is warmer. Sixty six reads all six later days and finds nothing. The first sixty one reads three days. The next reads two, and fifty eight reads one.
+    figure: lc-daily-temperatures/scan-ahead
+
+  - label: The obvious way
+    title: The same days are read again and again.
+    text: Three searches walked the same road to reach sixty three. In the worst case no day is ever warmer, and every search runs to the end. For one hundred thousand days, that is about five billion checks.
+    figure: lc-daily-temperatures/scan-cost
+
+  - label: The key idea
+    title: Keep the waiting days on a stack.
+    text: Read each day once, and keep the unanswered days on a stack. A warmer day answers them from the top. This is the monotonic stack pattern, part nineteen of Coding Patterns, which first showed this problem.
+    figure: lc-daily-temperatures/key-idea
+
+  - label: Why it works
+    title: Only the top needs a look.
+    text: A day goes on top only after every cooler day has left. So temperatures never rise from bottom to top. If today is not warmer than the top, it is not warmer than anything below. Stop right there.
+    figure: lc-daily-temperatures/top-only
+
+  - label: The walk
+    title: Cool days just pile up.
+    text: Day zero is sixty six, so it waits. Sixty one is cooler, so it waits on top. The second sixty one is equal, not warmer, so it waits too. Then fifty eight goes on top. Nothing is answered yet.
+    figure: lc-daily-temperatures/walk-pile
+
+  - label: The walk
+    title: Sixty three answers three days at once.
+    text: Day four is sixty three. It beats fifty eight, so day three waited one day. It beats sixty one, so day two waited two. The other sixty one waited three. Sixty six is warmer, so stop, and push day four.
+    figure: lc-daily-temperatures/walk-burst
+
+  - label: The walk
+    title: The days left over get zero.
+    text: Sixty two is cooler than sixty three, so it waits. Then sixty five arrives. It answers day five with one, and day four with two. Sixty six and sixty five are still waiting at the end, so both stay zero.
+    figure: lc-daily-temperatures/walk-rest
+
+  - label: The cost
+    title: Each day goes on once and comes off once.
+    text: Each day is pushed once and popped at most once. So one hundred thousand days make at most two hundred thousand moves, not five billion checks. The price is a stack that may hold every day.
+    figure: lc-daily-temperatures/cost
+
+  - label: The code
+    title: Pop the cooler days, then push today.
+    text: Start every answer at zero. While the day on top is cooler than today, pop it and write the gap in days. Then push today. The stack holds positions, so the gap is just a subtraction.
+    figure: lc-daily-temperatures/code-stack
+
+  - label: Watch out
+    title: Equal is not warmer.
+    text: Pop only when today is strictly warmer. If you also pop on equal, the first sixty one takes the second one as its answer, after one day. The right answer is three, and it comes from sixty three.
+    figure: lc-daily-temperatures/watch-out
+
+  - label: Less memory
+    title: Can we drop the stack?
+    text: Fill the answers from the last day back. If a later day is not warmer, its own answer says how far to jump. The days you skip are no warmer than it, so they cannot be warmer than today.
+    figure: lc-daily-temperatures/jump-idea
+
+  - label: The walk
+    title: Fill the answers from the back.
+    text: The last day gets zero. Sixty two sees sixty five next, so one. Sixty three jumps over sixty two and gets two. Fifty eight gets one. The two sixty ones jump once each and get two, then three.
+    figure: lc-daily-temperatures/jump-walk
+
+  - label: The walk
+    title: Sixty six runs out of days.
+    text: Sixty six looks at sixty one and jumps three days to sixty three. That is still not warmer, so jump two days to sixty five. Its answer is zero, so nothing warmer lies ahead. Sixty six gets zero after three checks, not six.
+    figure: lc-daily-temperatures/jump-dead-end
+
+  - label: The code
+    title: Jump ahead using the answers.
+    text: Go from the second last day down to the first. Start at the next day. While it is not warmer and it has an answer, jump ahead by that answer. If you land on a warmer day, write the gap.
+    figure: lc-daily-temperatures/code-jumps
+
+  - label: The cost
+    title: Three ways, side by side.
+    text: Looking ahead takes quadratic time. The stack takes linear time and linear extra space. Jumping is also linear, because a day you jump from is never checked again. It needs no space beyond the answers.
+    figure: lc-daily-temperatures/compare
+
+  - quiz:
+      - q: Why is looking ahead from every day slow?
+        options: [It reads the same days again, It reads the days in the wrong order]
+        answer: 0
+        why: Searches that start side by side walk over the same days, up to about five billion checks.
+      - q: Today is not warmer than the day on top. What do you do?
+        options: [Push today, Search below]
+        answer: 0
+        why: Every day below the top is at least as warm as the top, so none of them can be answered by today.
+      - q: The temperatures are sixty one, sixty one, then sixty three. What does the first day get?
+        options: [Two, One]
+        answer: 0
+        why: An equal day is not warmer. The first warmer day is sixty three, two days later.
+
+  - recap:
+      points:
+        - title: Keep days waiting.
+          text: Stack their positions.
+        - title: Pop when warmer.
+          text: Equal days keep waiting.
+        - title: In once, out once.
+          text: That makes one linear pass.
+      tagline: Let the warm day answer.
