@@ -1,0 +1,24 @@
+<rect x="8" y="6" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="22" r="4" fill="#ff6f59"/><circle cx="40" cy="22" r="4" fill="#c4d8cc"/><circle cx="54" cy="22" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="50" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def oranges_rotting(grid):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="68" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue, fresh = setup(grid)</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">minutes = 0</tspan></text>
+<rect class="fade" style="--d:2.88s" x="14" y="89" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.50s" x="38" y="104" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">while queue </tspan><tspan fill="#e6f5c8">and fresh:</tspan></text>
+<rect class="fade" style="--d:6.49s" x="14" y="107" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="54" y="122" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for _ </tspan><tspan fill="#e6f5c8">in range(len(queue)):</tspan></text>
+<rect class="fade" style="--d:6.79s" x="14" y="125" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="70" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">r, c = queue.popleft()</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="158" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for dr, dc </tspan><tspan fill="#e6f5c8">in DIRS:</tspan></text>
+<text class="fade code" style="--d:0.90s" x="86" y="176" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nr, nc = r + dr, c + dc</tspan></text>
+<text class="fade code" style="--d:1.00s" x="86" y="194" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if is_fresh(grid, nr, nc):</tspan></text>
+<rect class="fade" style="--d:9.90s" x="14" y="197" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="102" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">grid[nr][nc] = 2</tspan></text>
+<rect class="fade" style="--d:9.90s" x="14" y="215" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="102" y="230" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">fresh -= 1</tspan></text>
+<rect class="fade" style="--d:11.55s" x="14" y="233" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.30s" x="102" y="248" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append((nr, nc))</tspan></text>
+<rect class="fade" style="--d:7.09s" x="14" y="251" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.40s" x="54" y="266" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">minutes += 1</tspan></text>
+<rect class="fade" style="--d:12.95s" x="14" y="269" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.50s" x="38" y="284" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return -1 </tspan><tspan fill="#e6f5c8">if fresh </tspan><tspan fill="#e6f5c8">else minutes</tspan></text>

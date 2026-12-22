@@ -1,0 +1,133 @@
+title: Rotting Oranges
+summary: Rot spreads through a crate of oranges, one step each minute. Find when the last fresh orange turns, or see that one never will.
+music: lofi-house
+date: 2026-12-22T01:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 16 }
+cover:
+  figure: lc-rotting-oranges/cover
+  intro: A crate holds fresh and rotten oranges. Every minute, rot spreads to the fresh oranges touching it. How long until none is fresh?
+  size: 40
+sources:
+  - { title: "LeetCode 994: Rotting Oranges", url: "https://leetcode.com/problems/rotting-oranges/" }
+  - { title: "NeetCode: Rotting Fruit", url: "https://neetcode.io/problems/rotting-fruit/question" }
+  - { title: "Coding Patterns, Part 2: Island", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "AlgoMaster: Multi-source BFS", url: "https://algomaster.io/learn/dsa/multi-source-bfs" }
+
+cards:
+  - label: The problem
+    title: Rot spreads one step each minute.
+    text: Each cell holds a fresh orange, a rotten one, or nothing. Every minute, each rotten orange spoils the fresh ones directly above, below, left and right. Two start out rotten here. After four minutes, nothing is fresh.
+    figure: lc-rotting-oranges/the-crate
+
+  - label: The problem
+    title: Some oranges never rot.
+    text: Rot cannot cross an empty cell, and a corner touch does not count. The lone orange at the bottom stays fresh forever, so the answer is minus one. If nothing is fresh at the start, the answer is zero.
+    figure: lc-rotting-oranges/never
+
+  - label: The rules
+    title: At most ten rows and ten columns.
+    text: That is only a hundred cells. Each one holds zero for empty, one for fresh, or two for rotten. Speed is not the main trap here. Timing is, because all rotten oranges spread at the same moment.
+    figure: lc-rotting-oranges/rules
+
+  - label: Think first
+    title: When will this orange rot?
+    text: Look at the marked orange. One rotten orange is two steps away. The other is six steps away. Rot is coming from both sides at once. What decides its minute?
+    figure: lc-rotting-oranges/two-sides
+
+  - label: Think first
+    title: Which rotten oranges can still spread?
+    text: After one minute, six oranges are rotten. Look at the two that were rotten from the start. Nothing fresh touches them any more. Do they still deserve a look?
+    figure: lc-rotting-oranges/spent
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A rotten orange has no fresh neighbour left. What can it do in later minutes?
+        options: [Nothing more, Rot another orange]
+        answer: 0
+        why: A rotten orange never turns fresh again, so it has nothing left to spoil.
+
+  - label: The obvious way
+    title: Play the clock, one minute at a time.
+    text: Read every cell. For each rotten orange, note its fresh neighbours. When the whole crate has been read, turn them all together. That is one minute. Repeat until a pass finds nothing to turn.
+    figure: lc-rotting-oranges/play-clock
+
+  - label: The obvious way
+    title: Turn them together, or time breaks.
+    text: Suppose you turn oranges while still reading. A newly rotten one gets read next, and spoils its neighbour at once. This whole row rots in a single pass, as if it took one minute. It really takes four.
+    figure: lc-rotting-oranges/together
+
+  - label: The cost
+    title: Old rot gets checked again and again.
+    text: This winding trail of fifty five oranges has one rotten end. It takes fifty four minutes, plus one last pass that finds nothing. Each pass reads all hundred cells. The first orange is checked fifty five times, though it only ever spoils one neighbour.
+    figure: lc-rotting-oranges/reread
+
+  - label: The key idea
+    title: Keep only the newest rot.
+    text: Only last minute's new rot can spoil anything now. So keep just those in a queue, and start it with every rotten orange at once. It is the island flood from Coding Patterns, part two, run from many starts. This is multi source breadth first search.
+    figure: lc-rotting-oranges/key-idea
+
+  - label: Why it works
+    title: The nearest rot always arrives first.
+    text: Every start spreads one step per minute, side by side. So rot reaches each orange first from its closest rotten one. That distance is its minute. This orange takes two, not six. The answer is the largest of these minutes, four.
+    figure: lc-rotting-oranges/nearest
+
+  - label: The walk
+    title: First, queue every rotten orange.
+    text: Read the crate once. Each rotten orange joins the queue, and each fresh orange is counted. We find two rotten ones and sixteen fresh ones. The clock starts at zero.
+    figure: lc-rotting-oranges/walk-setup
+
+  - label: The walk
+    title: One round of the queue is one minute.
+    text: In minute one, take the two waiting oranges, and only those. Four neighbours rot and join the back. Minute two takes those four, and four more rot. Fresh drops from sixteen to twelve, then to eight.
+    figure: lc-rotting-oranges/walk-early
+
+  - label: The walk
+    title: Stop when nothing is fresh.
+    text: Minute three takes four and rots six. Only two are still fresh. Minute four takes those six and rots the last two. The fresh count is zero, so stop. The answer is four.
+    figure: lc-rotting-oranges/walk-late
+
+  - label: The code
+    title: One scan fills the queue.
+    text: Read every cell once. Put each rotten orange in the queue, and count the fresh ones. Those two things are all the loop needs.
+    figure: lc-rotting-oranges/code-setup
+
+  - label: The code
+    title: Each round of the loop is one minute.
+    text: Run while the queue has oranges and something is still fresh. Take exactly as many as were waiting when the minute began. Rot their fresh neighbours, and add them to the back. If anything is still fresh at the end, return minus one.
+    figure: lc-rotting-oranges/code-loop
+
+  - label: The cost
+    title: Each orange spreads only once.
+    text: On the winding trail, playing the clock read five thousand five hundred cells. The queue way reads a hundred cells once, then checks four neighbours per orange, about three hundred steps in all. On any grid, its work grows in step with the number of cells.
+    figure: lc-rotting-oranges/cost
+
+  - label: Watch out
+    title: Do not count one minute too many.
+    text: Suppose the loop only asks whether the queue has oranges. The last two still take a turn. Nothing rots, but the clock ticks again, and this crate answers five. So also ask whether anything is still fresh.
+    figure: lc-rotting-oranges/extra-minute
+
+  - quiz:
+      - q: What makes playing the clock wasteful?
+        options: [Rereads old rot, Misses some rot]
+        answer: 0
+        why: Every pass reads the whole grid again, including oranges that can spoil nothing.
+      - q: What goes in the queue before the first minute?
+        options: [Every rotten orange, Just one of them]
+        answer: 0
+        why: All rotten oranges spread at the same moment, so they all start together.
+      - q: The queue is empty, but an orange is still fresh. What do you return?
+        options: [Minus one, The minutes so far]
+        answer: 0
+        why: No rot is left that can reach it, so it will never turn.
+
+  - recap:
+      points:
+        - title: Start from all rot.
+          text: Every rotten orange at once.
+        - title: One round, one minute.
+          text: Take only who was waiting.
+        - title: Count the fresh.
+          text: Any left means minus one.
+      tagline: Many starts, one clock.

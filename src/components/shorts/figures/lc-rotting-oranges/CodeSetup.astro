@@ -1,0 +1,17 @@
+<rect x="8" y="10" width="344" height="254" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="26" r="4" fill="#ff6f59"/><circle cx="40" cy="26" r="4" fill="#c4d8cc"/><circle cx="54" cy="26" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))</tspan></text>
+<text class="fade code" style="--d:0.40s" x="22" y="94" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def setup(grid):</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="114" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue, fresh = deque(), 0</tspan></text>
+<rect class="fade" style="--d:2.33s" x="14" y="119" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="38" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for r </tspan><tspan fill="#e6f5c8">in range(len(grid)):</tspan></text>
+<rect class="fade" style="--d:2.33s" x="14" y="139" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="54" y="154" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for c </tspan><tspan fill="#e6f5c8">in range(len(grid[0])):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="174" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if grid[r][c] == 2:</tspan></text>
+<rect class="fade" style="--d:3.95s" x="14" y="179" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.90s" x="86" y="194" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append((r, c))</tspan></text>
+<text class="fade code" style="--d:1.00s" x="70" y="214" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">elif grid[r][c] == 1:</tspan></text>
+<rect class="fade" style="--d:5.86s" x="14" y="219" width="332" height="19" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="86" y="234" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">fresh += 1</tspan></text>
+<text class="fade code" style="--d:1.20s" x="38" y="254" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return queue, fresh</tspan></text>
+<text class="fade" style="--d:7.31s" x="180" y="284" text-anchor="middle" font-size="13" font-weight="600" fill="#c4d8cc">queue: where rot is. fresh: what is left.</text>
