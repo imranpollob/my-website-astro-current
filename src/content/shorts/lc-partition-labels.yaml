@@ -1,0 +1,134 @@
+title: Partition Labels
+summary: Cut a string into as many pieces as you can, with each letter in only one piece. We climb from trying every set of cuts, to judging each gap, to a much faster answer.
+music: focus
+date: 2026-12-22T05:10:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 107 }
+cover:
+  figure: lc-partition-labels/cover
+  intro: Cut a string into as many pieces as you can, so that no letter shows up in two pieces. Report the size of each piece.
+  size: 40
+sources:
+  - { title: "LeetCode 763: Partition Labels", url: "https://leetcode.com/problems/partition-labels/" }
+  - { title: "NeetCode: Partition Labels", url: "https://neetcode.io/problems/partition-labels/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Coding Patterns, Part 5: Merge Intervals", url: "https://imranpollob.com/shorts/merge-intervals/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Brute-force search", url: "https://en.wikipedia.org/wiki/Brute-force_search" }
+
+cards:
+  - label: The problem
+    title: Cut the string, but never split a letter.
+    text: Cut this string into pieces, left to right. Each letter may appear in only one piece, and we want as many pieces as possible. Here the best is three pieces. The answer is their sizes, seven, three and one.
+    figure: lc-partition-labels/the-question
+
+  - label: The problem
+    title: One wrong cut puts a letter in two pieces.
+    text: Cut after the third letter, and one M lands on the left, another on the right. That is not allowed. Making no cut at all is allowed, but it gives only one piece.
+    figure: lc-partition-labels/wrong-cut
+
+  - label: The rules
+    title: Five hundred letters, but only twenty six kinds.
+    text: The string has one to five hundred lowercase letters. Each piece is a run of neighbours, and in order they rebuild the string. No letter is in two pieces, so there are at most twenty six pieces.
+    figure: lc-partition-labels/rules
+
+  - label: Think first
+    title: How far must the first piece reach?
+    text: The first piece starts with a K. Another K sits two places later. Both copies have to be inside that piece. So what is the earliest place it could end?
+    figure: lc-partition-labels/first-reach
+
+  - label: Think first
+    title: Is stopping at that K enough?
+    text: Stop there, and look at what you picked up on the way. An M came along. Is it safely inside, or does it show up again further right?
+    figure: lc-partition-labels/passenger
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A piece holds a letter that appears again further right. Can the piece end before that copy?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Both copies must share one piece, so the piece has to stretch at least that far.
+
+  - label: The obvious way
+    title: Try every set of cuts.
+    text: Each of the ten gaps is cut or not. Build every choice, throw out any that splits a letter, and keep the one with the most pieces. Here are three choices. The first one breaks. The next two are legal, and three pieces wins.
+    figure: lc-partition-labels/every-set
+
+  - label: The cost
+    title: Every extra gap doubles the choices.
+    text: Ten gaps make one thousand and twenty four sets of cuts. Five hundred letters have four hundred ninety nine gaps. That many gaps give a number of sets with one hundred and fifty one digits. And the same gap gets tested in set after set.
+    figure: lc-partition-labels/doubling
+
+  - label: A better rung
+    title: A gap is safe or unsafe all by itself.
+    text: Whether a cut splits a letter depends only on that one gap. Other cuts cannot change it. So judge each gap once, and cut at every safe one. Every safe cut adds a piece, so take them all.
+    figure: lc-partition-labels/one-gap
+
+  - label: A better rung
+    title: Ten gaps, and only two are safe.
+    text: Go gap by gap. At the first, K is on both sides. At the third, M is. The seventh is clean, so cut. Then T blocks two gaps. The tenth is clean, so cut. The sizes are seven, three and one.
+    figure: lc-partition-labels/gap-walk
+
+  - label: The cost
+    title: Every gap reads the same letters again.
+    text: At each gap we hunt the right side for each letter on the left. The first K gets hunted again and again. For five hundred letters in long blocks, that is almost twenty million comparisons. Yet only one fact about each letter matters.
+    figure: lc-partition-labels/rereads
+
+  - label: The key idea
+    title: Note where each letter appears last.
+    text: Read the string once, and note the last index of every letter. A piece only has to reach the last index of everything inside it. Cut at the first place that happens. This is the greedy pattern, part twenty two of Coding Patterns.
+    figure: lc-partition-labels/last-spots
+
+  - label: Why it works
+    title: Cut only where no letter stretches across.
+    text: Draw each letter from its first spot to its last. A cut through a stretch splits that letter. A cut anywhere else is safe. Overlapping stretches chain into one piece, as in the merge intervals pattern.
+    figure: lc-partition-labels/stretches
+
+  - label: The walk
+    title: Stretch the end until you stand on it.
+    text: Keep a mark called end. K ends at index two, so end is two. M ends at five, so end moves to five. The next K changes nothing. X ends at six, so end is six. S and M end sooner. At index six you stand on the end, so cut. The size is seven.
+    figure: lc-partition-labels/first-piece
+
+  - label: The walk
+    title: Start a new piece after each cut.
+    text: The next piece starts at index seven. T ends at nine, so end is nine. V ends at eight, so end stays. At index nine we cut, a size of three. Then Z ends right where it stands, a size of one. The answer is seven, three, one.
+    figure: lc-partition-labels/later-pieces
+
+  - label: The code
+    title: Two passes over the string.
+    text: First, save the last index of each letter. Later copies overwrite earlier ones. Then walk the string, and raise end to the letter's last index. When your index equals end, record the size, and start the next piece.
+    figure: lc-partition-labels/code
+
+  - label: The cost
+    title: A thousand steps instead of millions.
+    text: Trying every set of cuts is hopeless. Judging each gap took almost twenty million comparisons. The two passes take five hundred steps each, a thousand in all. The extra memory is at most twenty six saved indexes.
+    figure: lc-partition-labels/cost
+
+  - label: Watch out
+    title: Keep the largest end, not the latest one.
+    text: Drop the max, and every letter overwrites end. At index two, K sets end back to two, and you are standing there. So you cut after three letters, but M comes back. End must never move backwards.
+    figure: lc-partition-labels/keep-max
+
+  - quiz:
+      - q: Why is trying every set of cuts so slow?
+        options: [The sets double with each gap, Cutting changes the letters]
+        answer: 0
+        why: Each new gap is cut or not, so it doubles the number of sets.
+      - q: You are on index four, and end is six. Do you cut here?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Some letter inside the piece comes back at index six, so the piece must reach it.
+      - q: Every letter in the string is different. What is the answer?
+        options: [All ones, One big piece]
+        answer: 0
+        why: Each letter ends where it stands, so every gap is safe.
+
+  - recap:
+      points:
+        - title: Find each last spot.
+          text: One pass records them all.
+        - title: Stretch the end.
+          text: Keep the largest one seen.
+        - title: Cut when you arrive.
+          text: Index equals end, so cut.
+      tagline: Reach the end, then cut.
