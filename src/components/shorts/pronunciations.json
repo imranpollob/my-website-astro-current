@@ -1,4 +1,6 @@
 [
+  { "match": "^Revm\\b", "flags": "", "say": "rev em" },
+  { "match": "^Miri\\b", "flags": "", "say": "Meery" },
   { "match": "^FnMut\\b", "flags": "", "say": "F N mut" },
   { "match": "^FnOnce\\b", "flags": "", "say": "F N once" },
   { "match": "^Fn\\b", "flags": "", "say": "F N" },
