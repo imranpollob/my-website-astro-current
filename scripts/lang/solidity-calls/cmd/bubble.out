@@ -1,0 +1,4 @@
+[PASS] test_ARevertInTheBankUndoesTheShopToo()
+Shop::buy{value: 1000000000000000000}()
+Bank::depositFor{value: 900000000000000000}
+← [Revert] BankClosed()

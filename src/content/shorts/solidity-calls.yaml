@@ -1,0 +1,107 @@
+title: How does one contract call another?
+summary: Addresses and interfaces, who the message sender is at each hop, sending ether along, and how a revert travels back.
+draft: false
+music: lofi-house
+date: 2026-09-16T18:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 8 }
+cover:
+  figure: solidity-calls/cover
+  intro: Contracts can ask other contracts to do the work. Follow one call and see what travels with it.
+  size: 36
+sources:
+  - { title: "Solidity docs: External function calls", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#external-function-calls" }
+  - { title: "Solidity docs: Interfaces", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#interfaces" }
+  - { title: "Solidity docs: Message calls", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#message-calls" }
+  - { title: "Solidity docs: Fallback function", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#fallback-function" }
+  - { title: "Solidity docs: Global variables", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html#block-and-transaction-properties" }
+  - { title: "Solidity docs: View functions", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#view-functions" }
+  - { title: "Solidity docs: Delegatecall", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#delegatecall-and-libraries" }
+  - { title: "Solidity docs: Reentrancy", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#reentrancy" }
+
+cards:
+  - title: Alice pays a shop. The shop pays a bank.
+    text: Alice sends one ether to a shop contract. The shop passes it on by calling the bank's deposit function. The bank credits the message sender. So whose balance goes up?
+    figure: solidity-calls/puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Whose balance does the bank credit?
+        options: ["Alice's", "The shop's"]
+        answer: 1
+        why: The bank credits whoever called it, and that was the shop.
+
+  - title: You need an address and an interface.
+    text: A deployed contract lives at an address. To call it like a function, you also need its interface, a list of the functions you can ask for. Think of an office. The address gets you to the door. The interface is the list of services.
+    figure: solidity-calls/address-interface
+
+  - title: Wrap the address, then call it.
+    text: The shop takes the bank's address and wraps it in the interface type. Now calling the bank reads like calling any function. The code still runs over at the bank.
+    figure: solidity-calls/wrap
+
+  - title: Each hop changes the sender.
+    text: Alice signs one transaction, and every call inside it is a message. In the shop, the message sender is Alice. In the bank, it is the shop. The message sender is always the direct caller.
+    figure: solidity-calls/sender-hops
+
+  - title: So pass the buyer along.
+    text: That is why deposit credits the shop, and Alice gets nothing. The fix is a function that takes the buyer's address. The shop passes its own message sender, and the bank credits Alice.
+    figure: solidity-calls/pass-buyer
+
+  - title: Ether rides along with the call.
+    text: Braces after the function name attach ether to the call. Here the shop keeps a tenth and forwards the rest. So the message value is one ether in the shop, but less in the bank.
+    figure: solidity-calls/ether-rides
+
+  - title: A view call can look, not touch.
+    text: The interface marks balance of as view. So the compiler uses a read only kind of call. The bank can answer. If it tries to write during that call, the call reverts.
+    figure: solidity-calls/view-call
+
+  - title: "Walk it: one purchase."
+    text: Alice calls buy with one ether. The shop counts the sale. It sets aside a fee of one tenth. Then it calls the bank with the rest. The bank credits Alice. The call returns, and buy finishes.
+    figure: solidity-calls/purchase
+
+  - title: A revert travels back up the path.
+    text: Now the bank is closed. The shop counts the sale and sends the ether. The bank reverts. The shop did not catch it, so the shop reverts too. Every change on the path is undone. The short on reverts shows how to catch one.
+    figure: solidity-calls/bubble
+
+  - title: A call hands over control.
+    text: While the bank runs, the shop waits. The bank could even call the shop back, and that is how reentrancy starts. A delegate call is different. It runs borrowed code on your own storage. See the shorts on reentrancy and proxies.
+    figure: solidity-calls/control
+
+  - label: Watch out
+    title: The compiler trusts your interface.
+    text: An interface is only your claim about the other contract. Declare a function the bank does not have, and your code still compiles. This bank has no fallback function, so the call fails when it runs. The short on selectors shows how a call finds its function.
+    figure: solidity-calls/claim
+
+  - label: Watch out
+    title: No code there? The call reverts.
+    text: Pass in an ordinary account by mistake, and there is no code to run. So a call through an interface reverts. Check the address you pass in.
+    figure: solidity-calls/no-code
+
+  - label: Watch out
+    title: Only payable functions take ether.
+    text: Attach ether to a function that the interface does not mark payable, and the compiler refuses to build. That mistake never reaches the chain.
+    figure: solidity-calls/not-payable
+
+  - quiz:
+      - q: What do you need to call a contract like a function?
+        options: [Its address and interface, Its source file and owner]
+        answer: 0
+        why: The address says where it is. The interface says what you can ask for.
+      - q: The bank reverts and the shop does not catch it. What happens to the sale count?
+        options: [It stays one higher, It goes back]
+        answer: 1
+        why: The revert travels up, so every change on the path is undone.
+      - q: The shop keeps a fee, then calls the bank. What is the message value in the bank?
+        options: [All that Alice sent, What the shop sent]
+        answer: 1
+        why: Each call carries its own value. Here the shop sent nine tenths of an ether.
+
+  - recap:
+      points:
+        - title: Wrap the address.
+          text: Then call it like a function.
+        - title: The sender changes.
+          text: Each sees its direct caller.
+        - title: Reverts travel back.
+          text: Uncaught, all is undone.
+      tagline: Every hop has its own sender.

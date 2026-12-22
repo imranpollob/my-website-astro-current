@@ -1,0 +1,4 @@
+[PASS] test_AnInterfaceIsOnlyAClaim()
+Bank::withdraw()
+← [Revert] unrecognized function selector 0x3ccfd60b
+which has no fallback function.

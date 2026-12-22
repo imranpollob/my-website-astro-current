@@ -1,0 +1,2 @@
+[PASS] test_TypedCallToAnAddressWithNoCodeReverts()
+← [Revert] call to non-contract address 0x3bd52Ac93106eCF372507350a717905F93B74d5a
