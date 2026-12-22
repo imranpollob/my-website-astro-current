@@ -1,0 +1,4 @@
+tip is 2 gwei
+paid = used x (base + tip)
+block builder got used x tip
+burned = used x base

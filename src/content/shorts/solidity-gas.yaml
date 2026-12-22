@@ -1,0 +1,104 @@
+title: What does gas pay for?
+summary: What each step costs, where the fee goes, what running out of gas undoes, why storage is the expensive part, and how to make fewer trips to it.
+draft: false
+music: lofi-house
+date: 2026-09-25T18:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 16 }
+cover:
+  figure: solidity-gas/cover
+  intro: Every step a contract takes has a price. Gas is the meter that counts it, and you pay the bill.
+  size: 40
+sources:
+  - { title: "ethereum.org: Gas and fees", url: "https://ethereum.org/en/developers/docs/gas/" }
+  - { title: "Solidity: Transactions and gas", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#gas" }
+  - { title: "EIP-1559: Fee market", url: "https://eips.ethereum.org/EIPS/eip-1559" }
+  - { title: "EIP-2929: Cold and warm access", url: "https://eips.ethereum.org/EIPS/eip-2929" }
+  - { title: "EIP-3529: Smaller refunds", url: "https://eips.ethereum.org/EIPS/eip-3529" }
+  - { title: "evm.codes: About the EVM", url: "https://www.evm.codes/about" }
+  - { title: "Solidity: Gas limit and loops", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#gas-limit-and-loops" }
+  - { title: "Solidity: Constant and immutable", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#constant-and-immutable-state-variables" }
+  - { title: "Foundry: Gas tracking", url: "https://www.getfoundry.sh/forge/gas-tracking" }
+
+cards:
+  - label: Think first
+    title: Three new users, gas for two.
+    text: This airdrop gives points to three new users. Your gas limit is too small to finish the third. What happens to the first two?
+    figure: solidity-gas/three-users
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The gas runs out on the third user. What is saved?
+        options: [The first two users, Nothing at all]
+        answer: 1
+        why: Running out of gas undoes every change of the call. You still pay.
+
+  - title: Every step has a price.
+    text: Part fourteen showed the EVM running one instruction at a time. Each one costs gas, a measure of work. Adding two numbers is a sip. Reading storage is a gulp. Filling an empty storage slot is the biggest of these by far.
+    figure: solidity-gas/step-prices
+
+  - title: You set a limit, and pay for use.
+    text: The sender names a gas limit, the most they will allow. Think of it as the fuel in the tank. You pay for what the engine uses. What is left in the tank comes back to you.
+    figure: solidity-gas/tank-limit
+
+  - title: The price has two parts.
+    text: The fee is the gas used times a price per unit. That price is a base fee plus a tip. The base fee is burned, destroyed for good. The tip goes to the validator who builds the block.
+    figure: solidity-gas/fee-split
+
+  - title: Run dry, and everything unwinds.
+    text: Step through the airdrop. The first user gets points. So does the second. On the third, the tank runs dry. Both earlier writes are undone. You still pay for the whole limit.
+    figure: solidity-gas/run-dry
+
+  - label: Watch out
+    title: A revert gives the rest back.
+    text: Running out of gas is not the same as a revert. A revert stops early and hands back the unused gas. Running out keeps everything you allowed. Both undo the changes.
+    figure: solidity-gas/revert-refund
+
+  - title: Watch one call spend its gas.
+    text: Follow the tank. Doing the math barely moves it. Reading the total the first time takes a big bite. Writing it back takes a bigger one. Reading it again costs almost nothing.
+    figure: solidity-gas/gauge-walk
+
+  - title: The first touch costs more.
+    text: Think of a vault door. Opening it the first time in a transaction is heavy work. After that, it stays open. Ethereum calls the first touch cold, and later ones warm.
+    figure: solidity-gas/vault-door
+
+  - title: Clearing a slot earns some back.
+    text: Set a used slot back to zero, and you earn a refund. It is paid when the transaction ends. But it is capped at one fifth of the gas used. Clearing fifty slots in one call hit that cap.
+    figure: solidity-gas/refund-cap
+
+  - label: Watch out
+    title: A growing loop stops fitting.
+    text: A block holds only so much gas. This reward loop visits everyone on the team, so it grows with the list. With three people, it runs. With thirty, on this small test chain, it cannot run at all. Part twenty shows how that locks a contract.
+    figure: solidity-gas/loop-overflow
+
+  - title: Make fewer trips to storage.
+    text: Both versions give the same total. The slow one reads the rate and writes the total on every round. The fast one reads the rate once, adds in a local variable, and writes once. Part fifteen gave more habits like this.
+    figure: solidity-gas/fewer-trips
+
+  - title: Fixed values skip storage.
+    text: Part fifteen showed that an immutable value lives in the code. A constant does too. Reading either is tiny beside a first storage read. If a value never changes, keep it out of storage.
+    figure: solidity-gas/fixed-values
+
+  - quiz:
+      - q: Which read of one storage slot costs more?
+        options: [The first in a transaction, The second]
+        answer: 0
+        why: The first touch is cold. Later ones in the same transaction are warm.
+      - q: A call succeeds with gas to spare. What happens to the rest?
+        options: [It comes back to you, It is burned]
+        answer: 0
+        why: You pay only for the gas used.
+      - q: Where does the base fee go?
+        options: [To the validator, It is burned]
+        answer: 1
+        why: The base fee is destroyed. The validator gets only the tip.
+
+  - recap:
+      points:
+        - title: Steps cost gas.
+          text: Storage writes are costly.
+        - title: Run dry, still pay.
+          text: Every change is undone.
+        - title: Visit storage less.
+          text: Read once, then reuse.
+      tagline: Gas meters every step.

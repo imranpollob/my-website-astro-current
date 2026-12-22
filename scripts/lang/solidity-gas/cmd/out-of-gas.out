@@ -1,0 +1,6 @@
+status 0x0
+gas used = the whole limit
+writes finished: 2, ran dry on write 3
+gas left at each write: 52510 30082 7654
+points: 0 0 0
+EvmError: OutOfGas

@@ -1,0 +1,2 @@
+3 members: status 0x1
+Error: Failed to estimate gas: server returned an error response: error code -32003: Out of gas: gas required exceeds allowance
