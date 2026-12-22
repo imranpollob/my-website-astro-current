@@ -1,0 +1,130 @@
+title: Network Delay Time
+summary: How long until a signal reaches every node? We start by checking every link again and again, then find the order that settles each node just once.
+music: lofi-house
+date: 2026-12-22T06:10:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 133 }
+cover:
+  figure: lc-network-delay-time/cover
+  intro: A signal starts at one node and travels along one way links, each with its own delay. How long until every node has heard it?
+  size: 36
+sources:
+  - { title: "LeetCode 743: Network Delay Time", url: "https://leetcode.com/problems/network-delay-time/" }
+  - { title: "NeetCode: Network Delay Time", url: "https://neetcode.io/problems/network-delay-time/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Dijkstra's algorithm", url: "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm" }
+  - { title: "cp-algorithms: Dijkstra on sparse graphs", url: "https://cp-algorithms.com/graph/dijkstra_sparse.html" }
+  - { title: "cp-algorithms: Dijkstra's algorithm", url: "https://cp-algorithms.com/graph/dijkstra.html" }
+  - { title: "cp-algorithms: Bellman-Ford", url: "https://cp-algorithms.com/graph/bellman_ford.html" }
+
+cards:
+  - label: The problem
+    title: One node sends a signal.
+    text: Five nodes are joined by one way links, and each link has a delay. At time zero, node one sends a signal. Every node that hears it passes it on at once. Node three hears it at two. Node two hears it at six, through node three. Then four at seven, and five at ten.
+    figure: lc-network-delay-time/signal-spreads
+
+  - label: The problem
+    title: The last arrival is the answer.
+    text: Node five hears it last, at time ten. So the answer is ten. We do not add up the delays, because signals travel side by side. We want the moment the last node hears it.
+    figure: lc-network-delay-time/last-arrival
+
+  - label: The problem
+    title: Links only go one way.
+    text: Now turn the last link around, so it runs from five to four. Nothing points at node five any more. It never hears the signal. Then the answer is minus one.
+    figure: lc-network-delay-time/one-way
+
+  - label: The rules
+    title: No delay is ever negative.
+    text: There are at most one hundred nodes and six thousand links. A delay is a whole number from zero to one hundred, never below zero. So going further along a path never takes time away.
+    figure: lc-network-delay-time/rules
+
+  - label: Think first
+    title: Is the direct link always fastest?
+    text: Node two has a direct link from the start, with delay nine. But there is another way, through node three. Two, then four. That is six. A route with more links can still be the faster one.
+    figure: lc-network-delay-time/two-routes
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Node one links to node two with delay nine, and to node three with delay two. Which time is already certain?
+        options: ["Three, at two", "Two, at nine"]
+        answer: 0
+        why: Any other way to node three starts with that nine. Node two may still have a faster detour.
+
+  - label: The obvious way
+    title: Go down the links, again and again.
+    text: Give the start time zero, and every other node no time yet. Go down the list of links. If a link gets a node there sooner, write the new time. Stop after a round that changes nothing.
+    figure: lc-network-delay-time/rounds-setup
+
+  - label: The obvious way
+    title: The times shrink round by round.
+    text: Round one gives node two nine, and node three two. Round two gives node four ten, then cuts node two to six. Round three gives node five thirteen, then cuts node four to seven. Round four cuts node five to ten. Round five changes nothing, so we stop.
+    figure: lc-network-delay-time/rounds-walk
+
+  - label: The cost
+    title: Most checks change nothing.
+    text: Five rounds over six links is thirty checks. Most changed nothing. Node five got thirteen from a time that was not final, so that work was done again. This is the Bellman Ford method. At the limits, it can take six hundred thousand checks.
+    figure: lc-network-delay-time/rounds-grid
+
+  - label: The key idea
+    title: The earliest waiting time is final.
+    text: Of the nodes still waiting, take the one with the earliest time. Nothing can beat it, so lock it, and follow its links just once. This is a greedy choice, like part twenty two of Coding Patterns. It is called Dijkstra's algorithm.
+    figure: lc-network-delay-time/earliest-wins
+
+  - label: Why it works
+    title: Every other way is already later.
+    text: Say node three waits at two, and that is the earliest. Any other way to it must first go through another waiting node, here node two at nine. Delays are never negative, so from there the time can only get later.
+    figure: lc-network-delay-time/why-final
+
+  - label: The walk
+    title: Lock the earliest, follow its links.
+    text: A heap holds the waiting times and hands back the smallest first. Node one comes out at zero. It adds node two at nine and node three at two. Node three comes out next. It adds node four at eleven, and node two at six. Node two comes out at six, and adds node four at seven.
+    figure: lc-network-delay-time/walk-first
+
+  - label: The walk
+    title: Old entries are thrown away.
+    text: Node four comes out at seven, and adds node five at ten. Next comes node two at nine, but node two is already locked, so skip it. Node five comes out at ten. Last, the old entry for node four is skipped. All five are locked, the latest at ten.
+    figure: lc-network-delay-time/walk-second
+
+  - label: The code
+    title: First, list the links of each node.
+    text: For each node, keep the links that leave it. The heap starts with one entry, the start node at time zero. The arrival table starts empty. A node goes in only once, when it is locked.
+    figure: lc-network-delay-time/code-build
+
+  - label: The code
+    title: Pop, skip, lock, push.
+    text: Take the smallest entry. If that node is locked already, skip it. Otherwise lock its time, and push a new entry for each neighbor not yet locked. At the end, if a node is missing, return minus one. If not, return the latest time.
+    figure: lc-network-delay-time/code-loop
+
+  - label: Watch out
+    title: Lock a node only when it comes out.
+    text: A node can wait in the heap twice, like node two, at six and at nine. Only the first one out counts. So do not lock a node when you push it. A better time may still arrive. Lock it when it comes out.
+    figure: lc-network-delay-time/lock-on-pop
+
+  - label: The cost
+    title: Each link is checked once.
+    text: Each link is now followed at most once. At the limits, that is six thousand checks, not six hundred thousand. Even with the heap work, it is far less. With only one hundred nodes, a plain scan for the smallest works too.
+    figure: lc-network-delay-time/cost
+
+  - quiz:
+      - q: Why is going down the links round after round slow?
+        options: [It passes on times that are not final yet, It cannot follow one way links]
+        answer: 0
+        why: A time that later shrinks has to be passed on all over again.
+      - q: When is a node's time certain?
+        options: [When it comes out of the heap, When it is first pushed]
+        answer: 0
+        why: It is then the earliest waiting time, so no other way can beat it.
+      - q: One node can never hear the signal. What do you return?
+        options: [Minus one, The latest time so far]
+        answer: 0
+        why: Not every node heard it, so there is no finishing time.
+
+  - recap:
+      points:
+        - title: Lock the earliest.
+          text: No later way can beat it.
+        - title: A heap finds it.
+          text: Smallest comes out first.
+        - title: Delays never negative.
+          text: The whole trick rests on it.
+      tagline: Earliest first, once each.

@@ -1,0 +1,11 @@
+<rect x="8" y="8" width="344" height="178" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8" xml:space="preserve"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">network_delay(times, n, k):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="76" font-size="13" fill="#e6f5c8" xml:space="preserve"><tspan fill="#e6f5c8">links = [[] </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">_ </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(n + 1)]</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="100" font-size="13" fill="#e6f5c8" xml:space="preserve"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">u, v, w </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">times:</tspan></text>
+<text class="fade code" style="--d:0.50s" x="54" y="124" font-size="13" fill="#e6f5c8" xml:space="preserve"><tspan fill="#e6f5c8">links[u].append((v, w))</tspan></text>
+<rect class="fade" style="--d:5.33s" x="14" y="134" width="332" height="23" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="38" y="148" font-size="13" fill="#e6f5c8" xml:space="preserve"><tspan fill="#e6f5c8">waiting = [(0, k)]</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="172" font-size="13" fill="#e6f5c8" xml:space="preserve"><tspan fill="#e6f5c8">arrival = &#123;&#125;</tspan></text>
+<g class="up" style="--d:9.28s"><rect x="8" y="216" width="168" height="56" rx="10" fill="#003a32"/><text x="92" y="238" text-anchor="middle" font-size="13" fill="#c4d8cc">links[3]</text><text x="92" y="260" text-anchor="middle" font-size="15" fill="#e6f5c8" font-weight="600">(4, 9)  (2, 4)</text></g>
+<g class="up" style="--d:11.29s"><rect x="184" y="216" width="168" height="56" rx="10" fill="#003a32"/><text x="268" y="238" text-anchor="middle" font-size="13" fill="#c4d8cc">waiting</text><text x="268" y="260" text-anchor="middle" font-size="15" fill="#b9e769" font-weight="600">(0, 1)</text></g>
