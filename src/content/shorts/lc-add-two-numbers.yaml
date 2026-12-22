@@ -1,0 +1,131 @@
+title: Add Two Numbers
+summary: Two numbers arrive as chains of digits, written backwards. First the detour through whole numbers and where it gets stuck, then a single walk down both chains.
+music: marimba
+date: 2026-12-22T06:45:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 143 }
+cover:
+  figure: lc-add-two-numbers/cover
+  intro: Two numbers are stored as chains of digits, ones digit first. Return their sum as a chain in the same order.
+  size: 40
+sources:
+  - { title: "LeetCode 2: Add Two Numbers", url: "https://leetcode.com/problems/add-two-numbers/" }
+  - { title: "NeetCode: Add Two Numbers", url: "https://neetcode.io/problems/add-two-numbers/question" }
+  - { title: "Wikipedia: Carry (arithmetic)", url: "https://en.wikipedia.org/wiki/Carry_(arithmetic)" }
+  - { title: "GeeksforGeeks: Add two numbers", url: "https://www.geeksforgeeks.org/dsa/add-two-numbers-represented-by-linked-list/" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+  - { title: "Wikipedia: Computational complexity", url: "https://en.wikipedia.org/wiki/Computational_complexity_of_mathematical_operations" }
+  - { title: "Wikipedia: Integer types", url: "https://en.wikipedia.org/wiki/Integer_(computer_science)" }
+  - { title: "Python docs: Numeric types", url: "https://docs.python.org/3.12/library/stdtypes.html" }
+
+cards:
+  - label: The problem
+    title: Each chain is a number, written backwards.
+    text: Each node holds one digit. The first node is the ones digit, then tens, and so on. So the chain three, five means fifty three. Add the two numbers.
+    figure: lc-add-two-numbers/backwards
+
+  - label: The problem
+    title: Give the sum back the same way.
+    text: Fifty three plus eighty one is one hundred thirty four. The answer is a chain too, ones digit first. So it holds four, then three, then one.
+    figure: lc-add-two-numbers/same-way
+
+  - label: The rules
+    title: Up to a hundred digits, of any two lengths.
+    text: Each chain has one to one hundred nodes, and each node holds zero to nine. The two chains can have different lengths. Neither number starts with an extra zero, except zero itself. A hundred digit number is far too big for an ordinary sixty four bit integer.
+    figure: lc-add-two-numbers/the-rules
+
+  - label: Think first
+    title: Which digit do you add first?
+    text: Think of adding two numbers on paper. Which side do you start on? Now look at the chains. Which digit sits at the front of each one?
+    figure: lc-add-two-numbers/which-first
+
+  - label: Think first
+    title: How big can two digits get?
+    text: Take the largest digit twice. What is nine plus nine? One node holds only one digit. So where does the rest go?
+    figure: lc-add-two-numbers/two-big
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Where is the ones digit of each number?
+        options: [In the first node, In the last node]
+        answer: 0
+        why: The digits are stored backwards, so each chain starts at its ones digit.
+
+  - label: The obvious way
+    title: Turn each chain into a whole number.
+    text: Walk list one and give each digit its place value. Two, then eighty, then nine hundred, makes nine hundred eighty two. List two makes fifty six. The sum is one thousand thirty eight.
+    figure: lc-add-two-numbers/glue
+
+  - label: The obvious way
+    title: Then cut the sum back into digits.
+    text: Now build the answer chain. Take the last digit of the sum and make a node. Then drop that digit. Repeat until nothing is left. Eight, three, zero, one.
+    figure: lc-add-two-numbers/cut
+
+  - label: The cost
+    title: It works here, but it takes a detour.
+    text: Python integers grow as large as you need, so this gives the right answer. A signed sixty four bit integer holds nineteen digits at most. Our numbers can have one hundred. And it is a round trip. You glue the digits into a number, only to pull them apart again.
+    figure: lc-add-two-numbers/detour
+
+  - label: The key idea
+    title: Add one digit at a time, and carry.
+    text: This is the paper method, column by column. Both chains start at the ones digit, so walk them together. Add the two digits and any carry. Write the last digit in a new node, and carry the rest.
+    figure: lc-add-two-numbers/key-idea
+
+  - label: Why it works
+    title: The carry is never more than one.
+    text: The biggest column is nine plus nine, plus a carry of one. That is nineteen. So each column writes one digit and passes on zero or one. And no later column can change a digit already written.
+    figure: lc-add-two-numbers/small-carry
+
+  - label: A trick
+    title: Start with a placeholder node.
+    text: The first answer digit has no node before it to link from. So make a dummy node, and let a pointer called tail start on it. Link each new digit after tail. At the end, the answer is the dummy's next.
+    figure: lc-add-two-numbers/dummy
+
+  - label: The walk
+    title: Two columns, one carry.
+    text: Start with no carry. Two plus six is eight. Write eight, carry zero. Next, eight plus five is thirteen. Write three, and carry one.
+    figure: lc-add-two-numbers/walk-columns
+
+  - label: The walk
+    title: A chain ends, but the sum goes on.
+    text: List two has no node left, so it counts as zero. Nine plus zero plus the carry is ten. Write zero, carry one. Now both lists are empty, but the carry is still one. So make one more node. Backwards, those digits say one thousand thirty eight.
+    figure: lc-add-two-numbers/walk-end
+
+  - label: The code
+    title: Loop while there is a digit or a carry.
+    text: Make the dummy, and set the carry to zero. Loop while either list has a node, or there is a carry. Take each digit, or zero if that list is done. Add them with the carry. Write the last digit after tail, and keep the rest as the carry. Then step both lists forward.
+    figure: lc-add-two-numbers/code
+
+  - label: The cost
+    title: One pass, and one tiny number to remember.
+    text: The loop runs once for each answer digit, at most one hundred and one times, so the time grows in step with the length. The old way had to hold a number with up to one hundred and one digits. The column way never goes past nineteen, and only remembers the carry.
+    figure: lc-add-two-numbers/cost
+
+  - label: Watch out
+    title: Do not forget the last carry.
+    text: Five plus five has one column, but two answer digits. If the loop stops when both lists end, the carry is lost, and you return just zero. Keep going while there is a carry.
+    figure: lc-add-two-numbers/last-carry
+
+  - quiz:
+      - q: Why can turning a chain into a fixed size integer fail?
+        options: [Too many digits, Unsorted digits]
+        answer: 0
+        why: A signed sixty four bit integer holds nineteen digits at most, and a chain can hold a hundred.
+      - q: A column adds up to fourteen. What happens?
+        options: ["Write 4, carry 1", "Write 14 in a node"]
+        answer: 0
+        why: A node holds one digit. The four is written, and the ten moves to the next column as a carry of one.
+      - q: Both lists have ended, but the carry is one. What next?
+        options: [Return the answer, Add one more node]
+        answer: 1
+        why: The carry is a real digit of the sum. Without that last node the answer is too small.
+
+  - recap:
+      points:
+        - title: Walk both chains.
+          text: Ones digit comes first.
+        - title: Keep one carry.
+          text: It is zero or one.
+        - title: Do not stop early.
+          text: A carry needs a node.
+      tagline: Add, then carry.
