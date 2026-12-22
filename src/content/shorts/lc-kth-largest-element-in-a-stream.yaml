@@ -1,0 +1,119 @@
+title: Kth Largest Element in a Stream
+summary: Scores keep arriving, and after each one you report the kth highest so far. We start by sorting on every add, then keep only the scores that can still matter, and end with a structure that answers in a few steps.
+music: chillhop
+date: 2026-12-22T03:20:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 70 }
+cover:
+  figure: lc-kth-largest-element-in-a-stream/cover
+  intro: Scores keep arriving. After each new one, report the kth highest score so far.
+  size: 36
+sources:
+  - { title: "LeetCode 703: Kth Largest Element in a Stream", url: "https://leetcode.com/problems/kth-largest-element-in-a-stream/" }
+  - { title: "NeetCode: Kth Largest Integer in a Stream", url: "https://neetcode.io/problems/kth-largest-integer-in-a-stream/question" }
+  - { title: "Coding Patterns, Part 14: Top K Elements", url: "https://imranpollob.com/shorts/top-k-elements/" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: bisect", url: "https://docs.python.org/3/library/bisect.html" }
+  - { title: "Wikipedia: Binary heap", url: "https://en.wikipedia.org/wiki/Binary_heap" }
+
+cards:
+  - label: The problem
+    title: Build a board that knows third place.
+    text: You get a number, k, and some starting scores. Each add brings one new score, and returns the kth highest so far. Here k is three, with forty, seventy, twenty and ninety. Add sixty. Best first, third place is sixty.
+    figure: lc-kth-largest-element-in-a-stream/the-problem
+
+  - label: The problem
+    title: Every score takes its own place.
+    text: Add thirty. It lands behind third place, so the answer stays sixty. Add eighty, and third place becomes seventy. Add eighty again. Two equal scores fill two places, so third place is eighty.
+    figure: lc-kth-largest-element-in-a-stream/each-place
+
+  - label: The rules
+    title: Scores only arrive. They never leave.
+    text: There are up to ten thousand starting scores and ten thousand adds, so every add must be quick. k can be one more than the starting count, so the first add may fill third place. And no score is ever removed.
+    figure: lc-kth-largest-element-in-a-stream/rules
+
+  - label: Think first
+    title: Can a low score ever climb back?
+    text: Look at the line. Ninety, seventy, forty, twenty. Twenty sits behind third place. New scores keep coming, and none ever leave. What would have to happen for twenty to become third?
+    figure: lc-kth-largest-element-in-a-stream/climb-back
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Twenty already has three scores ahead of it. More scores arrive, and none leave. Can twenty ever be third again?
+        options: ["No, never", "Yes, if low scores arrive"]
+        answer: 0
+        why: The three scores ahead of it never leave. So twenty can only stay where it is or fall further back.
+
+  - label: The obvious way
+    title: Keep every score, and sort on each add.
+    text: Keep all the scores in a list. On each add, append the new one, sort a copy high to low, and read third place. Add sixty, and the copy says sixty. Add thirty, and all six are sorted again, just to say sixty.
+    figure: lc-kth-largest-element-in-a-stream/sort-way
+
+  - label: The cost
+    title: Every add sorts the old scores again.
+    text: Sorting n scores takes about n log n steps, and the list only grows. Start with ten thousand scores and add ten thousand more. The sorts total about two billion steps, mostly redoing old work.
+    figure: lc-kth-largest-element-in-a-stream/sort-cost
+
+  - label: A better way
+    title: Keep only the best three, in order.
+    text: A score below third place can never matter again. So keep just the best three, low to high. The answer is the first one. Add sixty. It slides into place, and forty drops off. But when k is large, one add can shift thousands of scores.
+    figure: lc-kth-largest-element-in-a-stream/best-three
+
+  - label: The key idea
+    title: Only the lowest of the best matters.
+    text: The answer is the smallest of your best three, and so is the score you drop. The others can be in any order. A min heap keeps the smallest on top, with about log k steps per change. Part fourteen of Coding Patterns introduced this as top k elements.
+    figure: lc-kth-largest-element-in-a-stream/key-idea
+
+  - label: The walk
+    title: Build it from the starting scores.
+    text: The heap starts empty and takes the starting scores. Forty goes in. Seventy sits below it. Twenty rises to the top. Ninety makes four, one too many, so the smallest, twenty, is thrown out. Forty rises to the top. That is third place.
+    figure: lc-kth-largest-element-in-a-stream/walk-build
+
+  - label: The walk
+    title: A low score goes straight back out.
+    text: Now the real calls. Add sixty. That makes four scores, so the smallest, forty, leaves. Sixty is on top, so return sixty. Add thirty. It rises to the top, and is thrown right back out. The answer stays sixty.
+    figure: lc-kth-largest-element-in-a-stream/walk-calls
+
+  - label: The walk
+    title: Equal scores can both stay.
+    text: Add eighty. Sixty is the smallest, so it leaves, and seventy rises. Return seventy. Add eighty again. Now seventy leaves, and eighty is on top. The heap holds eighty, eighty and ninety, exactly the best three.
+    figure: lc-kth-largest-element-in-a-stream/walk-ties
+
+  - label: The code
+    title: Push, trim to k, read the top.
+    text: Python's heap functions keep a min heap in a list, smallest first. Add pushes the score. If there are now more than k, it pops the smallest. Then it returns the top. The constructor just calls add for each starting score.
+    figure: lc-kth-largest-element-in-a-stream/code
+
+  - label: The cost
+    title: Billions of steps become thousands.
+    text: Take ten thousand starting scores, ten thousand adds, and a large k. Sorting every time costs about two billion steps. The sorted best k can shift a hundred million scores. The heap does one push and one pop per add, under three hundred thousand steps.
+    figure: lc-kth-largest-element-in-a-stream/cost
+
+  - label: Watch out
+    title: A short heap must not skip anyone.
+    text: A tempting version only lets in a score that beats the top. But the start may be one short. With k three, start with fifty and ten, then add five. Five does not beat ten, so it is skipped, and the answer is ten. The real third highest is five. Push first, then trim.
+    figure: lc-kth-largest-element-in-a-stream/watch-out
+
+  - quiz:
+      - q: Why is sorting on every add slow?
+        options: [It redoes old work, It gives wrong answers]
+        answer: 0
+        why: The answer is right, but the old scores get sorted again each time.
+      - q: The heap holds the best three. Which does add return?
+        options: [The smallest, The largest]
+        answer: 0
+        why: The smallest of the best three is third place, and it is on top.
+      - q: k is three. Start with fifty and ten, then add five. What comes back?
+        options: [Five, Ten]
+        answer: 0
+        why: There are three scores now, so the third highest is five.
+
+  - recap:
+      points:
+        - title: Low scores stay out.
+          text: Keep only the best k.
+        - title: The top answers.
+          text: A min heap of size k.
+        - title: Push, then trim.
+          text: Safe with a short start.
+      tagline: Keep the best k, read the lowest.
