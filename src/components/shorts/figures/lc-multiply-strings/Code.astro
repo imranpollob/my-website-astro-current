@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="289" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="23" r="4" fill="#ff6f59"/><circle cx="40" cy="23" r="4" fill="#c4d8cc"/><circle cx="54" cy="23" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.09s"><g class="fade" style="--d:2.42s"><rect x="13" y="60" width="334" height="45" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.18s"><g class="fade" style="--d:5.19s"><rect x="13" y="106" width="334" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.11s"><g class="fade" style="--d:8.28s"><rect x="13" y="129" width="334" height="68" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:15.28s"><g class="fade" style="--d:11.21s"><rect x="13" y="198" width="334" height="68" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:15.38s"><rect x="13" y="267" width="334" height="22" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="20" y="52" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> multiply(num1, num2):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="36" y="75" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> num1 == "0" </tspan><tspan fill="#b9e769">or</tspan><tspan fill="#e6f5c8"> num2 == "0":</tspan></text>
+<text class="fade code" style="--d:0.36s" x="52" y="98" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> "0"</tspan></text>
+<text class="fade code" style="--d:0.44s" x="36" y="121" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">box = [0] * (len(num1) + len(num2))</tspan></text>
+<text class="fade code" style="--d:0.52s" x="36" y="144" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i, c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> enumerate(num1):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="52" y="167" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> j, d </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> enumerate(num2):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="68" y="190" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">box[i + j + 1] += int(c) * int(d)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="36" y="213" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> k </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(len(box) - 1, 0, -1):</tspan></text>
+<text class="fade code" style="--d:0.84s" x="52" y="236" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">box[k - 1] += box[k] // 10</tspan></text>
+<text class="fade code" style="--d:0.92s" x="52" y="259" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">box[k] %= 10</tspan></text>
+<text class="fade code" style="--d:1.00s" x="36" y="282" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> "".join(map(str, box)).lstrip("0")</tspan></text>

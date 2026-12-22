@@ -1,0 +1,123 @@
+title: Multiply Strings
+summary: Multiply two huge numbers that arrive as text. Start with the paper method, then see how to skip much of its extra work.
+music: acoustic
+date: 2026-12-22T06:55:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 145 }
+cover:
+  figure: lc-multiply-strings/cover
+  intro: Two big numbers arrive as text. Multiply them, and give the answer back as text.
+  size: 40
+sources:
+  - { title: "LeetCode 43: Multiply Strings", url: "https://leetcode.com/problems/multiply-strings/" }
+  - { title: "NeetCode: Multiply Strings", url: "https://neetcode.io/problems/multiply-strings/question" }
+  - { title: "Wikipedia: Multiplication algorithm", url: "https://en.wikipedia.org/wiki/Multiplication_algorithm" }
+  - { title: "Wikipedia: Lattice multiplication", url: "https://en.wikipedia.org/wiki/Lattice_multiplication" }
+  - { title: "Python docs: Built-in types", url: "https://docs.python.org/3.12/library/stdtypes.html" }
+
+cards:
+  - label: The problem
+    title: Two numbers arrive as text.
+    text: Each number is a string, a row of digit characters. Multiply the two numbers, and return the product as a string too. The text thirty eight, times the text seven, gives the text two hundred sixty six.
+    figure: lc-multiply-strings/text-inputs
+
+  - label: The rules
+    title: Up to two hundred digits each.
+    text: Each string has one to two hundred digits, with no extra zero at the front. You may not turn a whole string into a number. Big integer libraries are off limits too. And the answer can be four hundred digits long.
+    figure: lc-multiply-strings/the-rules
+
+  - label: Think first
+    title: What is each digit really worth?
+    text: Look at two hundred thirty four times fifty six. The two is not just a two. The five is not just a five. Which small multiplications make up the big one?
+    figure: lc-multiply-strings/digit-worth
+
+  - label: Think first
+    title: How long can the answer get?
+    text: Nine times nine has two digits. Ninety nine times ninety nine has four. Nine hundred ninety nine, times itself, has six. What does that tell you about the room you need?
+    figure: lc-multiply-strings/answer-length
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In two hundred thirty four times fifty six, what is the three times the five worth?
+        options: ["15", "1,500"]
+        answer: 1
+        why: The three means thirty, and the five means fifty. Thirty times fifty is one thousand five hundred.
+
+  - label: The obvious way
+    title: One row for each digit.
+    text: Do it as on paper. Six times two hundred thirty four is one thousand four hundred four. Then five times it is one thousand one hundred seventy. That five means fifty, so shift the row one place, with a zero.
+    figure: lc-multiply-strings/paper-rows
+
+  - label: The obvious way
+    title: Then add the rows.
+    text: Both rows are strings, so add them digit by digit from the right. Four plus zero is four. Zero plus zero is zero. Four plus seven is eleven, so write one, carry one. One plus one, plus the carry, is three. Then bring down the last one. The answer is thirteen thousand one hundred four.
+    figure: lc-multiply-strings/add-rows
+
+  - label: The cost
+    title: It builds hundreds of throwaway strings.
+    text: With two hundred digits on each side, that is two hundred rows, and a new total after every row. That is four hundred temporary strings. Each addition walks along the growing total again. It comes to about one hundred thousand single digit steps.
+    figure: lc-multiply-strings/rows-cost
+
+  - label: The key idea
+    title: Every pair of digits has a home box.
+    text: Skip the rows. Make one box for each place of the answer, as many boxes as both lengths together. Number the boxes and the digits from zero, left to right. The digit at i, times the digit at j, goes into box i plus j plus one. Add it there, and fix the carries at the end.
+    figure: lc-multiply-strings/key-idea
+
+  - label: Why it works
+    title: Pairs on one diagonal share a place.
+    text: Draw every pair in a grid. The two times the six, and the three times the five, are both worth hundreds. Their positions add up to the same number. So each diagonal of the grid fills one box. This is the idea behind lattice multiplication.
+    figure: lc-multiply-strings/same-diagonal
+
+  - label: Why it works
+    title: A box can hold more than nine.
+    text: A box may grow to twenty four, or far more, and that is fine for now. At the end, keep the last digit in the box, and pass the rest one box to the left. With two hundred digits, the products in one box add up to at most sixteen thousand two hundred.
+    figure: lc-multiply-strings/big-box
+
+  - label: The walk
+    title: Drop six products into five boxes.
+    text: Three digits and two digits need five boxes. Two times five is ten, into box one. Two times six is twelve, into box two. Three times five is fifteen, also box two, making twenty seven. Three times six is eighteen, into box three. Four times five is twenty, box three again, making thirty eight. Four times six is twenty four, into box four.
+    figure: lc-multiply-strings/drop-products
+
+  - label: The walk
+    title: One sweep settles the carries.
+    text: Start at the right. Box four holds twenty four, so keep four and carry two. Forty becomes zero, carry four. Thirty one becomes one, carry three. Thirteen becomes three, carry one. The first box gets that one. Read the boxes, and you have thirteen thousand one hundred four.
+    figure: lc-multiply-strings/carry-sweep
+
+  - label: The code
+    title: Fill the boxes, then carry.
+    text: If either number is zero, return zero. Make a list of zeros, one box for each place. Two loops add every product into its box. Then walk from right to left, keeping one digit and carrying the rest. Join the boxes, and strip any zero at the front.
+    figure: lc-multiply-strings/code
+
+  - label: The cost
+    title: Same growth, much less shuffling.
+    text: Both ways multiply every digit by every digit, so both grow with one length times the other. But the boxes skip the rows. At two hundred digits each, that is about forty thousand steps instead of one hundred thousand. And one list replaces four hundred strings.
+    figure: lc-multiply-strings/cost
+
+  - label: Watch out
+    title: Zeros can sneak to the front.
+    text: Twelve times three fills the boxes with zero, three, six. Joined as they are, the text starts with a zero, so strip it. But zero times four hundred fifty six is all zeros. Stripping them all leaves empty text. That is why a zero input returns early.
+    figure: lc-multiply-strings/front-zeros
+
+  - quiz:
+      - q: What extra work does the row way do?
+        options: [Builds temporary rows, Repeats some products]
+        answer: 0
+        why: Every row is a new string, and each addition rereads the total.
+      - q: Position one times position two goes into which box?
+        options: [Box three, Box four]
+        answer: 1
+        why: One plus two plus one is four.
+      - q: Why does a zero input return early?
+        options: [Empty text, A crash]
+        answer: 0
+        why: Every box would be zero, and stripping removes them all.
+
+  - recap:
+      points:
+        - title: One box per place.
+          text: Both lengths added is enough.
+        - title: Position picks the box.
+          text: It is i plus j plus one.
+        - title: Carry at the end.
+          text: One sweep from the right.
+      tagline: Give every product a home.
