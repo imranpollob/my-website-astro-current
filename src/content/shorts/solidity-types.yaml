@@ -1,0 +1,101 @@
+title: Why does Solidity have no decimals?
+summary: Solidity's basic types, their ranges and zero values, how to count money in wei, and why the order of multiply and divide matters.
+draft: false
+music: acoustic
+date: 2026-09-15T15:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 3 }
+cover:
+  figure: solidity-types/cover
+  intro: Money needs fractions, yet a Solidity contract counts in whole numbers. Meet the basic types, and learn to count with them.
+  size: 38
+sources:
+  - { title: "Solidity docs: Value types", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#value-types" }
+  - { title: "Solidity docs: Integers", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#integers" }
+  - { title: "Solidity docs: Fixed point", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#fixed-point-numbers" }
+  - { title: "Solidity docs: Conversions", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#conversions-between-elementary-types" }
+  - { title: "Solidity docs: Default values", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#default-value" }
+  - { title: "Solidity docs: Ether units", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html#ether-units" }
+  - { title: "ethereum.org: Intro to ether", url: "https://ethereum.org/en/developers/docs/intro-to-ether/" }
+  - { title: "OpenZeppelin: ERC-20", url: "https://docs.openzeppelin.com/contracts/5.x/erc20" }
+
+cards:
+  - title: Take three percent of ninety-nine.
+    text: A shop keeps a fee of three percent. This function divides the amount by a hundred, then multiplies by three. Call it with ninety-nine. You might expect almost three.
+    figure: solidity-types/fee-puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What does the function give back for ninety-nine?
+        options: ["Two", "Zero"]
+        answer: 1
+        why: Ninety-nine over a hundred drops to zero. Zero times three stays zero.
+
+  - title: Every value has a type.
+    text: A boolean is true or false. An unsigned integer is a whole number from zero up. A signed integer can also go below zero. An address is the twenty byte name of an account.
+    figure: solidity-types/basic-types
+
+  - title: The number is the width in bits.
+    text: An eight bit unsigned integer holds zero to two hundred and fifty-five. A signed one runs from minus one hundred and twenty-eight to one hundred and twenty-seven. Widths go up in steps of eight, to two hundred and fifty-six bits. Leave out the number, and you get the widest.
+    figure: solidity-types/width-boxes
+
+  - title: Bytes come fixed or stretchy.
+    text: A fixed type holds from one to thirty-two bytes. Thirty-two is just right for a hash. Plain bytes and strings can be any length. A string is meant for text.
+    figure: solidity-types/fixed-stretchy
+
+  - title: Nothing is ever empty.
+    text: A variable you never set still holds a value. A boolean starts false. A number starts at zero. An address starts as all zeros, and a string starts empty. Solidity has no null.
+    figure: solidity-types/zero-values
+
+  - title: You cannot store one and a half.
+    text: Solidity has no floating point numbers. Put one and a half into a whole number, and the compiler refuses. Fixed point types exist on paper, but you cannot give one a value yet. So count in whole small units.
+    figure: solidity-types/no-fractions
+
+  - title: Count ether in wei.
+    text: Think of counting money in cents. The smallest unit of ether is called wei. One ether is ten to the eighteenth wei. Write one point five ether, and the compiler turns it into a whole number of wei.
+    figure: solidity-types/wei-ruler
+
+  - title: Each token picks its own decimals.
+    text: A token balance is a whole number too. The decimals setting only tells a wallet where to draw the point. OpenZeppelin uses eighteen unless you change it. With six, one and a half tokens is stored as one million five hundred thousand.
+    figure: solidity-types/token-point
+
+  - title: Division throws away the remainder.
+    text: Divide two integer variables, and you get an integer back. Seven divided by two gives three. The half is gone. Negative results round toward zero too, so minus seven divided by two gives minus three.
+    figure: solidity-types/remainder-lost
+
+  - title: Multiply first, divide last.
+    text: Walk the fee both ways. Divide first, and ninety-nine over a hundred is zero. Zero times three is still zero. Now multiply first. Ninety-nine times three is two hundred and ninety-seven. Divide by a hundred, and you get two. Same numbers, better order.
+    figure: solidity-types/fee-walk
+
+  - title: Growing is free. Shrinking is not.
+    text: A small integer always fits in a wider one, so Solidity converts it for you. Going the other way could lose information, so the compiler refuses. You have to write the conversion yourself.
+    figure: solidity-types/widen-narrow
+
+  - label: Watch out
+    title: A forced shrink cuts off bits.
+    text: Turn three hundred from sixteen bits into eight, and only the lowest eight bits survive. You get forty-four. Overflowing sums revert, as the short on reverts will show. A conversion does not. Check that the value fits first.
+    figure: solidity-types/bits-fall
+
+  - quiz:
+      - q: What does a boolean hold before you set it?
+        options: ["False", "Null"]
+        answer: 0
+        why: Every type has a zero value. For a boolean it is false.
+      - q: Nine divided by ten, with integer variables. What is the result?
+        options: ["Zero", "One"]
+        answer: 0
+        why: The result rounds toward zero.
+      - q: Which conversion must you write yourself?
+        options: [Wide to narrow, Narrow to wide]
+        answer: 0
+        why: The narrow type might not hold the value.
+
+  - recap:
+      points:
+        - title: Whole numbers only.
+          text: Count money in the smallest unit.
+        - title: Order matters.
+          text: Multiply first, divide last.
+        - title: Shrinking can cut.
+          text: Check before you convert.
+      tagline: Count small, divide last.
