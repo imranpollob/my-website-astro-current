@@ -1,0 +1,113 @@
+title: Why does Rust have two kinds of string?
+summary: How an owned String differs from a borrowed string slice, and why letters are not bytes in Rust.
+draft: false
+music: zen-lullaby-gears
+date: 2026-11-15T15:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 5 }
+cover:
+  figure: rust-strings/cover
+  intro: One kind owns its text. The other only looks at it. Knowing which is which explains many compiler errors.
+  size: 36
+sources:
+  - { title: "The Rust Book: The slice type", url: "https://doc.rust-lang.org/book/ch04-03-slices.html" }
+  - { title: "The Rust Book: What is ownership?", url: "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html" }
+  - { title: "The Rust Book: Storing UTF-8 text with strings", url: "https://doc.rust-lang.org/book/ch08-02-strings.html" }
+  - { title: "The Rust Book: Deref coercion", url: "https://doc.rust-lang.org/book/ch15-02-deref.html" }
+  - { title: "Rust std: String", url: "https://doc.rust-lang.org/std/string/struct.String.html" }
+  - { title: "Rust std: str", url: "https://doc.rust-lang.org/std/primitive.str.html" }
+  - { title: "Rust error E0308", url: "https://doc.rust-lang.org/error_codes/E0308.html" }
+  - { title: "Rust error E0277", url: "https://doc.rust-lang.org/error_codes/E0277.html" }
+  - { title: "Rust error E0382", url: "https://doc.rust-lang.org/error_codes/E0382.html" }
+
+cards:
+  - label: Think first
+    title: This call will not compile.
+    text: The function asks for a reference to a String. We pass a name in quotes. Rust says the types do not match. Is quoted text not a String?
+    figure: rust-strings/wont-compile
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What do you think a name in quotes is?
+        options: [A String that owns text, A view of text stored elsewhere]
+        answer: 1
+        why: Quoted text is a string slice, a borrowed view. It owns nothing.
+
+  - title: A String owns its text.
+    text: A String is like your own notebook. Its text lives on the heap. The String holds a pointer, a length and a capacity. Because it owns the text, it can grow. When it goes away, the text goes too.
+    figure: rust-strings/owns-text
+
+  - title: A string slice borrows part of it.
+    text: A string slice is a view into text that someone else holds. Think of a frame laid over part of a page. It is only a starting point and a length. Nothing is copied, and the String still owns every letter.
+    figure: rust-strings/borrows-part
+
+  - title: Quoted text never expires.
+    text: Text you write in quotes is built into the program. A string literal is a slice pointing at it. So it stays valid for the whole run. Rust calls this the static lifetime.
+    figure: rust-strings/never-expires
+
+  - title: A borrowed String turns into a slice.
+    text: Borrow a String where a string slice is expected, and Rust converts it for you. This is called deref coercion, and no text is copied. But it only works one way. A slice never turns into a String by itself.
+    figure: rust-strings/slice-from-string
+
+  - title: So ask for a string slice.
+    text: Make your parameter a string slice, and every kind of text fits. An owned String fits when you borrow it. A quoted literal fits as it is. So does just part of a String.
+    figure: rust-strings/all-fit
+
+  - title: Arrays and vectors have slices too.
+    text: The same idea works for lists. A slice of numbers is a view into an array or a vector. One function can total an array, a vector, or just the tail of one.
+    figure: rust-strings/list-slices
+
+  - title: The length counts bytes, not letters.
+    text: Rust stores text as bytes, in a format called UTF-8. Plain English letters take one byte each. The accented e in this word takes two. So five characters report a length of six.
+    figure: rust-strings/counts-bytes
+
+  - label: Watch out
+    title: You cannot index a string by number.
+    text: In many languages, you ask for item zero and get the first letter. Rust refuses to compile that. Should item zero be a byte, or a character? Rust will not guess for you.
+    figure: rust-strings/no-index
+
+  - title: Walk the characters instead.
+    text: The chars method gives one whole character at a time. Char indices also says where each one starts. First the h, at zero. Then the accented e, at one. The next l sits at three, not two. Then four, and five.
+    figure: rust-strings/walk-chars
+
+  - label: Watch out
+    title: Cutting inside a character panics.
+    text: A slice range counts bytes. Cut through the middle of the accented e, and the program panics while it runs. The safer get method returns nothing instead of crashing.
+    figure: rust-strings/cut-panics
+
+  - title: Grow a String, or build a new one.
+    text: Push adds one character to the end. Push str adds a whole slice. The format macro builds a brand new String from pieces. It only borrows them, so you can keep using them.
+    figure: rust-strings/grow-string
+
+  - label: Watch out
+    title: Plus takes the left String.
+    text: Joining with plus moves the left one into the result. Its buffer is reused for the answer. The right one is only borrowed, and its text is copied on the end. Use the left one again, and the build fails.
+    figure: rust-strings/plus-moves
+
+  - title: Follow three strings through a program.
+    text: At the start, base holds two letters. Push str makes it longer. Format builds pet, and only borrows base. Plus moves base into all. Two lines print. Base itself is gone.
+    figure: rust-strings/three-strings
+
+  - quiz:
+      - q: Which one owns its text?
+        options: [A String, A string slice]
+        answer: 0
+        why: A String owns a buffer on the heap. A slice only looks at text.
+      - q: A word has an accented e. What does its length count?
+        options: [Characters, Bytes]
+        answer: 1
+        why: The length is in bytes. The accented e takes two of them.
+      - q: You join two strings with plus. Which can you not use afterwards?
+        options: [The left one, The right one]
+        answer: 0
+        why: Plus takes ownership of the left one. It only borrows the right one.
+
+  - recap:
+      points:
+        - title: Owner and view.
+          text: A String owns. A slice borrows.
+        - title: Ask for a slice.
+          text: Both kinds of text fit.
+        - title: Bytes, not letters.
+          text: Cut only between characters.
+      tagline: Own the text, or just look.
