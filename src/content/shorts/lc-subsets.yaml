@@ -1,0 +1,135 @@
+title: Subsets
+summary: List every subset of a list of different numbers. We start with a search that builds the same subset again and again, then reach ways that build each one exactly once.
+music: deep-house
+date: 2026-12-22T02:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 54 }
+cover:
+  figure: lc-subsets/cover
+  intro: Given some different numbers, list every group you can pick from them, even the empty one.
+  size: 40
+sources:
+  - { title: "LeetCode 78: Subsets", url: "https://leetcode.com/problems/subsets/" }
+  - { title: "NeetCode: Subsets", url: "https://neetcode.io/problems/subsets/question" }
+  - { title: "Coding Patterns, Part 11: Subsets", url: "https://imranpollob.com/shorts/subsets/" }
+  - { title: "Wikipedia: Power set", url: "https://en.wikipedia.org/wiki/Power_set" }
+  - { title: "USACO Guide: Complete Search with Recursion", url: "https://usaco.guide/bronze/complete-rec" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Python docs: More on lists (slicing copies a list)", url: "https://docs.python.org/3/tutorial/datastructures.html" }
+
+cards:
+  - label: The problem
+    title: List every subset of the numbers.
+    text: You get a list of numbers. A subset keeps some of them and drops the rest. Four and nine is one. Seven alone is another. Your job is to return every one.
+    figure: lc-subsets/the-question
+
+  - label: The problem
+    title: Empty counts, and order does not.
+    text: Keeping nothing is a subset, the empty one. Keeping everything is a subset too. Four and nine is the same subset as nine and four. So list it once.
+    figure: lc-subsets/empty-and-order
+
+  - label: The rules
+    title: At most ten numbers, all different.
+    text: There are at most ten numbers, and no two are equal. So two equal numbers never make a repeat. Ten numbers is small enough to list everything. The answers can come in any order.
+    figure: lc-subsets/rules
+
+  - label: Think first
+    title: What must you choose to build a subset?
+    text: With only the number four, there are two subsets, nothing or four. Now take four and seven. Try to list them all without missing one. What did you have to choose along the way?
+    figure: lc-subsets/think-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: With the numbers four and seven, how many subsets are there?
+        options: [Four, Three]
+        answer: 0
+        why: Nothing, four alone, seven alone, and both. The empty one counts.
+
+  - label: The obvious way
+    title: Add any unused number, again and again.
+    text: Start with an empty list. Add four, then seven, then nine. Back up, and add nine before seven. Every list you pass on the way is a subset, so save it.
+    figure: lc-subsets/grow-any
+
+  - label: The obvious way
+    title: Sixteen lists, for eight subsets.
+    text: Do it for every first pick, and you build sixteen lists. But four then seven, and seven then four, hold the same numbers. So sort each list, check what you have, and drop the repeats.
+    figure: lc-subsets/sixteen-lists
+
+  - label: The cost
+    title: One subset is built once per order.
+    text: Four, seven and nine get built six times, once for each order. With ten numbers, there are only one thousand and twenty four subsets. This way builds almost ten million lists.
+    figure: lc-subsets/order-cost
+
+  - label: The key idea
+    title: "Ask each number once: in, or out?"
+    text: Go through the numbers in one fixed order. For each one, ask a single question. In, or out? This is the subsets pattern, part eleven of Coding Patterns. That short solved this by copying. Here we follow each choice.
+    figure: lc-subsets/ask-each
+
+  - label: Why it works
+    title: Each subset has one set of answers.
+    text: Three questions with two answers each give eight sets of answers. Yes, no, yes gives four and nine, and no other answers do. So no subset is missed, and none is built twice.
+    figure: lc-subsets/one-set
+
+  - label: The walk
+    title: First, every subset with four.
+    text: Take four. Take seven. Take nine. No numbers are left, so save it. Undo nine and skip it. Save four and seven. Go back and skip seven. Take nine, and save four and nine. Skip nine too, and save four alone.
+    figure: lc-subsets/walk-with
+
+  - label: The walk
+    title: Then every subset without four.
+    text: Now go back to the start and skip four. The same steps run again. Seven and nine come first. Then seven alone. Then nine alone. And last, nothing at all. Eight subsets, each one once.
+    figure: lc-subsets/walk-without
+
+  - label: The code
+    title: Choose, explore, then undo.
+    text: One function decides one number at a time. Past the last number, it saves a copy of the path. Otherwise it adds the number and goes deeper. Then it pops the number off, and goes deeper again without it.
+    figure: lc-subsets/code
+
+  - label: Watch out
+    title: Save a copy, not the path.
+    text: The path is one list, and it keeps changing. Save the list itself, and all eight answers point to it. When the search ends, it is empty. So every answer looks empty.
+    figure: lc-subsets/copy-path
+
+  - label: Another way
+    title: A loop can grow all answers at once.
+    text: This is that copying way. Start with just the empty subset. For each number, copy every subset you have, and add the number to the copies. One becomes two, then four, then eight.
+    figure: lc-subsets/loop
+
+  - label: Another way
+    title: Or count from zero to seven in binary.
+    text: Give each number one binary digit. One means in, and zero means out. Count from zero to seven, and every mix of digits shows up once. Five is one, zero, one. So it keeps four and nine.
+    figure: lc-subsets/binary-count
+
+  - label: The code
+    title: A counter needs no recursion.
+    text: Count through every code, one for each subset. For each code, look at one digit per number. A shift and a bit test read that digit. Keep the number when the digit is one.
+    figure: lc-subsets/code-binary
+
+  - label: The cost
+    title: From ten million lists to two thousand calls.
+    text: Take ten numbers. Building every order makes almost ten million lists. Asking in or out takes two thousand and forty seven calls. The answer alone holds one thousand and twenty four subsets, so no method can do far better.
+    figure: lc-subsets/cost
+
+  - quiz:
+      - q: Why is adding any unused number slow?
+        options: [It builds a subset once per order, It misses some subsets]
+        answer: 0
+        why: It finds every subset, but a group of three is built six times.
+      - q: There are five numbers. How many subsets are there?
+        options: [Thirty two, Ten]
+        answer: 0
+        why: Five yes or no questions give two times two, five times over. That is thirty two.
+      - q: The list holds only zero. What do you return?
+        options: [The empty subset and zero, Only zero]
+        answer: 0
+        why: Keeping nothing is always a subset. So there are two answers.
+
+  - recap:
+      points:
+        - title: In or out.
+          text: Ask each number once.
+        - title: Undo, then skip.
+          text: Pop before going on.
+        - title: Save a copy.
+          text: The path keeps changing.
+      tagline: One question per number.
