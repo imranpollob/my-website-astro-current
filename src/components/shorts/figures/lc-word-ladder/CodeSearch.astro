@@ -1,0 +1,22 @@
+<rect x="8" y="4" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="48" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def ladder_length(begin, end, words):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="66" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">buckets = file_words(words)</tspan></text>
+<rect class="fade" style="--d:2.77s" x="14" y="69" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.40s" x="38" y="84" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count = &#123;begin: 1&#125;</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="102" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue = deque([begin])</tspan></text>
+<text class="fade code" style="--d:0.60s" x="38" y="120" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">while queue:</tspan></text>
+<rect class="fade" style="--d:4.54s" x="14" y="123" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.70s" x="54" y="138" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">word = queue.popleft()</tspan></text>
+<text class="fade code" style="--d:0.80s" x="54" y="156" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if word == end:</tspan></text>
+<rect class="fade" style="--d:6.05s" x="14" y="159" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.90s" x="70" y="174" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return count[word]</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for p </tspan><tspan fill="#e6f5c8">in patterns(word):</tspan></text>
+<rect class="fade" style="--d:8.72s" x="14" y="195" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.10s" x="70" y="210" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for other </tspan><tspan fill="#e6f5c8">in buckets.pop(p, []):</tspan></text>
+<text class="fade code" style="--d:1.20s" x="86" y="228" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if other </tspan><tspan fill="#e6f5c8">not </tspan><tspan fill="#e6f5c8">in count:</tspan></text>
+<rect class="fade" style="--d:10.76s" x="14" y="231" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.30s" x="102" y="246" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count[other] = count[word] + 1</tspan></text>
+<text class="fade code" style="--d:1.40s" x="102" y="264" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append(other)</tspan></text>
+<rect class="fade" style="--d:14.30s" x="14" y="267" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.50s" x="38" y="282" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return 0</tspan></text>

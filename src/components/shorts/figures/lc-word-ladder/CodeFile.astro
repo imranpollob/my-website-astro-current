@@ -1,0 +1,15 @@
+<rect x="8" y="8" width="344" height="244" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def patterns(word):</tspan></text>
+<rect class="fade" style="--d:4.85s" x="14" y="58" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.30s" x="38" y="73" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return [word[:i] + "*" + word[i + 1:]</tspan></text>
+<text class="fade code" style="--d:0.40s" x="70" y="94" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for i </tspan><tspan fill="#e6f5c8">in range(len(word))]</tspan></text>
+<text class="fade code" style="--d:0.60s" x="22" y="136" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def file_words(words):</tspan></text>
+<text class="fade code" style="--d:0.70s" x="38" y="157" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">buckets = defaultdict(list)</tspan></text>
+<rect class="fade" style="--d:7.04s" x="14" y="163" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.80s" x="38" y="178" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for word </tspan><tspan fill="#e6f5c8">in words:</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="199" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for p </tspan><tspan fill="#e6f5c8">in patterns(word):</tspan></text>
+<rect class="fade" style="--d:8.78s" x="14" y="205" width="332" height="20" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.00s" x="70" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">buckets[p].append(word)</tspan></text>
+<text class="fade code" style="--d:1.10s" x="38" y="241" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">return buckets</tspan></text>
+<text class="fade code" style="--d:5.35s" x="180" y="284" text-anchor="middle" font-size="14" fill="#b9e769">land: *and, l*nd, la*d, lan*</text>

@@ -1,0 +1,141 @@
+title: Word Ladder
+summary: Turn one word into another, one letter at a time. Start by trying every ladder, then climb to a search that finds the shortest one fast.
+music: marimba
+date: 2026-12-22T06:05:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 132 }
+cover:
+  figure: lc-word-ladder/cover
+  intro: Turn one word into another by changing one letter at a time. Every step must land on a word from a list. How short can the ladder be?
+  size: 40
+sources:
+  - { title: "LeetCode 127: Word Ladder", url: "https://leetcode.com/problems/word-ladder/" }
+  - { title: "NeetCode: Word Ladder", url: "https://neetcode.io/problems/word-ladder/question" }
+  - { title: "NeetCode: Word Ladder solutions", url: "https://neetcode.io/solutions/word-ladder" }
+  - { title: "GeeksforGeeks: Word ladder length", url: "https://www.geeksforgeeks.org/dsa/word-ladder-length-of-shortest-chain-to-reach-a-target-word/" }
+  - { title: "Bradfield: Word ladder", url: "https://bradfieldcs.com/algos/graphs/word-ladder/" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "Wikipedia: Bidirectional search", url: "https://en.wikipedia.org/wiki/Bidirectional_search" }
+  - { title: "Coding Patterns, Part 8: Tree BFS", url: "https://imranpollob.com/shorts/tree-bfs/" }
+
+cards:
+  - label: The problem
+    title: Change one letter at a time.
+    text: Start at lake and get to pond. Each step changes one letter, and must land on a word from the list. Here is one way. Lane, land, band, bond, and then pond.
+    figure: lc-word-ladder/one-letter
+
+  - label: The problem
+    title: Count the words, or answer zero.
+    text: Return the number of words in the shortest ladder. Lake and pond both count, so five changes make six words. Now take bond off the list. No other word leads to pond, so the answer is zero. It is also zero when the end word itself is not listed.
+    figure: lc-word-ladder/count-words
+
+  - label: The rules
+    title: Up to five thousand words.
+    text: All words have the same length, up to ten letters, and none repeats. The start word may be missing from the list. Checking every word against every word is already twenty five million checks. So the plan cannot afford to do that many times over.
+    figure: lc-word-ladder/rules
+
+  - label: Think first
+    title: Can you just swap in the right letters?
+    text: Pond shares no letter with lake at any place. Swap in its third letter, then its last, and you reach land. Now try its first letter, or its second. Neither makes a listed word. Could a step that looks useless be the one you need?
+    figure: lc-word-ladder/right-letters
+
+  - label: Think first
+    title: Two ladders reach band. Which one matters?
+    text: Lines join the words that are one letter apart. The first ladder reaches band as its fourth word. The second wanders through lend and bend, and reaches band as its sixth. Is the second one worth following any further?
+    figure: lc-word-ladder/two-ladders
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One ladder reaches band as word four. Another reaches it as word six. Can the second one end up shorter?
+        options: ["Yes, if it gets lucky", "No, it stays behind"]
+        answer: 1
+        why: From band on, both have the same words to climb. The second ladder is already two words longer, so it can never win.
+
+  - label: The obvious way
+    title: Follow every ladder to its end.
+    text: From each word, step to any listed word one letter away that this ladder has not used. At pond, write down the length. Then step back and try the next choice. This list holds fourteen ladders. The shortest has six words, and the longest has ten.
+    figure: lc-word-ladder/every-ladder
+
+  - label: The cost
+    title: The same words, again and again.
+    text: The search landed on bond fourteen times, once per ladder. And it grows fast. The nine pairs of A, B and C hold one hundred and thirty ladders from first to last. Add D, for sixteen pairs, and there are over nine hundred thousand.
+    figure: lc-word-ladder/ladder-cost
+
+  - label: The key idea
+    title: Grow all the ladders together.
+    text: Do not finish one ladder before you start the next. First reach every word one change from lake. Then every new word one change from those. Stop when you reach pond. This is breadth first search, with the queue from part eight of Coding Patterns.
+    figure: lc-word-ladder/key-idea
+
+  - label: Why it works
+    title: The first number is always the smallest.
+    text: Give each word its place in the ladder. All the threes are handled before any four, and all the fours before any five. So band gets four first. Later, bend could only offer it six. A word keeps its first number, and never needs another.
+    figure: lc-word-ladder/first-number
+
+  - label: The walk
+    title: Take from the front, add to the back.
+    text: Lake is number one. Take it from the queue. Bake and lane are one change away, so they get two. Take bake. Bane is new, and gets three. Take lane. Bane already has a number, so skip it. Land is new, and gets three.
+    figure: lc-word-ladder/walk-start
+
+  - label: The walk
+    title: Pond gets number six.
+    text: Take bane, and band gets four. Take land. Band is done, but lend gets four. Take band, and both bond and bend get five. Take lend. Nothing is new. Take bond, and pond gets six. Take bend. Nothing is new. Take pond. It is the end word, so the answer is six.
+    figure: lc-word-ladder/walk-end
+
+  - label: The cost
+    title: But who is one letter away?
+    text: Each word joins the queue only once. Finding its neighbours is now the slow part. The plain way checks the whole list. For land, that is nine checks to find lane, band and lend. With five thousand words, it can take twenty five million checks, of up to ten letters each.
+    figure: lc-word-ladder/check-all
+
+  - label: Better rung
+    title: File each word under its blanks.
+    text: Blank out one letter of land at a time. That gives four patterns. Keep a bucket for each pattern, and put land in all four. Do the same for every listed word. Now two words share a bucket exactly when they are one letter apart.
+    figure: lc-word-ladder/buckets
+
+  - label: Better rung
+    title: Open the buckets, and there they are.
+    text: Take land from the queue again. Its first bucket holds band, which has a number. The second holds lend, which is new, so it gets four. The third holds only land. The last is empty, because lane emptied it. One opening is enough, since everyone inside then has a number.
+    figure: lc-word-ladder/open-buckets
+
+  - label: The code
+    title: One key for each blank.
+    text: The first function makes the patterns of a word, with a star for the blank. The second goes through the list once, and adds each word to the bucket of every pattern.
+    figure: lc-word-ladder/code-file
+
+  - label: The code
+    title: Numbers live in one dictionary.
+    text: The start gets number one. Take a word from the front. If it is the end word, return its number. If not, open its buckets. Each word without a number gets one more, and joins the back. If the queue runs dry, return zero.
+    figure: lc-word-ladder/code-search
+
+  - label: The cost
+    title: Far fewer steps.
+    text: Take five thousand words of ten letters. Comparing with the whole list takes up to twenty five million checks. Filing the words makes fifty thousand entries. Asking for buckets and reading them adds about fifty thousand each. In all, that is one hundred and fifty thousand steps.
+    figure: lc-word-ladder/cost
+
+  - label: One more rung
+    title: Or search from both ends.
+    text: Grow one group of words from lake, and one from pond. Always grow the smaller group, and stop when they touch. In a test on five thousand made up words, one search had to number all of them. Two searches met after about three hundred.
+    figure: lc-word-ladder/both-ends
+
+  - quiz:
+      - q: Why is following every ladder so slow?
+        options: [It climbs the same words again, It skips some words]
+        answer: 0
+        why: Many ladders share the same words, and each ladder climbs them from scratch.
+      - q: Two words sit in the same bucket. What do you know?
+        options: [They start with the same letter, They differ in just one letter]
+        answer: 1
+        why: A bucket holds words that match everywhere except at the blank.
+      - q: The end word is not in the list. What do you return?
+        options: [Zero, One]
+        answer: 0
+        why: Every step must land on a listed word, so the ladder can never reach it.
+
+  - recap:
+      points:
+        - title: Grow evenly.
+          text: Nearest words come first.
+        - title: One number each.
+          text: The first number is the best.
+        - title: File by blanks.
+          text: Neighbours share a bucket.
+      tagline: Nearest words first.
