@@ -1,0 +1,113 @@
+title: Happy Number
+summary: Add up the squares of the digits, again and again. Does the number ever reach one? Solved step by step, from remembering every number to keeping almost nothing.
+music: space-star-sequencer
+date: 2026-12-22T01:45:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 21 }
+cover:
+  figure: lc-happy-number/cover
+  intro: Take a number. Add up the squares of its digits, then do it again. Do you ever reach one?
+  size: 40
+sources:
+  - { title: "LeetCode 202: Happy Number", url: "https://leetcode.com/problems/happy-number/" }
+  - { title: "NeetCode: Non-Cyclical Number", url: "https://neetcode.io/problems/non-cyclical-number/question" }
+  - { title: "Coding Patterns, Part 3: Fast and Slow Pointers", url: "https://imranpollob.com/shorts/fast-slow-pointers/" }
+  - { title: "Wikipedia: Happy number", url: "https://en.wikipedia.org/wiki/Happy_number" }
+  - { title: "Wikipedia: Cycle detection", url: "https://en.wikipedia.org/wiki/Cycle_detection" }
+
+cards:
+  - label: The problem
+    title: Square the digits, add, and repeat.
+    text: Take a number. Square each digit and add them up. Do the same with the result, again and again. If you reach one, the number is happy. Start with twenty three. You get thirteen, then ten, then one. So it is happy.
+    figure: lc-happy-number/the-problem
+
+  - label: The problem
+    title: Some numbers never get to one.
+    text: Now start with five. You get twenty five, twenty nine, eighty five, eighty nine. Keep going, and after fifty eight, eighty nine comes again. From here the same numbers go round forever. Return false.
+    figure: lc-happy-number/never-one
+
+  - label: The rules
+    title: Big numbers shrink at once.
+    text: The start can be over two billion. But it has at most ten digits, so one step brings it to seven hundred thirty or less. A three digit number gives at most two hundred forty three. So the values stay small.
+    figure: lc-happy-number/the-rules
+
+  - label: Think first
+    title: How long should you keep going?
+    text: The easy plan is to repeat until you see one. For twenty three, that takes three steps. For five, one never shows up, so that loop runs forever. You need a reason to stop and say no.
+    figure: lc-happy-number/think-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Along one chain, thirty seven shows up a second time. What comes next?
+        options: [The same again, Something new]
+        answer: 0
+        why: Each number decides the next one, so everything after it repeats.
+
+  - label: The obvious way
+    title: Remember every number you see.
+    text: Keep a set of the numbers so far. Before you add one, look for it. Start with five again. Each new number goes into the set. Eighty nine comes back, and it is already there. So stop, and return false.
+    figure: lc-happy-number/seen-set
+
+  - label: The cost
+    title: It works, but every number is kept.
+    text: Five needs twelve numbers in the set. Each one is kept just to catch one repeat. The set never grows past twenty here, so this is fine. But the answer is only yes or no. Can you find it while remembering almost nothing?
+    figure: lc-happy-number/set-cost
+
+  - label: The key idea
+    title: The numbers are a linked list.
+    text: Every number points to exactly one next number. That is a linked list you never have to build. So use fast and slow pointers, part three of Coding Patterns. Slow takes one step at a time. Fast takes two.
+    figure: lc-happy-number/key-idea
+
+  - label: Why it works
+    title: Even one points back to itself.
+    text: Values stay small, so some number must repeat, and every chain ends in a loop. One squared is one, so even a happy chain does. Slow and fast always meet inside the loop. If they meet on one, it is happy. If not, it is not.
+    figure: lc-happy-number/why-it-works
+
+  - label: The walk
+    title: Fast waits on one for slow.
+    text: Start both on seven. Step one, slow is on forty nine and fast is on ninety seven. Step two, slow is on ninety seven and fast on ten. Step three, slow is on one hundred thirty and fast reaches one. Step four, slow is on ten, and fast stays on one. Step five, slow gets to one too. They meet on one, so seven is happy.
+    figure: lc-happy-number/walk-seven
+
+  - label: The walk
+    title: Five meets on four, not one.
+    text: Now five. Both start there, slow takes one step and fast takes two. After four steps, both are inside the loop. From here, fast closes the gap by one each step. On step eight they land together on four. That is not one, so return false. Every unhappy number ends in this same loop.
+    figure: lc-happy-number/walk-five
+
+  - label: The code
+    title: A helper, then one short loop.
+    text: The helper splits off the last digit, squares it, and adds it on. Then slow and fast both start at the number. Each turn, slow moves once and fast moves twice. When they match, return whether that value is one.
+    figure: lc-happy-number/code
+
+  - label: The cost
+    title: Twice the sums, almost no memory.
+    text: For five, the set way does twelve digit sums and keeps every result. Two pointers do twenty four, about twice the work. But they keep just two numbers, however long the chain gets. And each sum reads only a few digits, so both are fast.
+    figure: lc-happy-number/cost
+
+  - label: Watch out
+    title: Compare too soon, and nothing runs.
+    text: Both pointers start on the same number. Write the loop as while slow is not equal to fast, and it never runs. Then seven comes back false, although it is happy. So move both first, and compare after.
+    figure: lc-happy-number/watch-out
+
+  - quiz:
+      - q: What does the set way spend its memory on?
+        options: [Every number, Every digit]
+        answer: 0
+        why: It keeps each number in the chain, just to spot one repeat.
+      - q: Slow and fast meet on eighty nine. What is the answer?
+        options: ["False", "True"]
+        answer: 0
+        why: Only a meeting on one means the number is happy.
+      - q: The input is one. What does the loop return?
+        options: ["True", "False"]
+        answer: 0
+        why: After one step both pointers are on one, so they meet there.
+
+  - recap:
+      points:
+        - title: Each has one next.
+          text: The chain is a linked list.
+        - title: Every chain loops.
+          text: Even one points to itself.
+        - title: Meet on one, happy.
+          text: Two speeds, two numbers.
+      tagline: No list to build, just two speeds.
