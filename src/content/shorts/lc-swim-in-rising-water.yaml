@@ -1,0 +1,141 @@
+title: Swim in Rising Water
+summary: Rain covers a grid of land, one level a minute, and you may only swim over covered cells. We start by searching again every minute, then climb to a single search that never starts over.
+music: zen-lullaby-gears
+date: 2026-12-22T06:20:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 135 }
+cover:
+  figure: lc-swim-in-rising-water/cover
+  intro: Rain falls on a grid of land, and the water rises one level every minute. You can only swim where the land is covered. How soon can you reach the far corner?
+  size: 38
+sources:
+  - { title: "LeetCode 778: Swim in Rising Water", url: "https://leetcode.com/problems/swim-in-rising-water/" }
+  - { title: "NeetCode: Swim in Rising Water", url: "https://neetcode.io/problems/swim-in-rising-water/question" }
+  - { title: "Wikipedia: Widest path problem", url: "https://en.wikipedia.org/wiki/Widest_path_problem" }
+  - { title: "Wikipedia: Dijkstra's algorithm", url: "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm" }
+  - { title: "cp-algorithms: Dijkstra's algorithm", url: "https://cp-algorithms.com/graph/dijkstra.html" }
+  - { title: "Coding Patterns, Part 2: Island", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "Coding Patterns, Part 12: Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "Coding Patterns, Part 23: Union-Find", url: "https://imranpollob.com/shorts/union-find/" }
+
+cards:
+  - label: The problem
+    title: Wait until the water covers a way.
+    text: Each number is the height of one cell of land. At minute five, the water covers every height up to five. Start at the top left. Swim up, down, left or right, only over covered cells. Swimming takes no time. In this grid, the first minute that works is ten.
+    figure: lc-swim-in-rising-water/the-problem
+
+  - label: The problem
+    title: Being under water is not enough.
+    text: The far corner goes under at minute three. Can you swim there now? No. Look again at minute six. The start has a pool of four cells. The corner has its own pool of two. Dry land lies between them. You need one pool that holds both corners.
+    figure: lc-swim-in-rising-water/two-pools
+
+  - label: The rules
+    title: Every height appears exactly once.
+    text: The grid has up to fifty rows and fifty columns, so two thousand five hundred cells. The heights count up from zero, with no gaps and no repeats. So each minute covers exactly one new cell. In the last minute everything is covered, so there is always an answer.
+    figure: lc-swim-in-rising-water/rules
+
+  - label: Think first
+    title: What makes one route slower than another?
+    text: Here are two routes to the far corner, drawn as heights. Both have seven cells. Now let the water rise. The first route opens at minute ten. The second opens at minute fourteen. What is it about a route that sets its minute?
+    figure: lc-swim-in-rising-water/two-routes
+
+  - label: Think first
+    title: Your pool is stuck. What is it waiting for?
+    text: At minute five, your pool holds zero, two, five and four. The dry cells around it are eight, twelve, thirteen and fifteen. Minute six changes nothing for your pool. Minute seven, still nothing. When does it grow next? Could you know without checking every minute?
+    figure: lc-swim-in-rising-water/stuck-pool
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A route crosses heights zero, nine, two and six. When does it open?
+        options: [At minute nine, At minute seventeen]
+        answer: 0
+        why: Swimming takes no time, so heights do not add up. You only wait for the highest cell.
+
+  - label: The obvious way
+    title: Search from the start, every minute.
+    text: At minute zero, the search reaches only the start. At minute two, it reaches two cells. At minute five, four cells. At minute eight, five cells. At minute ten, it reaches ten cells, and one of them is the far corner. This search is a flood fill, from the island pattern, part two of Coding Patterns.
+    figure: lc-swim-in-rising-water/every-minute
+
+  - label: The cost
+    title: Every search starts over.
+    text: Each search forgets the one before it. So the start is visited eleven times, and the cell below it nine times. That is forty visits, in a grid of sixteen cells. In the worst fifty by fifty grid, it is over three million visits.
+    figure: lc-swim-in-rising-water/visit-counts
+
+  - label: A better rung
+    title: Once a way is open, it stays open.
+    text: Water only rises. So the answers are no, no, no, and then yes for good. That means you can halve the minutes. Seven is a no, so look later. Eleven is a yes, so look earlier. Nine is a no. Ten is a yes. That took four searches, not eleven. This is binary search, part twelve.
+    figure: lc-swim-in-rising-water/halve-minutes
+
+  - label: The code
+    title: Same question, fewer minutes to ask.
+    text: Both versions ask if you can cross at one minute. The first counts up until the answer is yes. The second asks about the middle minute. After a yes, the answer is that minute or earlier. After a no, it is later.
+    figure: lc-swim-in-rising-water/code-search
+
+  - label: The cost
+    title: Twelve searches, but each one starts over.
+    text: Halving two thousand five hundred minutes takes at most twelve searches. That is far better. But look at minutes nine and ten. The search at nine found five cells. The search at ten finds those same five again, before it reaches anything new. Why throw a good pool away?
+    figure: lc-swim-in-rising-water/found-again
+
+  - label: The key idea
+    title: Keep the pool, and take the lowest cell next to it.
+    text: Never start over. Keep a list of the cells that touch your pool, called the edge. The lowest one always opens first, so take it next. A min heap hands you the lowest. This is Dijkstra's algorithm with one change. A route costs its highest cell, not its total.
+    figure: lc-swim-in-rising-water/key-idea
+
+  - label: Why it works
+    title: Every way out crosses the edge.
+    text: Could taking the lowest cell be a mistake? At minute five, the edge is eight, twelve, thirteen and fifteen. Every route to the far corner has to cross one of them. The lowest is eight. So no route can open before minute eight, and waiting for it never costs you anything.
+    figure: lc-swim-in-rising-water/way-out
+
+  - label: The walk
+    title: Take the lowest, and note the minute.
+    text: Take zero. Two and five join the edge. Take two, so it is minute two. Eight and fifteen join. Take five, and it is minute five. Four joins. Four is lower than the water, so take it now, for free. Twelve and thirteen join. The minute stays at five.
+    figure: lc-swim-in-rising-water/walk-start
+
+  - label: The walk
+    title: After minute ten, the rest is free.
+    text: Take eight, so it is minute eight. Ten and eleven join. Take ten, and it is minute ten. Seven joins, and it is already covered. Take seven, and six joins. Take six, and three and nine join. Take three. That is the far corner, so stop. The answer is ten, with nine cells taken.
+    figure: lc-swim-in-rising-water/walk-finish
+
+  - label: The code
+    title: Pop the lowest, remember the highest.
+    text: The heap starts with the first cell. Pop the lowest cell on the edge. The minute is the highest cell popped so far. At the far corner, return the minute. Otherwise, push each new cell that touches this one. The seen set stops a cell from joining twice.
+    figure: lc-swim-in-rising-water/code-heap
+
+  - label: Another way
+    title: Or let the pools join up by themselves.
+    text: This time, do not search at all. Each minute, one cell goes under and joins the covered cells beside it. At minute six, six joins three. Then seven joins them, and nine. At minute ten, ten joins the start's pool to the corner's pool. Now both corners share one pool. This is union find, part twenty three.
+    figure: lc-swim-in-rising-water/pools-join
+
+  - label: The cost
+    title: Millions of visits become a few thousand.
+    text: Take the worst fifty by fifty grid. Searching every minute makes over three million visits. Halving makes about twenty five thousand. The heap takes each cell once, so two thousand five hundred. Each push and pop also costs a few steps inside the heap. But no cell is ever searched twice.
+    figure: lc-swim-in-rising-water/cost
+
+  - label: Watch out
+    title: Looking only right and down is a trap.
+    text: On any grid up to four by four, looking only right and down gives the correct answer. So small tests will not catch it. Here is a five by five. Right and down gives sixteen. But one step up opens a route at minute ten. Always look at all four sides.
+    figure: lc-swim-in-rising-water/right-down-trap
+
+  - quiz:
+      - q: Why is searching again every minute slow?
+        options: [It starts over, It swims too far]
+        answer: 0
+        why: Each search visits the same pool again. Keeping the pool means each cell is taken once.
+      - q: The heap gives you a cell lower than the water. What happens to the minute?
+        options: [It stays the same, It goes down]
+        answer: 0
+        why: The cell is already covered, so it is free. The minute is the highest cell so far.
+      - q: The start is the highest cell in the grid. When do you arrive?
+        options: [At the start's height, At minute zero]
+        answer: 0
+        why: You cannot leave until the start itself is covered. By then, every other cell is covered too.
+
+  - recap:
+      points:
+        - title: Wait for the highest.
+          text: Heights do not add up.
+        - title: Never start over.
+          text: Keep the pool and its edge.
+        - title: Take the lowest next.
+          text: A min heap finds it.
+      tagline: Keep the pool. Watch its edge.
