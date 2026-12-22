@@ -1,0 +1,2 @@
+Warning: Function state mutability can be restricted to view
+function addPoints() external {

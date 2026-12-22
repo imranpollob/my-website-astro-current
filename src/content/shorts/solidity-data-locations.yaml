@@ -1,0 +1,110 @@
+title: Why does a Solidity variable need a location?
+summary: Storage, memory and calldata, when an assignment copies and when it only points, and the bug where a change is never saved.
+draft: false
+music: chillhop
+date: 2026-09-15T18:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 4 }
+cover:
+  figure: solidity-data-locations/cover
+  intro: The same record can live in three places. The place you pick decides whether a change is kept.
+  size: 34
+sources:
+  - { title: "Solidity: Data location", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#data-location" }
+  - { title: "Solidity: Assignment behaviour", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#data-location-and-assignment-behavior" }
+  - { title: "Solidity: Reference types", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#reference-types" }
+  - { title: "Solidity: Mapping types", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#mapping-types" }
+  - { title: "Solidity: Storage and memory", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#storage-transient-storage-memory-and-the-stack" }
+  - { title: "Solidity: View functions", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#view-functions" }
+
+cards:
+  - label: Think first
+    title: Ten points for Alice.
+    text: Alice's record is saved in the contract with fifty points. This function loads the record and adds ten. The call succeeds with no error. What score is stored now?
+    figure: solidity-data-locations/ten-points
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: After the call, what is Alice's stored score?
+        options: [Sixty, Fifty]
+        answer: 1
+        why: The function changed a copy. The next cards show why.
+
+  - title: Large values need a location.
+    text: A number, a true or false, or an address is small, so it is simply copied. Lists, records, text and mappings can be large. These are reference types. Inside a function, you must say where each one lives.
+    figure: solidity-data-locations/two-kinds
+
+  - title: Storage is the filing cabinet.
+    text: Storage is saved on the chain and lasts between calls. State variables live there, as the short on a contract's parts showed. File something in the cabinet, and the next call finds it. Writing there is costly.
+    figure: solidity-data-locations/filing-cabinet
+
+  - title: Memory is the whiteboard.
+    text: Each call gets a clean whiteboard. Your function can write and erase on it freely. When the call ends, the board is gone. The next call starts with a clean one.
+    figure: solidity-data-locations/whiteboard
+
+  - title: Calldata is a letter under glass.
+    text: Calldata is the input that arrived with the call. Think of a letter behind glass. You can read every word, but you cannot write on it. It is not saved after the call.
+    figure: solidity-data-locations/sealed-letter
+
+  - title: Step through the missing points.
+    text: First the function asks for the record in memory. A copy goes from the cabinet to the whiteboard. Next, it adds ten to the copy. Then the call ends and the board is wiped. The cabinet still says fifty.
+    figure: solidity-data-locations/copy-walk
+
+  - title: One word saves the points.
+    text: Swap memory for storage in that line. Now nothing is copied. The local name is a label stuck on the drawer. Adding ten writes straight into the cabinet. After the call, the score is sixty.
+    figure: solidity-data-locations/ref-walk
+
+  - title: Memory to memory shares.
+    text: Give one memory list a second name, and nothing is copied. Both names point at the same spot on the whiteboard. Change it through the second name, and the first one sees it too.
+    figure: solidity-data-locations/shared-board
+
+  - title: Saving to a state variable copies.
+    text: Assign a memory list to a state variable, and the whole list is copied into the cabinet. Scribble on the board afterwards, and the cabinet keeps the old value.
+    figure: solidity-data-locations/saved-copy
+
+  - title: Read inputs as calldata.
+    text: Marked memory, an input list is first copied onto the whiteboard. Marked calldata, your function reads it where it already is. If you only read an input, calldata skips the copy.
+    figure: solidity-data-locations/read-in-place
+
+  - title: Mappings live only in storage.
+    text: A mapping cannot be built on the whiteboard, or arrive in the letter from outside. It lives only in the cabinet. Inside a function, you can point a storage name at it.
+    figure: solidity-data-locations/mapping-home
+
+  - label: Watch out
+    title: No location, no build.
+    text: Forget the location on a local record, and the compiler stops. It asks you to choose storage, memory or calldata. It will not guess for you.
+    figure: solidity-data-locations/no-location
+
+  - label: Watch out
+    title: The letter is read only.
+    text: Try to change a calldata list, and the code does not compile. Copy it into memory first if you need to edit it.
+    figure: solidity-data-locations/read-only-letter
+
+  - label: Watch out
+    title: The compiler leaves a clue.
+    text: The function that lost the points still compiles. But the compiler warns that it can be marked view. A view function changes nothing. If a saving function gets that warning, check your locations.
+    figure: solidity-data-locations/view-clue
+
+  - quiz:
+      - q: Which place keeps data between calls?
+        options: [Memory, Calldata, Storage]
+        answer: 2
+        why: Memory and calldata are gone when the call ends.
+      - q: Two memory names share one list. You change it through one. Does the other see it?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Memory to memory only creates a reference.
+      - q: Your function only reads a list passed in from outside. Which location fits?
+        options: [Storage, Calldata]
+        answer: 1
+        why: Calldata is read where it is, with no copy.
+
+  - recap:
+      points:
+        - title: Storage lasts.
+          text: It stays between calls.
+        - title: The others pass.
+          text: Memory and calldata do not stay.
+        - title: Copy or reference.
+          text: Storage to memory copies. A storage name points.
+      tagline: Say where it lives.
