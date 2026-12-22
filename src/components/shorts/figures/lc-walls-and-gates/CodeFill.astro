@@ -1,0 +1,19 @@
+<rect x="8" y="16" width="344" height="276" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="32" r="4" fill="#ff6f59"/><circle cx="40" cy="32" r="4" fill="#c4d8cc"/><circle cx="54" cy="32" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.09s"><g class="fade" style="--d:2.73s"><rect x="14" y="66" width="332" height="19" rx="4" fill="#0f5a4d"/><rect x="14" y="86" width="332" height="19" rx="4" fill="#0f5a4d"/><rect x="14" y="106" width="332" height="19" rx="4" fill="#0f5a4d"/><rect x="14" y="126" width="332" height="19" rx="4" fill="#0f5a4d"/><rect x="14" y="146" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.78s"><g class="fade" style="--d:5.09s"><rect x="14" y="166" width="332" height="19" rx="4" fill="#0f5a4d"/><rect x="14" y="186" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.54s"><g class="fade" style="--d:6.78s"><rect x="14" y="206" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.01s"><g class="fade" style="--d:8.54s"><rect x="14" y="226" width="332" height="19" rx="4" fill="#0f5a4d"/><rect x="14" y="246" width="332" height="19" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:11.01s"><rect x="14" y="266" width="332" height="19" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="60" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">def fill_rooms(grid):</tspan></text>
+<text class="fade code" style="--d:0.26s" x="38" y="80" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue = deque()</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="100" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for r, row </tspan><tspan fill="#e6f5c8">in enumerate(grid):</tspan></text>
+<text class="fade code" style="--d:0.38s" x="54" y="120" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for c, value </tspan><tspan fill="#e6f5c8">in enumerate(row):</tspan></text>
+<text class="fade code" style="--d:0.44s" x="70" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if value == GATE:</tspan></text>
+<text class="fade code" style="--d:0.50s" x="86" y="160" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append((r, c))</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="180" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">while queue:</tspan></text>
+<text class="fade code" style="--d:0.62s" x="54" y="200" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">r, c = queue.popleft()</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="220" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">for nr, nc </tspan><tspan fill="#e6f5c8">in around(r, c):</tspan></text>
+<text class="fade code" style="--d:0.74s" x="70" y="240" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">if is_room(grid, nr, nc):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="86" y="260" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">grid[nr][nc] = grid[r][c] + 1</tspan></text>
+<text class="fade code" style="--d:0.86s" x="86" y="280" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append((nr, nc))</tspan></text>

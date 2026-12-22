@@ -1,0 +1,134 @@
+title: Walls and Gates
+summary: Write in every room of a floor plan the number of steps to its nearest gate. Start with the plain way, then cut out the repeated walking.
+music: acoustic
+date: 2026-12-22T01:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 17 }
+cover:
+  figure: lc-walls-and-gates/cover
+  intro: A floor plan has walls, gates and empty rooms. Write in every room the number of steps to its nearest gate.
+  size: 40
+sources:
+  - { title: "LeetCode 286: Walls and Gates", url: "https://leetcode.com/problems/walls-and-gates/" }
+  - { title: "NeetCode: Islands and Treasure, the free version", url: "https://neetcode.io/problems/islands-and-treasure/question" }
+  - { title: "NeetCode article: Islands and Treasure", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/islands-and-treasure.md" }
+  - { title: "Coding Patterns, Part 2: Island", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+
+cards:
+  - label: The problem
+    title: Write in each room how far the gate is.
+    text: This floor plan has two gates, five walls and thirteen empty rooms. One room is a single step from the lower gate, so it gets a one. The room beside it needs two steps, so it gets a two.
+    figure: lc-walls-and-gates/floor-plan
+
+  - label: The problem
+    title: Walls block, and corners do not count.
+    text: A step goes up, down, left or right, never diagonally and never through a wall. An empty room starts with a huge number that stands for infinity. One room here is walled in, so it keeps that number.
+    figure: lc-walls-and-gates/moves
+
+  - label: The rules
+    title: Up to ten thousand cells, changed in place.
+    text: Each side is at most one hundred, so there are up to ten thousand cells. The answers go into the grid itself, and nothing is returned. A grid may have no gate at all, or no empty room.
+    figure: lc-walls-and-gates/rules
+
+  - label: Think first
+    title: Is the gate that looks close really close?
+    text: This room sits two squares from the lower gate. But a wall stands between them. How many steps does it really take to walk there? And how would you know that no other way is shorter?
+    figure: lc-walls-and-gates/detour
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You check every cell one step away, then two, then three. The first gate turns up at three. Can any gate be closer?
+        options: ["No, it is a nearest gate", "Yes, one may still appear"]
+        answer: 0
+        why: Every cell one or two steps away was already checked, and none was a gate.
+
+  - label: The obvious way
+    title: Let each room look for a gate.
+    text: Take one room. Look at every cell one step away, then two steps away. Walls are skipped. At three steps there is a gate, so this room gets a three. Then do the same for every other room.
+    figure: lc-walls-and-gates/room-search
+
+  - label: The obvious way
+    title: Every room starts from nothing.
+    text: On this small plan, thirteen searches look around from cells fifty three times. With no gate on a full size grid, each of ten thousand rooms walks all ten thousand cells. That is one hundred million visits.
+    figure: lc-walls-and-gates/room-cost
+
+  - label: Another way
+    title: Let each gate do the searching.
+    text: There are only two gates, so turn it around. Spread out from the first gate, and write the step count in every room it reaches. Then spread from the second gate. Each room keeps the smaller number, so five rooms drop.
+    figure: lc-walls-and-gates/gate-turns
+
+  - label: Another way
+    title: Every gate walks the same rooms again.
+    text: Here that takes twenty eight visits, not fifty three. But each gate covers the whole floor again. With half the cells as gates, five thousand searches each cover ten thousand cells. That is fifty million visits.
+    figure: lc-walls-and-gates/gate-cost
+
+  - label: The key idea
+    title: Start from every gate at once.
+    text: Put all the gates in one queue before you begin. Then spread out from all of them together. This is breadth first search with many starting points. It is the island pattern, part two of Coding Patterns, where a queue made a flood grow in rings.
+    figure: lc-walls-and-gates/all-at-once
+
+  - label: Why it works
+    title: The first wave to arrive is the nearest.
+    text: The queue hands out cells in order of distance. All the gates come first, then every room one step out, then two. So when a room is first reached, no shorter way exists. Its number never needs to change.
+    figure: lc-walls-and-gates/why-order
+
+  - label: The walk
+    title: Gates go in first, then ring one.
+    text: Both gates start in the queue, each holding a zero. Take the first gate, and give its two neighbours a one. They join the back. The second gate has one open neighbour, which also gets a one.
+    figure: lc-walls-and-gates/walk-one
+
+  - label: The walk
+    title: Rings two and three meet in the middle.
+    text: The three rooms with a one hand out twos. Then the rooms with a two hand out threes. Now the two waves touch in the middle. A room that already holds a number is left alone.
+    figure: lc-walls-and-gates/walk-two
+
+  - label: The walk
+    title: Ring four ends the search.
+    text: Two rooms get a four, and the queue runs dry. The walled in room was never reached, so it still shows infinity. Every other room has its nearest distance, and each cell left the queue just once.
+    figure: lc-walls-and-gates/walk-three
+
+  - label: The code
+    title: Every gate goes in before the loop.
+    text: Collect all the gates in the queue first. Then take a cell from the front, and look at its four neighbours. Each room found there gets one more step, and joins the back.
+    figure: lc-walls-and-gates/code-fill
+
+  - label: The code
+    title: The room number is also the seen mark.
+    text: A neighbour counts only if it is inside the grid and still holds infinity. Walls and gates hold other numbers, and so does a filled room. So one check skips all three, with no extra set.
+    figure: lc-walls-and-gates/code-check
+
+  - label: The cost
+    title: Each cell leaves the queue at most once.
+    text: On a full size grid that is at most ten thousand cells, with four checks each. Searching from every room can need one hundred million visits. Searching from every gate needed fifty million with half the cells as gates.
+    figure: lc-walls-and-gates/cost
+
+  - label: Watch out
+    title: Never finish one gate before the next.
+    text: Say you fill from the first gate alone, and never change a filled room. The room beside the second gate gets a six, although one step is enough. The second gate then finds nothing left to do.
+    figure: lc-walls-and-gates/wrong-order
+
+  - quiz:
+      - q: Why is searching from every room slow?
+        options: [It walks the same cells again, Walls take a long time to check]
+        answer: 0
+        why: Each search starts from nothing, so the same cells are walked over and over.
+      - q: With all gates in one queue, why is a room's first number final?
+        options: [Cells leave in order of distance, The grid is checked twice]
+        answer: 0
+        why: Every shorter distance was handed out before, so no later path can be shorter.
+      - q: A room is walled in on all sides. What does it hold at the end?
+        options: [The starting infinity, Zero]
+        answer: 0
+        why: No gate ever reaches it, so nothing overwrites it. Zero would mean it is a gate.
+
+  - recap:
+      points:
+        - title: Rooms repeat work.
+          text: Each search starts from nothing.
+        - title: Start all gates.
+          text: One queue, one shared spread.
+        - title: First arrival wins.
+          text: Each room is written once.
+      tagline: Many starts, one search.
