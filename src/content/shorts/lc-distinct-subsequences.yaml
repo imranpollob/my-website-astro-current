@@ -1,0 +1,144 @@
+title: Distinct Subsequences
+summary: Count the ways to delete letters from one word so that another word is left. We climb from checking every pick, to settling one letter at a time, to a fast count that never repeats its work.
+music: space-star-sequencer
+date: 2026-12-22T05:45:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 127 }
+cover:
+  figure: lc-distinct-subsequences/cover
+  intro: You get a word and a target. Count the ways to delete letters from the word so that the letters left spell the target.
+  size: 36
+sources:
+  - { title: "LeetCode 115", url: "https://leetcode.com/problems/distinct-subsequences/" }
+  - { title: "NeetCode", url: "https://neetcode.io/problems/count-subsequences/question" }
+  - { title: "NeetCode: one-row solution", url: "https://neetcode.io/solutions/distinct-subsequences" }
+  - { title: "Dynamic Programming, Part 24", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "GeeksforGeeks: Count distinct occurrences as a subsequence", url: "https://www.geeksforgeeks.org/dsa/count-distinct-occurrences-as-a-subsequence/" }
+  - { title: "Wikipedia: Subsequence", url: "https://en.wikipedia.org/wiki/Subsequence" }
+  - { title: "Wikipedia: Binomial coefficient", url: "https://en.wikipedia.org/wiki/Binomial_coefficient" }
+
+cards:
+  - label: The problem
+    title: Cross out letters until coo is left.
+    text: Start with cocoon. Cross out the second c, the third o, and the n. The letters left read c, o, o, still in their old order. You may only delete letters, never move them. That is one way to make coo.
+    figure: lc-distinct-subsequences/cross-out
+
+  - label: The problem
+    title: Two ways differ when you keep different letters.
+    text: The word left is always coo. What changes is which letters you kept. Keep the first c with the first two o letters. Or with the first and the last. Or with the last two. Or keep the second c with the last two. That is four ways.
+    figure: lc-distinct-subsequences/four-ways
+
+  - label: The rules
+    title: Both words can have a thousand letters.
+    text: Capitals count as different letters. If the target is longer than the word, the answer is zero. The answer fits in thirty two bits, but it can still be huge. Thirty three o letters, with sixteen in the target, already give over a billion ways.
+    figure: lc-distinct-subsequences/the-rules
+
+  - label: Think first
+    title: Cocoon ends in n. What can you do with it?
+    text: Read the word from its end. The target ends in o, so the n cannot be its last letter. And nothing in the target comes after that o. What happens to the count if you just drop the n?
+    figure: lc-distinct-subsequences/drop-last
+
+  - label: Think first
+    title: Now the last letter is o. Must you use it?
+    text: Without the n, the word ends in o, and so does the target. Look at the four ways again. Three of them use this last o. One of them skips it. Could you count each pile on its own?
+    figure: lc-distinct-subsequences/two-piles
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You use the last o for the end of coo. What must the letters before it still make?
+        options: [Just co, All of coo]
+        answer: 0
+        why: The o fills the last place. So only the c and the first o are still missing.
+      - q: Three ways use that o, and one way skips it. How many ways are there in all?
+        options: [Three, Four]
+        answer: 1
+        why: No way can both use a letter and skip it, so the piles never overlap. Three plus one is four.
+
+  - label: The obvious way
+    title: Pick any three letters, and read them.
+    text: The target has three letters, so pick three of the six in cocoon, and keep their order. There are twenty picks. Most of them spell something else. Four of them spell coo. But with a thousand letters and a target of five hundred, the number of picks has three hundred digits.
+    figure: lc-distinct-subsequences/every-pick
+
+  - label: The obvious way
+    title: Settle the last letter, then ask a smaller question.
+    text: You can always skip the last letter, and make the whole target without it. If it matches the end of the target, you can also use it, and both words get shorter. Add the two counts. An empty target has one way. A word shorter than the target has none.
+    figure: lc-distinct-subsequences/skip-or-use
+
+  - label: The cost
+    title: The same smaller question comes back.
+    text: Drop the n, then skip the last o, or use it. Both sides soon ask the same thing. How many ways can the first three letters make co? It is worked out twice, with six calls each time. For thirty three o letters and a target of sixteen, it grows to over four billion calls.
+    figure: lc-distinct-subsequences/same-question
+
+  - label: The key idea
+    title: Give every question its own cell.
+    text: A question is just two numbers. How many letters of the word are in play, and how many letters of the target you need. Here that is seven rows and four columns, counting zero. Answer each cell once, from small to big. This is dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-distinct-subsequences/own-cell
+
+  - label: The first cells
+    title: An empty target has exactly one way.
+    text: Look at the first column. The target is empty, so delete every letter, and that is one way. The whole column is one, not zero. Now look at the top row. The word is empty, so it cannot make any letter. The rest of that row is zero.
+    figure: lc-distinct-subsequences/first-cells
+
+  - label: The rule
+    title: Copy the cell above. On a match, add the diagonal.
+    text: You can always skip the new letter, so start from the cell above. Say the new letter is c, but this column needs an o. No match, so just copy the one. Now say the new letter is o. That is a match, so add the cell up and to the left. One plus two makes three.
+    figure: lc-distinct-subsequences/copy-or-add
+
+  - label: Why it works
+    title: No way is missed, and none is counted twice.
+    text: Check that three. It counts the ways to make co from the first four letters. One way skips the new o, and the cell above has it. Two ways use the new o, after the first c or the second c. The diagonal has those. Every way does one or the other, never both.
+    figure: lc-distinct-subsequences/no-overlap
+
+  - label: The walk
+    title: Fill the first three rows.
+    text: The first c matches c, so zero plus one makes one. Then comes o. Co gets zero plus one, which is one. Coo gets zero plus zero, so it stays at zero. The next c matches c again, so one plus one makes two. The other cells are copies.
+    figure: lc-distinct-subsequences/walk-top
+
+  - label: The walk
+    title: Two more o letters bring the count to four.
+    text: The next letter is o. Co gets one plus two, which is three. Coo gets zero plus one, which is one. Then another o. Co gets three plus two, which is five. Coo gets one plus three, which is four. The n matches nothing, so its row is a copy. The last cell says four.
+    figure: lc-distinct-subsequences/walk-bottom
+
+  - label: Save memory
+    title: One row is enough, right to left.
+    text: Keep one row, and change it in place. Going right to left, the cell on the left still holds its old value. The first c makes a one, and so does the first o. The next c makes two. The next o makes coo one, then co three. The last o makes coo four, then co five. The n changes nothing.
+    figure: lc-distinct-subsequences/one-row
+
+  - label: The code
+    title: Two loops, and one line that adds.
+    text: Start with one way for the empty target, and zero for the rest. Take the letters of the word one at a time. Walk the target from its end to its start. On a match, add the cell on the left. The last cell is the answer.
+    figure: lc-distinct-subsequences/code
+
+  - label: Watch out
+    title: Left to right, one o gets used twice.
+    text: Take only the letters c and o. Going left to right, the o gives co one way. Then the next cell reads that fresh one, and gives coo one way too. But there is only one o. On the whole word, this mistake says nine instead of four.
+    figure: lc-distinct-subsequences/left-to-right
+
+  - label: The cost
+    title: From four billion calls to about five hundred steps.
+    text: Take thirty three o letters, with sixteen in the target. Plain recursion makes over four billion calls. The single row takes five hundred and twenty eight steps. At the limits, a thousand by a thousand is one million steps, and the row holds only a thousand and one numbers.
+    figure: lc-distinct-subsequences/cost
+
+  - quiz:
+      - q: Why is plain recursion slow here?
+        options: [Repeats work, Sorts letters]
+        answer: 0
+        why: Skipping and using a letter soon lead to the same smaller question. One cell per question removes the repeats.
+      - q: The new letter does not match. What goes in the cell?
+        options: [Zero, Copy above]
+        answer: 1
+        why: The new letter can only be skipped, so the count stays what it was without it.
+      - q: The word is three o letters, and the target is one o. How many ways are there?
+        options: [Three, One]
+        answer: 0
+        why: You can keep any one of the three. The word left looks the same, but the kept letter is different.
+
+  - recap:
+      points:
+        - title: Skip it or use it.
+          text: Add the two counts.
+        - title: Above plus diagonal.
+          text: Add the diagonal only on a match.
+        - title: One row, right to left.
+          text: So each letter is used once.
+      tagline: Settle one letter at a time.
