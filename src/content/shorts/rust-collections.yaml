@@ -1,0 +1,114 @@
+title: Which Rust collection should you use?
+summary: Vectors, hash maps, hash sets, sorted maps and queues in Rust, and how to pick the right one for the job.
+draft: false
+music: acoustic
+date: 2026-11-19T18:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 12 }
+cover:
+  figure: rust-collections/cover
+  intro: A list, a lookup table, a set or a queue. Each is good at one job. Pick the right one, and the code stays simple.
+  size: 36
+sources:
+  - { title: "Rust std: Collections", url: "https://doc.rust-lang.org/std/collections/index.html" }
+  - { title: "The Rust Book: Vectors", url: "https://doc.rust-lang.org/book/ch08-01-vectors.html" }
+  - { title: "The Rust Book: Hash maps", url: "https://doc.rust-lang.org/book/ch08-03-hash-maps.html" }
+  - { title: "Rust std: Vec", url: "https://doc.rust-lang.org/std/vec/struct.Vec.html" }
+  - { title: "Rust std: HashMap", url: "https://doc.rust-lang.org/std/collections/struct.HashMap.html" }
+  - { title: "Rust std: Entry", url: "https://doc.rust-lang.org/std/collections/hash_map/enum.Entry.html" }
+  - { title: "Rust std: BTreeMap", url: "https://doc.rust-lang.org/std/collections/struct.BTreeMap.html" }
+  - { title: "Rust std: HashSet", url: "https://doc.rust-lang.org/std/collections/struct.HashSet.html" }
+  - { title: "Rust std: VecDeque", url: "https://doc.rust-lang.org/std/collections/struct.VecDeque.html" }
+  - { title: "Rust error E0382", url: "https://doc.rust-lang.org/error_codes/E0382.html" }
+
+cards:
+  - label: Think first
+    title: Two ways to ask for item five.
+    text: A vector is Rust's list that can grow. This one holds three numbers, at positions zero, one and two. Both print lines ask for position five. What do you think happens?
+    figure: rust-collections/ask-five
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens when both lines run?
+        options: [Both print None, "One prints, one panics"]
+        answer: 1
+        why: The get method answers None. Square brackets panic when the position does not exist.
+
+  - title: A vector is a row that grows.
+    text: Think of a row of lockers that can get longer. Push adds a value at the end. Pop takes the last one back. It returns an Option, because the row may be empty. Part four showed that a push can move the whole row.
+    figure: rust-collections/grow-row
+
+  - title: Brackets panic. Get asks first.
+    text: The get method checks the position for you. Past the end, it returns None, and the program carries on. Square brackets expect the item to be there. Past the end, they panic. Use get when the position might be wrong.
+    figure: rust-collections/get-or-panic
+
+  - title: Loop over a reference to keep the row.
+    text: Loop over a mutable reference to change each item where it sits. The star reaches through the reference to the number. Watch each one go up by one. Then a shared reference reads them. It prints eleven, twenty one and thirty one.
+    figure: rust-collections/loop-in-place
+
+  - label: Watch out
+    title: A plain loop eats the vector.
+    text: Leave out the reference, and the loop takes the vector itself. The name moves into the loop, and the vector is used up. Ask for its length afterwards, and the compiler refuses. Borrow it in the loop to keep it.
+    figure: rust-collections/loop-eats
+
+  - title: A hash map looks things up by key.
+    text: Think of a coat check. You hand over a ticket, and you get the matching coat. Here the ticket is a name, and the coat is an age. Insert the same name again, and the new age replaces the old one. Get returns an Option, so a missing name is just None.
+    figure: rust-collections/coat-check
+
+  - label: Watch out
+    title: Inserting a String moves it in.
+    text: A hash map owns what you put in it. Numbers are copied. A String is moved, so your old variable gives it up. Use that variable afterwards, and the build fails. Insert a clone if you still need the name.
+    figure: rust-collections/moved-in
+
+  - title: Entry finds a key, or makes room.
+    text: To count things, ask the map for the entry of a key. Or insert puts in a zero, but only when the key is new. Either way, you get a mutable reference to the count. Add one through it.
+    figure: rust-collections/entry-fork
+
+  - title: Count three words, one at a time.
+    text: First comes tea. It is new, so it starts at zero, then becomes one. Next is jam, also new, so jam becomes one. Then tea again. It is already there, so no zero this time. Tea becomes two. The two print lines show two and one.
+    figure: rust-collections/count-walk
+
+  - title: A B-tree map keeps keys in order.
+    text: A hash map visits its keys in no particular order. When order matters, use a B-tree map. It keeps the keys sorted, however you insert them. Thirty goes in first, yet ten prints first. It can also find the smallest key, or a range.
+    figure: rust-collections/sorted-keys
+
+  - title: A hash set remembers what it saw.
+    text: A hash set is a guest list with no duplicates. Insert answers true when the value is new. Insert Ana again, and it answers false. The list stays the same size. Think of it as a hash map with keys and no values.
+    figure: rust-collections/guest-list
+
+  - label: Watch out
+    title: Leaving from the front shifts everyone.
+    text: A vector is quick at the end, but slow at the front. Remove the first item, and every item behind it slides down one place. With three names that is nothing. With a million, it adds up.
+    figure: rust-collections/front-shift
+
+  - title: A double-ended queue serves the front.
+    text: A double-ended queue is quick at both ends. Think of a ticket line. New people join at the back. The next one served leaves from the front, and nobody else has to move. Pop front returns an Option, since the line may be empty.
+    figure: rust-collections/ticket-line
+
+  - title: Start with a vector or a hash map.
+    text: The standard library says these two cover most cases. A list in order is a vector. A lookup by key is a hash map. Switch for a special need. Sorted keys call for a B-tree map. Only asking what you have seen calls for a hash set. A queue calls for a double-ended queue.
+    figure: rust-collections/which-one
+
+  - quiz:
+      - q: A position might be past the end. What should you use?
+        options: [Square brackets, The get method]
+        answer: 1
+        why: Get returns None past the end. Square brackets panic.
+      - q: You insert a String variable into a map, then print the variable. What happens?
+        options: [It prints the text, It will not compile]
+        answer: 1
+        why: Insert moved the String into the map. Insert a clone to keep yours.
+      - q: You need to list the keys in sorted order. Which fits?
+        options: [A hash map, A B-tree map]
+        answer: 1
+        why: A B-tree map keeps its keys sorted. A hash map has no particular order.
+
+  - recap:
+      points:
+        - title: Start with two.
+          text: Vectors and hash maps.
+        - title: Ask with get.
+          text: Brackets panic past the end.
+        - title: Switch for a reason.
+          text: Sorted, seen before, or a queue.
+      tagline: Pick the box that fits the job.
