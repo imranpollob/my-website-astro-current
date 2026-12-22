@@ -1,0 +1,134 @@
+title: Detect Squares
+summary: Points arrive one at a time. Count the squares a new corner would complete. Start by trying every three points, and end with one short pass.
+music: deep-house
+date: 2026-12-22T07:15:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 150 }
+cover:
+  figure: lc-detect-squares/cover
+  intro: Points keep arriving on a flat plane. Then you get one more corner. How many squares does it complete?
+  size: 40
+sources:
+  - { title: "LeetCode 2013: Detect Squares", url: "https://leetcode.com/problems/detect-squares/" }
+  - { title: "NeetCode: Detect Squares", url: "https://neetcode.io/problems/count-squares/question" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+  - { title: "Python docs: itertools.combinations", url: "https://docs.python.org/3/library/itertools.html#itertools.combinations" }
+  - { title: "Python docs: lists", url: "https://docs.python.org/3/tutorial/datastructures.html" }
+
+cards:
+  - label: The problem
+    title: Store points, then count squares.
+    text: Add drops a point onto the plane. Count takes a query point, and asks how many ways three stored points can make a square with it. Here eight points arrive, one by one. Then we ask about five, three. One square opens up and to the left. A smaller one opens down and to the right. The answer is two.
+    figure: lc-detect-squares/the-problem
+
+  - label: The problem
+    title: Every copy counts on its own.
+    text: The same point may be added again, and each copy is a different point. Add five, one a second time. The small square can now use the first copy, or the second. So it counts twice. The total rises from two to three.
+    figure: lc-detect-squares/two-copies
+
+  - label: The rules
+    title: Flat sides, and a real size.
+    text: The sides must run straight across and straight up. A tilted square does not count. The square needs a real size, so copies of the query point alone make nothing. Coordinates run from zero to a thousand. Add and count are called at most three thousand times in all.
+    figure: lc-detect-squares/rules
+
+  - label: Think first
+    title: Must you choose all three corners?
+    text: Try picking corners one at a time. Say your first pick sits straight above the query. Now you know the side length. But the square can still open to the left, or to the right. Is there a first pick that leaves no choice at all?
+    figure: lc-detect-squares/think-pick
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Your first pick sits straight above the query. How many squares can still open from there?
+        options: [One, Two]
+        answer: 1
+        why: It can open to the left or to the right, so that pick still leaves a choice.
+
+  - label: The obvious way
+    title: Try every three stored points.
+    text: The plainest way is to try every choice of three points. For each choice, check that they and the query make the four corners of a flat square. Nine points make eighty four choices. Most of them miss. Only three turn out to be squares.
+    figure: lc-detect-squares/try-threes
+
+  - label: The cost
+    title: Almost every three is not a square.
+    text: Nine points gave eighty four tries, and only three worked. The tries grow with the cube of the number of points. Split the three thousand calls badly, and that is over a trillion tries. Each count keeps testing points that could never be corners together.
+    figure: lc-detect-squares/threes-cost
+
+  - label: The key idea
+    title: Pick the far corner. The rest is fixed.
+    text: Take a stored point across the square from the query, its far corner. It must sit as far across as it does up or down. That one pick gives the side. The other two corners are then forced. All that is left is to ask how many copies each of them has.
+    figure: lc-detect-squares/key-idea
+
+  - label: Why it works
+    title: Every square has exactly one far corner.
+    text: Take any square that uses the query. Only one of its corners sits across from it. So trying each stored point as that corner meets every square, and none twice. Copies multiply. One far corner, times the copies of one neighbour, times the copies of the other.
+    figure: lc-detect-squares/why-once
+
+  - label: The walk
+    title: Two far corners find three squares.
+    text: Read the list once, looking for far corners. Two, six is three across and three up, so it works. Its neighbours are five, six and two, three. One copy each, so add one. Next, seven, one is two across and two down. Its neighbours are five, one, added twice, and seven, three. Add two. The total is three.
+    figure: lc-detect-squares/walk-hits
+
+  - label: The walk
+    title: The other points add nothing.
+    text: Three, one is a far corner too. But its neighbour at three, three was never added, so it adds zero. Eight, five is three across and only two up. That makes a rectangle, not a square. Every other point is level with the query, or straight above or below. The answer stays three.
+    figure: lc-detect-squares/walk-misses
+
+  - label: The cost
+    title: Counting copies rereads the list.
+    text: How many copies does a corner have? With only a list, you read every point to find out. You do that twice for each far corner. Two thousand stored points and a thousand questions can mean eight billion reads. The same points are counted over and over.
+    figure: lc-detect-squares/list-cost
+
+  - label: A better way
+    title: Keep a tally for every point.
+    text: Keep a hash map from each point to its number of copies. Add just raises one tally by one. Finding the copies of a corner becomes a single look, which takes constant time on average. Five, one was added twice, so its tally says two.
+    figure: lc-detect-squares/tally
+
+  - label: The walk
+    title: Add one point, and ask again.
+    text: Add two, three once more. Its tally goes from one to two. Ask about five, three again. The first square is now one times one times two, which makes two. The second is still one times two times one. The total is four, in a handful of looks.
+    figure: lc-detect-squares/walk-again
+
+  - label: The code
+    title: Adding raises one tally.
+    text: The store is a Python counter, which is a dictionary that counts. A point that was never added reads as zero. Add turns the point into a tuple, and raises its tally by one.
+    figure: lc-detect-squares/code-add
+
+  - label: The code
+    title: Count walks the far corners.
+    text: Start the total at zero. Visit each different point once, with its copies. The side is how far across it sits. The side must not be zero, and the distance up or down must match it. Then multiply the copies of the far corner and of both neighbours, and add that in.
+    figure: lc-detect-squares/code-count
+
+  - label: The cost
+    title: From a trillion tries to a few million looks.
+    text: Add is one step. Count visits each different point once, and looks up two more for each far corner. That is under seven million looks in all. Reading the list to count copies could take eight billion. Trying every three points could take over a trillion.
+    figure: lc-detect-squares/cost
+
+  - label: Watch out
+    title: Skip squares of size zero.
+    text: Drop the check that the side is not zero, and watch what happens. Say five, three itself was added twice. It passes as its own far corner, with both neighbours on the same spot. That adds two times two times two. The answer jumps from three to eleven.
+    figure: lc-detect-squares/zero-size
+
+  - quiz:
+      - q: Why is trying every three stored points so slow?
+        options: [Most threes can never fit, It sorts the points first]
+        answer: 0
+        why: Once one far corner is chosen, the other two are fixed. Guessing them is wasted work.
+      - q: What does choosing the far corner tell you?
+        options: [Only the side length, All three other corners]
+        answer: 1
+        why: The far corner gives the side, and the side fixes both neighbours.
+      - q: The query point was added five times, and nothing else. What does count return?
+        options: [Zero, Ten]
+        answer: 0
+        why: A square needs a side longer than zero.
+
+  - recap:
+      points:
+        - title: Try far corners.
+          text: Each one fixes the whole square.
+        - title: Keep a tally.
+          text: A copy count is then one look.
+        - title: Copies multiply.
+          text: And size zero never counts.
+      tagline: Pick one, look up the rest.
