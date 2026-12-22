@@ -1,0 +1,129 @@
+title: Reconstruct Itinerary
+summary: A pile of plane tickets has lost its order. Rebuild the whole trip, first by trial and error, then with a method that flies each ticket just once.
+music: focus
+date: 2026-12-22T06:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 137 }
+cover:
+  figure: lc-reconstruct-itinerary/cover
+  intro: A pile of plane tickets has lost its order. Use every ticket once, and rebuild the whole trip from the start.
+  size: 38
+sources:
+  - { title: "LeetCode 332: Reconstruct Itinerary", url: "https://leetcode.com/problems/reconstruct-itinerary/" }
+  - { title: "NeetCode: Reconstruct Flight Path", url: "https://neetcode.io/problems/reconstruct-flight-path/question" }
+  - { title: "NeetCode: Reconstruct Itinerary solutions", url: "https://neetcode.io/solutions/reconstruct-itinerary" }
+  - { title: "Coding Patterns, Part 9: Tree DFS", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "cp-algorithms: Finding the Eulerian path", url: "https://cp-algorithms.com/graph/euler_path.html" }
+  - { title: "Wikipedia: Eulerian path", url: "https://en.wikipedia.org/wiki/Eulerian_path" }
+
+cards:
+  - label: The problem
+    title: Put the tickets back in order.
+    text: Each ticket is one flight, from one airport to another. Here are seven tickets between JFK, Amsterdam, Cairo and Delhi. The trip starts at JFK, and must use every ticket exactly once. Here is one way. Delhi, JFK, Amsterdam, Cairo, Delhi, Cairo, Amsterdam.
+    figure: lc-reconstruct-itinerary/the-tickets
+
+  - label: The problem
+    title: If many trips work, the alphabet decides.
+    text: These tickets allow four different trips. Compare them stop by stop. All four start at JFK. Next, one goes to Amsterdam, and three go to Delhi. Amsterdam comes before Delhi, so that trip wins. That is the one to return.
+    figure: lc-reconstruct-itinerary/alphabet-decides
+
+  - label: The rules
+    title: At least one trip always works.
+    text: There can be three hundred tickets, and you are promised that some trip uses them all. The same flight can appear twice, and then you fly it twice. A trip that leaves even one ticket unused does not count.
+    figure: lc-reconstruct-itinerary/rules
+
+  - label: Think first
+    title: Can you always fly to the first name?
+    text: The alphabet decides, so try the first name every time. From JFK, that is Amsterdam. Then Cairo. Then Amsterdam again. Now no ticket leaves Amsterdam, and four tickets are still unused. Is this trip ruined?
+    figure: lc-reconstruct-itinerary/first-name
+
+  - label: Think first
+    title: Where could you get stuck?
+    text: Count the tickets at each airport. Cairo has two in and two out, so each time you land, a way out is left. Delhi is the same. JFK has one extra ticket out, because the trip starts there. Amsterdam has two in, but only one out.
+    figure: lc-reconstruct-itinerary/in-and-out
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Another pile has three tickets into Delhi and three out. You start at JFK. Can your first try get stuck in Delhi?
+        options: ["Yes, with bad luck", "No, never"]
+        answer: 1
+        why: Each landing uses one ticket in. So at least one ticket out is still unused.
+
+  - label: The obvious way
+    title: When stuck, take a flight back.
+    text: Stuck in Amsterdam, so undo the last flight. Back in Cairo, try the next name, Delhi. Then Cairo, then Amsterdam. Stuck again, with two tickets left. Undo two flights, back to Delhi, and try JFK. Then Delhi, Cairo, Amsterdam. All seven are used, so this is the answer.
+    figure: lc-reconstruct-itinerary/undo-walk
+
+  - label: The cost
+    title: Some piles make it try every order.
+    text: Here the ticket to Amsterdam is one way, and three round trips wait behind it. The trip to Zurich had to come first. But undoing flights tries all six orders of the round trips before it finds out. With ten round trips, twenty three tickets take almost twenty million flights.
+    figure: lc-reconstruct-itinerary/undo-cost
+
+  - label: The key idea
+    title: Stuck means you found the last stop.
+    text: So do not undo anything. The trip has to end in Amsterdam, so write that down as the last stop. Step back to Cairo, which still has a ticket, and fly a side trip from there. It slips in before Amsterdam. This is depth first search, from part nine of Coding Patterns, used to find an Euler path.
+    figure: lc-reconstruct-itinerary/key-idea
+
+  - label: Why it works
+    title: Every side trip comes back.
+    text: Amsterdam was the only airport with more tickets in than out. Take away the first three flights, and every airport has as many unused tickets in as out. So a side trip from Cairo can only get stuck back in Cairo. It is a loop, and it fits right in.
+    figure: lc-reconstruct-itinerary/comes-back
+
+  - label: Why it works
+    title: The alphabet still wins.
+    text: In Cairo, Amsterdam is the first name. But go there now, and you never come back, so Cairo's other ticket is wasted. Delhi has to go first. In Delhi, JFK goes before Cairo for the same reason. A later name jumps ahead only when the first one never comes back.
+    figure: lc-reconstruct-itinerary/still-first
+
+  - label: The walk
+    title: Fly until stuck, then write.
+    text: Start at JFK. Fly to Amsterdam, then Cairo, then Amsterdam. No tickets are left there, so write Amsterdam, and step back to Cairo. Cairo still has Delhi. Fly to Delhi, then Cairo. Now Cairo is empty too, so write Cairo, and step back to Delhi.
+    figure: lc-reconstruct-itinerary/walk-start
+
+  - label: The walk
+    title: Then turn the list around.
+    text: Delhi still has JFK. Fly to JFK, then Delhi. Delhi is empty, so write Delhi. Every ticket is used, so just step back and write. JFK, Delhi, Cairo, Amsterdam, JFK. The last stop was written first, so turn the list around. That is the trip.
+    figure: lc-reconstruct-itinerary/walk-end
+
+  - label: The code
+    title: Give each airport its own list.
+    text: Go through the tickets once. Each one adds a place to the list of the airport it leaves from. Then sort every list backwards, so the first name in the alphabet is at the end. Taking from the end of a list is quick.
+    figure: lc-reconstruct-itinerary/code-lists
+
+  - label: The code
+    title: Visit, and write on the way out.
+    text: While an airport has tickets, take the last name in its list, and visit it. When none are left, write the airport down. Start at JFK, and return the list turned around. A flight that appears twice is in the list twice, so it is flown twice.
+    figure: lc-reconstruct-itinerary/code-visit
+
+  - label: Watch out
+    title: Do not write when you land.
+    text: It is tempting to write each airport as you land. On these tickets, that gives JFK, Amsterdam, Cairo, Amsterdam, and then Delhi. But no ticket goes from Amsterdam to Delhi. Write an airport only when it has no tickets left, and every step is a real flight.
+    figure: lc-reconstruct-itinerary/watch-out
+
+  - label: The cost
+    title: Each ticket is flown just once.
+    text: Take the pile with ten round trips again. Undoing flights took almost twenty million. Writing the last stop first takes twenty three, one for each ticket. With three hundred tickets, it is three hundred flights, plus sorting the lists.
+    figure: lc-reconstruct-itinerary/cost
+
+  - quiz:
+      - q: Why can undoing flights be so slow?
+        options: [It tries every order, It keeps sorting]
+        answer: 0
+        why: Every order of the round trips ends in the same dead end, and it tries them all.
+      - q: You land, and no ticket leaves this airport. What do you do?
+        options: [Undo it, Write it down]
+        answer: 1
+        why: Everything that comes after it is already written. Write it, then step back.
+      - q: The flight from JFK to Cairo appears twice in the pile. What do you do?
+        options: [Fly it twice, Fly it once]
+        answer: 0
+        why: Those are two tickets, and every ticket must be used.
+
+  - recap:
+      points:
+        - title: Stuck is the end.
+          text: Write it down, do not undo.
+        - title: Side trips loop back.
+          text: They slip in before it.
+        - title: Turn it around.
+          text: The last stop came first.
+      tagline: Write each stop on the way out.
