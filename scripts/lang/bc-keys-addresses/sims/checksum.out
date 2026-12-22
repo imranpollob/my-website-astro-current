@@ -1,0 +1,6 @@
+address 0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf
+nibbles a8aaec6aceafa450816b295770adcd144ce18d63
+letters 13 capitals 7
+typed 0x7E5F4b52091A69125d5DfCb7b8C2659029395Bdf
+expected 0x7e5F4B52091a69125D5dFCb7B8c2659029395bDF
+letters now wrong [1, 11, 17, 19, 20, 24, 26, 37, 38, 39]

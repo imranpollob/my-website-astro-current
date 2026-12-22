@@ -1,0 +1,125 @@
+title: How does a private key become an address?
+summary: How a random secret number becomes a public key and then a short address on Ethereum and Bitcoin, why it only runs one way, and what goes wrong.
+draft: false
+music: focus
+date: 2026-12-03T06:00:00Z
+tags: [blockchain, interviews, crypto]
+playlist: { id: blockchain, part: 4 }
+cover:
+  figure: bc-keys-addresses/cover
+  intro: One secret number gives a public key, then a short address. Each step is easy to run and practically impossible to undo.
+  size: 34
+sources:
+  - { title: SEC 2, url: "https://www.secg.org/sec2-v2.pdf" }
+  - { title: SEC 1, url: "https://www.secg.org/sec1-v2.pdf" }
+  - { title: "ethereum.org: Accounts", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "EIP-55", url: "https://eips.ethereum.org/EIPS/eip-55" }
+  - { title: "Bitcoin: Transactions", url: "https://developer.bitcoin.org/devguide/transactions.html" }
+  - { title: "BIP-173", url: "https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki" }
+  - { title: "BIP-341", url: "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" }
+  - { title: "Android alert", url: "https://bitcoin.org/en/alert/2013-08-11-android" }
+  - { title: "1inch: Profanity", url: "https://1inch.com/blog/post/a-vulnerability-disclosed-in-profanity-an-ethereum-vanity-address-tool" }
+  - { title: "bitcoin.org: Lost keys", url: "https://bitcoin.org/en/you-need-to-know" }
+  - { title: "Web: How does public key encryption work?", url: "https://imranpollob.com/shorts/public-key-encryption/" }
+  - { title: "Solidity: How does a contract check a signature?", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: Everyone can see your address.
+    text: Alice gives Bob her address, so Bob can pay her. Mallory sees it too. Her coins move only with a secret number that Alice keeps. Can Mallory work that number out from the address?
+    figure: bc-keys-addresses/who-can-see
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Mallory sees Alice's address. Can they work out her secret number from it?
+        options: [No practical way, Yes with a fast computer]
+        answer: 0
+        why: Each step from the secret to the address only runs one way.
+      - q: Alice loses her only copy of that number. Who can reset it?
+        options: [The network, Nobody]
+        answer: 1
+        why: No person or company holds a spare.
+
+  - label: Step one
+    title: A private key is a random number.
+    text: Flip a coin two hundred fifty six times and write down each result. That string of ones and zeros is your private key. The number of possible keys has seventy eight digits. Nobody guesses a truly random one.
+    figure: bc-keys-addresses/random-number
+
+  - label: Step two
+    title: Everyone shares one curve and start.
+    text: Bitcoin and Ethereum use a curve called secp256k1. Picture a board of dots, with a strict rule for adding two of them. Everyone starts from the same dot, called G. This board is a tiny toy version.
+    figure: bc-keys-addresses/shared-curve
+
+  - title: Your public key is where you land.
+    text: Add G to itself as many times as your private key says. Each hop jumps to a new dot with no visible pattern. Here the secret is thirteen. The dot you land on is your public key. The Web short on public key encryption shows why sharing it helps.
+    figure: bc-keys-addresses/hop-to-key
+
+  - title: Forwards, you take a shortcut.
+    text: Nobody could make that many hops one by one. Instead, you double a dot, then double again. Thirteen is eight, plus four, plus one. So five steps do the work of twelve hops. A real key takes a few hundred steps.
+    figure: bc-keys-addresses/shortcut
+
+  - title: Backwards, there is no shortcut.
+    text: Now you see only the landing dot. Which secret number led there? On the toy, you can try them one by one. On the real curve, the best known attacks need about two to the power of one hundred twenty eight steps.
+    figure: bc-keys-addresses/no-way-back
+
+  - label: Ethereum
+    title: Keep the last twenty bytes.
+    text: Ethereum runs the public key through Keccak, a hash like the ones in part two. Out come thirty two bytes. The first twelve are thrown away. The last twenty bytes are your address.
+    figure: bc-keys-addresses/last-twenty
+
+  - label: The walk
+    title: Watch key one become an address.
+    text: A simple test key is the number one. You take G just once, so G is its public key. Hash it with Keccak, then cut off the front. Everyone knows this key, so nothing sent there is safe.
+    figure: bc-keys-addresses/key-one-walk
+
+  - label: Bitcoin
+    title: Bitcoin hashes twice, then adds a check.
+    text: Bitcoin starts from the same public key, written in thirty three bytes. It hashes it with SHA-256, then with a second hash that gives twenty bytes. Letters and a checksum turn those into an address. Newer taproot addresses carry a key instead.
+    figure: bc-keys-addresses/bitcoin-twice
+
+  - title: Why hash the public key at all?
+    text: The address is shorter, so it is easier to copy. The hash also hides your public key. Your first spend reveals it, along with your signature. Until then, a future weakness in the curve has no key to attack. The Solidity short on signatures shows a contract checking one.
+    figure: bc-keys-addresses/why-hash
+
+  - label: Ethereum
+    title: Capital letters are a checksum.
+    text: Ethereum addresses can mix capital and small letters. The pattern is not random. It comes from hashing the address itself. A letter is a capital when its matching hash digit is eight or more.
+    figure: bc-keys-addresses/capital-check
+
+  - title: One typo breaks the pattern.
+    text: Mistype one character. The hash changes completely, so the expected capitals change too. A wallet that checks them rejects the address. A random typo slips through about one time in four thousand. An address in all small letters carries no check.
+    figure: bc-keys-addresses/one-typo
+
+  - label: Watch out
+    title: A weak random number gives it away.
+    text: In twenty thirteen, a flaw in Android's random numbers left wallets made there open to theft. Later, a tool for pretty addresses grew its keys from only about four billion seeds. That is small enough to search.
+    figure: bc-keys-addresses/weak-random
+
+  - label: Watch out
+    title: Lose the key, lose the funds.
+    text: No reset button exists, and no help desk keeps a spare. Whoever holds the private key can spend. Lose every copy, and nobody can bring the funds back. Back it up, and never share it.
+    figure: bc-keys-addresses/no-reset
+
+  - quiz:
+      - q: How is an Ethereum address made from a public key?
+        options: [First bytes of the key, Last bytes of its hash]
+        answer: 1
+        why: Hash the public key with Keccak, then keep the last twenty bytes.
+      - q: Why can't a public key give away the private key?
+        options: [No practical way back, It is kept hidden]
+        answer: 0
+        why: Going forwards has a shortcut. Going back is a search too large to finish.
+      - q: What are an Ethereum address's capitals for?
+        options: [Catching typos, Marking contracts]
+        answer: 0
+        why: They come from a hash of the address, so most typos break the pattern.
+
+  - recap:
+      points:
+        - title: One way only.
+          text: Easy forwards, never back.
+        - title: Then hash it.
+          text: That makes the address.
+        - title: Guard the key.
+          text: Nobody can reset it.
+      tagline: No way back.
