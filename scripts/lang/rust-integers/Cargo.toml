@@ -1,0 +1,13 @@
+[package]
+name = "rust-integers"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+# Shown on the "setting" card. figures.py runs the hook in release with
+# this on (it panics) and off (Cargo's default, it wraps).
+# [card]
+[profile.release]
+overflow-checks = true
+# [end]

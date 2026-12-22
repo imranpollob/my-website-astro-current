@@ -1,0 +1,2 @@
+Ok(40)
+Err(TryFromIntError(PosOverflow))

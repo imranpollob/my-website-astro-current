@@ -1,0 +1,114 @@
+title: What happens when a Rust number overflows?
+summary: Fixed-size numbers, debug and release builds, checked math, careful conversions, and why chain code uses 256 bits.
+draft: false
+music: marimba
+date: 2026-11-20T16:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 14 }
+cover:
+  figure: rust-integers/cover
+  intro: Every whole number in Rust has a fixed size. See what happens when a result does not fit, and how you stay in charge.
+  size: 36
+sources:
+  - { title: "The Rust Book: Data types", url: "https://doc.rust-lang.org/book/ch03-02-data-types.html" }
+  - { title: "Rust Reference: Operator expressions", url: "https://doc.rust-lang.org/reference/expressions/operator-expr.html" }
+  - { title: "Cargo Book: Profiles", url: "https://doc.rust-lang.org/cargo/reference/profiles.html" }
+  - { title: "Rust std: u8", url: "https://doc.rust-lang.org/std/primitive.u8.html" }
+  - { title: "Rust std: TryFrom", url: "https://doc.rust-lang.org/std/convert/trait.TryFrom.html" }
+  - { title: "ethereum.org: Intro to ether", url: "https://ethereum.org/developers/docs/intro-to-ether/" }
+  - { title: "ethereum.org: Ethereum Virtual Machine", url: "https://ethereum.org/developers/docs/evm/" }
+  - { title: "EIP-20: Token Standard", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "alloy-primitives: U256", url: "https://docs.rs/alloy-primitives/latest/alloy_primitives/aliases/type.U256.html" }
+  - { title: "ruint: Uint, the type behind U256", url: "https://docs.rs/ruint/latest/ruint/struct.Uint.html" }
+
+cards:
+  - title: Take one from an empty balance.
+    text: A balance is zero, in a type that has no negative numbers. A function takes one coin from it. Then the program prints the result. What do you think appears?
+    figure: rust-integers/empty-hook
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What does this program print?
+        options: [Minus one, It depends]
+        answer: 1
+        why: It depends on the build. One build panics, the other prints a very large number.
+
+  - title: Every whole number has a fixed size.
+    text: Part two met the whole number types. The number in the name is how many bits it gets. A byte without a sign holds zero to two hundred and fifty five. A byte with a sign gives up half of that range to negatives. Think of a meter with a fixed number of wheels.
+    figure: rust-integers/fixed-sizes
+
+  - title: Two builds give two answers.
+    text: A normal cargo run is a debug build. At the subtraction it panics, with the message attempt to subtract with overflow. A release build skips that check. Going below zero lands on the largest number instead. So the empty balance now holds over four billion.
+    figure: rust-integers/two-builds
+
+  - title: The range is a circle.
+    text: Picture the numbers of a byte around a dial. One step past two hundred and fifty five is zero. So add one hundred to two hundred. The hand passes the top, keeps going, and stops at forty four. That is called wrapping around.
+    figure: rust-integers/byte-circle
+
+  - title: One setting decides it.
+    text: These are only the defaults. Cargo has a setting called overflow checks. It is on for development builds, and off for release builds. Switch it on in the release profile, and the release build panics too.
+    figure: rust-integers/overflow-setting
+
+  - title: Checked math gives you an Option.
+    text: Do not leave it to the build. Say what you want with a method. Checked add returns an Option, from part ten. Two hundred plus fifty five still fits, so you get Some. Two hundred plus one hundred does not, so you get None.
+    figure: rust-integers/checked-add
+
+  - title: Or stop at the edge, or go round.
+    text: A saturating add stops at the maximum, like a volume knob at its end. Here it gives two hundred and fifty five. A wrapping add goes round on purpose and gives forty four. An overflowing add gives forty four and a true flag, to say it went past.
+    figure: rust-integers/edge-choices
+
+  - title: Walk through two withdrawals.
+    text: The balance starts at fifty. First, take thirty. Checked subtraction returns Some with twenty, so the balance becomes twenty. Next, take eighty. That would go below zero, so the answer is None. We print not enough, and the balance is still twenty.
+    figure: rust-integers/walk-withdraw
+
+  - label: Watch out
+    title: The word as cuts off bits.
+    text: The word as converts one number type to another, and it never complains. Three hundred needs nine bits, but a byte keeps only eight. The top bit is thrown away, so you get forty four. And minus one, turned into a byte, becomes two hundred and fifty five.
+    figure: rust-integers/cut-bits
+
+  - title: Try from says when it cannot fit.
+    text: Try from is the careful conversion. It returns a Result, from part thirteen. Forty fits in a byte, so you get Ok. Three hundred does not, so you get Err, and you decide what to do. The method try into does the same job.
+    figure: rust-integers/try-from-slot
+
+  - label: Watch out
+    title: Division drops the fraction.
+    text: Whole number division rounds toward zero, so seven divided by two is three. Order matters for a fee of three in every thousand. Divide first, and nine hundred and ninety nine becomes zero. Multiply first, and you get two. Just check that the product fits.
+    figure: rust-integers/drop-fraction
+
+  - title: Dividing by zero always panics.
+    text: This one does not depend on the build. Whole number division by zero panics in debug and in release. If the divisor comes from outside, use checked division. It gives None instead of crashing.
+    figure: rust-integers/by-zero
+
+  - label: For blockchain
+    title: Chain code needs bigger numbers.
+    text: Ether is counted in wei, a tiny unit. A sixty four bit number of wei holds only about eighteen ether. The Ethereum virtual machine works in two hundred and fifty six bit words, and token balances use that size. Rust has nothing that big built in, so the alloy library provides one.
+    figure: rust-integers/wide-numbers
+
+  - label: Watch out
+    title: Big numbers can still wrap silently.
+    text: Careful with alloy's big number. Its plus and minus signs wrap around without a panic, even in a debug build. Add one to the maximum, and you get zero. For balances, use checked add and checked subtract, and handle the None.
+    figure: rust-integers/silent-wrap
+
+  - quiz:
+      - q: A release build with default settings adds past the maximum. What happens?
+        options: [It panics, It wraps]
+        answer: 1
+        why: Release builds skip the overflow check unless you switch it on.
+      - q: Which method gives None when the result does not fit?
+        options: [Checked, Wrapping]
+        answer: 0
+        why: Checked methods return an Option. Wrapping methods go round.
+      - q: You turn three hundred into a byte with the word as. What do you get?
+        options: [An error, Forty four]
+        answer: 1
+        why: The top bit is cut off. Use try from if you want an error.
+
+  - recap:
+      points:
+        - title: The build decides.
+          text: Debug panics. Release wraps.
+        - title: Choose a method.
+          text: Checked, saturating, wrapping.
+        - title: Convert with care.
+          text: Try from, not a silent cast.
+      tagline: Say what happens at the edge.
