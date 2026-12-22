@@ -1,0 +1,21 @@
+<rect x="8" y="8" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:6.29s"><g class="fade" style="--d:2.98s"><rect x="14" y="57" width="332" height="40" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.56s"><g class="fade" style="--d:6.44s"><rect x="14" y="97" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.55s"><g class="fade" style="--d:7.71s"><rect x="14" y="117" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.78s"><g class="fade" style="--d:10.70s"><rect x="14" y="137" width="332" height="60" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:14.22s"><g class="fade" style="--d:11.93s"><rect x="14" y="237" width="332" height="20" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:17.19s"><g class="fade" style="--d:14.38s"><rect x="14" y="197" width="332" height="40" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:17.34s"><rect x="14" y="257" width="332" height="20" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">is_n_straight_hand(hand, size):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="72" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">len(hand) % size:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="92" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#c4d8cc">False</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count = Counter(hand)</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="132" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">low </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">sorted(count):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="152" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">need = count[low]</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="172" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">need:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">v </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(low, low + size):</tspan></text>
+<text class="fade code" style="--d:0.84s" x="86" y="212" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">count[v] &lt; need:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="102" y="232" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#c4d8cc">False</tspan></text>
+<text class="fade code" style="--d:1.00s" x="86" y="252" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">count[v] -= need</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="272" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#c4d8cc">True</tspan></text>

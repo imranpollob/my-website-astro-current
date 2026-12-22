@@ -1,0 +1,137 @@
+title: Hand of Straights
+summary: Split a whole hand of cards into equal groups of numbers in a row, or say it cannot be done. First by trying every group, then by finding the move that never needs a guess.
+music: zen-lullaby-gears
+date: 2026-12-22T05:00:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 105 }
+cover:
+  figure: lc-hand-of-straights/cover
+  intro: You hold a hand of numbered cards. Can you split all of it into groups of one size, each a run of numbers in a row?
+  size: 40
+sources:
+  - { title: "LeetCode 846: Hand of Straights", url: "https://leetcode.com/problems/hand-of-straights/" }
+  - { title: "NeetCode: Hand of Straights", url: "https://neetcode.io/problems/hand-of-straights/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "WalkCCC: 846. Hand of Straights", url: "https://walkccc.me/LeetCode/problems/846/" }
+  - { title: "Python docs: Using Lists as Queues", url: "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+  - { title: "Python docs: Sorting HOW TO", url: "https://docs.python.org/3/howto/sorting.html" }
+
+cards:
+  - label: The problem
+    title: Split the whole hand into runs.
+    text: You get a hand of cards and a group size. Here the size is three. Each group must be three numbers in a row, like two, three, four. Every card goes into exactly one group. These twelve cards make four groups, so the answer is yes.
+    figure: lc-hand-of-straights/the-problem
+
+  - label: The problem
+    title: The right number of cards can still fail.
+    text: Here are six cards, enough for two groups of three. Four, five and six make one. But there is no nine. So the ten has nobody to sit with, and no group can take it. The answer is no.
+    figure: lc-hand-of-straights/missing-nine
+
+  - label: The rules
+    title: Ten thousand cards, with values up to a billion.
+    text: The hand holds at most ten thousand cards, and values can repeat. A card can be as large as a billion, so a slot for every possible number is too much. The group size can be anything up to the whole hand. If the cards do not divide evenly into groups, say no at once.
+    figure: lc-hand-of-straights/the-rules
+
+  - label: Think first
+    title: Which card has the fewest places to go?
+    text: With groups of three, a seven can be first, second or third in its group. A middle card like that leaves you a choice. Is there a card in the hand that leaves no choice at all?
+    figure: lc-hand-of-straights/three-places
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Groups of three, and the hand has no six. Where in its group can a seven still go?
+        options: [First only, Second or third]
+        answer: 0
+        why: Second or third would need a six below it. So the seven has to lead its group.
+
+  - label: The obvious way
+    title: Try a group, and back up when stuck.
+    text: Here are six cards. First try the group starting at five. Three, four and eight are left, and they are stuck, so back up. Try four, five, six. Three, seven and eight are stuck too. Try three, four, five. Now six, seven, eight fits, so the answer is yes.
+    figure: lc-hand-of-straights/try-groups
+
+  - label: The cost
+    title: The same leftovers get solved again and again.
+    text: Take eight easy groups and three cards that never fit. The search tries the easy groups in every order before it gives up. That is over a hundred thousand calls. Yet there are only two hundred and fifty six different sets of leftover cards.
+    figure: lc-hand-of-straights/same-leftovers
+
+  - label: The key idea
+    title: The smallest card has to start a group.
+    text: Look at the smallest card left. Nothing lower is there, so it cannot be second or third. It must be first. So its group is decided. Take it, the next number, and the next. No guessing, and no backing up. This is the greedy pattern, part twenty two of Coding Patterns.
+    figure: lc-hand-of-straights/must-start
+
+  - label: Why it works
+    title: Every answer contains that group.
+    text: Suppose some full split exists. The two has to sit in one of its groups. To put two second or third, that group would need a one, and there is none. So the group is two, three, four. Taking it can never lose. And if a card it needs is missing, no split exists.
+    figure: lc-hand-of-straights/forced-group
+
+  - label: The walk
+    title: Sort the hand, then peel off groups.
+    text: Sort the cards. The front is two, so take two, three and four. The front is two again, so take another two, three and four. Now the front is three, so take three, four and five. Last comes eight, nine and ten. The hand is empty, so the answer is yes.
+    figure: lc-hand-of-straights/peel-groups
+
+  - label: The cost
+    title: Taking cards out of a list is slow.
+    text: When a card leaves the front of a list, every card behind it shifts up. With ten thousand different cards, that adds up to about fifty million moves. And the two equal groups were taken one card at a time, twice.
+    figure: lc-hand-of-straights/shifting
+
+  - label: A better rung
+    title: Equal cards start their groups together.
+    text: Two twos can never share a group, so two groups start at two. Both need a three and a four. So there is no need to build them one by one. Keep a count of each value, and take both groups in one step.
+    figure: lc-hand-of-straights/count-copies
+
+  - label: The walk
+    title: Two groups open at two in one step.
+    text: Here are the counts. Visit the values from small to large. Two has a count of two, so take two from the two, the three and the four. Three has one copy left. So one group starts there, and takes one from three, four and five.
+    figure: lc-hand-of-straights/walk-counts
+
+  - label: The walk
+    title: A count of zero is skipped.
+    text: Four and five are used up, so skip them. Next is eight, with one copy. Take one from eight, nine and ten. Nine and ten are now empty too. Every count is zero, so the answer is yes.
+    figure: lc-hand-of-straights/walk-finish
+
+  - label: Edge case
+    title: Too few copies means no.
+    text: Now there are two sixes, so two groups must start at six. Each one needs a seven, but the hand has only one. Stop right there and answer no. A missing value is the same case, with a count of zero.
+    figure: lc-hand-of-straights/too-few
+
+  - label: The code
+    title: Count, then walk the values in order.
+    text: If the cards do not divide evenly, return false. Count each value. Go through the values from smallest to largest. If copies remain, take that many from every value in the group. If any value has too few, return false. Otherwise, return true.
+    figure: lc-hand-of-straights/code-count
+
+  - label: The cost
+    title: Counting cuts millions of moves.
+    text: With ten thousand different cards, the list moves about fifty million slots. Counting reads each card once, sorts the values, and takes from counts at most ten thousand times. That is about a hundred and fifty thousand steps, mostly the sort.
+    figure: lc-hand-of-straights/cost-bars
+
+  - label: Watch out
+    title: Start from the smallest, not the first card.
+    text: Do not walk the values in the order you hold them. With eight, six and seven, you would start a group at eight. It needs a nine, so you would say no. But six, seven, eight is a perfect group.
+    figure: lc-hand-of-straights/held-order
+
+  - quiz:
+      - q: Why is trying every group slow?
+        options: [It solves the same leftovers again, It skips some of the groups]
+        answer: 0
+        why: Easy groups taken in any order leave the same cards behind, and each order is searched.
+      - q: Which card is sure to start a group?
+        options: [The smallest one left, The first one you hold]
+        answer: 0
+        why: Nothing lower is left, so it cannot sit second or third.
+      - q: The two smallest cards are both fives. What happens?
+        options: [Two groups start at five, One group holds both]
+        answer: 0
+        why: A run never repeats a value, so each five needs its own group.
+
+  - recap:
+      points:
+        - title: Smallest goes first.
+          text: Its group is already decided.
+        - title: Count the copies.
+          text: Equal cards start together.
+        - title: Too few means no.
+          text: A gap ends it at once.
+      tagline: Smallest first. No guessing.
