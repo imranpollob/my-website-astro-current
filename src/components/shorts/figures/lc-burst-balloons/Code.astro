@@ -1,0 +1,19 @@
+<rect x="8" y="8" width="344" height="277.6" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="52.0" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">max_coins(nums):</tspan></text>
+<rect class="fade" style="--d:2.83s" x="14" y="57.3" width="332" height="19.3" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.30s" x="38" y="72.3" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">v = [1] + nums + [1]</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="92.6" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">n = len(v)</tspan></text>
+<text class="fade code" style="--d:0.50s" x="38" y="112.9" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dp = [[0] * n </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">_ </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(n)]</tspan></text>
+<rect class="fade" style="--d:5.78s" x="14" y="118.19999999999999" width="332" height="19.3" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.60s" x="38" y="133.2" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">width </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(2, n):</tspan></text>
+<text class="fade code" style="--d:0.70s" x="54" y="153.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">l </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(n - width):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="70" y="173.8" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">r = l + width</tspan></text>
+<rect class="fade" style="--d:9.86s" x="14" y="179.1" width="332" height="19.3" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.90s" x="70" y="194.1" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">k </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(l + 1, r):</tspan></text>
+<rect class="fade" style="--d:12.70s" x="14" y="199.4" width="332" height="19.3" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.00s" x="86" y="214.4" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">pay = v[l] * v[k] * v[r]</tspan></text>
+<text class="fade code" style="--d:1.10s" x="86" y="234.70000000000002" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">total = dp[l][k] + pay + dp[k][r]</tspan></text>
+<rect class="fade" style="--d:15.49s" x="14" y="240.0" width="332" height="19.3" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:1.20s" x="86" y="255.0" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">dp[l][r] = max(dp[l][r], total)</tspan></text>
+<text class="fade code" style="--d:1.30s" x="38" y="275.3" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">dp[0][n - 1]</tspan></text>

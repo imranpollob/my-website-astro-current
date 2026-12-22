@@ -1,0 +1,143 @@
+title: Burst Balloons
+summary: Each pop pays a balloon's number times its two neighbours, so the order decides what you earn. We start by trying every order, then ask a better question that makes three hundred balloons easy.
+music: deep-house
+date: 2026-12-22T05:55:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 129 }
+cover:
+  figure: lc-burst-balloons/cover
+  intro: A row of balloons, each with a number. Pop them all, one at a time. Every pop pays coins, and the order decides how many you get.
+  size: 40
+sources:
+  - { title: "LeetCode 312: Burst Balloons", url: "https://leetcode.com/problems/burst-balloons/" }
+  - { title: "NeetCode: Burst Balloons", url: "https://neetcode.io/problems/burst-balloons/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "USACO Guide: Range DP", url: "https://usaco.guide/gold/dp-ranges" }
+  - { title: "Wikipedia: Matrix chain multiplication", url: "https://en.wikipedia.org/wiki/Matrix_chain_multiplication" }
+
+cards:
+  - label: The problem
+    title: A pop pays three numbers multiplied.
+    text: Pop the three. Its neighbours are seven and two. Seven times three times two pays forty two coins. Then the row closes up, and seven sits next to two. At each end there is a wall, and a wall counts as one.
+    figure: lc-burst-balloons/one-pop
+
+  - label: The problem
+    title: The order changes the total.
+    text: Pop from left to right, and you earn seven, twenty one, six and two. That is thirty six coins. Now start with the three, then the two, the one and the seven. That earns forty two, fourteen, seven and seven. Seventy coins is the best this row can do.
+    figure: lc-burst-balloons/two-orders
+
+  - label: The rules
+    title: Up to three hundred balloons, and all must go.
+    text: Three hundred balloons have far too many orders to try. The numbers run from zero to a hundred, so a pop never costs you coins. The two walls never pop. And a zero pays nothing, but popping it lets its neighbours meet.
+    figure: lc-burst-balloons/rules
+
+  - label: Think first
+    title: What happens to the two sides after a pop?
+    text: Say the seven goes first. Now the one and the three touch. The one pays three coins while the three hangs there, but only two once it is gone. The left side and the right side are tangled together. Could anything keep them apart?
+    figure: lc-burst-balloons/tangled
+
+  - label: Think first
+    title: Which pop can you price before you start?
+    text: Pop the three now, and it pays forty two. Pop the seven first, and the three pays only six. Prices move as balloons go. But in every order, one of the four pops has a price you already know. Which one?
+    figure: lc-burst-balloons/moving-price
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Four balloons hung here. Three are gone, and only a five is left. What does it pay?
+        options: [Five coins, The order decides]
+        answer: 0
+        why: Both neighbours are walls, and a wall counts as one. So it pays five, whatever went before.
+
+  - label: The obvious way
+    title: Popping the small ones first can lose.
+    text: Big numbers make good neighbours, so keep them as long as you can. Pop the one for seven coins, the two for six, the three for twenty one, and the seven for seven. That is forty one coins, far below seventy.
+    figure: lc-burst-balloons/small-first
+
+  - label: The obvious way
+    title: Try every balloon as the next pop.
+    text: The first pop can be the one, the seven, the three or the two. Each choice leaves a shorter row, so ask the same question about that row. Add what the pop paid, and keep the best total. An empty row pays nothing.
+    figure: lc-burst-balloons/next-pop
+
+  - label: The cost
+    title: The orders explode, and the same rows return.
+    text: Four balloons have twenty four orders. Ten have over three million. Twenty have over two million million million. But look closer. Pop the one and then the three, or the three and then the one. Both leave seven and two, and you solve that row again.
+    figure: lc-burst-balloons/same-rows
+
+  - label: The cost
+    title: Solve each leftover row once.
+    text: Save the best total for every row that can be left. For four balloons, that is sixteen rows, where the plain way asks sixty five times. But each new balloon doubles the count. Twenty balloons leave over a million rows. For three hundred, the count has ninety one digits.
+    figure: lc-burst-balloons/leftover-rows
+
+  - label: The key idea
+    title: Choose the last pop, not the first.
+    text: The last balloon always knows its neighbours. They are the two walls. And while it hangs there, it keeps the two sides apart. So each side is a smaller row of its own. This is dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-burst-balloons/last-pop
+
+  - label: Why it works
+    title: The last balloon acts like a wall.
+    text: Keep the seven to the end. The one only ever sees the wall and the seven. The three and the two only ever see the seven and the wall. So no pop on one side changes a price on the other. And every order has some last pop, so try them all, and you miss nothing.
+    figure: lc-burst-balloons/acts-as-wall
+
+  - label: The plan
+    title: One saved answer for each gap.
+    text: A gap is the balloons between two walls, and a waiting balloon counts as a wall with its own number. Pick the last pop in the gap. Add the best of the left gap, the price of the last pop, and the best of the right gap. With the seven last, that is seven, plus seven, plus fifty six.
+    figure: lc-burst-balloons/gap-sum
+
+  - label: The walk
+    title: Start with gaps of one balloon.
+    text: One balloon has only one choice. The one sits between a wall and the seven, so it pays seven. The seven sits between one and three, and pays twenty one. The three pays forty two. The two sits between three and the wall, and pays six.
+    figure: lc-burst-balloons/walk-ones
+
+  - label: The walk
+    title: A gap of two tries two last pops.
+    text: Take the one and the seven, with the wall and the three around them. If the one goes last, the seven earned twenty one, and the one adds three. That is twenty four. If the seven goes last, the one earned seven, and the seven adds twenty one. Save twenty eight. The other two gaps both save fifty six.
+    figure: lc-burst-balloons/walk-twos
+
+  - label: The walk
+    title: The full row tries all four.
+    text: Both gaps of three save sixty three. Now the whole row. With the one last, you get sixty four. With the seven last, you read seven and fifty six, and add seven. That is seventy. With the three last, only thirty seven. With the two last, sixty five. The answer is seventy.
+    figure: lc-burst-balloons/walk-full
+
+  - label: The code
+    title: Short gaps first, then wider ones.
+    text: Put a wall of one at each end. Then go through the gaps by width, so the smaller gaps are always ready. For each gap, try every balloon k as the last pop. Its price uses the two walls, l and r. Keep the best total.
+    figure: lc-burst-balloons/code
+
+  - label: Check it
+    title: The saved picks give back a real order.
+    text: In the full row, the seven went last. On its left is only the one. On its right, the two went last, after the three. So pop the three, the two, the one, and then the seven. For real, that pays forty two, fourteen, seven and seven. Seventy.
+    figure: lc-burst-balloons/real-order
+
+  - label: The cost
+    title: Three hundred now beat twenty.
+    text: Saving leftover rows, twenty balloons took over ten million tries. With gaps, they take about fifteen hundred. Even three hundred balloons take about four and a half million. The tries grow like n cubed, and the saved answers like n squared.
+    figure: lc-burst-balloons/cost
+
+  - label: Watch out
+    title: Multiply by the walls, not the balloons next door.
+    text: When k goes last, the balloons beside it are already gone. So its price uses the walls of the gap. If you multiply by the numbers right next to k, this row returns seventy six. No order can earn that.
+    figure: lc-burst-balloons/next-door
+
+  - quiz:
+      - q: Why is choosing the first pop hard to split into smaller rows?
+        options: [The sides mix, It pays too little]
+        answer: 0
+        why: Once it is gone, balloons from both sides become neighbours, so neither side can be solved alone.
+      - q: A gap has the walls four and five. Its last balloon is a two. What does that pop pay?
+        options: [Forty, Two]
+        answer: 0
+        why: Everything else in the gap is gone, so it pays four times two times five.
+      - q: Why do the loops go from short gaps to wide ones?
+        options: [Wide gaps read them, Short gaps pay more]
+        answer: 0
+        why: A wide gap reads the best of the gap on each side, so those must be saved first.
+
+  - recap:
+      points:
+        - title: Pick the last pop.
+          text: It keeps the two sides apart.
+        - title: One answer per gap.
+          text: Left, plus last, plus right.
+        - title: Short gaps first.
+          text: Wider gaps read them.
+      tagline: If the first step is messy, ask about the last.
