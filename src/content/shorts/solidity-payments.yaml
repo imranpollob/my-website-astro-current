@@ -1,0 +1,103 @@
+title: How should a contract pay people?
+summary: Three ways to send Ether, why one refusing receiver can freeze everyone's payment, and why letting people withdraw is safer.
+draft: false
+music: chillhop
+date: 2026-09-22T18:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 11 }
+cover:
+  figure: solidity-payments/cover
+  intro: Sending money sounds like one line of code. One stubborn receiver can freeze it for everyone.
+  size: 36
+sources:
+  - { title: "Solidity docs: Address members", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#members-of-addresses" }
+  - { title: "Solidity docs: Receive Ether", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#receive-ether-function" }
+  - { title: "Solidity docs: Sending Ether", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#sending-and-receiving-ether" }
+  - { title: "Solidity docs: Withdrawal pattern", url: "https://docs.soliditylang.org/en/v0.8.39/common-patterns.html#withdrawal-from-contracts" }
+  - { title: "EIP-6780: SELFDESTRUCT", url: "https://eips.ethereum.org/EIPS/eip-6780" }
+  - { title: "Consensys: Denial of service", url: "https://consensysdiligence.github.io/smart-contract-best-practices/attacks/denial-of-service/" }
+  - { title: "Consensys: Force-feeding Ether", url: "https://consensysdiligence.github.io/smart-contract-best-practices/development-recommendations/general/force-feeding/" }
+
+cards:
+  - title: Same payment, two different results.
+    text: A contract can hold Ether and pay it out. Here it pays a person, and the money arrives. It pays a smart contract wallet the same way, and the payment fails. Why?
+    figure: solidity-payments/two-results
+
+  - title: There are three ways to send.
+    text: Transfer reverts if the payment fails. Send does not revert, it returns false. A low level call also returns a success flag, so check it, as part ten showed. All three run the receiver's code, if it is a contract.
+    figure: solidity-payments/three-ways
+
+  - title: Two of them pack almost no fuel.
+    text: Transfer and send give the receiver a tiny, fixed amount of gas. That is enough to write a log, but not to save a number in storage. A call passes on nearly all the remaining gas.
+    figure: solidity-payments/fuel-tank
+
+  - title: A smart wallet runs out of gas.
+    text: Some people hold money in a contract wallet. This one adds each payment to a total. Transfer gives it too little gas to write that total, so the payment fails. The same payment sent with a call goes through.
+    figure: solidity-payments/wallet-walk
+
+  - title: The compiler warns you off.
+    text: Compile transfer or send today, and you get a warning. Both are deprecated and scheduled for removal. Send Ether with a call that carries a value, and check the flag.
+    figure: solidity-payments/deprecated-warning
+
+  - title: One winner refuses money.
+    text: This contract pays three winners in a loop, one Ether each. The second winner is a contract that rejects any Ether. The code checks every flag. Who ends up with money?
+    figure: solidity-payments/three-winners
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The second payment fails, and the loop reverts. Who gets paid?
+        options: [Only the first, First and third, Nobody]
+        answer: 2
+        why: A revert undoes the whole transaction, including the payment already made to the first winner.
+
+  - title: One refusal undoes every payment.
+    text: Walk the loop. The first winner is paid. The second rejects the money, so the call returns false, and we revert. That takes back the first payment too. The third never gets a turn.
+    figure: solidity-payments/loop-walk
+
+  - title: Now the payout is stuck.
+    text: Trying again hits the same wall every time. One receiver can block everyone, which is a denial of service. Ignoring the flag is no fix either. The unpaid share is left behind, with no record of who it belongs to.
+    figure: solidity-payments/stuck-payout
+
+  - title: Instead of pushing, let people pull.
+    text: Think of a coat check. Nobody chases you with your coat. It waits until you collect it. The contract writes down what each person is owed, and sends nothing yet.
+    figure: solidity-payments/owed-ledger
+
+  - title: Withdraw pays only the caller.
+    text: First, look up what the caller is owed. Next, set that entry to zero. Then send the money with a call, and check the flag. Part seventeen shows why the order of lines inside withdraw matters.
+    figure: solidity-payments/withdraw-walk
+
+  - title: A refusal now hurts only the refuser.
+    text: Alice withdraws and gets paid. The stubborn contract tries, its payment fails, and its entry is restored. Carol withdraws and gets paid too. The price is that each person sends their own transaction.
+    figure: solidity-payments/each-collects
+
+  - title: Ether can arrive without calling you.
+    text: Your code cannot turn all money away. A self destructing contract still pushes its balance to any address. A block producer can name your contract to receive fees. Neither one runs your functions.
+    figure: solidity-payments/side-doors
+
+  - title: Never demand an exact balance.
+    text: This jar closes only if its balance equals its own total. A stranger forces in one wei, the smallest unit of Ether. Now the two never match, and close reverts forever. Keep your own books, and do not trust the balance to match them.
+    figure: solidity-payments/strict-balance
+
+  - quiz:
+      - q: Transfer pays a wallet that writes to storage. What happens?
+        options: [It goes through, It fails]
+        answer: 1
+        why: Transfer passes on a tiny amount of gas, too little to write storage. A call passes on nearly all of it.
+      - q: With pull payments, whom can a refusing receiver block?
+        options: [Only itself, Everyone]
+        answer: 0
+        why: Each person withdraws in their own transaction, so one failure stays with one person.
+      - q: Can a contract stop all Ether from arriving?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A self destructing contract or a block producer can add Ether without running your code.
+
+  - recap:
+      points:
+        - title: Use call.
+          text: Then check the flag.
+        - title: Let people pull.
+          text: A bad receiver stays alone.
+        - title: Keep your books.
+          text: Balances grow uninvited.
+      tagline: Write it down, let them collect.
