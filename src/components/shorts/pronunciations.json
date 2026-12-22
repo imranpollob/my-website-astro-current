@@ -1,4 +1,7 @@
 [
+  { "match": "^FnMut\\b", "flags": "", "say": "F N mut" },
+  { "match": "^FnOnce\\b", "flags": "", "say": "F N once" },
+  { "match": "^Fn\\b", "flags": "", "say": "F N" },
   { "match": "authn\\b", "flags": "gi", "say": "auth N" },
   { "match": "authz\\b", "flags": "gi", "say": "auth Z" },
   { "match": "^vs\\.$", "flags": "i", "say": "versus" },

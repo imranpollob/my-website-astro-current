@@ -42,7 +42,7 @@ Read first: Parts 10 (interfaces) and 11 (embedding). Already covered: a nil poi
 Sources: Tour of Go (type assertions, type switches, Stringers), the spec (type assertions, type switches), `fmt` package docs.
 
 ### Go Part 13: go-generics (2026-10-31T21:00:00Z, zen-lullaby-gears)
-"When should you use Go generics?" Type parameters on functions; constraints: `any`, `comparable`, `cmp.Ordered`, unions and the `~` tilde; type inference; generic types (`Stack[T]`); the `slices` and `maps` packages as everyday generics; when an interface is the better tool; what generics cannot do (methods cannot declare their own type parameters).
+"When should you use Go generics?" Type parameters on functions; constraints: `any`, `comparable`, `cmp.Ordered`, unions and the `~` tilde; type inference; generic types (`Stack[T]`); the `slices` and `maps` packages as everyday generics; when an interface is the better tool; generic methods, new in Go 1.27 (methods may now declare their own type parameters; see the Go 1.27 release notes).
 Read first: Parts 10 (interfaces: its last card introduces generics) and 12. Go deeper than Part 10's one card.
 Sources: Go tutorial "Getting started with generics", Go blog "An Introduction To Generics" and "When To Use Generics", the spec (type parameters, constraints), `cmp`, `slices` and `maps` docs.
 
