@@ -1,0 +1,124 @@
+title: What makes a hash function trustworthy?
+summary: The three promises a hash must keep, why one changed letter flips half the bits, and the traps with guessable secrets and Keccak.
+draft: false
+music: chillhop
+date: 2026-12-02T12:00:00Z
+tags: [blockchain, interviews, crypto]
+playlist: { id: blockchain, part: 2 }
+cover:
+  figure: bc-hash-functions/cover
+  intro: Part one showed strangers sharing one ledger. To check it, blockchains use short fingerprints called hashes. But when can you trust one?
+  size: 34
+sources:
+  - { title: "NIST FIPS 180-4", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf" }
+  - { title: "NIST FIPS 202", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf" }
+  - { title: "Applied Cryptography, ch. 9", url: "https://cacr.uwaterloo.ca/hac/about/chap9.pdf" }
+  - { title: "Bitcoin: block headers", url: "https://developer.bitcoin.org/reference/block_chain.html" }
+  - { title: "Bitcoin Core: first block", url: "https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp" }
+  - { title: "Ethereum Yellow Paper", url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: "Keccak specs", url: "https://keccak.team/keccak_specs_summary.html" }
+  - { title: "Google: SHA-1 collision", url: "https://security.googleblog.com/2017/02/announcing-first-sha1-collision.html" }
+  - { title: "NIST retires SHA-1", url: "https://www.nist.gov/news-events/news/2022/12/nist-retires-sha-1-cryptographic-algorithm" }
+  - { title: "Web: Public key encryption", url: "https://imranpollob.com/shorts/public-key-encryption/" }
+
+cards:
+  - label: The puzzle
+    title: Alice seals a bid.
+    text: Alice bids between one and one hundred coins. Alice posts only a fingerprint of that number, and opens it later. Mallory wants to read it early. Alice might want to change it late. What must the fingerprint do to stop both?
+    figure: bc-hash-functions/sealed-bid
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Mallory sees only the fingerprint of the bid. Is the bid secret?
+        options: ["Yes, a hash cannot be reversed", "No, all hundred can be tried"]
+        answer: 1
+        why: There are only a hundred choices, and anyone can hash each one and compare.
+      - q: You change one letter of a message. How much of its fingerprint changes?
+        options: [About one character, About half of its bits]
+        answer: 1
+        why: A good hash gives no hint that two inputs are close.
+
+  - title: A hash is a fingerprint for data.
+    text: A hash function takes any data and returns a short, fixed-size result. Three letters give sixty four characters. A million letters give sixty four too. The same input always gives the same result, so anyone can check it.
+    figure: bc-hash-functions/fingerprint
+
+  - title: One letter flips half the bits.
+    text: Change five coins to six, and the whole fingerprint changes. Here one hundred thirty one of the two hundred fifty six bits flipped. Over a thousand tries, about half flip on average. This is the avalanche effect.
+    figure: bc-hash-functions/half-flip
+
+  - label: Rule one
+    title: There is no way back.
+    text: Given only a fingerprint, you should not be able to find any input that makes it. This is preimage resistance. A hash is not encryption. There is no key that opens it. Keys are covered in the Web short on public key encryption.
+    figure: bc-hash-functions/no-way-back
+
+  - label: Rule two
+    title: There is no stand-in.
+    text: Now you have Alice's message and its fingerprint. You should not be able to find a second message with the same one. Otherwise Mallory could swap them, and the check would still pass. This is second preimage resistance.
+    figure: bc-hash-functions/no-stand-in
+
+  - label: Rule three
+    title: Nobody can find twins.
+    text: Nobody should find any two different inputs with one fingerprint. This is collision resistance. Twins must exist, since there are more possible files than fingerprints, like five pigeons in four holes. The promise is that nobody can find them.
+    figure: bc-hash-functions/no-twins
+
+  - title: Any pair is easier to hit.
+    text: In a room of twenty three people, two likely share a birthday. Nobody picked a date first, so any pair counts, and pairs pile up fast. Hunting for any twins this way is called a birthday attack.
+    figure: bc-hash-functions/birthday-room
+
+  - label: A toy run
+    title: Twins turn up far sooner.
+    text: Cut the fingerprint to four characters. Finding a match for Alice's message took ten thousand two hundred fourteen tries. Finding any two twins took two hundred twenty seven. Over a hundred runs, a match averaged about sixty four thousand tries, and twins about three hundred thirty.
+    figure: bc-hash-functions/toy-twins
+
+  - label: Full size
+    title: Twins cost half the bits.
+    text: A two hundred fifty six bit fingerprint takes about two to the power two hundred fifty six tries to match. Finding twins takes about two to the power one hundred twenty eight. So SHA-256 gives one hundred twenty eight bits of collision strength. That is still an enormous number.
+    figure: bc-hash-functions/half-strength
+
+  - label: It happened
+    title: SHA-1 lost the third promise.
+    text: In twenty seventeen, researchers at CWI Amsterdam and Google released two different PDF files with the same SHA-1 fingerprint. It took about nine quintillion computations. NIST says to phase SHA-1 out by the end of twenty thirty. This broke rule three, not rule one.
+    figure: bc-hash-functions/broken-twins
+
+  - label: Watch out
+    title: A guessable secret is not hidden.
+    text: A bare hash hides nothing here. There are only one hundred bids, so Mallory hashes each one and compares. The guess of seventy three matched. Add a long random secret before hashing, and all those guesses miss.
+    figure: bc-hash-functions/every-bid
+
+  - label: Back to the puzzle
+    title: Seal it, then open it.
+    text: Alice posts the hash of the bid plus a random secret. Later, Alice reveals both, and anyone can hash them again. The secret keeps Mallory from guessing. Collision resistance stops Alice preparing two bids with one fingerprint.
+    figure: bc-hash-functions/seal-and-open
+
+  - title: Bitcoin hashes twice.
+    text: Bitcoin runs SHA-256 on a block header, then runs it again on that result. The outcome is the block's hash. Here is the very first block, and its hash starts with ten zeros. A later part explains why.
+    figure: bc-hash-functions/twice-hashed
+
+  - label: Watch out
+    title: Keccak-256 is not SHA-3.
+    text: Ethereum uses Keccak-256. It won the SHA-3 contest, but the final NIST standard adds two extra bits before padding. So even empty input gives two different results. Check which one your library computes.
+    figure: bc-hash-functions/not-same-three
+
+  - quiz:
+      - q: Which property stops Mallory matching your given file?
+        options: [No way back, No stand-in, No twins]
+        answer: 1
+        why: Your file is given. Collision resistance is about any two files that the attacker picks.
+      - q: How strong is a 256 bit hash against collisions?
+        options: [About 256 bits, About 128 bits]
+        answer: 1
+        why: A birthday attack needs only about the square root of the number of outputs.
+      - q: You hash the same input with Keccak-256 and with SHA-3. What do you get?
+        options: [The same output, Two different outputs]
+        answer: 1
+        why: The final standard changed the padding, so the outputs differ.
+
+  - recap:
+      points:
+        - title: Three promises.
+          text: No way back, stand-in or twins.
+        - title: Twins are cheap.
+          text: Collisions get half the bits.
+        - title: Add a secret.
+          text: A guessable input is not hidden.
+      tagline: Easy to check, hopeless to fake.

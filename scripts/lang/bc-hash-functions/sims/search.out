@@ -1,0 +1,7 @@
+given 'Alice pays Bob 5 coins' -> 40a4
+match: 'Alice pays Mallory 10214 coins' after 10214 tries
+twins: 'note 119' and 'note 227' -> ce04 after 227 tries
+average tries over 100 runs: match 64297, twins 328
+expected: match 65536, twins 321
+23 people, some shared birthday: 0.507
+pairs among 23 people: 253
