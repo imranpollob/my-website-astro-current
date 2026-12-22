@@ -1,0 +1,114 @@
+title: What is a Rust macro doing?
+summary: How Rust macros write code while your program is built, from print line and vec to macro rules, derive and attributes.
+draft: false
+music: deep-house
+date: 2026-11-23T16:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 20 }
+cover:
+  figure: rust-macros/cover
+  intro: A macro is code that writes code. It does that while your program is being built, before anything runs.
+  size: 38
+sources:
+  - { title: "The Rust Book: Macros", url: "https://doc.rust-lang.org/book/ch20-05-macros.html" }
+  - { title: "The Rust Reference: Macros by example", url: "https://doc.rust-lang.org/reference/macros-by-example.html" }
+  - { title: "The Rust Reference: Procedural macros", url: "https://doc.rust-lang.org/reference/procedural-macros.html" }
+  - { title: "The Rust Reference: Derive", url: "https://doc.rust-lang.org/reference/attributes/derive.html" }
+  - { title: "Rust std: Debug", url: "https://doc.rust-lang.org/std/fmt/trait.Debug.html" }
+  - { title: "Rust std: fmt", url: "https://doc.rust-lang.org/std/fmt/index.html" }
+  - { title: "Rust std: vec", url: "https://doc.rust-lang.org/std/macro.vec.html" }
+  - { title: "Rust std: test attribute", url: "https://doc.rust-lang.org/std/prelude/v1/attr.test.html" }
+  - { title: "tokio: main attribute", url: "https://docs.rs/tokio/1.54.1/tokio/attr.main.html" }
+  - { title: "Serde: Using derive", url: "https://serde.rs/derive.html" }
+  - { title: "The Little Book of Rust Macros: Hygiene", url: "https://lukaswirth.dev/tlborm/syntax-extensions/hygiene.html" }
+
+cards:
+  - label: Think first
+    title: Two slots, one value.
+    text: This print line has two pairs of braces. Each pair is a slot for a value. But we hand over just one value, the name. What do you think happens?
+    figure: rust-macros/two-slots
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens with this print line?
+        options: [It prints an empty slot, It will not compile]
+        answer: 1
+        why: The compiler counts the slots while it builds, and one has no value.
+
+  - title: A macro writes code while you build.
+    text: You type a short call. While building, the compiler swaps it for longer code, then compiles that. Think of a shorthand note typed out in full. Here, a macro named double turns three plus four into real arithmetic. When the program runs, it prints fourteen.
+    figure: rust-macros/writes-code
+
+  - title: A macro takes any number of values.
+    text: The exclamation mark means you are calling a macro. A function has a fixed number of inputs. Give one that adds two numbers three numbers, and the build fails. Print line takes one value, two, or three. The vec and format macros are flexible too.
+    figure: rust-macros/any-number
+
+  - title: The compiler reads your format string.
+    text: That answers the puzzle. While building, the compiler reads the text in quotes and counts the slots. Then it matches each slot with a value. The name fills the first slot. The second gets nothing, so the build stops. That is why the text must be written right there, not kept in a variable.
+    figure: rust-macros/format-check
+
+  - title: Macro rules pairs a pattern with code.
+    text: You can write your own macro with macro rules. The pattern on the left works like a match arm. It catches a piece of code, and the dollar sign gives it a name. The body is the code to write. Three plus four stays one piece, so you get fourteen.
+    figure: rust-macros/pattern-body
+
+  - title: A star repeats the pattern.
+    text: Here is a small copy of the vec macro. Its pattern asks for an expression, with commas between, as many as you like. The dollar sign and the star mark what repeats. The body has a matching repeat. It writes one push for each value.
+    figure: rust-macros/star-repeat
+
+  - title: Watch one call turn into code.
+    text: We call list with ten, twenty and thirty. The pattern catches ten, and writes one push. Then it catches twenty, and writes another. Then thirty. Now the compiler has ordinary Rust. When the program runs, the vector fills, and it prints all three.
+    figure: rust-macros/expand-walk
+
+  - title: Rules are tried from the top.
+    text: A macro can have several rules, like the arms of a match. They are tried from the top, and the first that fits wins. The real vec macro has three. An empty call makes an empty vector. A value, a semicolon and a count makes copies. A list makes a vector of those values.
+    figure: rust-macros/rule-order
+
+  - label: Watch out
+    title: If no rule fits, the build fails.
+    text: Our small copy has only one rule, and it expects commas. Give it a value, a semicolon and a count, as the real vec allows. The pattern reaches the semicolon and gives up. The compiler says no rules expected that token.
+    figure: rust-macros/no-rule
+
+  - title: A macro's variables stay its own.
+    text: This macro makes its own x, set to ninety nine. Your x is one. The call runs, and your x is still one. Local variables in a macro rules macro do not mix with yours. Rust calls this hygiene.
+    figure: rust-macros/own-names
+
+  - label: Watch out
+    title: Your input can run twice.
+    text: A macro pastes code, not finished values. This one writes its input twice. We give it next, which counts up like a ticket machine. So next is called two times. It hands out one, then two, and the sum is three. Not two, as you might expect.
+    figure: rust-macros/runs-twice
+
+  - title: Derive writes a whole impl block.
+    text: Part fifteen showed that derive writes common traits. Here is what that means. The compiler reads your struct's fields. Then it writes an impl block beside it. For debug printing, that means one line per field. The serde crate's derive does the same kind of job, for saving and loading data.
+    figure: rust-macros/derive-impl
+
+  - title: An attribute macro can wrap a function.
+    text: Some macros sit above an item, as attributes. The test attribute turns a function into a test. Tokio's main attribute goes on an async main. It writes an ordinary main that starts a runtime, then runs your code inside it. The async parts come later.
+    figure: rust-macros/attribute-wrap
+
+  - title: Try a function first.
+    text: A function gets a finished value, so next is called only once, and you get two. It is also easier to read, and the compiler checks its types. Use a macro when a function cannot do the job. That means any number of inputs, or writing new code such as an impl block.
+    figure: rust-macros/function-first
+
+  - quiz:
+      - q: When does a macro do its work?
+        options: [While you build, While it runs]
+        answer: 0
+        why: The compiler expands the macro while it builds your program.
+      - q: A macro writes its input twice. You pass a function call. How often is the function called?
+        options: [Once, Twice]
+        answer: 1
+        why: The macro pastes the code, so both copies run.
+      - q: When is a macro the right choice?
+        options: [When a function cannot do it, Whenever code repeats]
+        answer: 0
+        why: Macros are harder to read, so use one only when you need its powers.
+
+  - recap:
+      points:
+        - title: Code writes code.
+          text: Macros run while you build.
+        - title: Patterns in, code out.
+          text: Rules are tried from the top.
+        - title: Function first.
+          text: Macros can repeat input.
+      tagline: Code that types code.
