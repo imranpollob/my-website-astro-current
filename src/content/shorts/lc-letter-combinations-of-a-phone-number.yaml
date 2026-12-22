@@ -1,0 +1,135 @@
+title: Letter Combinations of a Phone Number
+summary: List every string that a few phone keys could stand for. We start with one loop per key, and end with code that works for any number of keys.
+music: chillhop
+date: 2026-12-22T04:00:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 87 }
+cover:
+  figure: lc-letter-combinations-of-a-phone-number/cover
+  intro: Number keys on a phone hold letters. List every string that the pressed keys could stand for.
+  size: 30
+sources:
+  - { title: "LeetCode 17: Letter Combinations of a Phone Number", url: "https://leetcode.com/problems/letter-combinations-of-a-phone-number/" }
+  - { title: "NeetCode: Combinations of a Phone Number", url: "https://neetcode.io/problems/combinations-of-a-phone-number/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "Wikipedia: Telephone keypad", url: "https://en.wikipedia.org/wiki/Telephone_keypad" }
+  - { title: "Python docs: itertools.product", url: "https://docs.python.org/3/library/itertools.html#itertools.product" }
+  - { title: "Wikipedia: Cartesian product", url: "https://en.wikipedia.org/wiki/Cartesian_product" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+
+cards:
+  - label: The problem
+    title: Each key holds three or four letters.
+    text: On a phone keypad, the keys from two to nine hold letters. Most of them hold three. Seven and nine hold four. You are given a few of these digits.
+    figure: lc-letter-combinations-of-a-phone-number/keypad
+
+  - label: The problem
+    title: Pick one letter for each key.
+    text: Say you press five, then seven. Five holds j, k and l. Seven holds p, q, r and s. Take one letter from each, in that order. J then p is one string. Return them all, in any order.
+    figure: lc-letter-combinations-of-a-phone-number/one-per-key
+
+  - label: The rules
+    title: At most four keys, and every string counts.
+    text: You get one to four digits. Four keys with four letters each give two hundred and fifty six strings. That is small. But every single one must be returned, so none can be skipped.
+    figure: lc-letter-combinations-of-a-phone-number/rules
+
+  - label: Think first
+    title: What happens when a second key arrives?
+    text: With only the five key, there are three strings, j, k and l. Now you press seven as well. Look at j alone. How many longer strings can grow from it? And from k?
+    figure: lc-letter-combinations-of-a-phone-number/second-key
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Five and seven give twelve strings. Then a key with three letters is pressed too. How many now?
+        options: [Fifteen, Thirty six]
+        answer: 1
+        why: Every one of the twelve strings takes each of the three new letters. Twelve times three is thirty six.
+
+  - label: The obvious way
+    title: Write one loop for each key.
+    text: The first loop goes through the letters on five. Inside it, a second loop goes through the letters on seven. It holds j, and joins it with p, q, r and s. Then it moves to k and does the same. Then l. Twelve strings.
+    figure: lc-letter-combinations-of-a-phone-number/two-loops
+
+  - label: The obvious way
+    title: Three keys need three loops.
+    text: Press a third key, and two loops are not enough. You put a third loop inside the second. A fourth key needs a fourth loop, one level deeper still.
+    figure: lc-letter-combinations-of-a-phone-number/three-loops
+
+  - label: The cost
+    title: The loops are fixed before the keys are known.
+    text: The number of keys is only known when the code runs. So you write a separate block for one, two, three and four keys. That is ten loops, with nearly the same lines each time. A fifth key would need yet another block.
+    figure: lc-letter-combinations-of-a-phone-number/ten-loops
+
+  - label: A better way
+    title: Grow a list, one key at a time.
+    text: Now one loop goes over the keys. Start with a list that holds one empty string. For five, add each letter to it, giving three strings. For seven, add each of four letters to each of those three. The list now holds all twelve.
+    figure: lc-letter-combinations-of-a-phone-number/grow-list
+
+  - label: The cost
+    title: A whole list of unfinished strings.
+    text: Each round builds a new list from the old one. With four keys of four letters, the list grows to four, then sixteen, then sixty four, then two hundred and fifty six. While the last list is built, all sixty four unfinished strings are still held.
+    figure: lc-letter-combinations-of-a-phone-number/list-memory
+
+  - label: The key idea
+    title: One call per key, one shared path.
+    text: Write the step for one key only. It tries each letter, and calls itself for the next key. Keep one path, the letters picked so far. Add a letter going down, and take it off coming back. This is the backtracking pattern, part eighteen of Coding Patterns.
+    figure: lc-letter-combinations-of-a-phone-number/key-idea
+
+  - label: Why it works
+    title: Every path down the tree is one answer.
+    text: Each key is one level, and each letter is one branch. A path from top to bottom takes one letter per key, so it is one answer. Every path is walked once. Unlike the queens, no branch is ever cut, because no choice breaks a rule.
+    figure: lc-letter-combinations-of-a-phone-number/path-tree
+
+  - label: The walk
+    title: Hold j, and try every letter on seven.
+    text: Start with an empty path. Add j. Now add p. Both keys are used, so save it. Take p off. Add q, save it, and take it off. Then r, the same way. Then s. Four strings begin with j.
+    figure: lc-letter-combinations-of-a-phone-number/walk-first
+
+  - label: The walk
+    title: Take j off, and move to k.
+    text: Seven has nothing left to try, so j comes off. Add k. Then try p, q, r and s again, one at a time. Each string is saved, and its last letter comes off.
+    figure: lc-letter-combinations-of-a-phone-number/walk-second
+
+  - label: The walk
+    title: Last, the third letter.
+    text: Take k off, and add l. Four more strings follow, ending in p, q, r and s. Then l comes off, and nothing is left to try. All twelve are saved, and the path is empty again.
+    figure: lc-letter-combinations-of-a-phone-number/walk-third
+
+  - label: The code
+    title: One loop and one call.
+    text: The function place handles one key. Past the last key, it joins the path and saves the string. Otherwise, it takes each letter of this key. It adds the letter, calls itself for the next key, and pops the letter off.
+    figure: lc-letter-combinations-of-a-phone-number/code
+
+  - label: Watch out
+    title: Not every key has three letters.
+    text: You may want to work the letters out from the digit, three for each key. That works up to six. But seven loses its s, and eight gets s, t and u, which is wrong. Keep a table for all eight keys.
+    figure: lc-letter-combinations-of-a-phone-number/wrong-formula
+
+  - label: The cost
+    title: Same answers, far less to hold.
+    text: Every way must write all the strings, so the time is about the same. The difference is what you hold on the side. With four keys of four letters, the growing list holds one hundred and ninety two letters. The path holds four.
+    figure: lc-letter-combinations-of-a-phone-number/side-memory
+
+  - quiz:
+      - q: Why is one loop for each key a problem?
+        options: [Key count varies, Strings get long]
+        answer: 0
+        why: The loops are written before the input is known, so each length needs its own block.
+      - q: A letter's branch is finished. What happens to the path?
+        options: [Start a new path, Pop that letter]
+        answer: 1
+        why: There is one shared path. Popping puts it back, ready for the next letter.
+      - q: The only key pressed is nine. How many strings come back?
+        options: [Three, Four]
+        answer: 1
+        why: Nine holds four letters, w, x, y and z. Each one is a string on its own.
+
+  - recap:
+      points:
+        - title: One call per key.
+          text: Each level picks one letter.
+        - title: One shared path.
+          text: Add, go deeper, pop.
+        - title: Check the keypad.
+          text: Seven and nine hold four.
+      tagline: One letter per key, then step back.
