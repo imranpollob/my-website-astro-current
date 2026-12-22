@@ -1,0 +1,135 @@
+title: Binary Tree Right Side View
+summary: List the values you can see from the right side of a tree, top to bottom. We start with a plain way that walks the top of the tree again and again, then find two ways that visit each node once.
+music: acoustic
+date: 2026-12-22T02:15:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 39 }
+cover:
+  figure: lc-binary-tree-right-side-view/cover
+  intro: A tree has a top node, and every node has at most two children. Stand on its right side. List the values you can see, from top to bottom.
+  size: 34
+sources:
+  - { title: "LeetCode 199: Right Side View", url: "https://leetcode.com/problems/binary-tree-right-side-view/" }
+  - { title: "NeetCode: Right Side View", url: "https://neetcode.io/problems/binary-tree-right-side-view/question" }
+  - { title: "Coding Patterns, Part 8", url: "https://imranpollob.com/shorts/tree-bfs/" }
+  - { title: "GeeksforGeeks: Right View", url: "https://www.geeksforgeeks.org/dsa/print-right-view-binary-tree-2/" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Wikipedia: Iterative deepening", url: "https://en.wikipedia.org/wiki/Iterative_deepening_depth-first_search" }
+  - { title: "Python docs: deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+
+cards:
+  - label: The problem
+    title: You see one node on each level.
+    text: Picture yourself to the right of this tree. Twelve is alone at the top, so you see it. On level two, fifteen stands in front of seventeen. On level three, twenty hides eleven and nineteen. On level four, you see eighteen. The answer is twelve, fifteen, twenty, eighteen.
+    figure: lc-binary-tree-right-side-view/the-view
+
+  - label: The problem
+    title: The view can reach into the left side.
+    text: Eighteen sits in the left half of the tree. You still see it, because nothing on its level stands further right. A tree with one node shows that one value. An empty tree shows nothing, so the answer is an empty list.
+    figure: lc-binary-tree-right-side-view/left-reach
+
+  - label: The rules
+    title: Up to a hundred nodes, in any shape.
+    text: A tree holds between zero and one hundred nodes. Values run from minus one hundred to one hundred, and may repeat. So speed is not the worry. The shape is. In a chain, every node is alone on its level, so you see all one hundred. Fill each level before the next, and they make only seven levels, so you see seven.
+    figure: lc-binary-tree-right-side-view/rules
+
+  - label: Think first
+    title: Can you just follow the right children?
+    text: It sounds right. Start at the top, and keep stepping to the right child. That gives twelve, fifteen and twenty. Twenty has no right child, so you stop. But eighteen is one level lower, in plain sight. The right side of the picture is not the same as the right children.
+    figure: lc-binary-tree-right-side-view/shortcut
+
+  - label: Think first
+    title: Which nodes can hide each other?
+    text: Look at level three, eleven, nineteen and twenty. Only twenty shows. Eleven and nineteen are hidden behind it. Can a node on level two hide a node on level three? No, they sit at different heights. So what do you need to compare?
+    figure: lc-binary-tree-right-side-view/who-hides
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Which nodes can stand between you and eleven?
+        options: [Nodes on its own level, Nodes on any level]
+        answer: 0
+        why: You look straight sideways, so only a node at the same height can be in the way.
+
+  - label: The obvious way
+    title: Walk from the top, once for every level.
+    text: "Level one: the walk finds twelve. Level two: walk again from the top. It passes seventeen, then fifteen, and keeps the last one, fifteen. Level three: walk again, and keep twenty, the last one it meets. Level four keeps eighteen. A fifth walk finds nothing, so we stop."
+    figure: lc-binary-tree-right-side-view/rewalk
+
+  - label: The obvious way
+    title: The top of the tree is walked again and again.
+    text: These five walks make twenty six visits to eight nodes. Twelve is visited five times. Now picture a chain of one hundred nodes. The walks make more than five thousand visits. A hundred nodes still finish fast, but almost all of that work is repeated.
+    figure: lc-binary-tree-right-side-view/rewalk-cost
+
+  - label: The key idea
+    title: Go level by level, and keep the last one out.
+    text: This is the tree breadth first search pattern, part eight of Coding Patterns, which introduced this problem. Hold one level at a time in a queue, left to right. The last node of a level to leave the queue is the rightmost one. Its children make the next level, so no walk starts at the top again.
+    figure: lc-binary-tree-right-side-view/key-idea
+
+  - label: Why it works
+    title: The queue keeps left to right order.
+    text: Say level two sits in the queue as seventeen, then fifteen. Seventeen leaves first, so its children, eleven and nineteen, join first. Then fifteen adds twenty behind them. Level three waits as eleven, nineteen, twenty. That is left to right, so the last one out is the one you see.
+    figure: lc-binary-tree-right-side-view/in-order
+
+  - label: The walk
+    title: Each round takes one whole level.
+    text: The queue holds twelve. Round one takes one node. It is the last, so keep twelve, and add seventeen and fifteen. Round two takes two nodes. Seventeen adds eleven and nineteen. Fifteen is last, so keep it, and add twenty.
+    figure: lc-binary-tree-right-side-view/walk-one
+
+  - label: The walk
+    title: Two more rounds finish the view.
+    text: Round three takes three nodes. Eleven adds nothing. Nineteen adds fourteen and eighteen. Twenty is last, so keep it. Round four takes fourteen, then eighteen. Eighteen is last, so keep it. The queue is empty, and the view is complete.
+    figure: lc-binary-tree-right-side-view/walk-two
+
+  - label: The code
+    title: Save the level's size before the loop.
+    text: The size is counted once, when the round starts. The index runs from zero up to that count. When it reaches the last place, the node goes into the view. Left is added before right, so the last one out is the rightmost. An empty tree starts with an empty queue, so the answer stays empty.
+    figure: lc-binary-tree-right-side-view/code
+
+  - label: Watch out
+    title: Don't ask how long the queue is now.
+    text: Inside the loop, the queue keeps changing. Nodes leave from the front, and children join at the back. If you compare the index with the current length, you keep the wrong nodes. On our tree, that answers seventeen, fifteen, fourteen. Compare with the saved size.
+    figure: lc-binary-tree-right-side-view/live-size
+
+  - label: A second way
+    title: Or go right first, and keep the first one.
+    text: There is another way. Walk the tree depth first, and try the right child before the left. Carry the level number down. Right comes before left, so the first node you reach on any level is its rightmost one. Keep a node only when its level is new.
+    figure: lc-binary-tree-right-side-view/right-first
+
+  - label: The walk
+    title: The view grows when a level is new.
+    text: Twelve is on the first level, which is new, so keep it. Go right to fifteen, then twenty. Both are new. Go back, and left to seventeen. Its level is taken, so skip it. Then nineteen, skip again. Then eighteen, on a new level. Keep it. Fourteen and eleven add nothing.
+    figure: lc-binary-tree-right-side-view/depth-walk
+
+  - label: The code
+    title: The view's length tells if a level is new.
+    text: The view holds one value for each level reached so far. So when the depth equals the view's length, this level is new. Add the node. Then visit the right child first. Swap the two visits, and you get the left side view instead.
+    figure: lc-binary-tree-right-side-view/code-depth
+
+  - label: The cost
+    title: One visit for each node, either way.
+    text: On a chain of one hundred nodes, the repeated walks make over five thousand visits. Both faster ways make one hundred. They differ in memory. On a chain, the queue never holds more than one node, but the depth first walk stacks a hundred calls. With the levels filled in turn, it flips. The queue holds fifty nodes, and the calls go only seven deep.
+    figure: lc-binary-tree-right-side-view/cost
+
+  - quiz:
+      - q: Why is walking from the top for every level wasteful?
+        options: [It revisits the upper nodes, It visits the leaves too often]
+        answer: 0
+        why: Each walk starts at the top, so the upper nodes are visited once for every level below them.
+      - q: In the queue loop, which node of a level do you keep?
+        options: [The first one out, The last one out]
+        answer: 1
+        why: Left children join before right ones, so a level leaves the queue from left to right.
+      - q: Every node has only a left child. What do you see?
+        options: [Only the top node, Every node]
+        answer: 1
+        why: Each node is alone on its level, so nothing can hide it.
+
+  - recap:
+      points:
+        - title: One node per level.
+          text: The rightmost one shows.
+        - title: Queue, keep the last.
+          text: Save the size first.
+        - title: Or go right first.
+          text: Keep the first per level.
+      tagline: Think in levels, not right children.

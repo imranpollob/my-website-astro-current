@@ -1,0 +1,18 @@
+<rect x="8" y="4" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<g class="out" style="--d:6.84s"><g class="fade" style="--d:3.86s"><rect x="14" y="53" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.00s"><g class="fade" style="--d:6.94s"><rect x="14" y="148" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.36s"><g class="fade" style="--d:10.10s"><rect x="14" y="167" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.38s"><g class="fade" style="--d:11.46s"><rect x="14" y="186" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:13.47s"><rect x="14" y="186" width="332" height="18" rx="4" fill="#0f5a4d"/><rect x="14" y="205" width="332" height="18" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="48" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">right_view_depth_first(root):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="67" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">view = []</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="105" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">visit(node, depth):</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">node </tspan><tspan fill="#b9e769">is None</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="143" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">depth == len(view):</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="181" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">view.append(node.val)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="54" y="200" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">visit(node.right, depth + 1)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="54" y="219" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">visit(node.left, depth + 1)</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="257" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">visit(root, 0)</tspan></text>
+<text class="fade code" style="--d:1.16s" x="38" y="276" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">view</tspan></text>

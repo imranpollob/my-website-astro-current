@@ -1,0 +1,20 @@
+<rect x="8" y="4" width="344" height="286" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.90s"><g class="fade" style="--d:3.55s"><rect x="14" y="110" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.43s"><g class="fade" style="--d:6.00s"><rect x="14" y="129" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.22s"><g class="fade" style="--d:9.53s"><rect x="14" y="167" width="332" height="18" rx="4" fill="#0f5a4d"/><rect x="14" y="186" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:16.46s"><g class="fade" style="--d:12.32s"><rect x="14" y="205" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:16.56s"><rect x="14" y="72" width="332" height="18" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="48" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">right_view(root):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="67" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">view = []</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue = deque([root] </tspan><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">root </tspan><tspan fill="#b9e769">else </tspan><tspan fill="#e6f5c8">[])</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="105" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">queue:</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">size = len(queue)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="143" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">i </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(size):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">node = queue.popleft()</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="181" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">i == size - 1:</tspan></text>
+<text class="fade code" style="--d:0.84s" x="86" y="200" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">view.append(node.val)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="70" y="219" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">child </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">node.left, node.right:</tspan></text>
+<text class="fade code" style="--d:1.00s" x="86" y="238" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">child:</tspan></text>
+<text class="fade code" style="--d:1.08s" x="102" y="257" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">queue.append(child)</tspan></text>
+<text class="fade code" style="--d:1.16s" x="38" y="276" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">view</tspan></text>
