@@ -1,0 +1,107 @@
+title: How do Solidity contracts inherit?
+summary: How a child contract reuses a parent, how virtual, override and super work, and why a forgotten super can skip a safety check.
+draft: false
+music: focus
+date: 2026-09-16T15:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 7 }
+cover:
+  figure: solidity-inheritance/cover
+  intro: A child contract can take what a parent has, then change parts of it. The tricky part is knowing whose code runs.
+  size: 38
+sources:
+  - { title: "Solidity docs: Inheritance", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#inheritance" }
+  - { title: "Solidity docs: Function overriding", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#function-overriding" }
+  - { title: "Solidity docs: Multiple inheritance and linearization", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#multiple-inheritance-and-linearization" }
+  - { title: "Solidity docs: Arguments for base constructors", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#arguments-for-base-constructors" }
+  - { title: "Solidity docs: Abstract contracts", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#abstract-contracts" }
+  - { title: "Solidity docs: Interfaces", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#interfaces" }
+  - { title: "Solidity docs: Visibility and getters", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#visibility-and-getters" }
+
+cards:
+  - title: Two parents, one function. Who runs?
+    text: Child has two parents, Left and Right. Both came from Base, and all of them have a function called ping. Each one writes its name. All but Base then call super, which means run the next one. Which names appear, and in what order?
+    figure: solidity-inheritance/two-parents
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Child lists Left, then Right. You call ping. What gets written?
+        options: ["Child, Left, Base", "Child, Right, Left, Base", "Child, Left, Right, Base"]
+        answer: 1
+        why: The last parent listed goes first, and super still reaches the other one.
+
+  - title: A child gets what its parent has.
+    text: Write Jar is Owned, and the jar inherits from Owned. It gets the owner variable without writing it again. Its own function can read it. Think of a new shop that opens with the family rulebook already on the shelf. Private things stay out of reach, as the visibility short showed.
+    figure: solidity-inheritance/child-gets
+
+  - title: The chain gets one contract, not two.
+    text: Inheritance is settled when the code is compiled. The parent's code is built into the child. One contract is deployed, at one address. So calling up to a parent is a jump inside that contract, not a call to another one.
+    figure: solidity-inheritance/one-contract
+
+  - title: Virtual allows it. Override does it.
+    text: A parent marks a function virtual to say a child may replace it. The child marks its own version override to say it does. Here the store charges a fee of five. The sale child replaces it with one.
+    figure: solidity-inheritance/virtual-override
+
+  - title: The parent's code now uses the child's.
+    text: The store has a total function that adds the fee to a price. The sale child never touches it. Still, a total of ten now gives eleven, not fifteen. A call runs the child's replacement, even when the caller is the parent's code.
+    figure: solidity-inheritance/parent-calls-child
+
+  - title: Super runs the parent's version too.
+    text: Replacing is not the only choice. Super means run the version above me. The express shop takes the parent's fee of five, then adds two of its own. The answer is seven.
+    figure: solidity-inheritance/super-reaches-up
+
+  - title: Abstract means a blank is left.
+    text: An abstract contract can declare a function and give it no body. It is a form with a blank line. You cannot deploy it. A child fills the blank, and then it works. Here the kiosk answers with a fee of three.
+    figure: solidity-inheritance/abstract-blank
+
+  - title: An interface is only the shape.
+    text: An interface lists functions. No code inside them, no state variables, and no constructor. A contract that inherits one has to provide every function, or stay abstract. It does not even need the word override. Others can talk to it through that shape.
+    figure: solidity-inheritance/interface-shape
+
+  - title: The last parent listed goes first.
+    text: With two parents, Solidity flattens the family into one line. You list parents from the most basic to the most specific. The line starts at the child, then searches that list from right to left. The child lists Left, then Right, so the line is Child, Right, Left, Base. Super walks along it.
+    figure: solidity-inheritance/flat-line
+
+  - title: Follow one ping down the line.
+    text: Call ping on the child. Child writes its name and calls super, which goes to Right. Right writes its name and calls super. That goes to Left, although Right never mentions Left. Left passes it on to Base. Base writes its name, and the line ends.
+    figure: solidity-inheritance/walk-ping
+
+  - title: Parents are built first.
+    text: A parent can have a constructor too. The child passes it what it needs, here a name. When the child is deployed, constructors run with the most basic parent first. That is the reverse of the super order. The short on OpenZeppelin builds on all this.
+    figure: solidity-inheritance/built-first
+
+  - title: The compiler catches the mix ups.
+    text: Replace a function the parent never marked virtual, and it will not compile. Forget the word override, and it stops you too. List a parent after its own child, and no order exists.
+    figure: solidity-inheritance/compiler-guards
+
+  - title: Forget super, and the guard is skipped.
+    text: The parent's withdraw checks that the contract is not paused. The leaky child overrides it and never calls super. Now pause it. The coins still leave. Add one line that calls super, and the same request reverts with the word paused.
+    figure: solidity-inheritance/skipped-guard
+
+  - title: One missing super cuts the line.
+    text: The same rule hits a long family. If Right forgets super, the line stops there. Left and Base never run, even though Child never chose to skip them. Calling one parent by name can skip others too. When you mean to add to a parent, call super.
+    figure: solidity-inheritance/cut-line
+
+  - quiz:
+      - q: A child overrides a function and never calls super. Does the parent's check still run?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The override replaces the parent's function. Only super brings the parent's code back.
+      - q: Which of these can an interface hold?
+        options: [A state variable, A function with no body]
+        answer: 1
+        why: An interface has no state, no constructor and no function code.
+      - q: Middle inherits Base. Your contract inherits both. Which list compiles?
+        options: ["Base, then Middle", "Middle, then Base"]
+        answer: 0
+        why: List parents from the most basic to the most specific.
+
+  - recap:
+      points:
+        - title: Mark both sides.
+          text: Virtual allows. Override replaces.
+        - title: Last parent first.
+          text: Super walks one line.
+        - title: Keep the checks.
+          text: Call super.
+      tagline: Know which line runs.
