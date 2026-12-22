@@ -1,0 +1,22 @@
+<rect x="8" y="4" width="344" height="189" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="18" r="4" fill="#ff6f59"/><circle cx="40" cy="18" r="4" fill="#c4d8cc"/><circle cx="54" cy="18" r="4" fill="#b9e769"/>
+<g class="out" style="--d:6.05s"><rect class="fade" style="--d:2.83s" x="14" y="101" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.46s"><rect class="fade" style="--d:6.20s" x="14" y="33" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:11.62s"><rect class="fade" style="--d:9.61s" x="14" y="152" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:11.78s" x="14" y="169" width="332" height="17" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="24" y="46" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">from</tspan><tspan fill="#e6f5c8"> collections </tspan><tspan fill="#b9e769">import</tspan><tspan fill="#e6f5c8"> defaultdict</tspan></text>
+<text class="fade code" style="--d:0.30s" x="24" y="80" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">class</tspan><tspan fill="#e6f5c8"> TimeMap:</tspan></text>
+<text class="fade code" style="--d:0.35s" x="42" y="97" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> __init__(self):</tspan></text>
+<text class="fade code" style="--d:0.40s" x="60" y="114" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">self.saves = defaultdict(list)</tspan></text>
+<text class="fade code" style="--d:0.50s" x="42" y="148" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> set(self, key, value, timestamp):</tspan></text>
+<text class="fade code" style="--d:0.55s" x="60" y="165" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">pair = (timestamp, value)</tspan></text>
+<text class="fade code" style="--d:0.60s" x="60" y="182" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">self.saves[key].append(pair)</tspan></text>
+<text class="code" x="14" y="217" text-anchor="start" font-size="13" fill="#c4d8cc" font-weight="600">saves["mia"]</text>
+<g><rect x="14" y="227" width="44" height="44" rx="7" fill="#e6f5c8"/><text class="code" x="36" y="245.48" text-anchor="middle" font-size="16" fill="#00463c" font-weight="600">2</text><text class="code" x="36" y="263.52" text-anchor="middle" font-size="12" fill="#00463c">home</text></g>
+<g><rect x="62" y="227" width="44" height="44" rx="7" fill="#e6f5c8"/><text class="code" x="84" y="245.48" text-anchor="middle" font-size="16" fill="#00463c" font-weight="600">5</text><text class="code" x="84" y="263.52" text-anchor="middle" font-size="12" fill="#00463c">bus</text></g>
+<g><rect x="110" y="227" width="44" height="44" rx="7" fill="#e6f5c8"/><text class="code" x="132" y="245.48" text-anchor="middle" font-size="16" fill="#00463c" font-weight="600">9</text><text class="code" x="132" y="263.52" text-anchor="middle" font-size="12" fill="#00463c">work</text></g>
+<g><rect x="158" y="227" width="44" height="44" rx="7" fill="#e6f5c8"/><text class="code" x="180" y="245.48" text-anchor="middle" font-size="16" fill="#00463c" font-weight="600">12</text><text class="code" x="180" y="263.52" text-anchor="middle" font-size="12" fill="#00463c">lunch</text></g>
+<g><rect x="206" y="227" width="44" height="44" rx="7" fill="#e6f5c8"/><text class="code" x="228" y="245.48" text-anchor="middle" font-size="16" fill="#00463c" font-weight="600">16</text><text class="code" x="228" y="263.52" text-anchor="middle" font-size="12" fill="#00463c">gym</text></g>
+<g class="slide2" style="--d:11.78s"><rect x="254" y="227" width="44" height="44" rx="7" fill="#b9e769"/><text class="code" x="276" y="245.48" text-anchor="middle" font-size="16" fill="#00463c" font-weight="600">21</text><text class="code" x="276" y="263.52" text-anchor="middle" font-size="12" fill="#00463c">park</text></g>
+<text class="fade code" style="--d:11.47s" x="346" y="217" text-anchor="end" font-size="13" fill="#b9e769" font-weight="600">set("mia", "park", 21)</text>
+<text class="pop" style="--d:13.62s" x="324" y="254" text-anchor="middle" font-size="22" fill="#b9e769" font-weight="600">✓</text>

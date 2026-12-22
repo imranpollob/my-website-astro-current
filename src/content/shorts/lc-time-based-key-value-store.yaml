@@ -1,0 +1,131 @@
+title: Time Based Key Value Store
+summary: Save values with a time, then ask what a key held at any moment. Start with one long diary, and end with answers that take only a few looks.
+music: space-star-sequencer
+date: 2026-12-22T03:05:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 62 }
+cover:
+  figure: lc-time-based-key-value-store/cover
+  intro: Save a value under a name, with a time. Later, ask what that name held at any moment.
+  size: 36
+sources:
+  - { title: "LeetCode 981: Time Based Key-Value Store", url: "https://leetcode.com/problems/time-based-key-value-store/" }
+  - { title: "NeetCode: Time Based Key-Value Store", url: "https://neetcode.io/problems/time-based-key-value-store/question" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "Wikipedia: Binary search", url: "https://en.wikipedia.org/wiki/Binary_search" }
+  - { title: "Python docs: bisect", url: "https://docs.python.org/3/library/bisect.html" }
+  - { title: "Python docs: collections.defaultdict", url: "https://docs.python.org/3/library/collections.html#collections.defaultdict" }
+  - { title: "Python docs: lists", url: "https://docs.python.org/3/tutorial/datastructures.html" }
+  - { title: "Python docs: negative indices", url: "https://docs.python.org/3/tutorial/introduction.html" }
+
+cards:
+  - label: The problem
+    title: Ask what a key held at any moment.
+    text: Set saves a value under a key, with a time. Get asks what that key held at some moment. Mia is at home at time two, on the bus at five and at work at nine. Ask about seven, and the answer is bus, the newest save at or before seven.
+    figure: lc-time-based-key-value-store/the-problem
+
+  - label: The problem
+    title: Exact, later, or too early.
+    text: Ask at nine, exactly when work was saved, and you get work. Ask at eleven, after the last save, and you still get work. Ask at one, before any save, and you get empty text. Leo's saves never answer for Mia.
+    figure: lc-time-based-key-value-store/three-answers
+
+  - label: The rules
+    title: Save times only ever go up.
+    text: Set and get are called up to two hundred thousand times in all, so a slow get adds up. Every set has a later time than any set before it. So each new save is the newest one so far. Keys and values are lowercase letters and digits.
+    figure: lc-time-based-key-value-store/rules
+
+  - label: Think first
+    title: What do rising times give you for free?
+    text: Write each save down as it arrives, and never shuffle them. Look at the times from first to last. Now say one save is too late for your question. What does that tell you about the saves written after it?
+    figure: lc-time-based-key-value-store/think-rising
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Saves are written as they arrive. One is too late for your question. What about the saves after it?
+        options: [Some may still fit, They are too late too]
+        answer: 1
+        why: Times only go up, so every later save has an even later time.
+
+  - label: The obvious way
+    title: Keep one diary, and read all of it.
+    text: Set adds a line to one long diary. Get reads every line from the top. It skips other keys and saves that are too late, and keeps the last one that fits. Asking for Mia at eighteen ends with gym, after reading all ten lines.
+    figure: lc-time-based-key-value-store/one-diary
+
+  - label: The cost
+    title: Every question reads every save.
+    text: Say there are a hundred thousand saves, then a hundred thousand questions. That is ten billion lines read. Each question wades through other keys' saves, and reads the same old lines again.
+    figure: lc-time-based-key-value-store/diary-cost
+
+  - label: A better way
+    title: Give each key its own list.
+    text: Set adds the save to the end of that key's list, so each list stays in time order. Get reads only that list, newest first, and stops at the first save that is not too late. For Mia at eighteen, bed and park are too late, and gym fits. Three reads, and Leo's saves are never touched.
+    figure: lc-time-based-key-value-store/list-per-key
+
+  - label: The cost
+    title: One busy key is still read one by one.
+    text: Ask about an early time, like three, and get walks past every later save. Here that is all seven. If one key holds a hundred thousand saves, early questions can still cost ten billion reads. Each read rules out only one save, yet the times are in order.
+    figure: lc-time-based-key-value-store/busy-key
+
+  - label: The key idea
+    title: Look in the middle of the times.
+    text: This is the modified binary search pattern, part twelve of Coding Patterns. Mia's times are already sorted. So look at the middle save. If it is not too late, everything to its left fits as well. If it is too late, so is everything to its right. Either way, one look settles about half the list.
+    figure: lc-time-based-key-value-store/key-idea
+
+  - label: Why it works
+    title: Saves that fit, then saves too late.
+    text: For any question, the list splits in two. First come the saves at or before the asked time. Then come the later ones. The answer is the last save that fits. So find the first late save, and step back one. Change the question to eight, and only the split moves.
+    figure: lc-time-based-key-value-store/the-split
+
+  - label: The walk
+    title: Three looks find gym.
+    text: Ask for Mia at eighteen. Low starts at the first save, and high just past the last. The middle save is at twelve. It fits, so low moves past it. Next, twenty one is too late, so high moves onto it. Then sixteen fits, so low moves past it. Low meets high. Step back one, and the answer is gym.
+    figure: lc-time-based-key-value-store/walk-gym
+
+  - label: The walk
+    title: Too early means empty text.
+    text: Now ask at one. Twelve is too late, so high moves onto it. Five is too late. So is two. High has come all the way down to low, which never moved. Nothing sits before it, so return empty text. Ask at thirty instead, and low runs to the end. One step back gives bed.
+    figure: lc-time-based-key-value-store/walk-edges
+
+  - label: The code
+    title: Saving just adds to the end of a list.
+    text: The store keeps one list of saves for each key. Python's default dictionary makes an empty list for a new key. Set pairs the time with the value, and adds the pair to the end. No sorting is needed.
+    figure: lc-time-based-key-value-store/code-set
+
+  - label: The code
+    title: Get finds the first late save.
+    text: Take the key's list, or an empty one. Low starts at zero and high at the length. While low is below high, try the middle. If its time fits, low moves past it. If not, high moves onto it. Now low counts the saves that fit. If that is zero, return empty text. Otherwise, return the value one step back.
+    figure: lc-time-based-key-value-store/code-get
+
+  - label: The cost
+    title: Seventeen looks, not a hundred thousand.
+    text: Set takes one step. Get halves what is left with each look, so a hundred thousand saves need at most seventeen looks. A hundred thousand questions make at most one point seven million looks, instead of ten billion. The memory is one entry for each save.
+    figure: lc-time-based-key-value-store/cost
+
+  - label: Watch out
+    title: Check before you step back.
+    text: Skip the empty check, and ask for Mia at one. Low is zero, so low minus one is minus one. In Python, that means the last item. The answer is bed, a save from the future. For a key never saved, the same line crashes.
+    figure: lc-time-based-key-value-store/empty-check
+
+  - quiz:
+      - q: Why can reading a key's list from the newest save still be slow?
+        options: [An early question reads every save, The saves are out of order]
+        answer: 0
+        why: Each read rules out only one save, so an early time walks past all the later ones.
+      - q: Why can one look at the middle save settle half the list?
+        options: [Keys never repeat, Save times only go up]
+        answer: 1
+        why: A save that is not too late has only earlier saves on its left, and a late one has only later saves on its right.
+      - q: Mia was saved at two, five and nine. You ask at exactly five. What comes back?
+        options: [Bus, Home]
+        answer: 0
+        why: At or before includes the exact time, so the save at five counts.
+
+  - recap:
+      points:
+        - title: Times arrive sorted.
+          text: Just add to each key's list.
+        - title: Find the first late one.
+          text: Then step back one.
+        - title: A few looks.
+          text: Seventeen at the very most.
+      tagline: Saved in time order? Halve it.
