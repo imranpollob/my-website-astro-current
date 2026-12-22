@@ -1,0 +1,106 @@
+title: What does the EVM actually run?
+summary: How Solidity becomes bytecode, how the EVM runs it on a stack, where the data lives, and why assembly needs care.
+draft: false
+music: acoustic
+date: 2026-09-24T18:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 14 }
+cover:
+  figure: solidity-evm/cover
+  intro: You write Solidity, but the chain never runs it. Here is what runs instead.
+  size: 40
+sources:
+  - { title: "ethereum.org: EVM", url: "https://ethereum.org/developers/docs/evm/" }
+  - { title: "ethereum.org: Opcodes", url: "https://ethereum.org/developers/docs/evm/opcodes/" }
+  - { title: "evm.codes", url: "https://www.evm.codes/" }
+  - { title: "Solidity: Memory and stack", url: "https://docs.soliditylang.org/en/v0.8.39/introduction-to-smart-contracts.html#storage-transient-storage-memory-and-the-stack" }
+  - { title: "Solidity: Selector", url: "https://docs.soliditylang.org/en/v0.8.39/abi-spec.html#function-selector" }
+  - { title: "Solidity: Fallback", url: "https://docs.soliditylang.org/en/v0.8.39/contracts.html#fallback-function" }
+  - { title: "Solidity: Checked math", url: "https://docs.soliditylang.org/en/v0.8.39/control-structures.html#checked-or-unchecked-arithmetic" }
+  - { title: "Solidity: Assembly", url: "https://docs.soliditylang.org/en/v0.8.39/assembly.html" }
+  - { title: "OpenZeppelin: LowLevelCall", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils#LowLevelCall" }
+  - { title: "Foundry: disassemble", url: "https://getfoundry.sh/reference/cast/disassemble" }
+
+cards:
+  - title: Same subtraction, two endings.
+    text: Take three minus ten, written two ways. The first is plain Solidity, and part ten showed that it reverts. The second subtracts inside an assembly block. The numbers are the same. Will it end the same way?
+    figure: solidity-evm/two-endings
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What does the assembly version do with three minus ten?
+        options: [It reverts too, It returns zero, It returns a huge number]
+        answer: 2
+        why: The raw instruction wraps around below zero. The safety check is extra code.
+
+  - title: The chain runs bytecode, not Solidity.
+    text: The compiler turns your source into bytecode, a long list of bytes. That is what the chain stores at the contract's address. Think of a recipe rewritten as button presses for a very simple machine.
+    figure: solidity-evm/chain-runs-bytes
+
+  - title: Each instruction is one byte.
+    text: Here is a program of nine bytes. Each instruction is called an opcode. A push opcode carries a number right behind it. A program counter walks along, and runs one instruction at a time.
+    figure: solidity-evm/nine-bytes
+
+  - title: The EVM works on a stack.
+    text: It has no named variables. Values sit in a stack, like a pile of plates. You add to the top, and you take from the top. Each plate is one word of two hundred fifty-six bits, and the pile holds at most one thousand and twenty-four.
+    figure: solidity-evm/plate-stack
+
+  - title: "Walk it: two plus three."
+    text: Push two, and the stack holds two. Push three, and three lands on top. Add takes both plates off and puts back five. Nothing has a name. Only the position matters.
+    figure: solidity-evm/walk-add
+
+  - title: Then five goes into storage.
+    text: Push zero, the number of a storage slot. The store instruction takes the slot and the value off the stack, and writes five into that slot. Stop ends the call. The stack is thrown away. The five stays.
+    figure: solidity-evm/walk-store
+
+  - title: Data lives in four places.
+    text: The stack is your hands, holding values in use right now. Memory is your desk, which grows as needed and is wiped after the call. Calldata is the input, which you can only read. Storage is the vault. Of these four, only storage lasts.
+    figure: solidity-evm/four-places
+
+  - title: Bytecode opens with a switchboard.
+    text: A compiled contract does not start with your function. It reads the four byte selector from the calldata, which part five introduced. It compares it with each selector it knows, and jumps on a match. This is the dispatcher.
+    figure: solidity-evm/switchboard-code
+
+  - title: A call gets routed.
+    text: A call to add arrives. The first comparison, with count, fails. The second matches, so the machine jumps to the code for add. A selector that matches nothing ends in a revert, because this contract has no fallback.
+    figure: solidity-evm/call-routed
+
+  - title: Safety checks are more instructions.
+    text: Revert is an opcode too. It stops the run, undoes the changes and returns the error data. For safe subtraction, the compiler adds a test after the subtract. If the result is bigger than where it started, jump to the revert.
+    figure: solidity-evm/revert-check
+
+  - title: Assembly lets you write the steps.
+    text: Inline assembly puts these low level steps inside Solidity, in a language called Yul. It is like a manual gearbox. You control every move, and Solidity's safety checks stay behind.
+    figure: solidity-evm/manual-gearbox
+
+  - title: "Watch out: it wraps without a word."
+    text: Back to the puzzle. Three minus ten goes below zero, and the raw result wraps around to a number with seventy eight digits. No error and no warning. If that were a balance, the books would be nonsense.
+    figure: solidity-evm/silent-wrap
+
+  - title: Libraries use it. Read it with care.
+    text: Real libraries use assembly for speed, or for things plain Solidity cannot say. OpenZeppelin uses it to pass on a failed call's error exactly as it came. When you read an assembly block, check every rule yourself.
+    figure: solidity-evm/pass-it-on
+
+  - quiz:
+      - q: What does the chain store at a contract's address?
+        options: [The Solidity source, Bytecode]
+        answer: 1
+        why: The compiler turns source into bytecode, and the EVM runs those bytes.
+      - q: How does a contract find the function you called?
+        options: [It compares the selector, It searches for the name]
+        answer: 0
+        why: The dispatcher reads four bytes of calldata and jumps on a match.
+      - q: What do you give up inside an assembly block?
+        options: [Access to storage, Safety checks]
+        answer: 1
+        why: Assembly can still use storage. It skips checks such as overflow.
+
+  - recap:
+      points:
+        - title: Bytes run in order.
+          text: Opcodes on a stack.
+        - title: Selectors route.
+          text: A jump to the match.
+        - title: Assembly is raw.
+          text: Check it yourself.
+      tagline: Under it all, a stack.
