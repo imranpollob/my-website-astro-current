@@ -22,6 +22,11 @@ export const PLAYLISTS = {
     seoTitle: "Learn Rust for Blockchain Protocol Engineering",
     description: "Rust for protocol engineering, from ownership to a first pull request in a real client.",
   },
+  blockchain: {
+    title: "Blockchain",
+    seoTitle: "Blockchain Concepts Explained: From Hashes to Rollups",
+    description: "How blockchains really work, from hashes and blocks to consensus, rollups and bridges, one idea at a time.",
+  },
   solidity: {
     title: "Solidity",
     seoTitle: "Learn Solidity for Smart Contracts and Security",

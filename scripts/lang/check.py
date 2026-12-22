@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile, lint and run every code snippet of one Go, Rust or Solidity short, and compare its output.
+"""Compile, lint and run every code snippet of one Go, Rust, Solidity or blockchain short, and compare its output.
 
 Usage: python3 scripts/lang/check.py <slug>       (exit 1 on any failure)
 
@@ -24,6 +24,14 @@ forge-std and OpenZeppelin Contracts v5.7.0; build output goes to /tmp, not the 
   fail/<name>.sol        code that must NOT compile; fail/<name>.err holds text the error must contain
   cmd/<name>.sh          a shell command run from the project (cast, forge, chisel, a short anvil session);
   cmd/<name>.out         every non-empty line of it must appear in the command's output (exit code not checked)
+
+Blockchain concept shorts (sims/ at the top). Sims run from sims/ with the shared env ~/.cache/bc-venv
+(Python 3.12 + py_ecc 8.0.0 for BLS12-381, pycryptodome 4.8.0 for keccak), as `python -s` with
+PYTHONHASHSEED=0, so a sim can import a helper module from sims/ (a name starting with _ is not run):
+  sims/<name>.py         a simulation that computes every number a card shows; it must exit 0, so
+                         assert the facts the card states inside it
+  sims/<name>.out        its exact standard output (optional: without it, it only has to exit 0)
+  cmd/<name>.sh, .out    as for Solidity (for example `cast keccak`, which Python's hashlib lacks)
 """
 import os
 import subprocess
@@ -151,6 +159,31 @@ def check_sol(d: Path, slug: str) -> list[str]:
     return errs, n
 
 
+def check_sims(d: Path) -> list[str]:
+    errs, n = [], 0
+    env = dict(os.environ, PATH=f"{Path.home()}/.foundry/bin:{os.environ['PATH']}", PYTHONHASHSEED="0")
+    py = str(Path.home() / ".cache/bc-venv/bin/python")
+    for f in sorted(p for p in (d / "sims").glob("*.py") if not p.name.startswith("_")):
+        n += 1
+        code, out, err = run([py, "-s", f.name], d / "sims", env)
+        if code:
+            errs.append(f"sims/{f.name}: exit {code}:\n{err[-800:]}")
+        want = f.with_suffix(".out")
+        if want.exists() and out != want.read_text():
+            errs.append(f"sims/{f.name}: output differs.\n--- want\n{want.read_text()}--- got\n{out}")
+    for c in sorted((d / "cmd").glob("*.sh")) if (d / "cmd").exists() else []:
+        n += 1
+        code, out, err = run(["bash", str(c.relative_to(d))], d, env)
+        want = c.with_suffix(".out")
+        if not want.exists():
+            errs.append(f"cmd/{c.name}: no {want.name}")
+            continue
+        missing = [l for l in want.read_text().splitlines() if l.strip() and l.strip() not in out + err]
+        if missing:
+            errs.append(f"cmd/{c.name}: lines not found: {missing[:3]}\n--- got\n{(out + err)[-800:]}")
+    return errs, n
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -163,8 +196,10 @@ def main() -> int:
         errs, n = check_rust(d, slug)
     elif (d / "foundry.toml").exists():
         errs, n = check_sol(d, slug)
+    elif (d / "sims").is_dir():
+        errs, n = check_sims(d)
     else:
-        print(f"{slug}: no go.mod, Cargo.toml or foundry.toml in {d}")
+        print(f"{slug}: no go.mod, Cargo.toml, foundry.toml or sims/ in {d}")
         return 1
     for e in errs:
         print("FAIL", e)
