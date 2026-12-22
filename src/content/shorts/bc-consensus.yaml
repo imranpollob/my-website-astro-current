@@ -1,0 +1,129 @@
+title: How do strangers agree without a boss?
+summary: How computers with no leader settle on one history, what safety and liveness mean, and why votes must cost something.
+draft: false
+music: marimba
+date: 2026-12-03T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 6 }
+cover:
+  figure: bc-consensus/cover
+  intro: Thousands of computers, none in charge, must settle on one history. Some are slow, some are off, and some lie.
+  size: 34
+sources:
+  - { title: "Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "ethereum.org: Consensus mechanisms", url: "https://ethereum.org/developers/docs/consensus-mechanisms/" }
+  - { title: "Douceur: The Sybil Attack", url: "https://www.freehaven.net/anonbib/cache/sybil.pdf" }
+  - { title: "Fischer, Lynch, Paterson: the FLP result", url: "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf" }
+  - { title: "Dwork, Lynch, Stockmeyer: Partial synchrony", url: "https://groups.csail.mit.edu/tds/papers/Lynch/jacm88.pdf" }
+  - { title: "Castro, Liskov: Practical BFT", url: "https://css.csail.mit.edu/6.824/2014/papers/castro-practicalbft.pdf" }
+  - { title: "Lamport et al.: Byzantine Generals", url: "https://lamport.azurewebsites.net/pubs/byz.pdf" }
+  - { title: "Buterin et al.: Gasper, section 2.5", url: "https://arxiv.org/pdf/2003.03052" }
+
+cards:
+  - label: The puzzle
+    title: Five computers, two answers.
+    text: Mallory sends one coin to Bob and also to Carol. Part one showed the fix, one agreed order. Three of these five computers heard Bob first. Two heard Carol first. Nobody is in charge, so who decides?
+    figure: bc-consensus/five-two-answers
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Why not let the computers vote, one vote each?
+        options: [One person can fake many, Counting takes too long]
+        answer: 0
+        why: With nobody checking identities, one person can run a thousand names.
+      - q: A computer stops replying. Can the others tell if it crashed?
+        options: ["Yes, after one second", "No, it may be slow"]
+        answer: 1
+        why: With no limit on delays, silence proves nothing.
+
+  - title: Consensus is one shared order.
+    text: Consensus means the computers, called nodes, settle on one order of payments. It must work while some are off, some are slow, and some lie. Think of friends planning a trip by group chat, with no organiser.
+    figure: bc-consensus/one-order
+
+  - label: The first promise
+    title: "Safety: never two truths."
+    text: Finalising means accepting something for good. Safety means two honest nodes never finalise different histories. If one settles on paying Bob, and another on paying Carol, safety is broken.
+    figure: bc-consensus/never-two-truths
+
+  - label: The second promise
+    title: "Liveness: never stuck forever."
+    text: Liveness means the system keeps making progress. New payments keep getting settled. A system that never decides anything is perfectly safe, and completely useless. You need both.
+    figure: bc-consensus/never-stuck
+
+  - label: The liar
+    title: A liar tells two stories.
+    text: A faulty node can do worse than go silent. It can tell one node Bob came first, and tell another Carol did. Signatures do not stop it saying two things. This is called Byzantine behaviour, after a story about generals and traitors.
+    figure: bc-consensus/two-stories
+
+  - label: The walk
+    title: "Rule one: wait for everyone."
+    text: Say a node decides only after hearing all five votes. Usually that works, and Bob wins three to two. Now one node crashes. Everyone waits for a vote that never comes.
+    figure: bc-consensus/wait-for-all
+
+  - label: The walk
+    title: "Rule two: go ahead early."
+    text: So decide as soon as any three votes arrive. But votes travel at different speeds. One node hears two for Bob and one for Carol. Another hears two for Carol and one for Bob. They disagree, and safety is gone.
+    figure: bc-consensus/go-early
+
+  - label: The limit
+    title: No rule can promise both.
+    text: Fischer, Lynch and Paterson proved this goes deep. Suppose a message can take any length of time, and one node may crash. Then no deterministic rule can keep nodes agreeing and still promise to finish. Deterministic means it never rolls dice.
+    figure: bc-consensus/no-promise
+
+  - label: The way out
+    title: So assume the storm passes.
+    text: Real voting systems add one assumption. At some unknown moment, delays settle below a limit. Such a system never disagrees, even before then. After it, progress resumes. This is called partial synchrony.
+    figure: bc-consensus/storm-passes
+
+  - label: The Sybil problem
+    title: One person, a thousand voters.
+    text: Why not give every node one vote? Without someone checking identities, one person can invent any number of nodes. Mallory fakes a thousand of them, and easily beats five honest nodes. This is called a Sybil attack.
+    figure: bc-consensus/thousand-voters
+
+  - label: The defence
+    title: Make every vote cost something.
+    text: So weigh each vote by something that cannot be invented. Proof of work counts computing power. Proof of stake counts coins locked up as a deposit. Mallory's thousand names now split one share, against five honest shares. But whoever owns most of it can still win.
+    figure: bc-consensus/cost-something
+
+  - label: Watch out
+    title: Proof of work is not consensus.
+    text: People often call proof of work and proof of stake consensus. On their own, they make fake identities pointless and help choose who adds a block. Nodes still need a rule for which history to follow. Consensus is the whole package.
+    figure: bc-consensus/whole-package
+
+  - title: Two families of answers.
+    text: The first family follows the chain with the most work, often called the longest chain. Bitcoin does this, and Part five showed how that work guards old blocks. The second family votes on each block until enough nodes agree. It is called Byzantine fault tolerant voting. Later parts take each in turn.
+    figure: bc-consensus/two-families
+
+  - label: The walk
+    title: Cut the network in two.
+    text: A cable fails, and ten nodes split into six and four. With a longest chain rule, both sides keep building. In our toy, the bigger side makes seven blocks, the smaller side three. When the link returns, everyone takes the longer chain. Those three blocks are dropped.
+    figure: bc-consensus/split-chain
+
+  - label: The walk
+    title: Voting stops and waits.
+    text: Now cut a voting system the same way. Here, a block needs seven yes votes out of ten, as a later part explains. Neither side has seven, so nothing gets decided. When the link returns, voting carries on. Nothing has to be undone.
+    figure: bc-consensus/voting-stops
+
+  - quiz:
+      - q: A split stops voting. Which promise is paused?
+        options: [Safety, Liveness]
+        answer: 1
+        why: Nothing new is decided, but no two nodes disagree.
+      - q: What does proof of work do against a Sybil attack?
+        options: [Extra names add no weight, It blocks new names]
+        answer: 0
+        why: Names are still free. Weight comes only from computing power.
+      - q: Voting can stall forever. What do real systems assume?
+        options: [Nobody will crash, Delays will settle]
+        answer: 1
+        why: They stay safe throughout, and make progress once messages arrive in time.
+
+  - recap:
+      points:
+        - title: Safe and live.
+          text: Never two truths, never stuck.
+        - title: Votes must cost.
+          text: Work or stake, not names.
+        - title: Two families.
+          text: Longest chain, or voting.
+      tagline: No boss, just rules and costs.

@@ -1,0 +1,8 @@
+honest nodes 5 fake names 1000 share 1000
+by name bob 5 carol 1000 winner Carol
+by resource bob 5000 carol 1000 winner Bob
+split names 1 weight 1000
+split names 10 weight 1000
+split names 100 weight 1000
+split names 1000 weight 1000
+majority bob 5000 carol 6000 winner Carol

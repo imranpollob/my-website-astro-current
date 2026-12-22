@@ -1,0 +1,10 @@
+heard first: bob 3 carol 2
+node N1 heard Bob
+node N2 heard Bob
+node N3 heard Carol
+node N4 heard Carol
+node N5 heard Bob
+wait for all, no crash: Bob
+wait for all, one crash: never decides
+first three at N1: N1 N2 N3 decides Bob
+first three at N4: N4 N3 N1 decides Carol
