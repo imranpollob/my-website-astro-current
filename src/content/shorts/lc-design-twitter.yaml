@@ -1,0 +1,141 @@
+title: Design Twitter
+summary: Build a small social feed with post, follow and unfollow. Start with one long log, then get the ten newest posts without sorting everything.
+music: focus
+date: 2026-12-22T07:10:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 149 }
+cover:
+  figure: lc-design-twitter/cover
+  intro: Build a tiny social feed. People post and follow each other, and you show each person the ten newest posts.
+  size: 40
+sources:
+  - { title: "LeetCode 355: Design Twitter", url: "https://leetcode.com/problems/design-twitter/" }
+  - { title: "NeetCode: Design Twitter", url: "https://neetcode.io/problems/design-twitter-feed/question" }
+  - { title: "NeetCode article: Design Twitter", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/design-twitter-feed.md" }
+  - { title: "Coding Patterns, Part 15: K-way Merge", url: "https://imranpollob.com/shorts/k-way-merge/" }
+  - { title: "Wikipedia: K-way merge algorithm", url: "https://en.wikipedia.org/wiki/K-way_merge_algorithm" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: collections.defaultdict", url: "https://docs.python.org/3/library/collections.html#collections.defaultdict" }
+  - { title: "Python docs: set types", url: "https://docs.python.org/3/builtins/stdtypes.html#set-types-set-frozenset" }
+
+cards:
+  - label: The problem
+    title: Show the ten newest posts you care about.
+    text: People post, and people follow other people. Ana's feed holds posts by Ana and by everyone Ana follows. Newest come first, and never more than ten. Ana follows Ben, so Cal and Dee are left out.
+    figure: lc-design-twitter/the-problem
+
+  - label: The problem
+    title: Follow and unfollow change the next feed.
+    text: Ana follows Cal, and Cal's older post shows up too. Then Ana unfollows Ben, and both of Ben's posts drop out. The feed uses who Ana follows right now. Ana's own posts always count.
+    figure: lc-design-twitter/follow-changes
+
+  - label: The rules
+    title: Post numbers are unique, but they are not times.
+    text: There are at most five hundred users, and thirty thousand calls in all. Every post has its own number, from zero to ten thousand. A bigger number is not a newer post. You may follow others, but never yourself.
+    figure: lc-design-twitter/the-rules
+
+  - label: Think first
+    title: Which of one person's posts could come next?
+    text: Look at Ben's posts, in the order Ben wrote them. Two of them are already in the feed. Of the ones left, which could possibly go next? Can an older one ever jump ahead of a newer one?
+    figure: lc-design-twitter/think-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Ben has posts not shown yet. Which could be the very next one in the feed?
+        options: ["Only Ben's newest of those", "Any of them"]
+        answer: 0
+        why: Ben's newer post has to come before any older one. So the older ones must wait.
+
+  - label: The obvious way
+    title: Keep one long log, and read it backwards.
+    text: Every post goes at the end of one log. For Ana's feed, read from the newest line. Keep posts by Ana, Ben and Cal, and skip Dee. Stop after ten. Here that takes twelve lines.
+    figure: lc-design-twitter/log-walk
+
+  - label: The cost
+    title: A quiet feed reads the whole log.
+    text: Say Eve posts once, follows nobody, and then others post. Eve's one post sits at the very bottom. With ten thousand lines, one feed reads them all. Twenty thousand feeds make two hundred million lines.
+    figure: lc-design-twitter/log-cost
+
+  - label: A better way
+    title: Give each person their own list.
+    text: Now a post goes on its author's list. For Ana's feed, collect every post from Ana, Ben and Cal. Sort them by time, and keep the first ten. Eve's quiet feed now reads just one post.
+    figure: lc-design-twitter/sort-walk
+
+  - label: The cost
+    title: Sorting everything to keep ten is waste.
+    text: Say five hundred people post twenty times each. Now follow all the others. Each feed collects ten thousand posts and sorts them. Then it throws away all but ten.
+    figure: lc-design-twitter/sort-cost
+
+  - label: The key idea
+    title: Keep only each person's newest post in a heap.
+    text: This is the k way merge pattern, part fifteen of Coding Patterns. Here each sorted list is one person's posts, read from the newest end. A heap holds one post from each list, with the newest on top.
+    figure: lc-design-twitter/key-idea
+
+  - label: Why it works
+    title: The next post is always one of these.
+    text: Behind each person's newest unshown post, every post is older. So nothing hidden can beat it. The next feed post must be one in the heap. Take it, then let in the same person's next older post.
+    figure: lc-design-twitter/why-fronts
+
+  - label: The walk
+    title: Five pops give the first five posts.
+    text: Pop sixty four, and push Ana's twenty nine. Pop thirty one, push seventy five. Pop fifty eight, push forty six. Pop seventy five, push twelve. Pop twelve, push sixty one.
+    figure: lc-design-twitter/walk-first
+
+  - label: The walk
+    title: Stop at ten, and older posts stay put.
+    text: Pop twenty nine, push ninety three. Pop forty six, push thirty five. Pop thirty five, push twenty four. Pop ninety three, push seventeen. Pop sixty one, push eighty eight. That is ten posts, so stop. Four older posts never appear.
+    figure: lc-design-twitter/walk-rest
+
+  - label: The code
+    title: Post stamps the time, follow uses a set.
+    text: A clock counts every post. Post adds the time and number to the author's list, then ticks. Follow adds to a set, so following twice changes nothing. Unfollow uses discard, which never fails.
+    figure: lc-design-twitter/code-post
+
+  - label: The code
+    title: Load each person's newest post.
+    text: The feed gathers you and everyone you follow. For each with posts, take the last one. Python's heap puts the smallest on top, so store the time as negative. Then turn the list into a heap.
+    figure: lc-design-twitter/code-fronts
+
+  - label: The code
+    title: Pop at most ten times.
+    text: While the heap has posts and the feed has under ten, pop. Add that number to the feed. If its author has an older post, push that one. Then return the feed.
+    figure: lc-design-twitter/code-pops
+
+  - label: The cost
+    title: About five hundred posts, not ten thousand.
+    text: Take the busy case again. Sorting collects ten thousand posts for every feed. The heap starts with five hundred, one per person. Then it makes ten pops and ten pushes. Posting, following and unfollowing take one step each.
+    figure: lc-design-twitter/cost
+
+  - label: One more saving
+    title: Nobody needs more than ten of your posts.
+    text: Posts are never deleted. So a post with ten newer posts by the same person can never show. Keep only the newest ten per person. Then memory holds at most five thousand posts.
+    figure: lc-design-twitter/keep-ten
+
+  - label: Watch out
+    title: Never order posts by their number.
+    text: Sorting by post number passes the first example, but it is wrong. Here ninety three was posted long before sixty four. Stamp every post with your own clock, and order by that.
+    figure: lc-design-twitter/number-trap
+
+  - quiz:
+      - q: Why is sorting every followed post slow?
+        options: [It sorts thousands to keep ten, It cannot sort by time]
+        answer: 0
+        why: With ten thousand posts to collect, the sort does far more work than ten results need.
+      - q: Ben's newest post was just popped. What goes into the heap?
+        options: ["Ben's next older post", "Everyone's next post"]
+        answer: 0
+        why: Only Ben's front moved. Every other person's post is already in the heap.
+      - q: You follow someone who posted yesterday. Can that post show in your next feed?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The feed uses who you follow now, so older posts count too.
+
+  - recap:
+      points:
+        - title: One list per person.
+          text: New posts go on the end.
+        - title: Newest in a heap.
+          text: One post per person.
+        - title: Stop at ten.
+          text: Older posts stay put.
+      tagline: Heap each person's newest.
