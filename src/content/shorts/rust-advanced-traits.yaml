@@ -1,0 +1,120 @@
+title: Which traits make a Rust type feel built in?
+summary: Make your own Rust type add, print, convert, compare, sort and work as a map key, using operator overloading, associated types and supertraits.
+draft: false
+music: focus
+date: 2026-11-22T15:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 17 }
+cover:
+  figure: rust-advanced-traits/cover
+  intro: Numbers can be added, printed, sorted and used as keys. Your own types can do all of that too. Each ability is a trait.
+  size: 34
+sources:
+  - { title: "The Rust Book: Advanced Traits", url: "https://doc.rust-lang.org/book/ch20-02-advanced-traits.html" }
+  - { title: "The Rust Book: Traits", url: "https://doc.rust-lang.org/book/ch10-02-traits.html" }
+  - { title: "The Rust Book: Derivable Traits", url: "https://doc.rust-lang.org/book/appendix-03-derivable-traits.html" }
+  - { title: "The Rust Book: Hash maps", url: "https://doc.rust-lang.org/book/ch08-03-hash-maps.html" }
+  - { title: "Rust std: Add", url: "https://doc.rust-lang.org/std/ops/trait.Add.html" }
+  - { title: "Rust std: Iterator", url: "https://doc.rust-lang.org/std/iter/trait.Iterator.html" }
+  - { title: "Rust std: Instant", url: "https://doc.rust-lang.org/std/time/struct.Instant.html" }
+  - { title: "Rust std: Display", url: "https://doc.rust-lang.org/std/fmt/trait.Display.html" }
+  - { title: "Rust std: From", url: "https://doc.rust-lang.org/std/convert/trait.From.html" }
+  - { title: "Rust std: Default", url: "https://doc.rust-lang.org/std/default/trait.Default.html" }
+  - { title: "Rust std: PartialEq", url: "https://doc.rust-lang.org/std/cmp/trait.PartialEq.html" }
+  - { title: "Rust std: Eq", url: "https://doc.rust-lang.org/std/cmp/trait.Eq.html" }
+  - { title: "Rust std: Ord", url: "https://doc.rust-lang.org/std/cmp/trait.Ord.html" }
+  - { title: "Rust std: Hash", url: "https://doc.rust-lang.org/std/hash/trait.Hash.html" }
+  - { title: "Rust std: Hasher", url: "https://doc.rust-lang.org/std/hash/trait.Hasher.html" }
+  - { title: "Rust std: HashMap", url: "https://doc.rust-lang.org/std/collections/struct.HashMap.html" }
+
+cards:
+  - label: Think first
+    title: Can you add two of your own values?
+    text: We wrap a number in our own type, called Coins. Part fifteen showed this newtype wrapper. We make two coins and three coins. Then we join them with a plain plus sign. What do you think happens?
+    figure: rust-advanced-traits/two-coins
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens with the plus sign?
+        options: [It makes five coins, It will not compile]
+        answer: 1
+        why: Rust does not guess what plus means for your type. A trait has to say it.
+
+  - title: Plus is a trait in disguise.
+    text: The plus sign is short for a method named add. That method comes from a trait called Add. The compiler refused, because Coins never signed up. Implement Add, and two plus three gives five.
+    figure: rust-advanced-traits/plus-trait
+
+  - label: Watch out
+    title: Plus takes the values you add.
+    text: Look at the add method. It takes plain self, so it owns the left value, and the right one too. Use the first coins afterwards, and the build fails. For a small type like this, derive Clone and Copy. Then plus works on copies.
+    figure: rust-advanced-traits/plus-moves
+
+  - title: Output names the type you get back.
+    text: Inside that impl, one line names the Output type. It is an associated type, a blank in the trait that each impl fills in. The result need not match what went in. Subtract one instant from another, and you get a duration.
+    figure: rust-advanced-traits/output-blank
+
+  - title: One type can add many things.
+    text: Add also has a slot for what goes on the right. That slot is a generic parameter, so one type can fill it many times. Here Coins can add other coins, and also a plain number. The compiler picks by what it sees.
+    figure: rust-advanced-traits/many-rhs
+
+  - title: An associated type is chosen once.
+    text: Iterator hands out items one by one. Its blank is called Item. A type fills it just once. Try a second impl with a different item, and the build fails. So calling next is never ambiguous. Iterators get their own part soon.
+    figure: rust-advanced-traits/item-once
+
+  - title: Display is for users. Debug is for you.
+    text: Plain braces in a print need a trait called Display. Rust will not write it for you. You say how the value should read. Debug is the developer view, and derive writes it, as part six showed.
+    figure: rust-advanced-traits/display-debug
+
+  - title: Write From, and Into comes free.
+    text: A From impl says how to build your type from another one. The standard library then writes the matching Into for you. So you can ask from either end. From must never fail. Part fourteen showed try from, for conversions that can.
+    figure: rust-advanced-traits/from-into
+
+  - title: Default gives a starting value.
+    text: Derive Default, and each field starts at its own default. Text starts empty, a number starts at zero, and a list starts with nothing. Then write only the boxes that differ, and let two dots fill the rest.
+    figure: rust-advanced-traits/default-fill
+
+  - title: Double equals needs PartialEq.
+    text: The double equals sign calls a method of PartialEq. Derive it, and two values match when every field matches. Eq adds one promise, that every value equals itself. Decimal numbers break it. Their not a number value is not equal to itself.
+    figure: rust-advanced-traits/equals
+
+  - label: Watch out
+    title: A map key needs Eq and Hash.
+    text: A hash map turns each key into a hash, a number that decides where it is stored. It must also know when two keys are equal. With only PartialEq, the insert will not compile. Derive Eq and Hash together, so equal keys give equal hashes.
+    figure: rust-advanced-traits/map-key
+
+  - label: Watch out
+    title: Field order decides the sort.
+    text: To sort your values, Rust needs Ord, which says which of two comes first. Derive it, and fields are compared from top to bottom. So version one point nine comes before one point ten. Swap the two fields, and the order changes too.
+    figure: rust-advanced-traits/sort-order
+
+  - title: A trait can require another trait.
+    text: Write a colon after a trait name, then a second trait. Now anyone who signs up must have the second one too. So a default method can count on it. Receipt requires Display, so it can print the value. That makes Display a supertrait. A ticket without it cannot sign up.
+    figure: rust-advanced-traits/super-trait
+
+  - title: Follow Coins through it all.
+    text: From builds seven coins, and into builds two. Default adds an empty one. Sorting puts zero first, then two, then seven. Adding them gives nine. Display prints nine coins. Debug prints the type name with nine inside. And the last line is true.
+    figure: rust-advanced-traits/all-together
+
+  - quiz:
+      - q: Which trait do you write so that into works too?
+        options: [From, Into]
+        answer: 0
+        why: The standard library writes Into from your From.
+      - q: What does a hash map key need?
+        options: [Add and Display, Eq and Hash]
+        answer: 1
+        why: The map must hash a key and compare keys.
+      - q: How many times can one type implement Iterator?
+        options: [Once per item type, Once]
+        answer: 1
+        why: Item is an associated type, so each type picks it once.
+
+  - recap:
+      points:
+        - title: Plus is a trait.
+          text: Implement Add.
+        - title: From brings Into.
+          text: Write one, get both.
+        - title: Derive the rest.
+          text: Equality, hash, order.
+      tagline: Your type, built in.
