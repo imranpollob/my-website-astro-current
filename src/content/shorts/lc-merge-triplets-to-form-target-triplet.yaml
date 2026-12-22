@@ -1,0 +1,129 @@
+title: Merge Triplets to Form Target Triplet
+summary: Merging two rows of three numbers keeps the larger number in each place. Can some row ever become exactly the target? Start by trying every group of rows, then find the one pass answer.
+music: space-star-sequencer
+date: 2026-12-22T05:05:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 106 }
+cover:
+  figure: lc-merge-triplets-to-form-target-triplet/cover
+  intro: You have rows of three numbers and one target row. Can merging rows turn one of them into the target?
+  size: 32
+sources:
+  - { title: "LeetCode 1899: Merge Triplets to Form Target Triplet", url: "https://leetcode.com/problems/merge-triplets-to-form-target-triplet/" }
+  - { title: "NeetCode: Merge Triplets to Form Target", url: "https://neetcode.io/problems/merge-triplets-to-form-target/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Brute-force search", url: "https://en.wikipedia.org/wiki/Brute-force_search" }
+  - { title: "Wikipedia: Power set", url: "https://en.wikipedia.org/wiki/Power_set" }
+
+cards:
+  - label: The problem
+    title: A merge keeps the larger number in each place.
+    text: Each triplet is a row of three numbers. Pick two different rows, and overwrite the second with the larger number in each place. Merge two five one into six two three. It becomes six five three. Merge as often as you like.
+    figure: lc-merge-triplets-to-form-target-triplet/merge-rule
+
+  - label: The problem
+    title: Can some row become exactly the target?
+    text: The target here is six five eight. First, merge the top row into the third row. It becomes six five three. Then merge the last row into it. Now it reads six five eight. So the answer is yes.
+    figure: lc-merge-triplets-to-form-target-triplet/by-hand
+
+  - label: The problem
+    title: Change one number, and the answer flips.
+    text: Now the last row ends in seven, not eight. These rows still hold a six, a five and an eight in the right places. Yet no merges can give six five eight. The answer is no. Why? Keep that question in mind.
+    figure: lc-merge-triplets-to-form-target-triplet/one-change
+
+  - label: The rules
+    title: Up to a hundred thousand rows, three numbers each.
+    text: There can be up to a hundred thousand rows, so trying many merges is too slow. Numbers run from one to a thousand. You may merge zero times. So a row that already equals the target means yes.
+    figure: lc-merge-triplets-to-form-target-triplet/rules
+
+  - label: Think first
+    title: Does the order of merges matter?
+    text: Take the top, third and last rows. Merge them in one order, then in another. Each place ends with the largest number among them. Only the choice of rows matters.
+    figure: lc-merge-triplets-to-form-target-triplet/merge-order
+
+  - label: Think first
+    title: Can a number ever go down?
+    text: Watch just the first place. It starts at two. Merge in a six, and it shows six. Merge in a three, and it stays six. Now a row with nine is waiting. What happens next?
+    figure: lc-merge-triplets-to-form-target-triplet/never-down
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The first place of a row holds seven. You merge other rows into it. Can it ever drop below seven?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Each merge keeps the larger number, so a place can only stay the same or grow.
+
+  - label: The obvious way
+    title: Try every group of rows.
+    text: A merge result is the largest of some group of rows, place by place. So build each group and compare it with the target. The top row alone fails. The top two rows fail. The top and third fail. Add the last row, and it matches.
+    figure: lc-merge-triplets-to-form-target-triplet/every-group
+
+  - label: The cost
+    title: Half the groups fail for the same reason.
+    text: Five rows make thirty one groups. Sixteen of them include nine four eight, and every one fails. Each new row about doubles the groups. Fifty rows make over a quadrillion of them.
+    figure: lc-merge-triplets-to-form-target-triplet/group-cost
+
+  - label: The key idea
+    title: Drop the rows that overshoot, then merge the rest.
+    text: A row with any number above the target can never help, so drop it once. Every other row is safe, so merge all of them. This is the greedy pattern, part twenty two of Coding Patterns. Take each safe row, and never undo it.
+    figure: lc-merge-triplets-to-form-target-triplet/key-idea
+
+  - label: Why it works
+    title: A number that is too big stays too big.
+    text: A merge keeps the larger number. So a nine in the first place stays nine or grows. It can never come back down to six. Any result that uses that row misses the target.
+    figure: lc-merge-triplets-to-form-target-triplet/stays-big
+
+  - label: Why it works
+    title: Safe rows never overshoot, so take them all.
+    text: A safe row is at or below the target in every place. So merging safe rows stays there too. One more safe row never lowers anything. If all of them together fall short, no smaller group can reach the target.
+    figure: lc-merge-triplets-to-form-target-triplet/safe-rows
+
+  - label: The walk
+    title: Read each row once, and grow one result.
+    text: Start the result at zero zero zero. Two five one is safe, so take it. Nine four eight has a nine, so skip it. Six two three is safe, and gives six five three. One four two adds nothing. Three one eight brings the eight. That is the target, so yes.
+    figure: lc-merge-triplets-to-form-target-triplet/sweep-yes
+
+  - label: The walk
+    title: Without that eight, the third place falls short.
+    text: Now the last row is three one seven. Nine four eight is still skipped, and its eight goes with it. The safe rows give six first, five second, and only seven third. Seven is not eight, so the answer is no.
+    figure: lc-merge-triplets-to-form-target-triplet/sweep-no
+
+  - label: The code
+    title: One loop and three running numbers.
+    text: Keep three numbers, all starting at zero. For each row, check that no place is above the target. If so, raise each running number to the larger one. At the end, compare with the target.
+    figure: lc-merge-triplets-to-form-target-triplet/code
+
+  - label: The cost
+    title: From counting every group to one pass.
+    text: At ten rows, trying every group means one thousand and twenty three groups. One pass reads just ten rows. At a hundred thousand rows, one pass is a hundred thousand steps, and it keeps only three numbers. Trying every group there would never finish.
+    figure: lc-merge-triplets-to-form-target-triplet/cost
+
+  - label: Watch out
+    title: Finding each number somewhere is not enough.
+    text: A common bug only checks that six, five and eight each show up in their place. In the changed rows, the eight sits beside the nine. So the bug says yes, but the answer is no. Skip unsafe rows first.
+    figure: lc-merge-triplets-to-form-target-triplet/watch-out
+
+  - quiz:
+      - q: Why is trying every group slow?
+        options: [The groups double, Merging is slow]
+        answer: 0
+        why: Groups about double with every row, and many of them fail because of the same bad row.
+      - q: The target is four four four. Can a row holding two five four ever be used?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Five is above four, so any merge with that row overshoots in the second place.
+      - q: There is only one row, and it equals the target. What is the answer?
+        options: ["Yes", "No"]
+        answer: 0
+        why: You may merge zero times, and the target is already there.
+
+  - recap:
+      points:
+        - title: Merges only go up.
+          text: A number that is too big stays.
+        - title: Drop unsafe rows.
+          text: Any place above the target.
+        - title: Merge all the rest.
+          text: Safe rows never overshoot.
+      tagline: Filter what hurts, keep what helps.
