@@ -1,0 +1,135 @@
+title: Course Schedule II
+summary: List every course after the ones it needs. We start with a slow plain way, then find one that handles each pair just once and spots a loop.
+music: space-star-sequencer
+date: 2026-12-22T03:45:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 79 }
+cover:
+  figure: lc-course-schedule-ii/cover
+  intro: Some courses must come before others. List them all in an order that works, if such an order exists.
+  size: 40
+sources:
+  - { title: "LeetCode 210: Course Schedule II", url: "https://leetcode.com/problems/course-schedule-ii/" }
+  - { title: "NeetCode: Course Schedule II", url: "https://neetcode.io/problems/course-schedule-ii/question" }
+  - { title: "Coding Patterns, Part 16: Topological Sort", url: "https://imranpollob.com/shorts/topological-sort/" }
+  - { title: "Wikipedia: Topological sorting", url: "https://en.wikipedia.org/wiki/Topological_sorting" }
+  - { title: "cp-algorithms: Topological Sorting", url: "https://cp-algorithms.com/graph/topological-sort.html" }
+  - { title: "Wikipedia: Depth-first search", url: "https://en.wikipedia.org/wiki/Depth-first_search" }
+  - { title: "Python docs: sys.setrecursionlimit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: List the courses in an order you can take them.
+    text: Six courses are numbered zero to five. The pair one and four means course one needs course four first. Draw that as an arrow from four to one. Six pairs give six arrows. Now list all six, each course after everything it needs.
+    figure: lc-course-schedule-ii/the-question
+
+  - label: The problem
+    title: More than one order can be right.
+    text: Two, four, one, five, three, zero works. So does four, one, five, three, two, zero. Counting up from zero does not, because course zero needs course three first. Any working order is accepted.
+    figure: lc-course-schedule-ii/many-orders
+
+  - label: The rules
+    title: A loop means you return an empty list.
+    text: If courses wait for each other in a loop, no order exists, so you return an empty list. A course in no pair still has to be listed. There can be two thousand courses and about four million pairs.
+    figure: lc-course-schedule-ii/rules
+
+  - label: Think first
+    title: Which course could go first?
+    text: Look at the arrows pointing into each course. Each one comes from a course it must wait for. Some courses have none pointing in. Now take one of those. What changes for the courses after it?
+    figure: lc-course-schedule-ii/go-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You have taken courses two and four. Which course is free to take next?
+        options: [Course one, Course three]
+        answer: 0
+        why: Course one needs only four. Course three still needs one and five.
+
+  - label: The obvious way
+    title: Each round, read every pair again.
+    text: Here is a plain way. Each round, read all six pairs, and block every course that still needs another. Then take the lowest free course. Round one blocks zero, one, three and five, so take two. Round two reads all six pairs again, and takes four.
+    figure: lc-course-schedule-ii/rounds-walk
+
+  - label: The cost
+    title: Six courses take thirty six reads.
+    text: Keep going. The next rounds take one, then five, then three, then zero. Six rounds read six pairs each, so thirty six reads. Yet taking a course only changes the pairs that need it. At the limits, that is about four billion reads.
+    figure: lc-course-schedule-ii/rounds-cost
+
+  - label: The key idea
+    title: Count what each course needs.
+    text: Do not read everything again. Give each course one number, the courses it still waits for. A take lowers only the numbers it points to. This is topological sort, part sixteen of Coding Patterns. Here the order is the answer.
+    figure: lc-course-schedule-ii/count-needs
+
+  - label: The walk
+    title: Start with the courses at zero.
+    text: Two and four start at zero, so they are ready. Take two, and course zero drops to one. Take four. One and five drop to zero, so both become ready. The order so far is two, four.
+    figure: lc-course-schedule-ii/walk-start
+
+  - label: The walk
+    title: Each take adds one course to the order.
+    text: Take one, and course three drops to one. Take five, and three joins the ready list. Take three, and zero joins. Take zero. All six are in the order, and every arrow points forward.
+    figure: lc-course-schedule-ii/walk-end
+
+  - label: The walk
+    title: With a loop, hand back nothing.
+    text: Add the pair five and three. Now five also waits for three. Take two, and zero drops to one. Take four, and one joins. Take one, and then nothing is ready. Three and five wait for each other. The order holds only three courses, so return an empty list, not those three.
+    figure: lc-course-schedule-ii/walk-loop
+
+  - label: Watch out
+    title: Point the arrows the right way.
+    text: The pair one and four means four comes first, so the arrow goes from four to one. Build it the other way round, and the order comes out backwards. A yes or no answer would hide that mistake. An order does not.
+    figure: lc-course-schedule-ii/watch-out
+
+  - label: The code
+    title: First, build the lists and the counts.
+    text: For each pair, the second course gets the first one in its list of courses after it. The first course has its count raised by one. Then the ready list starts with every course at zero.
+    figure: lc-course-schedule-ii/code-build
+
+  - label: The code
+    title: Then take, record and lower.
+    text: Take the front course and add it to the order. Lower the count of each course after it, and add any that reach zero. At the end, return the order only if it holds every course. Otherwise return an empty list.
+    figure: lc-course-schedule-ii/code-take
+
+  - label: A second way
+    title: Follow the needs, and write a course after them.
+    text: There is another way, called depth first search. Start at course zero and follow what it needs, from three to one to four. Four needs nothing, so write it down. Then one. Back at three, follow five, and write five, then three. Last come two and zero. Each course is written only after its needs.
+    figure: lc-course-schedule-ii/deep-trail
+
+  - label: A second way
+    title: Meeting your own trail means a loop.
+    text: Mark each course as new, on the trail, or done. With the loop, the trail goes zero, three, then one and four, which finish. Next it goes to five. Five needs three, and three is still on the trail. That is a loop, so return an empty list.
+    figure: lc-course-schedule-ii/deep-loop
+
+  - label: The code
+    title: The trail version, in code.
+    text: A visit returns false when it meets a course on the trail, and skips a course that is done. A course goes into the order after all its needs. A long chain goes deeper than Python allows by default, so raise that limit.
+    figure: lc-course-schedule-ii/code-trail
+
+  - label: The cost
+    title: From billions of reads to millions of steps.
+    text: Counting reads each pair once to build, and lowers one count for each pair. Each course is taken once. At the limits, that is about four million steps, instead of four billion. Following the trail costs about the same.
+    figure: lc-course-schedule-ii/cost
+
+  - quiz:
+      - q: Why is reading every pair each round slow?
+        options: [It rereads unchanged pairs, It cannot find loops]
+        answer: 0
+        why: Taking a course only changes the pairs that need it.
+      - q: What does the pair three and one tell you?
+        options: [One before three, Three before one]
+        answer: 0
+        why: The second course in a pair is needed first.
+      - q: Nothing is ready, and the order holds three of six courses. What do you return?
+        options: [An empty list, The three courses]
+        answer: 0
+        why: The courses left wait on a loop, so no full order exists.
+
+  - recap:
+      points:
+        - title: Zero means free.
+          text: No waits left.
+        - title: Takes make order.
+          text: Write each one down.
+        - title: Short list? Empty.
+          text: A loop blocks it.
+      tagline: Take what is free.
