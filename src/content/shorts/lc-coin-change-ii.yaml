@@ -1,0 +1,125 @@
+title: Coin Change II
+summary: Count the different ways to pay an exact amount with coins, where order does not matter. We go from trying every mix to a fast answer that never counts a mix twice.
+music: marimba
+date: 2026-12-22T04:45:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 99 }
+cover:
+  figure: lc-coin-change-ii/cover
+  intro: Count the different mixes of coins that pay an exact amount. Each coin value can be used again and again, and the order does not matter.
+  size: 40
+sources:
+  - { title: "LeetCode 518: Coin Change II", url: "https://leetcode.com/problems/coin-change-ii/" }
+  - { title: "NeetCode: Coin Change II", url: "https://neetcode.io/problems/coin-change-ii/question" }
+  - { title: "Coding Patterns, Part 20: Knapsack", url: "https://imranpollob.com/shorts/knapsack/" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "SICP 1.2.2: Counting change", url: "https://sarabander.github.io/sicp/html/1_002e2.xhtml" }
+  - { title: "GeeksforGeeks: Count ways to make a sum with coins", url: "https://www.geeksforgeeks.org/dsa/coin-change-dp-7/" }
+  - { title: "USACO Guide: Knapsack DP", url: "https://usaco.guide/gold/knapsack" }
+
+cards:
+  - label: The problem
+    title: Count the ways to pay seven.
+    text: You have coins worth one, three and four, and as many of each as you like. Four plus three pays seven. So does three plus three plus one. How many different mixes can you find? There are five.
+    figure: lc-coin-change-ii/the-question
+
+  - label: The problem
+    title: The order of the coins does not matter.
+    text: Four then three, and three then four, use the very same coins. So they are one way, not two. Only how many of each coin you take makes a mix different.
+    figure: lc-coin-change-ii/same-mix
+
+  - label: The problem
+    title: Paying nothing counts as one way.
+    text: An amount of zero has exactly one way, which is to take no coins at all. But with only threes and fours, nothing makes five. Then the answer is zero.
+    figure: lc-coin-change-ii/zero-ways
+
+  - label: The rules
+    title: The answer can be about two billion.
+    text: There are up to three hundred coin values, all different, and amounts up to five thousand. The answer fits in a thirty two bit integer. Counting mixes one at a time can be far too slow.
+    figure: lc-coin-change-ii/rules
+
+  - label: A first guess
+    title: Picking any coin at every step counts too much.
+    text: Try each coin next, then pay the rest the same way. Four then three is one path, and three then four is another. Paying seven like this gives fifteen paths, for only five mixes.
+    figure: lc-coin-change-ii/any-coin
+
+  - label: Think first
+    title: Which one question splits the mixes in two?
+    text: Look at the five mixes again. Some use a four, and some never do. Look at each pile on its own. Is each pile a smaller version of the same problem?
+    figure: lc-coin-change-ii/two-piles
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Take one four out of each mix that has a four. What is left?
+        options: [Every way to pay three, Every way to pay four]
+        answer: 0
+        why: Taking a four out of seven leaves three. Three can be paid as one three, or three ones.
+
+  - label: The obvious way
+    title: Drop a coin for good, or use it once more.
+    text: Start with the four. Either never use it again, or use it once more. Each choice leaves a smaller question, and no mix lands on both sides. When only ones are left, there is exactly one way.
+    figure: lc-coin-change-ii/split-tree
+
+  - label: The cost
+    title: The same small questions come back again and again.
+    text: Paying seven takes forty one calls. With only ones left, the same chain is walked again and again. Paying one with ones is asked four times. For five thousand, the calls pass three billion.
+    figure: lc-coin-change-ii/repeats
+
+  - label: The key idea
+    title: Answer each question once, and save it.
+    text: A question is just which coins are allowed, and how much is left. So each one has a place in a grid. This is the knapsack pattern, part twenty of Coding Patterns, solved with dynamic programming, part twenty four. Fill the grid from small to big, with no deep calls.
+    figure: lc-coin-change-ii/save-grid
+
+  - label: Why it works
+    title: Each cell adds the cell above and one a coin back.
+    text: Take seven with all three coins. Mixes with no four are the cell above, three of them. Mixes with a four leave three to pay, so look four cells to the left. There are two. Three plus two is five.
+    figure: lc-coin-change-ii/above-left
+
+  - label: The walk
+    title: Fill the grid one coin at a time.
+    text: With no coins, only zero can be paid. With ones, every amount has one way. Now threes. Each cell adds the one three to its left, so three, four and five get two ways, and six and seven get three. Now fours. Four and five get three, six gets four, and seven gets five.
+    figure: lc-coin-change-ii/grid-walk
+
+  - label: One row
+    title: One row is enough to hold the whole grid.
+    text: Each row starts as a copy of the one above, so keep one row and change it. Start with one way to pay zero. Ones turn every cell into one. Threes update cells three to seven. Fours update four to seven, and the last cell reads five. Going left to right lets a coin repeat.
+    figure: lc-coin-change-ii/one-row
+
+  - label: The code
+    title: Coins on the outside, amounts on the inside.
+    text: Start with one way for zero, and none for the rest. Take the coins one at a time. For each amount from that coin up, add the ways for the amount minus the coin. The last cell is the answer.
+    figure: lc-coin-change-ii/code
+
+  - label: Watch out
+    title: Swap the two loops, and you count orders.
+    text: Put the amounts outside, and each cell tries every coin as the last one. Cell seven then adds nine, four and two, which is fifteen. Climbing stairs counts orders like that, but here it is wrong.
+    figure: lc-coin-change-ii/swapped-loops
+
+  - label: The cost
+    title: From billions of calls to about fifteen thousand steps.
+    text: For an amount of five thousand with our three coins, plain recursion makes over three billion calls. The row needs about fifteen thousand steps. At the limits, three hundred coins make at most one and a half million steps.
+    figure: lc-coin-change-ii/cost
+
+  - quiz:
+      - q: Why is trying every coin at every step wrong here?
+        options: [It counts each order as a new way, It misses some of the mixes]
+        answer: 0
+        why: Four then three and three then four got counted twice. The question asks for mixes, not orders.
+      - q: A cell adds the cell above it and which other cell?
+        options: [The one a coin's value to the left, The one just to the left]
+        answer: 0
+        why: Using the coin once more leaves that much less to pay, so look back by the coin's value.
+      - q: The amount is zero. How many ways are there?
+        options: [One, Zero]
+        answer: 0
+        why: Taking no coins is one way. Zero is for amounts that no mix can make.
+
+  - recap:
+      points:
+        - title: Mixes, not orders.
+          text: Four and three count once.
+        - title: One coin at a time.
+          text: Coins outside, amounts inside.
+        - title: Zero has one way.
+          text: Take no coins at all.
+      tagline: Settle one coin, then add the next.
