@@ -1,0 +1,4 @@
+share 60
+runs 2000 all succeed
+seed 0 order HHMMMMH
+honest 3 mallory 4

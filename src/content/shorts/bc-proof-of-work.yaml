@@ -1,0 +1,119 @@
+title: How does proof of work choose the next block?
+summary: How miners guess for a hash under a target, why the target adjusts, why the most work wins, and what a majority miner can do.
+draft: false
+music: space-star-sequencer
+date: 2026-12-04T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 7 }
+cover:
+  figure: bc-proof-of-work/cover
+  intro: Nobody appoints the next block. Computers around the world compete for it, by guessing.
+  size: 34
+sources:
+  - { title: "Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Bitcoin: Proof of work", url: "https://developer.bitcoin.org/devguide/block_chain.html#proof-of-work" }
+  - { title: "Bitcoin: Block headers", url: "https://developer.bitcoin.org/reference/block_chain.html#block-headers" }
+  - { title: "Bitcoin: Mining", url: "https://developer.bitcoin.org/devguide/mining.html" }
+  - { title: "Bitcoin Core: difficulty", url: "https://github.com/bitcoin/bitcoin/blob/master/src/pow.cpp" }
+  - { title: "Bitcoin Core: block work", url: "https://github.com/bitcoin/bitcoin/blob/master/src/chain.cpp" }
+  - { title: "Bitcoin Core: most work", url: "https://github.com/bitcoin/bitcoin/blob/master/src/node/blockstorage.cpp" }
+  - { title: "Bitcoin Core: first block", url: "https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp" }
+
+cards:
+  - label: The puzzle
+    title: Six blocks against four.
+    text: Your node hears about two chains that start from the same block. One added four blocks. The other, sent by Mallory, added six. Nobody is in charge. Which chain should your node follow?
+    figure: bc-proof-of-work/two-chains
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Which of the two chains should your node follow?
+        options: [Always the six blocks, It depends on the blocks]
+        answer: 1
+        why: Nodes add up the work in each chain. A block count alone is not enough.
+      - q: A miner has missed a million guesses. Is the next one more likely to win?
+        options: ["No, same odds", "Yes, a win is due"]
+        answer: 0
+        why: Each guess is a fresh roll. Misses do not add up.
+
+  - title: A miner changes one number.
+    text: Part five showed that a block must be costly to make. Miners compete to make one, and the winner is paid in coins. The header has a spare field called the nonce. Change it, hash the header again, and you get a completely different block hash. If every nonce fails, the miner changes something else and starts over.
+    figure: bc-proof-of-work/nonce-changes
+
+  - title: The hash must be low enough.
+    text: Read the block hash as a very large number. The block only counts if that number is at or below a limit, called the target. It is like rolling dice until the total comes in under a line.
+    figure: bc-proof-of-work/under-line
+
+  - label: The walk
+    title: Guess, miss, guess again.
+    text: Here is a toy miner with an easy target. Nonce zero misses. Nonce one misses, and so do two and three. It keeps going. At nonce one thousand seven hundred and fourteen, the hash starts with three zeros. That one is under the target.
+    figure: bc-proof-of-work/guess-walk
+
+  - label: Watch out
+    title: Misses earn no progress.
+    text: Nobody can work backwards from a hash to a good nonce. The only way is to try, and each try is a fresh roll. In our toy, a win takes about four thousand tries on average. Miners who had already missed four thousand times still needed about four thousand more.
+    figure: bc-proof-of-work/no-progress
+
+  - title: Finding is slow. Checking is instant.
+    text: Bitcoin's very first block carries a nonce of about two billion. To check it, your node hashes that header once and compares. Finding such a nonce, at that difficulty, takes about four billion tries on average.
+    figure: bc-proof-of-work/find-check
+
+  - title: A lower target means more tries.
+    text: The lower the target, the fewer hashes can pass. Cut the target in half, and a win takes about twice as many tries. In our toy, the average went from about four thousand to eight thousand. People call this difficulty.
+    figure: bc-proof-of-work/lower-target
+
+  - title: The target keeps blocks on pace.
+    text: Bitcoin aims for one block about every ten minutes. Every two thousand and sixteen blocks, each node checks how long they took. Two weeks means on pace. If they came faster, the target drops. If slower, it rises.
+    figure: bc-proof-of-work/on-pace
+
+  - label: The walk
+    title: Double the power, then adjust.
+    text: Say the miners double their computing power. Blocks now arrive every five minutes. So the two thousand and sixteen blocks take one week instead of two. The target is cut in half, and blocks return to ten minutes.
+    figure: bc-proof-of-work/double-power
+
+  - label: Watch out
+    title: Each step has a limit.
+    text: One adjustment can move the target by at most four times, up or down. Suppose power jumped ten times. The target shrinks only to a quarter. Blocks still arrive every four minutes, until the next adjustment.
+    figure: bc-proof-of-work/step-limit
+
+  - title: Your power is your share of wins.
+    text: Each guess is a lottery ticket. The fake names from part six get no extra tickets. Alice makes half of all the guesses, Bob three in ten, Carol two in ten. In a toy run of one thousand blocks, Alice found about half. Small miners still win, about as often as their share.
+    figure: bc-proof-of-work/power-share
+
+  - title: Most work wins, not most blocks.
+    text: Back to the puzzle. Short forks usually share one target, so more blocks does mean more work. But across an adjustment, two branches can get different targets. Then four hard blocks can beat six easy ones. Nodes follow the most total work.
+    figure: bc-proof-of-work/most-work
+
+  - label: The attack
+    title: A majority can undo a payment.
+    text: Mallory pays Bob, then secretly mines a branch that pays Mallory instead. With most of the power, it grows faster. Bob sees three confirmations and ships the bike. Mallory publishes, every node switches, and Bob's payment is gone. That is a fifty one percent attack. Mallory still cannot sign for your coins.
+    figure: bc-proof-of-work/majority-undo
+
+  - label: Watch out
+    title: Under half is not zero.
+    text: Now Bob waits until five blocks sit on top of the payment. The Bitcoin whitepaper computes Mallory's chance of still catching up. With ten percent of the power, it is under one in a thousand. With thirty percent, it is about eighteen in a hundred.
+    figure: bc-proof-of-work/under-half
+
+  - quiz:
+      - q: Mining power suddenly doubles. What happens to block times?
+        options: [Halved for good, Halved until the target adjusts]
+        answer: 1
+        why: At the next adjustment the target drops, and blocks move back toward ten minutes.
+      - q: Why is a proof of work so cheap to check?
+        options: [One hash of the header, The node repeats the search]
+        answer: 0
+        why: The winning nonce is in the header, so a node hashes it once and compares.
+      - q: What can a miner with most of the power do?
+        options: [Undo its own recent payment, Create coins from nothing]
+        answer: 0
+        why: Nodes still reject invalid blocks. But a private branch with more work can reverse its own spending.
+
+  - recap:
+      points:
+        - title: Guess until it is low.
+          text: One hash checks it.
+        - title: The target adapts.
+          text: About ten minutes a block.
+        - title: Most work wins.
+          text: A majority can rewrite, not forge.
+      tagline: Hard to find, easy to check.
