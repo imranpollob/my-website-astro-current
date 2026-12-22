@@ -1,0 +1,131 @@
+title: Cheapest Flights Within K Stops
+summary: Find the cheapest trip when you may only stop a few times. The cheapest way into each city is not enough, because the number of flights matters too.
+music: space-star-sequencer
+date: 2026-12-22T06:25:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 136 }
+cover:
+  figure: lc-cheapest-flights-within-k-stops/cover
+  intro: Fly from one city to another as cheaply as you can, with a limit on how many times you may stop on the way.
+  size: 34
+sources:
+  - { title: "LeetCode 787: Cheapest Flights Within K Stops", url: "https://leetcode.com/problems/cheapest-flights-within-k-stops/" }
+  - { title: "NeetCode: Cheapest Flight Path", url: "https://neetcode.io/problems/cheapest-flight-path/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+  - { title: "Wikipedia: Bellman-Ford algorithm", url: "https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm" }
+  - { title: "cp-algorithms: Bellman-Ford", url: "https://cp-algorithms.com/graph/bellman_ford.html" }
+  - { title: "Wikipedia: Dijkstra's algorithm", url: "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm" }
+  - { title: "Wikipedia: Depth-first search", url: "https://en.wikipedia.org/wiki/Depth-first_search" }
+
+cards:
+  - label: The problem
+    title: Find the cheapest way to fly.
+    text: Five cities are joined by one way flights, and each flight has a price. We start in city zero and want to reach city four. A trip costs the sum of its flights. Fly zero, one, two, three, four, and you pay ten, four times. That is forty dollars.
+    figure: lc-cheapest-flights-within-k-stops/cheapest-trip
+
+  - label: The problem
+    title: But you may only stop so often.
+    text: A stop is a city where you change planes. We allow at most two stops, which means at most three flights. The forty dollar trip stops three times, so it is out. Zero, one, three, four costs fifty, and zero, three, four costs sixty. So the answer is fifty.
+    figure: lc-cheapest-flights-within-k-stops/stop-limit
+
+  - label: The rules
+    title: Stops are capped and prices are positive.
+    text: There are up to one hundred cities and four thousand nine hundred fifty flights. Every price is at least one, so flying in a circle never saves money. Zero stops means a direct flight only. If no trip fits the limit, the answer is minus one.
+    figure: lc-cheapest-flights-within-k-stops/rules
+
+  - label: Think first
+    title: Is the cheapest way into a city enough?
+    text: Look at city three. You can get there for thirty, using three flights. Or for forty, using two. Or for fifty, with just one. Then you still have to fly on to city four, and you only get three flights in total.
+    figure: lc-cheapest-flights-within-k-stops/three-arrivals
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You may take three flights in all. City three costs thirty after three flights, or forty after two. Which of these can still fly on to city four?
+        options: [The forty dollar one, The thirty dollar one]
+        answer: 0
+        why: The thirty dollar trip has no flights left. The forty dollar trip has one more.
+
+  - label: The obvious way
+    title: Try every trip that fits the limit.
+    text: From city zero, follow a flight, then another, up to three. Go to one, two and three, and the flights run out. Back at city one, take three and then four, for fifty. Last, fly straight to three and on to four, for sixty. Keep the cheapest, fifty.
+    figure: lc-cheapest-flights-within-k-stops/every-trip
+
+  - label: The cost
+    title: Each new city can double the trips.
+    text: Picture every city flying to every later city. Six cities give sixteen trips from first to last, and ten cities give two hundred fifty six. A hundred cities give more than a billion billion billion. And two trips that reach a city after the same number of flights search onward in exactly the same way.
+    figure: lc-cheapest-flights-within-k-stops/trip-explosion
+
+  - label: A shortcut
+    title: What if we always go cheapest first?
+    text: Always fly on from the cheapest arrival, and use each city only once. City zero goes first, then one at ten, then two at twenty. City three comes next at thirty, but that took all three flights. The forty and fifty arrivals are thrown away. It says there is no trip.
+    figure: lc-cheapest-flights-within-k-stops/cheapest-trap
+
+  - label: Why it fails
+    title: It threw away the arrival we needed.
+    text: City three kept only its lowest price. But that trip was out of flights, and the dearer ones could still fly on. With no stop limit, this shortcut works, and it is called Dijkstra's algorithm. With a limit, a price alone is not enough. We must also count the flights.
+    figure: lc-cheapest-flights-within-k-stops/price-forgets
+
+  - label: The key idea
+    title: Allow one more flight at a time.
+    text: First, find the cheapest price to every city with at most one flight. Then with at most two, then at most three. Each round builds on the round before. This is the Bellman Ford method, a form of dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-cheapest-flights-within-k-stops/round-by-round
+
+  - label: Why it works
+    title: A round only needs the round before.
+    text: Take the cheapest way to city four in at most three flights. Either it needs only two, so the last round already has it. Or its third flight comes from city three, the only city that flies to four. The part before that is the best two flight price for city three.
+    figure: lc-cheapest-flights-within-k-stops/last-flight
+
+  - label: The walk
+    title: Round one allows a single flight.
+    text: Before any flight, city zero costs nothing and the rest are out of reach. Copy that row, then try all six flights. Zero to one gives city one ten. Zero to three gives city three fifty. The other flights start in cities we have not reached yet.
+    figure: lc-cheapest-flights-within-k-stops/round-one
+
+  - label: The walk
+    title: Round two allows a second flight.
+    text: Now read from round one. One to two gives city two twenty. Three to four reads the old fifty at city three, so city four gets sixty. One to three drops city three to forty. City four cannot use that forty until the next round.
+    figure: lc-cheapest-flights-within-k-stops/round-two
+
+  - label: The walk
+    title: Round three allows the last flight.
+    text: Read from round two. Two to three drops city three to thirty. Three to four reads the old forty, so city four drops to fifty. That was our third flight, so we stop. City four costs fifty, and the new thirty came too late to help it.
+    figure: lc-cheapest-flights-within-k-stops/round-three
+
+  - label: Watch out
+    title: Read the old row, not the new one.
+    text: If you update a single row, one round can chain many flights. Here, round one would fly zero, one, two, three, four, and say forty. That is four flights in a round that allows one. So copy the row first, and read only from the old copy.
+    figure: lc-cheapest-flights-within-k-stops/copy-the-row
+
+  - label: The code
+    title: One fresh row for each flight.
+    text: Start every price at infinity, and the start city at zero. Loop once for each flight allowed, which is the stops plus one. Copy the row, then try every flight, reading the old row and writing the new one. If the goal is still infinity, return minus one.
+    figure: lc-cheapest-flights-within-k-stops/code
+
+  - label: The cost
+    title: Under half a million checks.
+    text: Each round checks every flight once. At the limits, that is one hundred rounds of four thousand nine hundred fifty flights. That is under half a million checks, instead of more than a billion billion billion trips. And we keep just two rows of prices.
+    figure: lc-cheapest-flights-within-k-stops/cost
+
+  - quiz:
+      - q: Why can using each city only once go wrong?
+        options: [It drops trips we need, It cannot add prices]
+        answer: 0
+        why: The cheapest way into a city may have used up all the flights.
+      - q: After round two, how many flights may each price use?
+        options: [Exactly two flights, At most two flights]
+        answer: 1
+        why: Each new row starts as a copy, so shorter trips stay in it.
+      - q: No stops are allowed, and no direct flight reaches the goal. What do you return?
+        options: [Minus one, A longer trip]
+        answer: 0
+        why: No trip fits the limit. With no stops, only a direct flight counts.
+
+  - recap:
+      points:
+        - title: Count the flights too.
+          text: Cheapest may be stuck.
+        - title: One round, one flight.
+          text: Each round reads the last one.
+        - title: Copy the row.
+          text: Or flights chain up.
+      tagline: One more flight per round.
