@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-11-14T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 2 }
+playlist: { id: rust, part: 3 }
 cover:
   figure: rust-ownership/cover
   intro: Rust frees memory without a garbage collector. It does it by giving every value exactly one owner.

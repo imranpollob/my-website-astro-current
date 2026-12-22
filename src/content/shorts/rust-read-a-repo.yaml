@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-11-30T12:00:00Z
 tags: [rust, blockchain]
-playlist: { id: rust, part: 18 }
+playlist: { id: rust, part: 29 }
 cover:
   figure: rust-read-a-repo/cover
   intro: Nobody reads a client like reth from top to bottom. You need a map, a routine and one flow to follow.

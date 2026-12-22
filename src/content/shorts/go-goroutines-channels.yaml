@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-11-02T12:00:00Z
 tags: [go, concurrency]
-playlist: { id: go, part: 9 }
+playlist: { id: go, part: 16 }
 cover:
   figure: go-goroutines-channels/cover
   intro: Picture a kitchen. A goroutine is a cook. A channel is a conveyor belt that carries plates between cooks.

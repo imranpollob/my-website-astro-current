@@ -4,7 +4,7 @@ draft: false
 music: zen-lullaby-gears
 date: 2026-11-26T12:00:00Z
 tags: [rust, concurrency]
-playlist: { id: rust, part: 14 }
+playlist: { id: rust, part: 25 }
 cover:
   figure: rust-tokio/cover
   intro: Go gives you goroutines, channels and select. Tokio gives you the same tools, with Rust's ownership rules on top.

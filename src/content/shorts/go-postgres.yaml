@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-11-07T12:00:00Z
 tags: [go]
-playlist: { id: go, part: 14 }
+playlist: { id: go, part: 21 }
 cover:
   figure: go-postgres/cover
   intro: Your Go code will crash and restart. The data in Postgres must still be right. Here is how a Go service makes sure of that.

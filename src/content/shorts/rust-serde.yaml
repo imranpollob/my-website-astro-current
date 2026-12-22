@@ -4,7 +4,7 @@ draft: false
 music: space-star-sequencer
 date: 2026-11-27T12:00:00Z
 tags: [rust, blockchain]
-playlist: { id: rust, part: 15 }
+playlist: { id: rust, part: 26 }
 cover:
   figure: rust-serde/cover
   intro: Rust reads JSON with a crate called serde. Think of a translator with a phrasebook you write once.

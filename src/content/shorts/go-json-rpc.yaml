@@ -4,7 +4,7 @@ draft: false
 music: zen-lullaby-gears
 date: 2026-11-06T12:00:00Z
 tags: [go, blockchain]
-playlist: { id: go, part: 13 }
+playlist: { id: go, part: 20 }
 cover:
   figure: go-json-rpc/cover
   intro: Your code posts a small form to the node. The node sends it back stamped with an answer. Here is how to do that safely in Go.

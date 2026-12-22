@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-11-12T12:00:00Z
 tags: [go, blockchain]
-playlist: { id: go, part: 19 }
+playlist: { id: go, part: 27 }
 cover:
   figure: go-blockchain-service/cover
   intro: This is the finale. Every part of this series becomes one piece of a real service that follows a blockchain.
@@ -34,32 +34,32 @@ cards:
     text: A follower watches the chain. Workers decode the blocks. Postgres stores the results, and an HTTP API serves them. Metrics and logs watch it all.
     figure: go-blockchain-service/five-parts
 
-  - label: Parts 2, 11 and 12
+  - label: Parts 2, 18 and 19
     title: Main starts every part with one shared stop.
     text: Main makes a context that ends on Control C, then starts each part in an error group. If one part fails, every part stops together.
     figure: go-blockchain-service/one-stop
 
-  - label: Parts 9, 11 and 17
+  - label: Parts 16, 18 and 25
     title: A follower goroutine watches the chain head.
     text: On every tick, one goroutine asks the node for new blocks. Near the head, a block can be replaced. So it keeps each block's hash, not just its number. It passes blocks to the workers on a channel.
     figure: go-blockchain-service/follower
 
-  - label: Part 12
+  - label: Part 19
     title: A worker pool decodes and filters.
     text: Workers decode each block and keep only what you care about. An error group with a limit caps how many run at once. The first error cancels the rest.
     figure: go-blockchain-service/workers
 
-  - label: Part 14
+  - label: Part 21
     title: Writes are short, safe to repeat, and all or nothing.
     text: Fetch from the node first, then open a short transaction. Postgres holds locks until it ends. If any step fails, nothing is saved. On conflict do nothing skips rows already saved, so a retry is harmless.
     figure: go-blockchain-service/safe-writes
 
-  - label: Parts 11 and 13
+  - label: Parts 18 and 20
     title: An HTTP API serves the results.
     text: The API answers from the database. Go's router matches the method and the path in one pattern, and hands you the block number. On shutdown, it stops taking new requests and lets open ones finish.
     figure: go-blockchain-service/http-api
 
-  - label: Part 18
+  - label: Part 26
     title: Metrics and logs show its health.
     text: Each event is one log line of key value pairs. A gauge tracks how far the service is behind the chain head. Prometheus reads it from a metrics page. Page someone when the lag grows, not only when the process dies.
     figure: go-blockchain-service/health

@@ -4,7 +4,7 @@ draft: false
 music: marimba
 date: 2026-11-09T12:00:00Z
 tags: [go, blockchain]
-playlist: { id: go, part: 16 }
+playlist: { id: go, part: 24 }
 cover:
   figure: go-ethereum/cover
   intro: Talking to Ethereum by hand means doing your own plumbing. go-ethereum hands you a ready-made toolkit instead.

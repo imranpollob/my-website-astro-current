@@ -4,7 +4,7 @@ draft: false
 music: lofi-house
 date: 2026-11-16T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 4 }
+playlist: { id: rust, part: 7 }
 cover:
   figure: rust-lifetimes/cover
   intro: A reference is a loan with an expiry date. Lifetimes are how Rust checks that no loan outlives its owner.

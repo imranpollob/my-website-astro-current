@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-11-17T12:00:00Z
 tags: [rust, concurrency]
-playlist: { id: rust, part: 5 }
+playlist: { id: rust, part: 8 }
 cover:
   figure: rust-sharing/cover
   intro: Normally a value has one owner. When data must be shared, Rust has pointers that own, count and lock.

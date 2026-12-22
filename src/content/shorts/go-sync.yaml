@@ -4,7 +4,7 @@ draft: false
 music: deep-house
 date: 2026-11-03T12:00:00Z
 tags: [go, concurrency]
-playlist: { id: go, part: 10 }
+playlist: { id: go, part: 17 }
 cover:
   figure: go-sync/cover
   intro: Two goroutines touching the same memory are like two cooks grabbing one salt shaker. Here are the tools that make them take turns.

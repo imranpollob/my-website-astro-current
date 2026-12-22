@@ -4,7 +4,7 @@ draft: false
 music: marimba
 date: 2026-11-15T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 3 }
+playlist: { id: rust, part: 4 }
 cover:
   figure: rust-borrowing/cover
   intro: Many readers, or one writer. Never both. That one rule explains most borrow errors.

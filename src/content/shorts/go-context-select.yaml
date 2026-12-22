@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-11-04T12:00:00Z
 tags: [go, concurrency]
-playlist: { id: go, part: 11 }
+playlist: { id: go, part: 18 }
 cover:
   figure: go-context-select/cover
   intro: Go code stops with a signal that travels along with the work. Here is how to send it, and how to listen for it.

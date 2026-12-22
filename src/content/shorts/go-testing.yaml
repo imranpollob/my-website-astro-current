@@ -4,7 +4,7 @@ draft: false
 music: lofi-house
 date: 2026-11-08T12:00:00Z
 tags: [go]
-playlist: { id: go, part: 15 }
+playlist: { id: go, part: 22 }
 cover:
   figure: go-testing/cover
   intro: You do not rehearse a play with the real king. An understudy says the lines. Go tests work the same way, with fakes in place of a live node.

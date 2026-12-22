@@ -4,7 +4,7 @@ draft: false
 music: space-star-sequencer
 date: 2026-11-05T12:00:00Z
 tags: [go, concurrency]
-playlist: { id: go, part: 12 }
+playlist: { id: go, part: 19 }
 cover:
   figure: go-worker-pool/cover
   intro: Fetching blocks in parallel is fast, until it runs out of control. Here is the shape Go code uses to keep it bounded.

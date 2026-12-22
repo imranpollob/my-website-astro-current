@@ -4,7 +4,7 @@ draft: false
 music: deep-house
 date: 2026-11-21T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 9 }
+playlist: { id: rust, part: 15 }
 cover:
   figure: rust-traits/cover
   intro: A trait is a job description. A type signs up for the job on purpose, and the compiler holds it to the job.

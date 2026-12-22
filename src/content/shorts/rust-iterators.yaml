@@ -4,7 +4,7 @@ draft: false
 music: marimba
 date: 2026-11-23T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 11 }
+playlist: { id: rust, part: 19 }
 cover:
   figure: rust-iterators/cover
   intro: Picture a conveyor belt with stations. Each station does one job to the items riding past.

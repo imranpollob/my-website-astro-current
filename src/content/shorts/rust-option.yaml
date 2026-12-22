@@ -4,7 +4,7 @@ draft: false
 music: space-star-sequencer
 date: 2026-11-19T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 7 }
+playlist: { id: rust, part: 10 }
 cover:
   figure: rust-option/cover
   intro: Picture a box that holds something, or holds nothing. That box is how Rust handles a missing value.

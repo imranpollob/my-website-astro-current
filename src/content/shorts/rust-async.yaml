@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-11-25T12:00:00Z
 tags: [rust, concurrency]
-playlist: { id: rust, part: 13 }
+playlist: { id: rust, part: 24 }
 cover:
   figure: rust-async/cover
   intro: Picture a waiter who serves other tables while the kitchen cooks. That is async Rust.

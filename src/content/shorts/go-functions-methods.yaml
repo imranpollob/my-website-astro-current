@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-10-30T12:00:00Z
 tags: [go]
-playlist: { id: go, part: 6 }
+playlist: { id: go, part: 8 }
 cover:
   figure: go-functions-methods/cover
   intro: Go functions can return several results and schedule their own cleanup. Methods add a receiver. Here is how each one works.

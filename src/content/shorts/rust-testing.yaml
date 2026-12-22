@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-11-28T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 16 }
+playlist: { id: rust, part: 27 }
 cover:
   figure: rust-testing/cover
   intro: A play rehearses on the same stage it performs on. Rust tests work the same way. They live right next to the code they check.

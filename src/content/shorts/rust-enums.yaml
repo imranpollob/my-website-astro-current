@@ -4,7 +4,7 @@ draft: false
 music: zen-lullaby-gears
 date: 2026-11-18T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 6 }
+playlist: { id: rust, part: 9 }
 cover:
   figure: rust-enums/cover
   intro: An enum is a multiple-choice form. Each choice has its own boxes, and the compiler checks you handle them all.

@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-11-22T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 10 }
+playlist: { id: rust, part: 16 }
 cover:
   figure: rust-generics/cover
   intro: Rust gives you two ways to write code for many types. One copy per type, or one copy for all.

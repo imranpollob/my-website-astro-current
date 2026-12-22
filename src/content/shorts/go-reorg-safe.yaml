@@ -4,7 +4,7 @@ draft: false
 music: chillhop
 date: 2026-11-10T12:00:00Z
 tags: [go, blockchain]
-playlist: { id: go, part: 17 }
+playlist: { id: go, part: 25 }
 cover:
   figure: go-reorg-safe/cover
   intro: Sometimes a chain swaps its newest blocks for different ones. That is a reorganization, or reorg. Here is how Go code stays correct when it happens.

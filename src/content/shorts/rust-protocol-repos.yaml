@@ -4,7 +4,7 @@ draft: false
 music: deep-house
 date: 2026-11-29T12:00:00Z
 tags: [rust, blockchain]
-playlist: { id: rust, part: 17 }
+playlist: { id: rust, part: 28 }
 cover:
   figure: rust-protocol-repos/cover
   intro: Big parts of Ethereum and Solana run on open-source Rust. Here are four codebases worth reading, and what each one does.

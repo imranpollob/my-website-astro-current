@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-11-20T12:00:00Z
 tags: [rust]
-playlist: { id: rust, part: 8 }
+playlist: { id: rust, part: 13 }
 cover:
   figure: rust-errors/cover
   intro: Like Go, Rust hands errors back as values. The difference is that the receipt is part of the type, and the compiler makes you read it.
