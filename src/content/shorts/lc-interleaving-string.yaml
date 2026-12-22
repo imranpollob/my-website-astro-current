@@ -1,0 +1,143 @@
+title: Interleaving String
+summary: Can two words be woven into a third, each keeping its own order? We go from trying every way, to a search that backs up, to an answer that never repeats work.
+music: acoustic
+date: 2026-12-22T05:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 125 }
+cover:
+  figure: lc-interleaving-string/cover
+  intro: You get two words and a third string. Can the two words be woven together, each keeping its own order, to make the third?
+  size: 36
+sources:
+  - { title: "LeetCode 97", url: "https://leetcode.com/problems/interleaving-string/" }
+  - { title: "NeetCode", url: "https://neetcode.io/problems/interleaving-string/question" }
+  - { title: "Dynamic Programming, Part 24", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+  - { title: "Wikipedia: Binomial coefficient", url: "https://en.wikipedia.org/wiki/Binomial_coefficient" }
+
+cards:
+  - label: The problem
+    title: Weave two words into one.
+    text: Take the words dog and door. Keep picking the front letter of one word or the other, until both are used up. Each word keeps its own order, but the two can take turns as they like.
+    figure: lc-interleaving-string/weave-words
+
+  - label: The problem
+    title: Is this string a weave of both words?
+    text: You get the two words and a target string. Answer yes or no. The first target here is a weave. In the second, the letters are the same, but the g arrives before any o. Dog needs its o first, so the answer is no.
+    figure: lc-interleaving-string/yes-or-no
+
+  - label: The rules
+    title: Up to a hundred letters in each word.
+    text: Each word holds up to a hundred lowercase letters, and the target up to two hundred. If the lengths do not add up, the answer is no. A word can even be empty. With a hundred letters each, there are far too many ways to try them one by one.
+    figure: lc-interleaving-string/the-rules
+
+  - label: Think first
+    title: Both words start with d. Which one gave it?
+    text: The target starts with d, and both words offer a d. Nothing tells you which word it came from. If you guess, how would you find out that you guessed wrong?
+    figure: lc-interleaving-string/which-d
+
+  - label: Think first
+    title: Halfway through, what do you need to know?
+    text: Say the first few letters of the target are already built. To carry on, do you need the whole story of who gave what? Or only a little of it?
+    figure: lc-interleaving-string/halfway
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You have used two letters of dog and one of door. Which letter of the target comes next?
+        options: [The third, The fourth]
+        answer: 1
+        why: Two letters and one letter make three built, so the fourth comes next.
+      - q: The next letter is d, and both words offer a d. What is the safe move?
+        options: [Keep dog's d, Try one and see]
+        answer: 1
+        why: Either could be right. If one leads to a dead end, go back and try the other.
+
+  - label: The obvious way
+    title: Try every way to share out the places.
+    text: The target has seven places, and dog needs three of them. Pick three for dog, give the rest to door, and compare. There are thirty five ways to pick. For this target only one works, the third, sixth and seventh places.
+    figure: lc-interleaving-string/every-share
+
+  - label: The obvious way
+    title: Better, only take a letter that fits.
+    text: Build the target from the front, and try dog first. Dog gives d, then o. The target wants d again, but dog is at g, so door gives it. Door gives the o too. Now the target wants r. Dog offers g and door offers o. Stuck.
+    figure: lc-interleaving-string/first-try
+
+  - label: The obvious way
+    title: Back up, and let door go first.
+    text: Back up to the start, and let door give the first d, then the o. Dog gives the next d. Taking dog's o would use two letters from each word, a spot that already failed. It checks again anyway. Then door gives o and r, and dog gives o and g. Yes.
+    figure: lc-interleaving-string/back-up
+
+  - label: The cost
+    title: The same spot gets checked twice.
+    text: Both routes used two letters of dog and two of door, so the same work was left over. Here that cost one extra call. But when letters repeat, the routes pile up. At a hundred letters each, the calls can reach a number with sixty digits.
+    figure: lc-interleaving-string/same-spot
+
+  - label: The key idea
+    title: Only the two counts matter.
+    text: How you shared out the letters so far does not change what is left. So a spot is just two numbers, the letters used from dog and from door. Mark each spot once in a grid, only twenty spots here. This is dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-interleaving-string/two-counts
+
+  - label: The grid
+    title: Each cell answers yes or no.
+    text: Count dog's letters down the side, and door's across the top. A cell says yes if those first letters can weave the start of the target, one place for each letter used. The top left cell uses nothing, so it says yes.
+    figure: lc-interleaving-string/cell-meaning
+
+  - label: The rule
+    title: The last letter came from above or the left.
+    text: A cell says yes in two cases. The cell above says yes, and dog's new letter matches the target. Or the cell to the left says yes, and door's new letter matches. Otherwise it says no.
+    figure: lc-interleaving-string/up-or-left
+
+  - label: The walk
+    title: Fill the first two rows.
+    text: Row zero uses only door. Its first d and o fit, so three cells say yes, and the last two say no. In the d row, the first cell says yes, and the second says no. Then dog's d makes a yes. Door's o and r carry it to the end.
+    figure: lc-interleaving-string/walk-top
+
+  - label: The walk
+    title: Two more rows reach the corner.
+    text: The o row says yes three times, then no, then yes from above. The g row is all no until the corner. There the cell above says yes, and dog's g fits. The answer is yes. Follow the yes cells back, and you see who gave each letter.
+    figure: lc-interleaving-string/walk-bottom
+
+  - label: Save memory
+    title: One row is enough.
+    text: A cell only reads the cell above and the cell to its left. So keep a single row, one cell longer than door. Update it from left to right. The old value is the cell above, and the neighbour just written is the cell to the left. After the last pass, the last cell is the answer.
+    figure: lc-interleaving-string/one-row
+
+  - label: The code
+    title: Two loops and one row.
+    text: Check the lengths first, then start a row of no. For each count of dog's letters, walk along door's. A cell says yes from above, from the left, or at the very start. The last cell is the answer.
+    figure: lc-interleaving-string/code
+
+  - label: Watch out
+    title: Check the lengths before anything.
+    text: The row only covers as many letters as the two words hold. Add an extra letter to the target, and the last cell can still say yes. The extra letter is never looked at. So compare the lengths first, and answer no.
+    figure: lc-interleaving-string/length-first
+
+  - label: The cost
+    title: From sixty digits to about ten thousand cells.
+    text: Dog and door got lucky, thirteen calls against twenty cells. Now make both words three copies of one letter, and spoil the target's last letter. That takes forty nine calls, against sixteen cells. At a hundred letters each, it is a sixty digit number against about ten thousand cells.
+    figure: lc-interleaving-string/cost
+
+  - quiz:
+      - q: Why can the search that backs up be so slow?
+        options: [It rechecks spots, It sorts letters]
+        answer: 0
+        why: Different routes can use the same counts from each word. Marking each spot once removes the repeats.
+      - q: Which cells decide a cell's yes or no?
+        options: ["Above and left", "The diagonal"]
+        answer: 0
+        why: The last letter built came from one of the two words, so it was one step up or one step left.
+      - q: Both words and the target are empty. What is the answer?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Nothing has to be built, so the start cell already says yes.
+
+  - recap:
+      points:
+        - title: Count, not order.
+          text: A spot is two counts.
+        - title: Above or left.
+          text: The last letter came from one word.
+        - title: One row is enough.
+          text: Update it left to right.
+      tagline: Answer each spot once.
