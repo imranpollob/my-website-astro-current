@@ -1,0 +1,113 @@
+title: How do Rust types get their own methods?
+summary: How to group data in a struct, give it methods, and read what the first parameter means for the caller.
+draft: false
+music: deep-house
+date: 2026-11-15T18:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 6 }
+cover:
+  figure: rust-structs/cover
+  intro: A struct holds your data. Its methods live beside it. One small word decides whether you keep the value.
+  size: 36
+sources:
+  - { title: "The Rust Book: Structs", url: "https://doc.rust-lang.org/book/ch05-01-defining-structs.html" }
+  - { title: "The Rust Book: Struct example", url: "https://doc.rust-lang.org/book/ch05-02-example-structs.html" }
+  - { title: "The Rust Book: Methods", url: "https://doc.rust-lang.org/book/ch05-03-method-syntax.html" }
+  - { title: "The Rust Book: Ownership", url: "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html" }
+  - { title: "Rust Reference: Structs", url: "https://doc.rust-lang.org/reference/items/structs.html" }
+  - { title: "Rust Reference: Struct expressions", url: "https://doc.rust-lang.org/reference/expressions/struct-expr.html" }
+  - { title: "Rust Reference: Associated items", url: "https://doc.rust-lang.org/reference/items/associated-items.html" }
+  - { title: "Rust error E0382", url: "https://doc.rust-lang.org/error_codes/E0382.html" }
+  - { title: "Rust error E0596", url: "https://doc.rust-lang.org/error_codes/E0596.html" }
+  - { title: "Rust error E0277", url: "https://doc.rust-lang.org/error_codes/E0277.html" }
+
+cards:
+  - label: Think first
+    title: One call, and the wallet is unusable.
+    text: We make a wallet holding fifty. We call its close method and keep the cash. Then we ask the same wallet for its balance. Rust refuses to build it. Why?
+    figure: rust-structs/wont-compile
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Why would the last line fail?
+        options: [Close moved it, One read only]
+        answer: 0
+        why: Close asked for the value itself, so the wallet moved into it.
+
+  - title: A struct puts named values together.
+    text: Think of a form with named boxes. The struct is the blank form. It says which boxes exist. Each value you make is a filled in copy. A dot reads one box. Here the owner is a String, so the wallet owns that text.
+    figure: rust-structs/struct-form
+
+  - title: Same name? Write it once.
+    text: A function can build the struct for you. When a variable has the same name as a field, write that name just once. Here owner goes straight into the owner box. This is field init shorthand.
+    figure: rust-structs/field-shorthand
+
+  - title: Two dots fill in the rest.
+    text: Say you want a wallet like an old one. Write the boxes that differ. Then two dots, and the old value fills the others. Here Bo gets a new name, and the balance of fifty comes across. This is struct update syntax.
+    figure: rust-structs/update-syntax
+
+  - label: Watch out
+    title: Those two dots can move your text.
+    text: This time only the balance is new. So the name is taken from the old wallet. A String is not copied, it moves. Reading the old name now fails. The old balance still reads, because numbers are copied.
+    figure: rust-structs/update-moves
+
+  - title: Some structs skip the field names.
+    text: A tuple struct names the type, but not the boxes. Meters and Seconds each hold one number. They are still different types. Swap them, and the build fails. A unit struct has no boxes at all, just a name.
+    figure: rust-structs/tuple-structs
+
+  - title: An impl block holds what a struct can do.
+    text: Write impl, then the struct name. Functions inside belong to that type. A method takes self first, which means the value before the dot. Here the wallet is asked if it can pay twenty. It holds fifty, so the answer is true.
+    figure: rust-structs/impl-block
+
+  - title: A shared self only looks.
+    text: Write self with an ampersand, and the method borrows the value. It is the shared borrow from part four. You do not write the ampersand when you call. Rust adds it for you. Both of these lines do the same thing. The wallet is still yours.
+    figure: rust-structs/shared-self
+
+  - title: A mutable self can change it.
+    text: Add mut, and the method borrows the value exclusively and may change it. Deposit adds thirty, and fifty becomes eighty. The wallet itself must be declared mutable. Without that, the build fails.
+    figure: rust-structs/mutable-self
+
+  - title: Plain self takes the value.
+    text: With no ampersand, the method owns the value. This is a move, like in part three. Close takes the wallet, hands back the cash, and the wallet is dropped. Use it when the value is finished.
+    figure: rust-structs/plain-self
+
+  - label: Watch out
+    title: After that call, the wallet is gone.
+    text: Now the first puzzle makes sense. Close moved the wallet into the method. So the next line has nothing to read, and even the number is off limits. Read what you need first, or borrow instead.
+    figure: rust-structs/wallet-gone
+
+  - title: New is a function without self.
+    text: A function in an impl block without self is still an associated function. You call it on the type, with two colons. The name new is only a habit, not a keyword. Inside the block, capital Self means the type itself.
+    figure: rust-structs/new-function
+
+  - title: Derive Debug to print a struct.
+    text: Printing a struct fails at first, because Rust does not guess a format. Put derive Debug above it. Then a colon and question mark in the braces prints every field. Traits like Debug get their own part, part fifteen.
+    figure: rust-structs/derive-debug
+
+  - title: Follow one wallet from start to close.
+    text: New makes a wallet for Ana with zero. Deposit changes it to thirty. Can pay looks, and says true. Debug printing shows every field. Then close takes the wallet and returns thirty. After that, only the cash remains.
+    figure: rust-structs/walk-wallet
+
+  - quiz:
+      - q: A method should only read a value. What should it take?
+        options: [A shared self, A plain self]
+        answer: 0
+        why: A shared borrow can look, and the caller keeps the value.
+      - q: You call a method with a mutable self. What must the variable be?
+        options: [Mutable, Made by new]
+        answer: 0
+        why: Only a mutable variable can be borrowed mutably.
+      - q: A method takes plain self. Can you use the value afterwards?
+        options: ["No, it moved", "Yes, a copy"]
+        answer: 0
+        why: The method owns it now. A struct is not copied by default.
+
+  - recap:
+      points:
+        - title: Named boxes.
+          text: Keeps data together.
+        - title: Pick the right self.
+          text: Look, change, or take.
+        - title: New is just a name.
+          text: Call it on the type.
+      tagline: Data inside, actions beside.
