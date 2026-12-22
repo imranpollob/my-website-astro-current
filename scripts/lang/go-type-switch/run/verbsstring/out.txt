@@ -1,0 +1,5 @@
+user Ana
+user Ana
+main.User{Name:"Ana", Age:30}
+main.User
+"Ana"

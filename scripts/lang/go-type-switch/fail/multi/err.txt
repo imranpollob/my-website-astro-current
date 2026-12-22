@@ -1,0 +1,1 @@
+invalid operation: x + 1 (mismatched types any and untyped int)

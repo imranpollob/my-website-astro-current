@@ -1,0 +1,111 @@
+title: How do you get the real type out of an interface?
+summary: An interface hides the type inside it. Ask for it safely with type assertions and type switches, and print it with the format verbs.
+draft: false
+music: focus
+date: 2026-10-31T18:00:00Z
+tags: [go]
+playlist: { id: go, part: 12 }
+cover:
+  figure: go-type-switch/cover
+  intro: An interface can hold a value of many types. Here is how to ask which one is inside, and get it back safely.
+  size: 32
+sources:
+  - { title: "A Tour of Go: Type assertions", url: "https://go.dev/tour/methods/15" }
+  - { title: "A Tour of Go: Type switches", url: "https://go.dev/tour/methods/16" }
+  - { title: "A Tour of Go: Stringers", url: "https://go.dev/tour/methods/17" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Effective Go: Interface conversions and type assertions", url: "https://go.dev/doc/effective_go#interface_conversions" }
+  - { title: "Package fmt", url: "https://pkg.go.dev/fmt" }
+  - { title: "Go 1.18 release notes", url: "https://go.dev/doc/go1.18" }
+
+cards:
+  - title: A five goes into a box.
+    text: The variable v has the type any, and it holds the number five. We try to print v plus one. What happens?
+    figure: go-type-switch/the-puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: v is declared as any and holds five. What does printing v plus one do?
+        options: [Prints six, Does not build]
+        answer: 1
+        why: The compiler only knows that v is any. It cannot add to that.
+
+  - title: Any holds every kind of value.
+    text: Part ten showed that an interface value keeps a type and a value. The any type asks for no methods, so every value fits. But you may only do what the interface promises. Any promises nothing, so adding one is out.
+    figure: go-type-switch/any-box
+
+  - title: An assertion hands the value back.
+    text: A type assertion names the type you expect, after a dot. Go checks the type inside the box. If it is an integer, you get the value back as a real integer. Now you can add one, and it prints six.
+    figure: go-type-switch/assert-open
+
+  - title: A wrong guess panics.
+    text: Now expect a string, while the box holds an integer. Go does not convert the number. The program stops with a panic, and the message names both types. The print line never runs.
+    figure: go-type-switch/wrong-guess
+
+  - title: Ask for a second value to stay safe.
+    text: Put two names on the left, and the assertion cannot panic. The second value says yes or no, and is often called ok. A wrong guess gives false, and an empty string. A right guess gives true and the value. It reads like looking up a map.
+    figure: go-type-switch/comma-ok
+
+  - title: A type switch asks many questions.
+    text: With several possible types, use a type switch. It looks like a switch, but each case names a type, not a value. Inside a case, x already has that type. So you can add in one case, and measure a string in another.
+    figure: go-type-switch/type-switch
+
+  - title: Follow four values through it.
+    text: First, five matches the integer case, and prints six. Next, the word hi matches the string case, and prints its length, two. Then nil, an empty box, matches the nil case. Last, two point five matches no case, so default names its type.
+    figure: go-type-switch/switch-walk
+
+  - label: Watch out
+    title: Two types in one case stay any.
+    text: List two number types in one case. Go cannot know which one arrived, so x stays any. Adding one no longer compiles. Give each type its own case.
+    figure: go-type-switch/two-in-case
+
+  - title: A String method changes how a value prints.
+    text: The print functions know an interface called Stringer, with one method named String. Before printing, they check whether your value has it. If it does, they print what it returns. Part seven used this for enum names. Under the hood, it is a type check.
+    figure: go-type-switch/stringer-check
+
+  - title: Verbs show different views.
+    text: A verb picks the view. The v verb prints the values. Plus v adds the field names. Hash v writes it like Go code. Capital T names the type, and q adds quotes. A String method changes v and plus v, not hash v.
+    figure: go-type-switch/verb-views
+
+  - label: Watch out
+    title: The first matching case wins.
+    text: A case can name an interface, like Stringer. It matches any type with that method. Cases are tried from top to bottom. Put Stringer first, and a Money value never reaches its own case. Go builds it without a warning.
+    figure: go-type-switch/case-order
+
+  - label: Watch out
+    title: A pointer method can be skipped.
+    text: Give String a pointer receiver, and only a pointer has that method. Print a plain value, and the check finds nothing. You get the raw fields, with no error. Print its address instead, and your method runs.
+    figure: go-type-switch/pointer-skipped
+
+  - label: Watch out
+    title: A type switch can forget a new type.
+    text: This function finds an area with a type switch. It knows squares and rectangles. Later someone adds a triangle. It still compiles, but the triangle matches no case and counts as zero. The total is ten, not sixteen.
+    figure: go-type-switch/forgotten-type
+
+  - title: Often the fix is a method.
+    text: Put an area method on an interface, and each shape answers for itself. The switch is gone. Forget the method on the triangle, and the build fails and says so. Write it, and the total is sixteen.
+    figure: go-type-switch/method-fix
+
+  - quiz:
+      - q: A box holds an integer. You assert a string without a second value. What happens?
+        options: [It panics, You get an empty string]
+        answer: 0
+        why: Without the second value, a wrong type panics.
+      - q: One case lists two types. What type does x have there?
+        options: [The one that matched, "any"]
+        answer: 1
+        why: With more than one type, x keeps the type it had before.
+      - q: String has a pointer receiver. You print a plain value. Does it run?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Only the pointer has the method. Print the address.
+
+  - recap:
+      points:
+        - title: Ask, do not assume.
+          text: Two names on the left never panic.
+        - title: Switch on the type.
+          text: One type per case keeps it typed.
+        - title: Let methods answer.
+          text: A growing switch hides gaps.
+      tagline: Check the label first.

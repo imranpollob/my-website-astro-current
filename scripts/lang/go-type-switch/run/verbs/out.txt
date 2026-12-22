@@ -1,0 +1,5 @@
+{Ana 30}
+{Name:Ana Age:30}
+main.User{Name:"Ana", Age:30}
+main.User
+"Ana"
