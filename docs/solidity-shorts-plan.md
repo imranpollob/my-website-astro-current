@@ -4,6 +4,8 @@ Source outline: `~/Coding/blockchain-ecosystem/learning/languages/solidity.md` (
 Plan date: 2026-12-09. **18 shorts, all published 2026-12-10** (dated 2026-09-13 to 2026-09-30). Approved by the owner on 2026-12-09 (18 parts, September dates).
 This file is blueprint Step 2 (the card plan) for the whole series. Steps 1 and 3–7 run per short.
 
+> **Expanded to 24 parts on 2026-12-22.** Six conceptual parts were added (payments, EVM, gas, signatures, MEV, vaults) and the later parts renumbered. The current order and the new parts' plans are in `docs/solidity-expansion-plan.md`; part numbers in this file are the original ones.
+
 ## 1. Series rules
 
 **Facts.** solidity.md is the outline, not a source. Every fact comes from the sources listed under each short. All source URLs below returned HTTP 200 on 2026-12-09 (solana.com and updraft.cyfrin.io rate-limited the check with 429). Step 1 of each short still checks that the page says what the card claims. Facts with no support are dropped.
