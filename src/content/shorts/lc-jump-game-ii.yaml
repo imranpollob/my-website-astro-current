@@ -1,0 +1,131 @@
+title: Jump Game II
+summary: Find the fewest jumps from the first cell to the last. Trying every path explodes, so we climb from plain recursion, to a table, to one pass over the row.
+music: lofi-house
+date: 2026-12-22T04:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 103 }
+cover:
+  figure: lc-jump-game-ii/cover
+  intro: Each cell holds the longest jump you may take from it. What is the fewest jumps from the first cell to the last?
+  size: 40
+sources:
+  - { title: "LeetCode 45: Jump Game II", url: "https://leetcode.com/problems/jump-game-ii/" }
+  - { title: "NeetCode: Jump Game II", url: "https://neetcode.io/problems/jump-game-ii/question" }
+  - { title: "Coding Patterns, Part 22: Greedy", url: "https://imranpollob.com/shorts/greedy/" }
+  - { title: "NeetCode 150: Jump Game", url: "https://imranpollob.com/shorts/lc-jump-game/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Breadth-first search", url: "https://en.wikipedia.org/wiki/Breadth-first_search" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+  - { title: "Wikipedia: Memoization", url: "https://en.wikipedia.org/wiki/Memoization" }
+
+cards:
+  - label: The problem
+    title: Cross the row in as few jumps as you can.
+    text: Each cell holds the longest jump allowed from it, and shorter jumps are fine. Start on the first cell and reach the last. One way hops one, two, one, one and two cells, which is five jumps. Another way needs only three.
+    figure: lc-jump-game-ii/the-question
+
+  - label: The rules
+    title: The end can always be reached.
+    text: The row has up to ten thousand cells, and no number is over one thousand. The last cell is always reachable, so you never answer no. A zero is a dead end. With only one cell you are already there, so the answer is zero.
+    figure: lc-jump-game-ii/rules
+
+  - label: Think first
+    title: Is the longest jump always the best?
+    text: Say you always jump as far as you can. From index zero you land on index three. Then one step to four, one more to five, and a last jump to the end. That is four jumps, but three were enough.
+    figure: lc-jump-game-ii/longest-trap
+
+  - label: Think first
+    title: What makes one landing better than another?
+    text: From index zero you can land on one, two or three. The farthest landing is not always best. What matters is what you can do after you land. Look at each landing cell and its number before you choose.
+    figure: lc-jump-game-ii/landing-choice
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Index two holds four, and index three holds one. Which landing lets your next jump reach farther?
+        options: [Index two, Index three]
+        answer: 0
+        why: From two you can reach index six. From three you only reach index four.
+
+  - label: The obvious way
+    title: Try every jump, and keep the fewest.
+    text: Take a short row, two, two, one, three. From a cell, try each jump it allows, and ask the same question from where you land. The last cell needs zero jumps. Every other cell takes the smallest answer below it, plus one.
+    figure: lc-jump-game-ii/try-all
+
+  - label: The cost
+    title: The same cell is solved again and again.
+    text: Index two was solved twice, and index three was asked three times. Each extra cell can double the calls. With forty cells, where every jump can reach the end, that is over five hundred billion calls.
+    figure: lc-jump-game-ii/repeats
+
+  - label: A better rung
+    title: Work from the right, and save each answer.
+    text: The fewest jumps from a cell never change, so find each one once. Index seven is the end, so zero. Index six needs one, and so does five. Index four needs two, and index three needs three. Index two can reach a cell needing one, so it needs two. Index one needs three. Index zero can reach a cell needing two, so the answer is three.
+    figure: lc-jump-game-ii/table-walk
+
+  - label: The cost
+    title: Better, but every cell scans its whole reach.
+    text: Each cell looks at every cell it can reach. With ten thousand cells, each reaching a thousand ahead, that is about nine and a half million looks. Neighbours look at almost the same cells, again and again.
+    figure: lc-jump-game-ii/table-cost
+
+  - label: The key idea
+    title: Count runs of cells, not paths.
+    text: The cells one jump away form one unbroken run. The cells two jumps away form the next run. So count runs until one holds the last cell. Each run ends at the farthest reach of the run before. This is the greedy pattern, part twenty two of Coding Patterns.
+    figure: lc-jump-game-ii/count-runs
+
+  - label: Why it works
+    title: One run fixes exactly where the next one ends.
+    text: You may always jump less, so cells with the same count sit side by side. The next run is every new cell that one jump from this run can reach. It ends at the largest index plus number in this run. No path can get farther with that many jumps.
+    figure: lc-jump-game-ii/no-gaps
+
+  - label: The walk
+    title: Count a jump each time a run ends.
+    text: Start at index zero. It reaches three. The first run ends here, so count jump one, and the next run ends at three. Index one reaches three, nothing new. Index two reaches six. Index three reaches only four. The run ends here, so count jump two. The next run ends at six.
+    figure: lc-jump-game-ii/sweep-first
+
+  - label: The walk
+    title: The third run holds the last cell.
+    text: Index four reaches five, which changes nothing. Index five reaches eight, past the end. Index six is where this run ends, so count jump three. That run holds the last cell. The answer is three, and we never picked a path.
+    figure: lc-jump-game-ii/sweep-last
+
+  - label: If they ask
+    title: The best cell of each run gives a real path.
+    text: In the first run, index two reached farthest. In the second, index five did. Jump from zero to two, then to five, then to the end. Every hop is legal, because each pick lies within reach of the pick before it.
+    figure: lc-jump-game-ii/pick-path
+
+  - label: The code
+    title: Three numbers and one loop.
+    text: Keep jumps, end and far, all starting at zero. For every index before the last, raise far to the index plus its number if that is bigger. When the index reaches end, count a jump and move end to far. Return jumps.
+    figure: lc-jump-game-ii/code
+
+  - label: The cost
+    title: From billions of calls to one short pass.
+    text: Trying every jump needs over five hundred billion calls at just forty cells. The table needs about nine and a half million looks at ten thousand cells. The single pass takes under ten thousand steps, and keeps three numbers.
+    figure: lc-jump-game-ii/cost
+
+  - label: Watch out
+    title: Visit the last cell, and you may count one extra.
+    text: The loop must stop before the last cell. Take three, one, one, one. One jump covers it all, up to index three. If the loop visits index three, the run seems to end there, and it counts a second jump. The right answer is one.
+    figure: lc-jump-game-ii/past-end
+
+  - quiz:
+      - q: Why is trying every jump slow?
+        options: [Cells repeat, Long jumps]
+        answer: 0
+        why: Even on four cells, index two was solved twice. Longer rows repeat far more.
+      - q: A run ends at index three. Its cells reach three, six and four. Where does the next run end?
+        options: [Index six, Index four]
+        answer: 0
+        why: The next run goes as far as the best reach of this one, which is six.
+      - q: The row has a single cell. How many jumps do you need?
+        options: [Zero, One]
+        answer: 0
+        why: You start on the last cell, so there is nothing to jump.
+
+  - recap:
+      points:
+        - title: Cells form runs.
+          text: One run for each jump.
+        - title: Track end and far.
+          text: Count when you hit the end.
+        - title: Stop before the last.
+          text: Or you may count one extra.
+      tagline: Count the runs, not the paths.
