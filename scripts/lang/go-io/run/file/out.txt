@@ -1,0 +1,2 @@
+buy milk
+open nope.txt: no such file or directory

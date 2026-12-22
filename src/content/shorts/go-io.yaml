@@ -1,0 +1,112 @@
+title: Why is io.Reader everywhere in Go?
+summary: One small interface for files, network replies and strings. How Read works, the end of file rule, copying in chunks and the traps.
+draft: false
+music: space-star-sequencer
+date: 2026-11-01T16:00:00Z
+tags: [go]
+playlist: { id: go, part: 15 }
+cover:
+  figure: go-io/cover
+  intro: Files, network replies and strings can all feed your code the same way. One tiny interface makes that work.
+  size: 34
+sources:
+  - { title: "Package io", url: "https://pkg.go.dev/io" }
+  - { title: "A Tour of Go: Readers", url: "https://go.dev/tour/methods/21" }
+  - { title: "Package bufio", url: "https://pkg.go.dev/bufio" }
+  - { title: "Package compress/gzip", url: "https://pkg.go.dev/compress/gzip" }
+  - { title: "Package os", url: "https://pkg.go.dev/os" }
+  - { title: "Package net/http", url: "https://pkg.go.dev/net/http" }
+  - { title: "Package bytes", url: "https://pkg.go.dev/bytes" }
+  - { title: "Package strings", url: "https://pkg.go.dev/strings" }
+  - { title: "Package testing/iotest", url: "https://pkg.go.dev/testing/iotest" }
+
+cards:
+  - title: Four bytes at a time.
+    text: We read the word gophers into a buffer of four lockers. A buffer is a slice that receives bytes. Each turn reads, then prints the whole buffer. The first line shows the first four letters. What does the second line show?
+    figure: go-io/stale-buffer
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The first line is goph. What is the second line?
+        options: [ers, ersh]
+        answer: 1
+        why: The second read fills only three lockers. The old h stays in the fourth.
+
+  - title: Read fills a buffer you give it.
+    text: The reader interface has just one method, called read. You hand it an empty buffer. It puts bytes in and tells you how many. It also returns an error. Think of holding a cup under a tap. One read can never give more than the cup holds.
+    figure: go-io/read-contract
+
+  - title: Only the counted bytes are new.
+    text: Step through the reads. The first one gets four bytes. The second gets only three, and writes over the first three lockers. The fourth still holds an old letter. The third read gets nothing, and reports end of file. So cut the buffer at the count.
+    figure: go-io/read-walk
+
+  - title: End of file is the normal finish.
+    text: Go marks the end with a special error value that means end of file. It says there is no more, not that something broke. Keep the bytes first. Then stop cleanly at end of file. Any other error is a real failure, so pass it back.
+    figure: go-io/eof-finish
+
+  - label: Watch out
+    title: Use the bytes before the error.
+    text: A reader may hand you its last bytes and the end signal together. This loop checks the error first. It stops at once and throws those bytes away. So the word gophers comes out as goph. Use the bytes first, then look at the error.
+    figure: go-io/lost-bytes
+
+  - title: A writer is the other half.
+    text: The writer interface also has one method, called write. You give it bytes, and it takes them somewhere. This greet function accepts any writer. Hand it the screen, a bytes buffer, or a string builder. The function never changes.
+    figure: go-io/writer-anywhere
+
+  - title: One function reads from anything.
+    text: This function counts bytes from any reader. A strings reader, a bytes buffer and an open file all have the read method. So all three fit, as Part ten showed. A plain string has no read method, and the program does not compile. Wrap it in a strings reader first.
+    figure: go-io/count-anything
+
+  - title: Close what you open.
+    text: An open file holds on to something from the operating system. Open it, check the error, then defer the close. The close runs when the function returns. Network replies need the same care, and Part twenty comes back to that.
+    figure: go-io/close-file
+
+  - title: Copy moves data in chunks.
+    text: The copy function reads from a reader and writes to a writer until the end. It does not need the whole file in memory. Here a small writer prints the size of each write. A hundred thousand bytes arrive in four pieces. Three are the same size, and the last is the leftover.
+    figure: go-io/copy-chunks
+
+  - title: Wrap a reader to get another.
+    text: Some readers wrap other readers, like pipe fittings. A tee reader saves a copy of whatever passes through. A limit reader stops after a set number of bytes. Stack both, and read everything with a limit of five. You get hello, and so does the copy.
+    figure: go-io/pipe-fittings
+
+  - title: A scanner reads line by line.
+    text: Plain reads cut text wherever the buffer ends. A scanner wraps a reader and hands you whole lines. Each call to scan gathers bytes up to the next line break, and drops the break. When nothing is left, scan returns false and the loop ends.
+    figure: go-io/scan-lines
+
+  - label: Watch out
+    title: A huge line stops the scanner.
+    text: By default, a scanner cannot take a line much past sixty four thousand bytes. Here the second line is longer. Scan returns false, just as it does at the end. The third line is never read. Only the error method tells you why, so check it after the loop.
+    figure: go-io/long-line
+
+  - title: An unclosed writer loses the end.
+    text: A gzip writer shrinks bytes, and holds some back in memory. Closing it pushes out the rest and adds the ending. Unzip before closing, and you get an unexpected end of file. After close, the text comes back whole. A buffered writer needs a flush for the same reason.
+    figure: go-io/unclosed-writer
+
+  - label: Watch out
+    title: Put a limit on read all.
+    text: Read all keeps going until the sender stops. A sender who never stops can eat your memory. A limit reader cuts the stream, but it raises no error. So allow one byte more than your maximum. If that extra byte arrives, reject the body.
+    figure: go-io/limit-body
+
+  - quiz:
+      - q: One read returns some bytes and end of file together. What comes first?
+        options: [Use the bytes, Check the error]
+        answer: 0
+        why: Those bytes are real data. Use them, then act on the error.
+      - q: Does copying a huge file load all of it into memory first?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Copy moves it a chunk at a time, from reader to writer.
+      - q: A limit reader cuts a long body. What error does read all return?
+        options: [No error, Too large]
+        answer: 0
+        why: The cut looks like a normal end. Read one extra byte to notice it.
+
+  - recap:
+      points:
+        - title: Count, then error.
+          text: Use the new bytes first.
+        - title: One shape, many sources.
+          text: Wrap and copy readers freely.
+        - title: Close and limit.
+          text: Close writers. Cap strangers.
+      tagline: Small interface, wide reach.

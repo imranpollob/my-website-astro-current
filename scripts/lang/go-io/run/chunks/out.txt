@@ -1,0 +1,5 @@
+got 32768
+got 32768
+got 32768
+got 1696
+total 100000 <nil>
