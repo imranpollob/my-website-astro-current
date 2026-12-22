@@ -1,0 +1,113 @@
+title: Why is a Go string not a list of characters?
+summary: A Go string is a read-only row of bytes. See how that changes length, indexing, range loops, slicing and building text.
+draft: false
+music: marimba
+date: 2026-10-29T15:00:00Z
+tags: [go]
+playlist: { id: go, part: 6 }
+cover:
+  figure: go-strings/cover
+  intro: A Go string looks like a row of letters. Underneath, it is a row of bytes. That changes how you count, cut and build text.
+  size: 34
+sources:
+  - { title: "Go blog: Strings, bytes, runes and characters in Go", url: "https://go.dev/blog/strings" }
+  - { title: "The Go Programming Language Specification", url: "https://go.dev/ref/spec" }
+  - { title: "Go strings package", url: "https://pkg.go.dev/strings" }
+  - { title: "Go unicode/utf8 package", url: "https://pkg.go.dev/unicode/utf8" }
+  - { title: "Go unicode package", url: "https://pkg.go.dev/unicode" }
+
+cards:
+  - label: Puzzle
+    title: Count the letters, then ask Go.
+    text: Here is the word naïve, with two dots over the i. You can count five letters. The program asks for its length. Then it asks for the third item. What will it print?
+    figure: go-strings/puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What length does Go report for the word naïve?
+        options: ["5", "6"]
+        answer: 1
+        why: Length counts bytes, and the i with two dots takes two.
+      - q: The third item is turned back into text. What shows?
+        options: [A different symbol, The whole letter]
+        answer: 0
+        why: The third item is one byte, only half of that letter.
+
+  - title: A string is a locked row of bytes.
+    text: A byte is a small number, from zero to two hundred fifty-five. A string is a row of them, like the lockers in Part 4, but behind glass. You can read any box. You cannot change one, and the compiler stops you. Its length is just the number of boxes.
+    figure: go-strings/locked-row
+
+  - title: UTF-8 gives some letters more boxes.
+    text: UTF-8 is the rule that turns symbols into bytes. A plain English letter takes one byte. The i with two dots takes two. The euro sign takes three, and the globe emoji takes four. So five letters can fill six boxes.
+    figure: go-strings/utf-bytes
+
+  - title: A rune is one Unicode number.
+    text: Unicode gives symbols numbers, called code points. Go calls one a rune, another name for a thirty-two bit integer. The i with two dots is rune two hundred thirty-nine, packed into two bytes. So naïve has five runes. One symbol on screen can even take several.
+    figure: go-strings/rune-number
+
+  - title: Indexing hands you one byte.
+    text: Square brackets pick one box, not one letter. Position two holds one hundred ninety-five, which is only the first half of the i. Turn that lone byte into text, and you get a capital A with a squiggle on top. It is like reading half of a torn ticket.
+    figure: go-strings/index-byte
+
+  - label: The walk
+    title: Range reads one whole rune at a time.
+    text: Part 5 showed the range loop. On a string, it gives you each rune and where it starts. Box zero gives the first letter, box one the second. At box two, it reads both bytes and hands you the whole i. Then it jumps to box four, skipping three. Box five ends the word.
+    figure: go-strings/range-walk
+
+  - title: A slice can cut a letter in half.
+    text: Slicing a string also counts in bytes. Stop after three boxes, and the cut lands inside the i. You get two good letters and a broken byte. Stop after four, and the cut is clean. Go will not warn you, so cut only where a rune begins.
+    figure: go-strings/slice-cut
+
+  - title: Turning it into bytes makes a copy.
+    text: To change text, convert it first. A byte slice gets its own row of boxes, copied from the string. Change the first box in your copy, and the string stays as it was.
+    figure: go-strings/byte-copy
+
+  - title: Use runes to change a letter.
+    text: A rune slice gives every rune exactly one box. So its length is five, and position two really is the i. Swap in a plain i, convert back to a string, and you get the word without the dots. The original never changed.
+    figure: go-strings/rune-slice
+
+  - title: Adding in a loop keeps copying.
+    text: Strings never change, so adding to one builds a brand new string. The old text is copied into it, then the new piece. Do that in a loop, and the early letters get copied again and again. It is like rewriting a whole page to add one line.
+    figure: go-strings/plus-loop
+
+  - title: A Builder collects the pieces for you.
+    text: The strings package has a Builder for this job. You write each piece into it, like adding lines to one notebook. Ask for the string at the end. It keeps copying to a minimum, and an empty Builder is ready to use. Never copy a Builder after writing to it.
+    figure: go-strings/builder
+
+  - title: The strings package does daily chores.
+    text: Trim space cuts the blanks off both ends. Split breaks text at every comma. Join glues the pieces with a separator you choose. Contains answers yes or no. To upper hands back a new capital version, and the old text stays.
+    figure: go-strings/daily-chores
+
+  - label: Watch out
+    title: Never cut a first letter by byte.
+    text: You want to capitalise the word éclair. Taking the first byte grabs only half of its first letter. Upper casing that half breaks it, and the printed word starts with junk.
+    figure: go-strings/capital-bad
+
+  - label: The fix
+    title: Capitalise the first rune instead.
+    text: Convert the word to runes, so the first letter fills one box. Capitalise that one rune. Convert back, and you get a clean capital. Reach for runes whenever you work symbol by symbol.
+    figure: go-strings/capital-fix
+
+  - quiz:
+      - q: What does range give you at each step over a string?
+        options: [A byte, A rune]
+        answer: 1
+        why: Range decodes one whole rune, and tells you where it starts.
+      - q: You change a byte slice made from a string. What happens to the string?
+        options: [Nothing, It changes]
+        answer: 0
+        why: The slice is a copy, and strings never change.
+      - q: How should you join many pieces in a loop?
+        options: [Add with plus, Use a Builder]
+        answer: 1
+        why: Every plus builds a new string. A Builder keeps copying low.
+
+  - recap:
+      points:
+        - title: Bytes, not letters.
+          text: Length and brackets count bytes.
+        - title: Range reads runes.
+          text: One rune per step.
+        - title: Copy to change.
+          text: Use a Builder in loops.
+      tagline: Count bytes, think runes.
