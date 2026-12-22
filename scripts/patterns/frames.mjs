@@ -1,6 +1,7 @@
 // Usage: node scripts/patterns/frames.mjs <cdpPort> <shortUrl> <outDir> <card:time,time,...> ...
 // Opens each card at 360x640 and saves screenshots at the given seconds after load.
-// Card numbers count the cover as 1. Times are seconds after the card opens; use a long time (e.g. 15) for the finished state.
+// Card numbers count the cover as 1. Times are seconds after the card opens; use a long time (e.g. 15) for the finished state,
+// or "end": wait 2 seconds, jump every figure animation to its end, and save c<card>-tend.png (fast, for reviews).
 // Prints the blueprint overflow check for every card. Needs a running server (the shared dev server).
 // Also prints the blueprint overflow check for the whole short.
 import { spawn } from "node:child_process"
@@ -43,9 +44,15 @@ for (const spec of specs) {
   await sleep(300)
   await send("Page.navigate", { url: `${base}#${card}` })
   const t0 = Date.now()
-  for (const t of times.split(",").map(Number)) {
-    const wait = t * 1000 - (Date.now() - t0)
-    if (wait > 0) await sleep(wait)
+  for (const t of times.split(",").map(x => (x === "end" ? x : Number(x)))) {
+    if (t === "end") {
+      await sleep(2000)
+      await send("Runtime.evaluate", { expression: `document.getAnimations().forEach(a => { if (a.effect?.target?.closest?.("svg") && a.effect.getComputedTiming().iterations !== Infinity) try { a.finish() } catch {} })` })
+      await sleep(400)
+    } else {
+      const wait = t * 1000 - (Date.now() - t0)
+      if (wait > 0) await sleep(wait)
+    }
     const r = await send("Page.captureScreenshot", { format: "png" })
     writeFileSync(join(out, `c${card}-t${t}.png`), Buffer.from(r.result.data, "base64"))
   }
