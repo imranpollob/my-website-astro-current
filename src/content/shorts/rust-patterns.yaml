@@ -1,0 +1,112 @@
+title: What can a Rust pattern match?
+summary: How Rust patterns check the shape of a value and pull out its parts, from tuples and guards to let else and while let.
+draft: false
+music: lofi-house
+date: 2026-11-19T15:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 11 }
+cover:
+  figure: rust-patterns/cover
+  intro: Think of a stencil laid over a value. Some parts must be exactly right. Other parts are holes that catch what is underneath.
+  size: 38
+sources:
+  - { title: "The Rust Book: All the places patterns can be used", url: "https://doc.rust-lang.org/book/ch19-01-all-the-places-for-patterns.html" }
+  - { title: "The Rust Book: Refutability", url: "https://doc.rust-lang.org/book/ch19-02-refutability.html" }
+  - { title: "The Rust Book: Pattern syntax", url: "https://doc.rust-lang.org/book/ch19-03-pattern-syntax.html" }
+  - { title: "The Rust Reference: Patterns", url: "https://doc.rust-lang.org/reference/patterns.html" }
+  - { title: "The Rust Reference: let statements", url: "https://doc.rust-lang.org/reference/statements.html#let-statements" }
+  - { title: "Rust std: matches!", url: "https://doc.rust-lang.org/std/macro.matches.html" }
+  - { title: "Rust std: Vec::pop", url: "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.pop" }
+  - { title: "Rust error E0004", url: "https://doc.rust-lang.org/error_codes/E0004.html" }
+  - { title: "Rust error E0005", url: "https://doc.rust-lang.org/error_codes/E0005.html" }
+
+cards:
+  - label: Think first
+    title: What does this print?
+    text: X holds some five. Y holds ten. The second arm says some y. Does that arm compare the five with ten?
+    figure: rust-patterns/which-arm
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What does the match print?
+        options: [other, got 5]
+        answer: 1
+        why: The y inside the pattern is a new name. It catches the five.
+
+  - title: A name in a pattern catches.
+    text: A plain value like fifty must be equal. A plain name fits anything, and keeps it. So this y is a brand new variable that holds five. After the match, the old y is still ten.
+    figure: rust-patterns/name-catches
+
+  - title: A guard adds the test you meant.
+    text: Write an if after the pattern. That is a match guard. The shape must fit first, then the test must pass. Five is not ten, so it moves to the next arm. Ten passes.
+    figure: rust-patterns/guard-test
+
+  - title: A tuple is checked slot by slot.
+    text: Arms are tried from the top. Our value is zero and seven. The first arm wants two zeros, so it fails. The second wants a zero at the end, so it fails too. The third fits, and y catches seven.
+    figure: rust-patterns/tuple-slots
+
+  - title: Patterns can nest.
+    text: Part nine opened enum variants. Shapes can also sit inside shapes. The first arm wants a transaction with a zero fee, and two dots skip the rest. This fee is five, so the next arm pulls out the sender.
+    figure: rust-patterns/nest-shapes
+
+  - title: One arm can cover many values.
+    text: A bar means or. Two dots with an equals sign make a range that includes its end. A range with no end runs to the largest number. Together these arms cover every count, so no catch all is needed.
+    figure: rust-patterns/range-arms
+
+  - title: At keeps the value you tested.
+    text: A range checks a number, but gives it no name. Put a name and an at sign in front. Now you test the value and keep it too. A depth of two fits, and the name holds two.
+    figure: rust-patterns/keep-value
+
+  - title: Skip what you do not need.
+    text: An underscore skips exactly one slot, and does not even take the value. Two dots skip as many slots as needed. Here they jump over the whole middle.
+    figure: rust-patterns/skip-parts
+
+  - title: A reference still opens up.
+    text: Match a mutable reference with a plain pattern, and each name is a reference into the value. So adding to the balance changes the account itself. Put an ampersand in the pattern instead, and you get copies of the numbers.
+    figure: rust-patterns/open-reference
+
+  - title: The matches macro answers yes or no.
+    text: Give it a value and a pattern. It returns true or false, and it can take a guard too. Four is more than two, so big is true. Four is not zero or one, so low is false.
+    figure: rust-patterns/yes-or-no
+
+  - label: Watch out
+    title: Plain let needs a sure fit.
+    text: A plain let has nowhere to go if the shape misses. The value might be none, so this will not compile. A pattern that can miss is called refutable. One that always fits is irrefutable.
+    figure: rust-patterns/sure-fit
+
+  - title: Let else takes a pattern that can miss.
+    text: Part ten used let else with an option. It works with other shapes too, like one variant of an enum. If it fits, the name stays for the rest of the function. If not, the else block must leave. Here it returns zero.
+    figure: rust-patterns/else-leaves
+
+  - title: While let loops while the shape fits.
+    text: The list holds three jobs. Pop takes the last one, wrapped in some. It fits, so we run three. Then two. Then one. Now pop gives none. The shape misses, and the loop ends. Nothing is left.
+    figure: rust-patterns/drain-loop
+
+  - label: Watch out
+    title: Guards do not count as coverage.
+    text: These two guards handle every number, and you can see it. The compiler does not count guarded arms. So it says numbers are not covered. End with an arm that has no guard.
+    figure: rust-patterns/guard-gap
+
+  - quiz:
+      - q: A match arm is just the name y. What does it match?
+        options: [Only the old y, Any value]
+        answer: 1
+        why: A new name in a pattern fits anything and keeps it. Use a guard to compare.
+      - q: Why does a plain let with some n fail to compile?
+        options: [It might be none, The name is taken]
+        answer: 0
+        why: A plain let needs a pattern that always fits. Use let else, if let or match.
+      - q: Every arm in a match has a guard. What happens?
+        options: [The build fails, Last arm runs]
+        answer: 0
+        why: Guarded arms do not count toward coverage, so some values are left unhandled.
+
+  - recap:
+      points:
+        - title: Names catch.
+          text: Guards compare.
+        - title: Top to bottom.
+          text: The first fitting arm wins.
+        - title: Can it miss?
+          text: Then use let else or if let.
+      tagline: Check the shape, take the parts.
