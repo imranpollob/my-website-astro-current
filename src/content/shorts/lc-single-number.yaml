@@ -1,0 +1,116 @@
+title: Single Number
+summary: Every number in a list appears twice except one. Search for each partner, then keep only the numbers still waiting, and then get down to one number of memory.
+music: deep-house
+date: 2026-12-22T03:15:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 64 }
+cover:
+  figure: lc-single-number/cover
+  intro: Every number in a list shows up twice, except one. Find the one that shows up only once.
+  size: 40
+sources:
+  - { title: "LeetCode 136: Single Number", url: "https://leetcode.com/problems/single-number/" }
+  - { title: "NeetCode: Single Number", url: "https://neetcode.io/problems/single-number/question" }
+  - { title: "NeetCode: Single Number solutions", url: "https://neetcode.io/solutions/single-number" }
+  - { title: "Coding Patterns, Part 13: Bitwise XOR", url: "https://imranpollob.com/shorts/bitwise-xor/" }
+  - { title: "Wikipedia: Exclusive or", url: "https://en.wikipedia.org/wiki/Exclusive_or" }
+  - { title: "Python docs: Bitwise operations on integers", url: "https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types" }
+  - { title: "Python docs: Set types", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+
+cards:
+  - label: The problem
+    title: One number has no partner.
+    text: Here are seven numbers. Each of them comes in a pair, except one. Match them up. The eights pair off. So do the threes, and the tens. Only five is left, so five is the answer.
+    figure: lc-single-number/the-problem
+
+  - label: The rules
+    title: Up to thirty thousand numbers, and two demands.
+    text: The list holds up to thirty thousand numbers, and they can be negative. Exactly one appears once, and every other appears exactly twice. So the length is always odd. Your running time must grow in step with the list. And you may use only a fixed amount of extra memory.
+    figure: lc-single-number/the-rules
+
+  - label: Think first
+    title: What if a switch is flipped twice?
+    text: Think of a light switch. Flip it once, and the light comes on. Flip it again, and it goes off, as if nothing happened. The numbers here arrive in pairs. Could the second copy undo what the first one did?
+    figure: lc-single-number/flip-twice
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Each number has its own switch. You read six, then nine, then six. Which switch is still on?
+        options: [Six, Nine]
+        answer: 1
+        why: Six was flipped twice, so it is off again. Nine was flipped only once.
+
+  - label: The obvious way
+    title: Search for each number's partner.
+    text: Take the first number, eight, and search the list for its twin. It turns up at position three. Then three, which finds its twin at position five. Then ten, found at position six. Now the second eight searches again. Next comes five. It checks every other place and finds nothing. So five is the answer.
+    figure: lc-single-number/search-way
+
+  - label: The cost
+    title: The same pairs are searched again and again.
+    text: Count the looks. Three, five, six, one and six make twenty one looks for seven numbers. The eights had already met, yet eight was searched for twice. For thirty thousand numbers, it can reach about four hundred fifty million looks. It uses almost no memory, but it is far too slow.
+    figure: lc-single-number/search-cost
+
+  - label: A step up
+    title: Keep only the numbers still waiting.
+    text: Read the list once, and keep a set of the numbers still waiting for a partner. A set can check for a value in one step, on average. Eight arrives, so add it. Add three and ten. Eight arrives again, so remove it. Add five. Three and ten find their partners and leave. Only five is still waiting.
+    figure: lc-single-number/waiting-set
+
+  - label: The cost
+    title: One pass, but the set can grow large.
+    text: This reads each number once, so thirty thousand numbers take about thirty thousand steps. But suppose every first copy arrives before any second copy. Then the set fills up first. With thirty thousand numbers, it can hold fifteen thousand at once. That breaks the rule about fixed memory.
+    figure: lc-single-number/set-cost
+
+  - label: The key idea
+    title: Let each pair cancel itself.
+    text: XOR compares two numbers bit by bit, and gives a one only where the bits differ. So a number XOR itself is zero, and a number XOR zero stays the same. Combine the whole list this way, and every pair disappears. This is the bitwise XOR pattern, part thirteen of Coding Patterns, which introduced this very puzzle. Here we look closer at why one number of memory is enough.
+    figure: lc-single-number/key-idea
+
+  - label: Why it works
+    title: Four switches, one for each bit.
+    text: Write each number in bits. Four bits are enough here, worth eight, four, two and one. A number flips the switches where it has a one. Only the number of flips counts, not their order. Ten turns on the eight and the two. Five turns on the four and the one. Ten comes back and turns the eight and the two off again. The switches left on spell five.
+    figure: lc-single-number/four-switches
+
+  - label: The walk
+    title: Run the whole list through the switches.
+    text: Start with every switch off, so the result is zero. Eight makes it eight. Three makes it eleven. Ten makes it one. The second eight makes it nine. Five makes it twelve. The second three makes it fifteen. And the last ten leaves five. The value jumps around, but the lone number survives.
+    figure: lc-single-number/walk
+
+  - label: The code
+    title: The whole solution is one loop.
+    text: Start the result at zero. For each number, XOR it into the result. Python writes XOR as a caret. Then return the result.
+    figure: lc-single-number/code
+
+  - label: The cost
+    title: One pass, and one number of memory.
+    text: Searching for each partner can take about four hundred fifty million looks. The set takes about thirty thousand steps, but may hold fifteen thousand numbers. The XOR loop also takes about thirty thousand steps, and keeps just one number. It meets both demands.
+    figure: lc-single-number/cost
+
+  - label: Watch out
+    title: The others must come in pairs.
+    text: Suppose a number shows up three times. Six, six, six and nine give fifteen, which is not even in the list. Two sixes cancel, but the third one stays and mixes with nine. So check that promise before you use this trick.
+    figure: lc-single-number/three-copies
+
+  - quiz:
+      - q: Why is searching for each partner slow?
+        options: [Each search scans the list again, Pairs must sit side by side]
+        answer: 0
+        why: Numbers search the list again, even after their pair was found. That can be about four hundred fifty million looks.
+      - q: What does XOR do with two equal numbers?
+        options: [It doubles them, It gives zero]
+        answer: 1
+        why: Every bit meets an equal bit, so the pair leaves no trace.
+      - q: The list holds only minus four. What is the answer?
+        options: [Minus four, Zero]
+        answer: 0
+        why: Zero XOR minus four is minus four. The loop works for one number too.
+
+  - recap:
+      points:
+        - title: A second flip undoes.
+          text: So a pair leaves no trace.
+        - title: Waiting costs memory.
+          text: The set can hold half the list.
+        - title: Exact pairs only.
+          text: Three copies do not cancel.
+      tagline: Pairs vanish. The lone one stays.
