@@ -7,7 +7,7 @@ The shorts are **conceptual explainers**, not a course in any tool or language. 
 ## Series rules
 
 - **One idea per part, built from earlier parts.** Each part names the earlier part it builds on in one sentence ("Part three showed how a Merkle root commits to a list"), and never reteaches it. Later parts are not named (they may not exist yet), except as "a later part".
-- **Cross-playlist pointers.** Some ideas already have a short in another playlist. Point to it in one sentence and a source link; do not reteach it:
+- **Cross-playlist pointers.** Some ideas already have a short in another playlist. Point to it in one sentence and a source link; do not reteach it. **Name another playlist's short by its topic, never by its part number** ("the Solidity short on signatures", source title "Solidity: How does a contract check a signature?"): the Solidity playlist is being renumbered. The part numbers below only identify the short today:
   - Web Part 1, `public-key-encryption`: public and private keys.
   - Solidity Part 8, `solidity-deposits`: why a Transfer event is not proof of payment.
   - Solidity Part 9, `solidity-anvil`: faking a reorg locally.
