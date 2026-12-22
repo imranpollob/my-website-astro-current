@@ -1,0 +1,132 @@
+title: Evaluate Reverse Polish Notation
+summary: Work out an expression where each operator comes after its two numbers. First by shrinking the list, then in a single pass.
+music: acoustic
+date: 2026-12-22T04:15:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 92 }
+cover:
+  figure: lc-evaluate-reverse-polish-notation/cover
+  intro: A list of numbers and operators, where each operator comes after its two numbers. Can you work out the value of the whole list?
+  size: 34
+sources:
+  - { title: "LeetCode 150: Reverse Polish", url: "https://leetcode.com/problems/evaluate-reverse-polish-notation/" }
+  - { title: "NeetCode: Reverse Polish", url: "https://neetcode.io/problems/evaluate-reverse-polish-notation/question" }
+  - { title: "Coding Patterns, Part 19: Monotonic Stack", url: "https://imranpollob.com/shorts/monotonic-stack/" }
+  - { title: "Wikipedia: Reverse Polish notation", url: "https://en.wikipedia.org/wiki/Reverse_Polish_notation" }
+  - { title: "Wikipedia: Stack", url: "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)" }
+  - { title: "Python docs: Lists as stacks", url: "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks" }
+  - { title: "Python docs: int()", url: "https://docs.python.org/3/builtins/functions.html#int" }
+  - { title: "Python docs: Floor division", url: "https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations" }
+  - { title: "Python docs: str.isdigit()", url: "https://docs.python.org/3/builtins/stdtypes.html#str.isdigit" }
+
+cards:
+  - label: The problem
+    title: The operator comes after its two numbers.
+    text: We usually write four plus nine, with the operator in the middle. Here it goes after both numbers, as four, nine, plus. This is called Reverse Polish Notation. Both ways mean thirteen.
+    figure: lc-evaluate-reverse-polish-notation/the-problem
+
+  - label: The problem
+    title: A result can feed the next operator.
+    text: Take eight, two, three, plus, times. The plus uses two and three, and leaves five. Then the times uses eight and five, and leaves forty. Notice that no brackets are needed.
+    figure: lc-evaluate-reverse-polish-notation/result-feeds
+
+  - label: The rules
+    title: Up to ten thousand tokens.
+    text: A token is one number or one operator, and there are at most ten thousand. Numbers run from minus two hundred to two hundred. The list is always valid, there is no divide by zero, and every value fits in thirty two bits. We aim to read each token once.
+    figure: lc-evaluate-reverse-polish-notation/the-rules
+
+  - label: The rules
+    title: Division cuts toward zero.
+    text: Minus seven divided by two is minus three point five. We keep minus three, the whole number closer to zero. Rounding down would give minus four, which is wrong here. For positive numbers, both ways agree.
+    figure: lc-evaluate-reverse-polish-notation/toward-zero
+
+  - label: Think first
+    title: Which operator can you work out first?
+    text: This list has three operators, a minus, a divide and a times. Which one already has two plain numbers right before it? Find it before you move on.
+    figure: lc-evaluate-reverse-polish-notation/which-first
+
+  - label: Think first
+    title: What about a number that no operator wants yet?
+    text: Read from the left. Twenty comes first, and nothing can use it yet. Then nine and four arrive, and then a minus. The minus takes only two numbers. What should happen to the one left over?
+    figure: lc-evaluate-reverse-polish-notation/skipped
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A list starts six, five, two, minus. Which two numbers does the minus take?
+        options: ["Six and five", "Five and two"]
+        answer: 1
+        why: An operator takes the two numbers right before it, five and two. Six has to wait for a later operator.
+
+  - label: The obvious way
+    title: Solve the first operator, then start again.
+    text: Find the first operator, the minus. Nine minus four is five, so those three tokens become one five. Search again from the front. Twenty divided by five is four. Once more, four times three is twelve. One token is left, and that is the answer.
+    figure: lc-evaluate-reverse-polish-notation/shrink-way
+
+  - label: The cost
+    title: Each round searches from the front again.
+    text: It walks past numbers it has already seen. Put five thousand numbers first, and all the operators after them. Then the early rounds each read about five thousand tokens. Together, that is about twelve and a half million reads, for under ten thousand tokens.
+    figure: lc-evaluate-reverse-polish-notation/shrink-cost
+
+  - label: The key idea
+    title: Keep the waiting numbers in a stack.
+    text: Read each token once. A number has to wait, so add it on top of a pile. An operator takes the two newest, and puts its result back. This pile is called a stack. The monotonic stack pattern, part nineteen of Coding Patterns, uses one too, with an extra rule that keeps it in order.
+    figure: lc-evaluate-reverse-polish-notation/key-idea
+
+  - label: Why it works
+    title: Each part shrinks to one value first.
+    text: Why are the newest two always the right pair? An operator follows its two parts, and each part is a complete calculation of its own. Look at this divide. Its left part is twenty, and its right part is nine, four, minus. By the time the divide arrives, each part has shrunk to one value. The right one sits on top, with the left one just below.
+    figure: lc-evaluate-reverse-polish-notation/why-newest
+
+  - label: The walk
+    title: Push each number, and let the operator take two.
+    text: Adding on top is called a push, and taking off is a pop. Push twenty. Push nine, then push four. Now comes the minus. Pop four, then pop nine. Nine minus four is five. Push five, right on top of the twenty.
+    figure: lc-evaluate-reverse-polish-notation/walk-first
+
+  - label: The walk
+    title: The result waits like any other number.
+    text: Next is the divide. Pop five, then twenty. Twenty divided by five is four, so push four. Push three. Then times pops three and four, and pushes twelve. All tokens are read, and twelve is the answer.
+    figure: lc-evaluate-reverse-polish-notation/walk-rest
+
+  - label: Why order matters
+    title: The first one off the stack goes on the right.
+    text: The value you pop first arrived last, so it is the right side. Here five comes off first, then twenty. So it is twenty divided by five, which is four. Swap them, and you get five divided by twenty, which is zero.
+    figure: lc-evaluate-reverse-polish-notation/pop-order
+
+  - label: The code
+    title: One loop over the tokens does it all.
+    text: Plus and times pop two values, and their order does not matter. Minus and divide pop the right side first, then the left. Divide cuts toward zero, using int of the normal division. Anything else is a number, so push it. At the end, one value is left.
+    figure: lc-evaluate-reverse-polish-notation/code
+
+  - label: The cost
+    title: Each token is read only once.
+    text: On that worst list, shrinking reads about twelve and a half million tokens. The stack reads under ten thousand. It holds at most five thousand numbers. One pass is the whole win.
+    figure: lc-evaluate-reverse-polish-notation/cost
+
+  - label: Watch out
+    title: Three easy bugs.
+    text: Swap the two popped values, and six minus two gives minus four. Floor division turns minus seven by two into minus four, not minus three. And checking for digits misses minus eleven, because of its sign.
+    figure: lc-evaluate-reverse-polish-notation/watch-out
+
+  - quiz:
+      - q: Why is shrinking the list slow?
+        options: [It searches from the front every round, It does harder arithmetic]
+        answer: 0
+        why: Every round walks past numbers it has already seen, so on a long list the reads pile up.
+      - q: An operator arrives. Which waiting values does it use?
+        options: [The two oldest, The two newest]
+        answer: 1
+        why: Its two parts were the last to finish, so their values are on top of the stack.
+      - q: What is minus seven divided by two in this problem?
+        options: [Minus three, Minus four]
+        answer: 0
+        why: Division cuts toward zero. Rounding down to minus four is the floor division bug.
+
+  - recap:
+      points:
+        - title: Operator comes last.
+          text: It uses the two before it.
+        - title: Numbers wait.
+          text: Take the newest two.
+        - title: First pop goes right.
+          text: Order matters for minus.
+      tagline: Number, push. Operator, pop two.
