@@ -1,0 +1,112 @@
+title: How do Rust closures capture their world?
+summary: How a Rust closure borrows, changes or takes the variables around it, what Fn, FnMut and FnOnce mean, and when to write move.
+draft: false
+music: space-star-sequencer
+date: 2026-11-22T18:00:00Z
+tags: [rust]
+playlist: { id: rust, part: 18 }
+cover:
+  figure: rust-closures/cover
+  intro: A closure is a small function that packs up the variables around it. What it does with them decides how you can call it.
+  size: 34
+sources:
+  - { title: "Book 13.1: Closures", url: "https://doc.rust-lang.org/book/ch13-01-closures.html" }
+  - { title: "Book 20.4: Functions and closures", url: "https://doc.rust-lang.org/book/ch20-04-advanced-functions-and-closures.html" }
+  - { title: "Reference: Closure expressions", url: "https://doc.rust-lang.org/reference/expressions/closure-expr.html" }
+  - { title: "Reference: Closure types", url: "https://doc.rust-lang.org/reference/types/closure.html" }
+  - { title: "std: Fn", url: "https://doc.rust-lang.org/std/ops/trait.Fn.html" }
+  - { title: "std: FnMut", url: "https://doc.rust-lang.org/std/ops/trait.FnMut.html" }
+  - { title: "std: FnOnce", url: "https://doc.rust-lang.org/std/ops/trait.FnOnce.html" }
+  - { title: "std: move", url: "https://doc.rust-lang.org/std/keyword.move.html" }
+  - { title: "std: sort_by_key", url: "https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key" }
+  - { title: "std: unwrap_or_else", url: "https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or_else" }
+
+cards:
+  - label: Think first
+    title: Does this compile?
+    text: We make a list with one and two. Then a closure, a small function with no name, that pushes three onto it. Next we print the list, and only then call the closure. Does this compile?
+    figure: rust-closures/does-compile
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens when you build it?
+        options: [It prints it, It will not compile]
+        answer: 1
+        why: The closure already holds a mutable borrow of the list, so printing in between is refused.
+
+  - title: A closure is a function with no name.
+    text: You write its inputs between two upright bars, then the body. Save it in a variable, and call it like a function. The types can be left out. Rust works them out from how you use it, and then they stay fixed.
+    figure: rust-closures/no-name
+
+  - title: It can see the variables around it.
+    text: Here the closure adds a tax that lives outside it. A plain function written inside main cannot do that, and the build fails. A closure can. Using an outside variable like this is called capturing it. Think of a function with a backpack.
+    figure: rust-closures/sees-outside
+
+  - title: Only reading? Then it only borrows.
+    text: This closure just prints the names. So it takes a shared borrow, the look only kind from part four. Main can still read the list too. Our first print works, and then the closure prints the names.
+    figure: rust-closures/read-borrow
+
+  - title: Changing means a mutable borrow.
+    text: Now the puzzle makes sense. Push changes the list, so the closure takes a mutable borrow. It holds it from the line that makes the closure until its last call. So printing in between is refused. Move the print below the call, and it works. The closure's own variable must be marked mutable too.
+    figure: rust-closures/change-borrow
+
+  - title: Follow a counter, line by line.
+    text: Count starts at zero. Tick is a closure that adds one to it, so it borrows count mutably. The first call makes it one. The second call makes it two. After that last call, the borrow ends. So the print is allowed, and it shows two.
+    figure: rust-closures/counter-walk
+
+  - title: Give the value away, and it runs once.
+    text: This closure returns the name itself. So the name moves into the closure, and the first call hands it out. The backpack is now empty. Call it again, and the build fails. Rust knows this closure can run only one time.
+    figure: rust-closures/give-away
+
+  - title: Three traits say how you can call it.
+    text: Fn only reads what it holds, so call it as often as you like. FnMut may change it, so it needs permission to change while it runs. FnOnce may give it away, so only one call is promised. Every closure is at least FnOnce. Rust picks these from what the body does.
+    figure: rust-closures/three-traits
+
+  - title: Ask for the loosest trait you can.
+    text: This function calls its job twice, and lets the job change things. So it asks for FnMut. Impl before a trait means any type that has it. Ask for Fn instead, and our counting closure is refused. If you call only once, ask for FnOnce, and every closure fits.
+    figure: rust-closures/take-closure
+
+  - title: Move makes the closure own what it uses.
+    text: This function builds a closure and hands it back. But the number n lives only inside the function. Without move, the closure would borrow something about to vanish, so the build fails. With move, it takes n along. It still only reads, so it is still Fn. Threads use move too.
+    figure: rust-closures/move-return
+
+  - label: Watch out
+    title: Move copies a number.
+    text: Numbers are copy types. So move takes a copy, and your variable stays put. The closure counts up on its own copy and reaches two. Your count outside is still zero. Without move, it would have changed the original.
+    figure: rust-closures/move-copies
+
+  - title: Different closures need a box.
+    text: Every closure has its own type, even two that look alike. So a plain list cannot hold both of these. Put each one in a box, behind dyn Fn, the trait object from part sixteen. Now one list holds a doubler and an adder. Ten goes in. Twenty and thirteen come out.
+    figure: rust-closures/boxed-list
+
+  - title: Sort by any key you like.
+    text: Sort by key takes a closure, and uses it to get a key from each item. It asks for FnMut, since it calls it many times. Here the key is how far each bid is from a goal of ten. Nine is one away, so it comes first. Then twelve, three and twenty.
+    figure: rust-closures/sort-key
+
+  - title: Some closures never run.
+    text: Unwrap or else gives you the value inside an Option. It runs your closure only when there is none. The first lookup finds a seat, so the closure never runs. The second finds nothing. Now it runs, prints a note, and returns zero. It calls it at most once, so it asks for FnOnce.
+    figure: rust-closures/lazy-fallback
+
+  - quiz:
+      - q: A closure only prints a list. How does it capture it?
+        options: [With a shared borrow, By taking ownership]
+        answer: 0
+        why: Without move, Rust borrows as little as the body needs.
+      - q: Which closure can be called only once?
+        options: [One that changes a value, One that gives a value away]
+        answer: 1
+        why: After the first call, the value is gone, so it is only FnOnce.
+      - q: A move closure adds to a number it took. What happens to yours?
+        options: [It stays the same, It goes up too]
+        answer: 0
+        why: Numbers are copied, so the closure changes its own copy.
+
+  - recap:
+      points:
+        - title: The body decides.
+          text: Read, change, or give away.
+        - title: Move means own.
+          text: A number is only copied.
+        - title: Ask for the least.
+          text: FnOnce fits every closure.
+      tagline: A function with a backpack.
