@@ -1,0 +1,133 @@
+title: Largest Rectangle in Histogram
+summary: Find the biggest rectangle that fits inside a row of bars. See why stretching every bar is slow, and how a single pass finds where each one stops.
+music: focus
+date: 2026-12-22T04:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 95 }
+cover:
+  figure: lc-largest-rectangle-in-histogram/cover
+  intro: You get a row of bars with different heights. Find the biggest rectangle that fits inside them. How big can it be?
+  size: 34
+sources:
+  - { title: "LeetCode 84: Largest Rectangle in Histogram", url: "https://leetcode.com/problems/largest-rectangle-in-histogram/" }
+  - { title: "NeetCode: Largest Rectangle in Histogram", url: "https://neetcode.io/problems/largest-rectangle-in-histogram/question" }
+  - { title: "Coding Patterns, Part 19: Monotonic Stack", url: "https://imranpollob.com/shorts/monotonic-stack/" }
+  - { title: "GeeksforGeeks: Histogram area", url: "https://www.geeksforgeeks.org/dsa/largest-rectangular-area-in-a-histogram-using-stack/" }
+  - { title: "Wikipedia: All nearest smaller values", url: "https://en.wikipedia.org/wiki/All_nearest_smaller_values" }
+
+cards:
+  - label: The problem
+    title: Fit a rectangle inside the bars.
+    text: Every bar is one wide, and they stand side by side. A rectangle must stay inside all the bars it covers. Over the four and the five, it can be four tall. That is two wide, so the area is eight. Push it over the next three, and it sticks out.
+    figure: lc-largest-rectangle-in-histogram/fit-inside
+
+  - label: The problem
+    title: Neither the tallest nor the widest wins.
+    text: The tallest bar is six, but it is only one wide, so its area is six. The whole row is seven wide, but the one holds it down to seven. In between, three tall and four wide gives twelve. Return that biggest area.
+    figure: lc-largest-rectangle-in-histogram/trade-off
+
+  - label: The rules
+    title: Up to a hundred thousand bars.
+    text: With that many bars, comparing each one with every other takes billions of steps. A bar can have height zero, and no rectangle gets past it. And the order is fixed. You cannot move a bar to make a wider block.
+    figure: lc-largest-rectangle-in-histogram/rules
+
+  - label: Think first
+    title: How tall can the best rectangle be?
+    text: This rectangle is four wide and two tall. It has room above it. Raise it until it touches the top of a bar. The area grows from eight to twelve. So the best rectangle always touches the top of some bar. How many heights are worth trying?
+    figure: lc-largest-rectangle-in-histogram/touch-top
+
+  - label: Think first
+    title: How wide can one bar stretch?
+    text: Take the bar of height four, and keep that height. To the left stands a one. It is shorter, so stop. To the right, the five is tall enough. Then comes a three, too short, so stop. Call those two bars its walls. What makes a bar a wall?
+    figure: lc-largest-rectangle-in-histogram/two-walls
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The bars are two, six, five, seven, three. Keep the height of the five. How wide can it stretch?
+        options: [Three, Two, Five]
+        answer: 0
+        why: The six and the seven are tall enough. The two and the three are shorter, so they are the walls. Three bars fit between them.
+
+  - label: The obvious way
+    title: Stretch every bar, keep the biggest.
+    text: Give each bar a turn, and stretch it to its walls. The first three gets three. The one spans the whole row, seven. The four gets eight, and the five gets five. The next three covers four bars, twelve. The six gets six, and the two gets ten. The best is twelve.
+    figure: lc-largest-rectangle-in-histogram/stretch-all
+
+  - label: The obvious way
+    title: Equal bars make every walk a long one.
+    text: Picture seven bars of the same height. None of them is a wall, so every bar walks over the whole row again. With a hundred thousand equal bars, that is about ten billion steps. We check the same bars again and again, just to find the walls.
+    figure: lc-largest-rectangle-in-histogram/stretch-cost
+
+  - label: The key idea
+    title: Keep the open bars on a rising stack.
+    text: A bar stays open until a shorter one arrives. One, three and five are open, and their heights rise. Now two arrives. It is the right wall for five and for three, so both close. One stays open. This is the monotonic stack pattern, part nineteen of Coding Patterns, which introduced this problem.
+    figure: lc-largest-rectangle-in-histogram/key-idea
+
+  - label: Why it works
+    title: The left wall is the next bar down.
+    text: Five closes first. Under it on the stack is three, its left wall. One wide, area five. Then three closes. Under it is one. The five between them has left the stack, but it was taller, so it still counts. Two wide, area six.
+    figure: lc-largest-rectangle-in-histogram/left-wall
+
+  - label: The walk
+    title: Three closes early, then the bars rise.
+    text: Three goes on the stack. One arrives, and it is shorter, so three closes. Nothing is under it, so nothing stops it on the left. One wide, area three. Push one. Four is taller, so push it. Five is taller, so push it too.
+    figure: lc-largest-rectangle-in-histogram/walk-rise
+
+  - label: The walk
+    title: One short bar closes two.
+    text: Now the second three arrives. Five closes. It is one wide, area five. Four closes next. Its walls are one and three, so it is two wide, area eight. One is shorter than three, so stop. Push three, then push six.
+    figure: lc-largest-rectangle-in-histogram/walk-close
+
+  - label: The walk
+    title: The three reaches back over closed bars.
+    text: Two arrives. Six closes, with area six. Now the three closes. Its right wall is two. Under it on the stack is one, its left wall. Four bars stand between them. Three times four is twelve, the new best. Then push two.
+    figure: lc-largest-rectangle-in-histogram/walk-best
+
+  - label: The walk
+    title: A zero bar closes whatever is left.
+    text: One and two are still open, but the bars have run out. So add a pretend bar of height zero. Two closes, five wide, area ten. One closes last. Nothing is under it, so it spans all seven bars, area seven. The answer is twelve.
+    figure: lc-largest-rectangle-in-histogram/walk-end
+
+  - label: The code
+    title: One loop finds both walls.
+    text: Add the zero bar and go left to right. While the top bar is at least as tall as the new one, pop it. The new bar is its right wall. The new top is its left wall. The width is the gap between them. Then push the new position.
+    figure: lc-largest-rectangle-in-histogram/code
+
+  - label: The cost
+    title: Each bar goes on once and comes off once.
+    text: So a hundred thousand bars make about two hundred thousand moves, not ten billion steps. The price is memory. If the bars only rise, the stack holds all of them until the end.
+    figure: lc-largest-rectangle-in-histogram/cost
+
+  - label: Watch out
+    title: Do not measure from the closed bar itself.
+    text: When the three closes, it is tempting to count from its own place to the right wall. That is only two wide, area six. It forgets the four and the five on its left. With this bug, our bars return eight, not twelve. Count from the left wall instead.
+    figure: lc-largest-rectangle-in-histogram/width-bug
+
+  - label: Watch out
+    title: Equal bars still come out right.
+    text: Here are two fours side by side. The second four closes the first, with an area of only four. That looks too small. But now the second four sits right on top of the two. When the one arrives, it closes the second four, two wide, area eight. The last equal bar gets the full width.
+    figure: lc-largest-rectangle-in-histogram/equal-bars
+
+  - quiz:
+      - q: Why is stretching every bar slow?
+        options: [It checks the same bars again, It measures too few rectangles]
+        answer: 0
+        why: Each bar searches for its walls from scratch. With equal bars, every search covers the whole row.
+      - q: The stack holds two, four and seven. A five arrives. Which bars close?
+        options: [Only seven, Seven and four]
+        answer: 0
+        why: Seven is taller than five, so five is its right wall. Four is shorter than five, so it stays open.
+      - q: The bars are one, two, three. What closes them?
+        options: [The zero bar at the end, Nothing does]
+        answer: 0
+        why: No shorter bar ever arrives, so without the zero bar nothing gets measured. With it, the best is four.
+
+  - recap:
+      points:
+        - title: Find the walls.
+          text: The first shorter bar on each side.
+        - title: Shorter bar, close.
+          text: The new bar is the right wall.
+        - title: Look underneath.
+          text: The next bar down is the left wall.
+      tagline: Two walls make a width.
