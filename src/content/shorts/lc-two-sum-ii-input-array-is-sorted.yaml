@@ -1,96 +1,138 @@
 title: Two Sum II Input Array Is Sorted
-summary: Find two values that add to a target in a sorted array, and return their positions.
+summary: Find the two numbers in a sorted list that add up to a target, and say where they stand. From trying every pair to one quick pass.
 music: deep-house
 date: 2026-12-21T17:40:00Z
 tags: [algorithms, interviews, leetcode]
 playlist: { id: neetcode-150, part: 9 }
 cover:
   figure: lc-two-sum-ii-input-array-is-sorted/cover
-  intro: Find two numbers that add to the target. Return their positions in the sorted array.
-  size: 32
+  intro: You get a list sorted from smallest to largest, and a target. Find the two numbers that add up to it, and say where they stand.
+  size: 36
 sources:
-  - { title: "LeetCode 167: Two Sum II", url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" }
+  - { title: "LeetCode 167: Two Sum II, Input Array Is Sorted", url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" }
   - { title: "NeetCode: Two Integer Sum II", url: "https://neetcode.io/problems/two-integer-sum-ii/question" }
+  - { title: "NeetCode solution: Two Sum II", url: "https://neetcode.io/solutions/two-sum-ii-input-array-is-sorted" }
   - { title: "Coding Patterns, Part 1: Two Pointers", url: "https://imranpollob.com/shorts/two-pointers/" }
   - { title: "USACO Guide: Two Pointers", url: "https://usaco.guide/silver/two-pointers" }
+  - { title: "cp-algorithms: Binary search", url: "https://cp-algorithms.com/num_methods/binary_search.html" }
+
 cards:
   - label: The problem
-    title: Find a pair that adds to seven.
-    text: Here the target is seven. Negative four and twelve add to eight, so they do not work. Two and five add to seven. Those are the two numbers we need.
-    figure: lc-two-sum-ii-input-array-is-sorted/example
-  - label: The problem
-    title: Return positions, not values.
-    text: Count positions from one, not zero. Two is in position three, and five is in position four. Return three and four, in that order.
-    figure: lc-two-sum-ii-input-array-is-sorted/positions
+    title: Find two numbers that make fourteen.
+    text: The list is sorted, and the target here is fourteen. Minus three plus fifteen is twelve, too small. Zero plus nineteen is nineteen, too big. Three plus eleven is exactly fourteen. Return where they stand, counting from one, so three and five.
+    figure: lc-two-sum-ii-input-array-is-sorted/the-problem
+
   - label: The rules
-    title: Sorted input, one answer.
-    text: Numbers are sorted in nondecreasing order. They can repeat or be negative. Exactly one pair of distinct positions works. There can be thirty thousand numbers, and extra space must stay constant.
-    figure: lc-two-sum-ii-input-array-is-sorted/rules
+    title: Sorted, one answer, little memory.
+    text: The list can hold thirty thousand numbers, sorted, with repeats allowed. Exactly one pair works, and one place cannot be used twice. You may keep only a few extra variables, so no map of seen numbers. And every pair could mean almost four hundred fifty million sums.
+    figure: lc-two-sum-ii-input-array-is-sorted/the-rules
+
   - label: Think first
-    title: Can twelve have a smaller partner?
-    text: The smallest number is negative four. Even with it, twelve makes eight, which is too high. What happens if we pair twelve with a bigger number?
-    figure: lc-two-sum-ii-input-array-is-sorted/think
+    title: What partner does each number need?
+    text: Take minus three. To reach fourteen, it needs seventeen. Zero needs fourteen, and three needs eleven. Each number has just one partner that would work. In a sorted list, where could that partner be?
+    figure: lc-two-sum-ii-input-array-is-sorted/partner
+
+  - label: Think first
+    title: What do the sums look like?
+    text: Lay every pair in a table. The row picks the smaller number and the column the larger one. Read a row to the right, and the sums only grow. Read a column downward, and they grow too. So what can one sum tell you about its neighbours?
+    figure: lc-two-sum-ii-input-array-is-sorted/sum-table
+
   - prompt: Think before you tap.
     quiz:
-      - q: If negative four plus twelve is already too high, what happens with a bigger partner for twelve?
-        options: [The sum is at least as high, The sum becomes smaller]
+      - q: One sum in the table is already above fourteen. What are the sums to its right?
+        options: [Bigger still, Maybe smaller]
         answer: 0
-        why: The list is sorted, so every other possible partner is at least negative four.
+        why: The second number only grows to the right, so the sum grows too.
+      - q: You hold a three, and the target is fourteen. What partner do you need?
+        options: [Eleven, Seventeen]
+        answer: 0
+        why: Fourteen minus three is eleven.
+
   - label: The obvious way
-    title: Try pairs one by one.
-    text: Try negative four and zero first. Then keep pairing negative four with the later numbers, up to negative four and twelve. Repeat for each next number. Eventually two and five give seven.
-    figure: lc-two-sum-ii-input-array-is-sorted/obvious
-  - label: The obvious way
-    title: Partners get checked again and again.
-    text: The first number can have almost thirty thousand partners. The next can have almost as many. In the worst case, that is nearly four hundred fifty million pairs. Two nested loops take quadratic time.
-    figure: lc-two-sum-ii-input-array-is-sorted/brute-cost
-  - label: The key idea
-    title: Use both ends of the sorted array.
-    text: The two pointers pattern, part one of Coding Patterns, introduced this pair problem. Place one pointer at each end. If the sum is too high, move the right pointer left. If it is too low, move the left pointer right.
-    figure: lc-two-sum-ii-input-array-is-sorted/key-idea
-  - label: Why it works
-    title: A sum too high rules out the right end.
-    text: Negative four plus twelve is eight, above seven. Every other possible partner is at least negative four, so none can make a smaller sum with twelve. Drop twelve without losing the answer.
-    figure: lc-two-sum-ii-input-array-is-sorted/why-high
-  - label: Why it works
-    title: A sum too low rules out the left end.
-    text: Now negative four plus nine is five, below seven. Every remaining partner is at most nine, so none can make a larger sum with negative four. Drop negative four. The answer is still between the ends.
-    figure: lc-two-sum-ii-input-array-is-sorted/why-low
-  - label: The walk
-    title: Follow the sums to the answer.
-    text: Negative four plus twelve is eight, too high. Move right. Negative four plus nine is five, too low. Move left. Zero plus nine is nine, too high. Move right. Zero plus five is five, too low. Move left. Two plus five is seven. Return positions three and four.
-    figure: lc-two-sum-ii-input-array-is-sorted/walk
-  - label: The code
-    title: Compare, move, or return.
-    text: Start at the ends and add their values. If the sum matches, return both positions, adding one to each index. Otherwise move the end that cannot be part of the answer.
-    figure: lc-two-sum-ii-input-array-is-sorted/code
+    title: Add every pair until one fits.
+    text: Start with minus three and add each number after it. Then do the same for zero, then three. Zero plus fifteen already passes fourteen, yet zero plus nineteen is still added. The thirteenth pair is a hit.
+    figure: lc-two-sum-ii-input-array-is-sorted/every-pair
+
   - label: The cost
-    title: A single inward walk is linear.
-    text: Each comparison moves one end or finds the answer. With thirty thousand numbers, there are at most twenty nine thousand nine hundred ninety nine comparisons. The old way can check nearly four hundred fifty million pairs. Both use constant extra space.
+    title: Every pair ignores the sorted order.
+    text: Two loops try every pair of places. For thirty thousand numbers, that is up to four hundred fifty million sums. The sorted order is never used. So sums that are clearly too big still get added.
+    figure: lc-two-sum-ii-input-array-is-sorted/pair-cost
+
+  - label: A better way
+    title: Search for each partner by halving.
+    text: This halving is called binary search. Minus three needs seventeen. Check the middle of the numbers after it. Five is too small, so drop the left half. Fifteen is too small. Nineteen is too big. Seventeen is not there.
+    figure: lc-two-sum-ii-input-array-is-sorted/halving-first
+
+  - label: The walk
+    title: Three finds its partner at once.
+    text: Next, zero needs fourteen. Eleven is too small, so look right. Fifteen is too big, and nothing is left. Then three needs eleven. The first middle is eleven. Found, at positions three and five, after six looks in all.
+    figure: lc-two-sum-ii-input-array-is-sorted/halving-rest
+
+  - label: The cost
+    title: But every search starts from nothing.
+    text: Halving means one number needs at most fifteen looks. On a test list of thirty thousand, with the answer at the end, that is about four hundred seventeen thousand looks in all. That is far better than every pair. But each new number starts a fresh search and forgets what the last one learned.
+    figure: lc-two-sum-ii-input-array-is-sorted/halving-cost
+
+  - label: The key idea
+    title: Add both ends, then drop one.
+    text: This is the two pointers pattern, part one of Coding Patterns. Put one pointer on the smallest number and one on the largest. Add them. If the sum is too big, move the right pointer in. If it is too small, move the left pointer in. Nothing learned is thrown away.
+    figure: lc-two-sum-ii-input-array-is-sorted/key-idea
+
+  - label: Why it works
+    title: Too big finishes the largest number.
+    text: Minus three plus nineteen is sixteen, above fourteen. Minus three is the smallest partner nineteen can get. Every other partner is bigger, so every sum with nineteen is too big. One sum crosses out its whole column.
+    figure: lc-two-sum-ii-input-array-is-sorted/big-column
+
+  - label: Why it works
+    title: Too small finishes the smallest number.
+    text: Now minus three plus fifteen is twelve, too small. Fifteen is the largest number still in play. So minus three cannot reach fourteen with anyone. Its whole row is crossed out.
+    figure: lc-two-sum-ii-input-array-is-sorted/small-row
+
+  - label: The walk
+    title: Five sums find fourteen.
+    text: Minus three plus nineteen is too big, so nineteen goes. Minus three plus fifteen is too small, so minus three goes. Zero plus fifteen is too big, so fifteen goes. Zero plus eleven is too small, so zero goes. Three plus eleven makes fourteen. Found, at positions three and five.
+    figure: lc-two-sum-ii-input-array-is-sorted/walk
+
+  - label: The walk
+    title: Five sums settle all twenty one pairs.
+    text: Watch the same five steps on the table. Sixteen crosses out a column. Twelve crosses out a row. Then fifteen takes a column, and eleven takes a row. Fourteen pairs are gone without ever being added. The fifth sum is the hit. Two pairs were never needed.
+    figure: lc-two-sum-ii-input-array-is-sorted/table-walk
+
+  - label: The code
+    title: One loop moves the two ends.
+    text: Start left at the first place and right at the last. While they have not met, add the two numbers. On a match, return both places, counted from one. Too small moves left up. Otherwise right moves down.
+    figure: lc-two-sum-ii-input-array-is-sorted/code
+
+  - label: The cost
+    title: One walk, instead of every pair.
+    text: Each sum drops one number, so there are at most twenty nine thousand nine hundred ninety nine sums. Halving took about four hundred seventeen thousand looks. Every pair took four hundred fifty million. And the extra memory is just two places and a sum.
     figure: lc-two-sum-ii-input-array-is-sorted/cost
+
   - label: Watch out
-    title: Positions start at one.
-    text: Python indexes start at zero. The winning values sit at indexes two and three, but the required answer is positions three and four. Add one to both indexes before returning.
+    title: Count the places from one.
+    text: The walk can be right and the answer still wrong. Python counts places from zero, so it finds the pair at two and four. The problem counts from one, so add one to both. The answer is three and five.
     figure: lc-two-sum-ii-input-array-is-sorted/watch-out
+
   - quiz:
-      - q: Why is checking every pair slow?
-        options: [Many pairs, Sorting]
+      - q: Why is trying every pair wasteful here?
+        options: [It ignores the sorted order, The sums are hard to add]
         answer: 0
-        why: The number of possible pairs grows quadratically with the input length.
-      - q: The sum is too low. Which end goes?
-        options: [The left end, The right end]
+        why: Sorted order already tells which sums must be too big or too small.
+      - q: The smallest and largest numbers add to less than the target. Which one is finished?
+        options: [The smallest, The largest]
         answer: 0
-        why: Even its largest remaining partner makes too small a sum.
-      - q: Can equal values form the answer?
-        options: ["Yes, two positions", "No"]
+        why: Even with the largest partner left, the smallest cannot reach the target.
+      - q: The list is five and five, and the target is ten. What is the answer?
+        options: ["Positions one and two", "Nothing, they repeat"]
         answer: 0
-        why: The positions must differ, but their values may be equal.
+        why: The two fives sit in different places, so both can be used.
+
   - recap:
       points:
-        - title: Start at the ends.
-          text: Compare their sum with the target.
-        - title: Discard safely.
-          text: Too low moves left, too high moves right.
-        - title: Return positions.
-          text: Add one to each index.
-      tagline: Sorted order lets each comparison rule out an end.
+        - title: Sums move one way.
+          text: Sorted order says which way.
+        - title: Drop one number.
+          text: Each sum finishes one.
+        - title: Count from one.
+          text: Add one to both.
+      tagline: Too big, go lower. Too small, go higher.
