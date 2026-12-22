@@ -1,0 +1,22 @@
+<rect x="8" y="4" width="344" height="288" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="18" r="4" fill="#ff6f59"/><circle cx="40" cy="18" r="4" fill="#c4d8cc"/><circle cx="54" cy="18" r="4" fill="#b9e769"/>
+<g class="out" style="--d:3.84s"><g class="fade" style="--d:2.38s"><rect x="14" y="85" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:5.88s"><g class="fade" style="--d:3.84s"><rect x="14" y="103" width="332" height="35" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.62s"><g class="fade" style="--d:5.88s"><rect x="14" y="139" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.10s"><g class="fade" style="--d:7.62s"><rect x="14" y="157" width="332" height="35" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.94s"><g class="fade" style="--d:10.10s"><rect x="14" y="193" width="332" height="35" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:12.94s"><rect x="14" y="229" width="332" height="53" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="20" y="44" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">import </tspan><tspan fill="#e6f5c8">random</tspan></text>
+<text class="fade code" style="--d:0.26s" x="20" y="62" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">kth_largest_select(nums, k):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="33" y="80" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">while </tspan><tspan fill="#e6f5c8">True:</tspan></text>
+<text class="fade code" style="--d:0.38s" x="46" y="98" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">pivot = random.choice(nums)</tspan></text>
+<text class="fade code" style="--d:0.44s" x="46" y="116" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">big = [x </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">x </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">nums </tspan><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">x &gt; pivot]</tspan></text>
+<text class="fade code" style="--d:0.50s" x="46" y="134" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">small = [x </tspan><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">x </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">nums </tspan><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">x &lt; pivot]</tspan></text>
+<text class="fade code" style="--d:0.56s" x="46" y="152" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">same = len(nums) - len(big) - len(small)</tspan></text>
+<text class="fade code" style="--d:0.62s" x="46" y="170" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">k &lt;= len(big):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="59" y="188" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">nums = big</tspan></text>
+<text class="fade code" style="--d:0.74s" x="46" y="206" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">elif </tspan><tspan fill="#e6f5c8">k &lt;= len(big) + same:</tspan></text>
+<text class="fade code" style="--d:0.80s" x="59" y="224" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#b9e769">pivot</tspan></text>
+<text class="fade code" style="--d:0.86s" x="46" y="242" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="59" y="260" font-size="12.5" fill="#e6f5c8"><tspan fill="#b9e769">k -= len(big) + same</tspan></text>
+<text class="fade code" style="--d:0.98s" x="59" y="278" font-size="12.5" fill="#e6f5c8"><tspan fill="#e6f5c8">nums = small</tspan></text>

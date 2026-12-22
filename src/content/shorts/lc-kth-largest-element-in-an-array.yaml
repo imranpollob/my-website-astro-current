@@ -1,0 +1,140 @@
+title: Kth Largest Element in an Array
+summary: Find the number that sits in place k, counting from the largest. We start by sorting everything, then find ways to do much less work.
+music: acoustic
+date: 2026-12-22T03:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 73 }
+cover:
+  figure: lc-kth-largest-element-in-an-array/cover
+  intro: A list of numbers, and a number k. Which number sits at place k, counting from the largest?
+  size: 34
+sources:
+  - { title: "LeetCode 215: Kth Largest Element in an Array", url: "https://leetcode.com/problems/kth-largest-element-in-an-array/" }
+  - { title: "NeetCode: Kth Largest Element in an Array", url: "https://neetcode.io/problems/kth-largest-element-in-an-array/question" }
+  - { title: "Coding Patterns, Part 14: Top K Elements", url: "https://imranpollob.com/shorts/top-k-elements/" }
+  - { title: "Wikipedia: Quickselect", url: "https://en.wikipedia.org/wiki/Quickselect" }
+  - { title: "Wikipedia: Dutch national flag problem", url: "https://en.wikipedia.org/wiki/Dutch_national_flag_problem" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: Sorting techniques", url: "https://docs.python.org/3/howto/sorting.html" }
+
+cards:
+  - label: The problem
+    title: Find the fourth largest number.
+    text: Here are eight numbers, and k is four. Line them up from largest to smallest. Fourteen, twelve, nine, nine, and so on. The number in fourth place is nine. That is the answer.
+    figure: lc-kth-largest-element-in-an-array/the-problem
+
+  - label: The problem
+    title: Equal numbers take their own places.
+    text: Nine appears twice. The two nines fill third place and fourth place. We do not skip repeats. If we did, fourth place would be seven, and that is wrong.
+    figure: lc-kth-largest-element-in-an-array/each-place
+
+  - label: The rules
+    title: Up to a hundred thousand numbers.
+    text: The list holds up to one hundred thousand numbers. k runs from one up to the length of the list. Values lie between minus ten thousand and ten thousand, so many of them repeat. The statement also asks, can you do it without sorting?
+    figure: lc-kth-largest-element-in-an-array/rules
+
+  - label: Think first
+    title: Does everyone need to line up?
+    text: To name the fourth largest, you do not care which small number comes last. You do not even care how the large ones order among themselves. So how much do you really need to know?
+    figure: lc-kth-largest-element-in-an-array/how-much
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: In some list, exactly five numbers are bigger than twenty, and twenty appears once. Which place does twenty take?
+        options: [Sixth, Fifth]
+        answer: 0
+        why: Five numbers stand ahead of it, so it is sixth. Counting was enough, without ordering anyone.
+
+  - label: The obvious way
+    title: Sort everything, then read place k.
+    text: Sort all eight numbers from largest to smallest. Then step along to place four. One, two, three, four. It reads nine. Short, correct, and a fine first answer.
+    figure: lc-kth-largest-element-in-an-array/sort-walk
+
+  - label: The cost
+    title: Sorting orders places nobody asked for.
+    text: To sort a hundred thousand numbers, Python compares them about one and a half million times. Yet we read a single place. The work of ordering every other place is thrown away.
+    figure: lc-kth-largest-element-in-an-array/sort-cost
+
+  - label: The key idea
+    title: Keep only the best k.
+    text: We never needed the full order, only the top four. Keep those four in a min heap, with the weakest on top. A new number only has to beat the top. This is the top k elements pattern, part fourteen of Coding Patterns.
+    figure: lc-kth-largest-element-in-an-array/key-idea
+
+  - label: The walk
+    title: Four keepers, and the weakest on top.
+    text: Five, twelve, three and nine fill the heap, and three rises to the top. Fourteen beats three, so three is pushed out. Seven beats five. Nine beats seven. Two loses to nine, so it is skipped. The top is nine, the fourth largest.
+    figure: lc-kth-largest-element-in-an-array/heap-walk
+
+  - label: Think again
+    title: The heap keeps order we never use.
+    text: The heap is a good answer, and hard to beat when k is tiny. But it keeps its numbers arranged, and each new one can cost about log k steps. Could we find place four without arranging anyone?
+    figure: lc-kth-largest-element-in-an-array/heap-limit
+
+  - label: A second idea
+    title: One number can find its own place.
+    text: Pick any number. Send the bigger ones to one side, and the smaller ones to the other. Count the bigger side, and you know where your pick sits. Nobody else needs ordering. This method is called quickselect, a cousin of quicksort.
+    figure: lc-kth-largest-element-in-an-array/split-idea
+
+  - label: Why it works
+    title: The counts say which side to keep.
+    text: Say five numbers are bigger than the pick. If we want fourth, it is among those five, so drop the rest. If we want sixth, the pick is it. If we want seventh, six places are taken, so look for first on the smaller side.
+    figure: lc-kth-largest-element-in-an-array/three-cases
+
+  - label: The walk
+    title: "Round one: keep the bigger side."
+    text: We want the fourth largest. Pick five at random. Twelve, nine, fourteen, seven and nine are bigger. Three and two are smaller. Five numbers are bigger, and we want fourth, so keep only those.
+    figure: lc-kth-largest-element-in-an-array/walk-round-one
+
+  - label: The walk
+    title: "Round two: drop places, and lower k."
+    text: Five numbers remain. Pick twelve. Only fourteen is bigger, and twelve takes the next place. Two places are filled, and we want the fourth. So keep the smaller side, and look for its second largest.
+    figure: lc-kth-largest-element-in-an-array/walk-round-two
+
+  - label: The walk
+    title: "Round three: the pick is the answer."
+    text: Nine, seven and nine remain. Pick nine. Nothing is bigger. Nine appears twice, so it fills places one and two. We want place two, so the answer is nine. That is the fourth largest of the whole list.
+    figure: lc-kth-largest-element-in-an-array/walk-round-three
+
+  - label: Why random
+    title: Do not always pick the first number.
+    text: Take a sorted list, and always pick its first number. To find the largest, each round removes just one. With a hundred thousand numbers, that is five billion looks. A random pick makes such bad luck very unlikely.
+    figure: lc-kth-largest-element-in-an-array/bad-picks
+
+  - label: Watch out
+    title: Lower k when you go smaller.
+    text: Say we move to nine, seven and nine, but leave k at four. Three numbers have no fourth place. The list runs empty, and the program crashes. So subtract every place you threw away.
+    figure: lc-kth-largest-element-in-an-array/forgot-lower
+
+  - label: The code
+    title: Split, then keep one side.
+    text: Pick a random number. Collect the bigger and the smaller ones, and count the equal ones. If k fits in the bigger side, go there. If it lands on the equal ones, return the pick. Otherwise subtract those places, and go smaller.
+    figure: lc-kth-largest-element-in-an-array/code
+
+  - label: The cost
+    title: Fast on average, not guaranteed.
+    text: With a hundred thousand numbers and k at fifty thousand, sorting makes about one and a half million comparisons. The heap makes about seven hundred forty thousand. Splitting averages about six hundred forty thousand. For a tiny k, the heap wins. With very bad luck, splitting can still take n squared steps.
+    figure: lc-kth-largest-element-in-an-array/cost
+
+  - quiz:
+      - q: Why does sorting do more work than needed?
+        options: [It orders unread places, It gets answers wrong]
+        answer: 0
+        why: We read one place. Ordering all the others is wasted.
+      - q: You want fifth place. Two numbers beat the pick, which appears once. What next?
+        options: [Smaller side for 2nd, Smaller side for 5th]
+        answer: 0
+        why: Three places are taken, so you need second among the smaller.
+      - q: The list is four, four, four, and k is two. What is the answer?
+        options: [Four, No second place]
+        answer: 0
+        why: Equal numbers each take a place.
+
+  - recap:
+      points:
+        - title: Place, not order.
+          text: Count who is bigger.
+        - title: Keep only the best k.
+          text: A min heap of size k.
+        - title: Split and drop a side.
+          text: Lower k when you go smaller.
+      tagline: Find one place without sorting the rest.
