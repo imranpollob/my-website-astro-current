@@ -1,0 +1,108 @@
+title: How does a contract check a signature?
+summary: How a contract recovers who signed a message, and how domains, nonces and deadlines stop a signature from being reused.
+draft: false
+music: space-star-sequencer
+date: 2026-09-26T16:00:00Z
+tags: [solidity, blockchain, security]
+playlist: { id: solidity, part: 18 }
+cover:
+  figure: solidity-signatures/cover
+  intro: You can approve a payment without sending anything yourself. You just sign it, and a contract checks the signature.
+  size: 34
+sources:
+  - { title: "Solidity 0.8.39: ecrecover", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html#mathematical-and-cryptographic-functions" }
+  - { title: "Solidity 0.8.39: Non-standard packed mode", url: "https://docs.soliditylang.org/en/v0.8.39/abi-spec.html#non-standard-packed-mode" }
+  - { title: "EIP-191: Signed data standard", url: "https://eips.ethereum.org/EIPS/eip-191" }
+  - { title: "EIP-712: Typed structured data", url: "https://eips.ethereum.org/EIPS/eip-712" }
+  - { title: "ERC-2612: Permit", url: "https://eips.ethereum.org/EIPS/eip-2612" }
+  - { title: "OpenZeppelin: Cryptography", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography" }
+  - { title: "OpenZeppelin: Checking signatures", url: "https://docs.openzeppelin.com/contracts/5.x/utilities" }
+
+cards:
+  - title: A signature is approval anyone can carry.
+    text: Alice signs a note that says pay Bob one ether. She sends no transaction. Bob carries the note to a contract, and the contract checks the signature. Think of a signed cheque.
+    figure: solidity-signatures/carried-note
+
+  - title: Hash the message, then recover the signer.
+    text: First, the contract hashes the message into a short fingerprint. Then a built-in recover function takes the fingerprint and the signature, and returns an address. If it is Alice's, Alice signed this exact message.
+    figure: solidity-signatures/hash-recover
+
+  - title: Change one word, get a stranger.
+    text: Change one ether to nine, and keep the same signature. Recover still returns an address, just a stranger's. Nothing fails on its own. Only the comparison with the expected signer catches it.
+    figure: solidity-signatures/stranger
+
+  - title: A broken signature gives address zero.
+    text: A junk signature returns the zero address, without stopping the call. Now picture a signer that was never set. It is zero too. Junk matches, and anyone gets in. Always reject zero.
+    figure: solidity-signatures/zero-signer
+
+  - label: Puzzle
+    title: This vault pays a signed note.
+    text: The vault belongs to Alice. It hashes who is asking and how much, recovers the signer, and pays if that is Alice. Bob claims his one ether. Then Bob sends the very same note again.
+    figure: solidity-signatures/naive-vault
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What happens the second time?
+        options: [It pays again, It is rejected as used]
+        answer: 0
+        why: The vault keeps no record of the note, and the signature is still valid.
+
+  - title: One note pays again and again.
+    text: Walk it. Bob sends the note. The vault recovers Alice, so it pays. Nothing is written down. Bob sends the same note, and it pays again. A third time, and the vault is empty. This is replay.
+    figure: solidity-signatures/pay-again
+
+  - title: Use each note once, and in time.
+    text: Put a number in the note, called a nonce. The contract counts it up after each use. The second time, it hashes with the next number, so the signature no longer matches. Add a deadline too, so an unused note expires.
+    figure: solidity-signatures/nonce-deadline
+
+  - title: A prefix keeps it from being a transaction.
+    text: A transaction is also signed bytes. So wallets put a fixed prefix in front of your message before signing. Bytes with that prefix can never be read as a transaction. The contract must add the same prefix.
+    figure: solidity-signatures/prefix-bytes
+
+  - title: Typed data shows what you sign.
+    text: A bare hash tells you nothing. The typed data standard signs named fields, such as the amount and the deadline. Your wallet can show them before you approve. The contract hashes the same fields.
+    figure: solidity-signatures/typed-data
+
+  - title: The domain pins it to one place.
+    text: Typed data also carries a domain. It names the app, its version, the chain and the contract address. Send the note to a second vault, or to another chain, and the fingerprint changes. The claim fails.
+    figure: solidity-signatures/domain-stamp
+
+  - title: The safe claim, line by line.
+    text: First, the deadline must not have passed. Then take the next nonce, and use it up. Hash the claim with that nonce. Add the domain. Recover the signer. Check that it is Alice. Only then pay. A failed check undoes everything.
+    figure: solidity-signatures/safe-claim
+
+  - title: Permit approves with a signature.
+    text: Part seven showed approve, then transfer from. Approve is a transaction, so you pay gas. Permit replaces it with a signature. Someone else can send it, and you need no ether at all. Only tokens that add permit support it.
+    figure: solidity-signatures/permit-flow
+
+  - title: One signature has a twin.
+    text: Some code remembers used signatures to stop replay. But anyone can flip a signature into a second valid one, without the key. Raw recover accepts both, so the twin gets paid too. OpenZeppelin's library rejects the twin. Rely on nonces.
+    figure: solidity-signatures/twin-signature
+
+  - title: Packed values can blur together.
+    text: Take two pieces of text, and pack them with no gaps. Move a letter from one to the other, and the bytes stay the same. So one signature fits both. Use the ordinary encoding, which keeps the lengths.
+    figure: solidity-signatures/packed-blur
+
+  - quiz:
+      - q: A message was changed after signing. What does recover return?
+        options: [Some other address, An error]
+        answer: 0
+        why: It returns an address either way. You must compare it with the expected signer.
+      - q: What stops a second use on the same contract?
+        options: [A nonce, The domain]
+        answer: 0
+        why: The domain pins a note to one contract and chain. The nonce gets used up.
+      - q: Why use OpenZeppelin's library to recover?
+        options: [It rejects bad signatures, It signs for you]
+        answer: 0
+        why: It reverts on a zero result and on the flipped twin.
+
+  - recap:
+      points:
+        - title: Recover, then compare.
+          text: It must be the expected signer.
+        - title: Bind it, use it once.
+          text: Domain, nonce and deadline.
+        - title: Use a vetted library.
+          text: It rejects zero and the twin.
+      tagline: One signature, one yes, one time.
