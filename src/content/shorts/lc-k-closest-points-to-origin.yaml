@@ -1,0 +1,135 @@
+title: K Closest Points to Origin
+summary: Find the k points nearest to the center of a flat map. First by sorting every point, then by keeping only the best k.
+music: lofi-house
+date: 2026-12-22T03:30:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 72 }
+cover:
+  figure: lc-k-closest-points-to-origin/cover
+  intro: Points on a flat map, and a number k. Find the k points nearest to the center.
+  size: 36
+sources:
+  - { title: "LeetCode 973: K Closest Points to Origin", url: "https://leetcode.com/problems/k-closest-points-to-origin/" }
+  - { title: "NeetCode: K Closest Points to Origin", url: "https://neetcode.io/problems/k-closest-points-to-origin/question" }
+  - { title: "Coding Patterns, Part 14: Top K Elements", url: "https://imranpollob.com/shorts/top-k-elements/" }
+  - { title: "Wikipedia: Euclidean distance", url: "https://en.wikipedia.org/wiki/Euclidean_distance" }
+  - { title: "Wikipedia: Heap (data structure)", url: "https://en.wikipedia.org/wiki/Heap_(data_structure)" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "GeeksforGeeks: K closest points to the origin", url: "https://www.geeksforgeeks.org/dsa/find-k-closest-points-to-the-origin/" }
+
+cards:
+  - label: The problem
+    title: Find the points nearest the center.
+    text: Here are seven points on a flat map. The center, where the two axes cross, is called the origin. We want the three points nearest to it. Draw a circle around the center and grow it. The first three points it reaches are the answer.
+    figure: lc-k-closest-points-to-origin/the-problem
+
+  - label: The problem
+    title: Distance means the straight line.
+    text: Take the point minus two, minus three. From the center it is two steps across and three steps down. The straight line between them is the distance. By Pythagoras, it is the square root of two squared plus three squared. That is the square root of thirteen, about three point six.
+    figure: lc-k-closest-points-to-origin/distance
+
+  - label: The rules
+    title: Up to ten thousand points.
+    text: There are at most ten thousand points, and k is never more than that. Coordinates run from minus ten thousand to ten thousand. Any order of the answer is fine. And there is no tie for the last place. The biggest squared sum is two hundred million, so it fits in a normal integer.
+    figure: lc-k-closest-points-to-origin/rules
+
+  - label: Think first
+    title: Do you need the square root?
+    text: One point is the square root of thirteen from the center. Another is the square root of seventeen. Which is closer? Can you tell without working out either root?
+    figure: lc-k-closest-points-to-origin/skip-root
+
+  - label: Think first
+    title: Must every point be ranked?
+    text: The answer may come in any order. And you only care about three winners. Do you need to know whether the seventh point beats the sixth?
+    figure: lc-k-closest-points-to-origin/need-ranking
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One point's squared sum is fifty. Another's is sixty five. How do you tell which is closer?
+        options: [Compare fifty and sixty five, Take both square roots first]
+        answer: 0
+        why: A bigger number always has a bigger square root, so the order stays the same.
+
+  - label: The obvious way
+    title: Give every point a score.
+    text: Square each coordinate and add the two. Skip the square root, because it never changes which is bigger. The seven scores are twenty five, thirteen, seventeen, four, twenty nine, nine and twenty.
+    figure: lc-k-closest-points-to-origin/score-all
+
+  - label: The obvious way
+    title: Sort by score, take three.
+    text: Sort all the points by score, smallest first. Four, nine and thirteen come first. Those three points are the answer. The order inside the three does not matter.
+    figure: lc-k-closest-points-to-origin/sort-scores
+
+  - label: The cost
+    title: Sorting ranks the losers too.
+    text: Sorting puts all the points in order, even the ones you throw away. With ten thousand points and ten wanted, it carefully orders nine thousand nine hundred and ninety losers. That is about a hundred and thirty thousand steps. It also needs every point before it can start.
+    figure: lc-k-closest-points-to-origin/sort-cost
+
+  - label: The key idea
+    title: Keep only the best k.
+    text: We only need k winners, so keep just k points. This is the top k elements pattern, part fourteen of Coding Patterns, which introduced this problem. Use a max heap, a small tree with the farthest keeper on top. A new point only has to beat that one.
+    figure: lc-k-closest-points-to-origin/keep-best
+
+  - label: Why it works
+    title: Beaten by three, out for good.
+    text: Suppose a new point is closer than the farthest keeper. Then three points are now closer than that keeper, so it can never be in the answer. A new point that is farther than the top already has three points ahead of it. Either way, one comparison settles it.
+    figure: lc-k-closest-points-to-origin/why-safe
+
+  - label: In Python
+    title: Flip the sign to get farthest first.
+    text: Python's heap keeps the smallest number on top. So we store each score with a minus sign. Minus twenty five is smaller than minus seventeen and minus thirteen. So the farthest point now sits on top.
+    figure: lc-k-closest-points-to-origin/flip-sign
+
+  - label: The walk
+    title: Fill the first three places.
+    text: Start with no keepers. The first point, four, three, scores twenty five, so it goes in. Minus two, minus three scores thirteen, and goes in too. One, four scores seventeen, and goes in. Now three are kept. The farthest, twenty five, sits on top.
+    figure: lc-k-closest-points-to-origin/walk-fill
+
+  - label: The walk
+    title: A closer point pushes one out.
+    text: Zero, minus two scores four. Four beats twenty five, so twenty five leaves. The four goes in, and seventeen rises to the top. Next, five, two scores twenty nine. That does not beat seventeen, so skip it.
+    figure: lc-k-closest-points-to-origin/walk-swap
+
+  - label: The walk
+    title: Two more, and we are done.
+    text: Minus three, zero scores nine. Nine beats seventeen, so seventeen leaves, and thirteen rises. Minus four, two scores twenty. That does not beat thirteen, so skip it. The three keepers are the answer.
+    figure: lc-k-closest-points-to-origin/walk-done
+
+  - label: The code
+    title: The code is short.
+    text: Score each point. While fewer than k are kept, push it. After that, compare it with the top. If it is closer, replace the top. At the end, the heap holds the answer.
+    figure: lc-k-closest-points-to-origin/code-card
+
+  - label: The cost
+    title: Each point costs at most log k.
+    text: With ten thousand points and ten wanted, sorting takes about a hundred and thirty thousand steps. The heap takes about thirty three thousand. It also holds just ten points, so it works even if points keep arriving. When k is close to n, sorting is just as good.
+    figure: lc-k-closest-points-to-origin/cost-bars
+
+  - label: Watch out
+    title: Keep the farthest on top.
+    text: Forget the minus sign, and the closest keeper sits on top. The first three fill the heap, with thirteen on top. Four beats thirteen and gets in. Now four, the best one, sits on top. Twenty nine, nine and twenty cannot beat it. So seventeen and twenty five never leave. The answer is wrong.
+    figure: lc-k-closest-points-to-origin/wrong-top
+
+  - quiz:
+      - q: Why is sorting every point more work than needed?
+        options: [It orders points we throw away, It needs square roots]
+        answer: 0
+        why: We need only k winners. Ordering all the losers is wasted work.
+      - q: Which keeper sits on top of the heap?
+        options: [The farthest one, The closest one]
+        answer: 0
+        why: It is the weakest keeper, the one a new point has to beat.
+      - q: What if k equals the number of points?
+        options: [Return every point, Return nothing]
+        answer: 0
+        why: Every point is among the k closest, and any order is allowed.
+
+  - recap:
+      points:
+        - title: Skip the root.
+          text: Squares keep the order.
+        - title: Keep only k.
+          text: Farthest keeper on top.
+        - title: One look each.
+          text: Compare with the top only.
+      tagline: Winners need no ranking.
