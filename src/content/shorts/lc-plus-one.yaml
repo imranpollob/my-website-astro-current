@@ -1,0 +1,114 @@
+title: Plus One
+summary: Add one to a number stored as a list of digits. Start with the plain ways, then see why most of the list never needs to change.
+music: deep-house
+date: 2026-12-22T06:35:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 141 }
+cover:
+  figure: lc-plus-one/cover
+  intro: A big number sits in a row of boxes, one digit in each. Add one, and give back the boxes.
+  size: 40
+sources:
+  - { title: "LeetCode 66: Plus One", url: "https://leetcode.com/problems/plus-one/" }
+  - { title: "NeetCode: Plus One", url: "https://neetcode.io/problems/plus-one/question" }
+  - { title: "NeetCode solution: Plus One", url: "https://neetcode.io/solutions/plus-one" }
+  - { title: "Wikipedia: Carry in arithmetic", url: "https://en.wikipedia.org/wiki/Carry_(arithmetic)" }
+  - { title: "Java tutorial: Primitive data types", url: "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html" }
+  - { title: "Python docs: Numeric types", url: "https://docs.python.org/3/builtins/stdtypes.html" }
+
+cards:
+  - label: The problem
+    title: One number, one digit in each box.
+    text: A large number arrives as a list of digits, biggest place first. Add one to it, and give back the digits. Two, seven, four becomes two, seven, five.
+    figure: lc-plus-one/the-boxes
+
+  - label: The problem
+    title: A nine cannot go any higher.
+    text: A box holds one digit, zero to nine. Three eight nine plus one is three nine zero. Two boxes change. Nine nine plus one is one hundred. Now the answer needs a new box.
+    figure: lc-plus-one/the-nine
+
+  - label: The rules
+    title: Up to a hundred digits.
+    text: The list has one to one hundred digits. There is no zero at the front. So the number can be far too big for ordinary number types. And the answer can be one digit longer than the input.
+    figure: lc-plus-one/the-rules
+
+  - label: Think first
+    title: Which boxes actually change?
+    text: Add one to five two three. Then to five two nine. Then to five nine nine. Watch which boxes change each time. Where does the change begin, and where does it end?
+    figure: lc-plus-one/which-change
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Add one to the digits six, zero, nine, nine. How many boxes change?
+        options: [Two, Three]
+        answer: 1
+        why: The answer is six, one, zero, zero. Only the six stays.
+
+  - label: The obvious way
+    title: Glue the digits, add one, split.
+    text: Start with four, one, nine, nine. Join the digits into one number, four thousand one hundred ninety nine. Add one. Then split the result back into digits.
+    figure: lc-plus-one/glue-number
+
+  - label: The obvious way
+    title: A hundred digits will not fit.
+    text: A sixty four bit integer, such as Java's long, holds at most nineteen digits. This list can hold one hundred. Python integers have no such limit, so there it works. But it still rebuilds every digit.
+    figure: lc-plus-one/too-big
+
+  - label: The obvious way
+    title: Or add it as you would on paper.
+    text: Start at the right and carry the one, like school addition. Nine plus one is ten. Write zero, carry one. The next nine does the same. One plus one is two, and nothing is left to carry. Four plus nothing is still four.
+    figure: lc-plus-one/paper-walk
+
+  - label: The cost
+    title: It keeps walking after the work is done.
+    text: Paper addition handles any length. But after the one is used up, it still visits every box, just to copy it. With one hundred digits, that is a hundred visits, even when only one box changes.
+    figure: lc-plus-one/paper-cost
+
+  - label: The key idea
+    title: Stop at the first digit that is not a nine.
+    text: Look at the boxes from the right. A nine turns into zero, and the one moves left. The first digit that is not a nine takes the one, and you are done. Everything further left stays as it was. Nothing reaches it.
+    figure: lc-plus-one/key-idea
+
+  - label: The walk
+    title: Change the tail, then leave.
+    text: Start at the last box. It is a nine, so write zero and move left. Nine again, so write zero and move left. Now a one. It is not a nine, so make it two, and stop. The four is never touched. The answer is four, two, zero, zero.
+    figure: lc-plus-one/walk
+
+  - label: The walk
+    title: All nines need one more box.
+    text: Now try nine, nine, nine. The last becomes zero. So does the middle one. So does the first. The walk has run off the left end, and the one is still waiting. So put a one in front. The answer is one thousand.
+    figure: lc-plus-one/all-nines
+
+  - label: The code
+    title: One loop and an early return.
+    text: Go from the last index to the first. If the digit is below nine, add one and return at once. Otherwise set it to zero and keep going. If the loop finishes, every digit was a nine, so put a one in front.
+    figure: lc-plus-one/code
+
+  - label: The cost
+    title: Usually one box, at worst all of them.
+    text: When the last digit is not a nine, the loop changes one box and stops. Nine of the ten possible digits are not nine. All nines is the worst case. Then it visits every box, and builds one new list.
+    figure: lc-plus-one/cost
+
+  - quiz:
+      - q: Why can gluing the digits into one number fail in Java?
+        options: [The number is too big for a long, The digits come out reversed]
+        answer: 0
+        why: A long holds at most nineteen digits, and the list can hold one hundred.
+      - q: Where does the walk from the right stop?
+        options: [At the first digit below nine, At the first nine]
+        answer: 0
+        why: That digit takes the one, so nothing is left to carry.
+      - q: When is the answer longer than the input?
+        options: [When every digit is nine, When the last digit is nine]
+        answer: 0
+        why: Only then does the one run off the left end.
+
+  - recap:
+      points:
+        - title: Only the tail changes.
+          text: Trailing nines become zero.
+        - title: Stop early.
+          text: One digit takes the one.
+        - title: All nines grow.
+          text: Put a one in front.
+      tagline: When nothing is left to carry, stop.
