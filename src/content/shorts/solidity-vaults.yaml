@@ -1,0 +1,105 @@
+title: How does a vault price its shares?
+summary: How a vault turns tokens into shares, why ERC-4626 rounds against the user, and how the first depositor inflation attack works and is stopped.
+draft: false
+music: zen-lullaby-gears
+date: 2026-09-28T18:00:00Z
+tags: [solidity, blockchain, security]
+playlist: { id: solidity, part: 22 }
+cover:
+  figure: solidity-vaults/cover
+  intro: A vault takes your tokens and hands you shares. The price of a share decides what you get. Get that price wrong, and your money can go to someone else.
+  size: 38
+sources:
+  - { title: "ERC-4626: Tokenized Vaults", url: "https://eips.ethereum.org/EIPS/eip-4626" }
+  - { title: "ethereum.org: ERC-4626 Tokenized Vault Standard", url: "https://ethereum.org/en/developers/docs/standards/tokens/erc-4626/" }
+  - { title: "OpenZeppelin: ERC-4626 guide", url: "https://docs.openzeppelin.com/contracts/5.x/erc4626" }
+  - { title: "OpenZeppelin: ERC-4626 API", url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20" }
+  - { title: "OpenZeppelin Contracts v5.7.0: ERC4626.sol", url: "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/token/ERC20/extensions/ERC4626.sol" }
+  - { title: "Solidity 0.8.39 docs: Division", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#division" }
+
+cards:
+  - title: A vault pools one token.
+    text: Many people put the same token into one pot. The vault hands each of them shares. A share is a claim on a slice of everything in the pot. Think of a pizza. Your shares say how many slices are yours.
+    figure: solidity-vaults/pool
+
+  - label: Think first
+    title: The pot grew. What does Bob get?
+    text: Alice puts in a hundred tokens and gets a hundred shares. Then the vault earns a hundred more tokens. No new shares are made. Now Bob puts in a hundred tokens.
+    figure: solidity-vaults/puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: How many shares should Bob get?
+        options: [A hundred, Fifty]
+        answer: 1
+        why: Each share now holds two tokens. A hundred shares would hand Bob part of Alice's gain.
+
+  - title: A share's price is tokens over shares.
+    text: A share is worth the tokens in the vault, divided by the number of shares. So new shares equal your deposit, times all shares, divided by all tokens already inside. The very first deposit gets one share per token. For Bob, that is a hundred times a hundred, divided by two hundred. Fifty shares.
+    figure: solidity-vaults/price
+
+  - title: "Walk it: two deposits."
+    text: Start with an empty vault. Alice deposits a hundred, and gets a hundred shares. Bob deposits fifty. Fifty times a hundred shares, divided by a hundred tokens, gives fifty shares. The price has not moved. One share is still one token.
+    figure: solidity-vaults/two-deposits
+
+  - title: A gain lifts every share.
+    text: The vault earns thirty tokens. No shares are made, so each share is now worth one point two tokens. To redeem is to hand shares back for tokens. Alice redeems a hundred. The vault burns them, and pays a hundred and twenty tokens. Bob keeps fifty shares, worth sixty.
+    figure: solidity-vaults/gain-redeem
+
+  - title: ERC-4626 makes vaults look alike.
+    text: It is the standard interface for vaults. Deposit and redeem fix what you hand in. Mint and withdraw fix what you get back. Each one has a preview function that shows the result first. The shares are an ERC-20 token, so you can send them on. As part seven showed, a shared interface lets any app use any vault that follows it.
+    figure: solidity-vaults/interface
+
+  - title: Rounding always favors the vault.
+    text: Whole numbers drop fractions. The standard says what you receive rounds down, and what you pay rounds up. Try OpenZeppelin's vault after the gain. A hundred tokens buy eighty-three shares, but taking them back out burns eighty-four. A hundred shares redeem for a hundred and nineteen tokens, and cost a hundred and twenty to mint.
+    figure: solidity-vaults/rounding
+
+  - label: Watch out
+    title: Round the other way, and it drains.
+    text: Here one share is worth ten tokens. This broken vault rounds new shares up. Deposit one token, and you get a whole share. Redeem that share, and nine tokens come back. Do it again and again, and the other holders pay for it. Part twenty gave the rule. This is why.
+    figure: solidity-vaults/round-up
+
+  - label: Watch out
+    title: A first depositor can set a trap.
+    text: The vault is empty. Mallory deposits one token and gets one share. Then Mallory sends a hundred tokens straight to the vault. No new shares appear, yet the vault counts them. So that one share is now worth a hundred and one tokens. Part nineteen showed how to jump ahead of Bob.
+    figure: solidity-vaults/trap
+
+  - title: Bob's deposit rounds to zero shares.
+    text: Bob deposits a hundred tokens. A hundred times one share, divided by a hundred and one tokens, is less than one. It rounds down to zero. Bob pays, and gets nothing. Mallory redeems the one share, and takes all two hundred and one tokens.
+    figure: solidity-vaults/bob-zero
+
+  - title: OpenZeppelin adds imaginary shares.
+    text: OpenZeppelin's vault counts one imaginary share and one imaginary token in its price. An optional decimal offset adds more imaginary shares. With an offset of three, one token buys a thousand shares. Big share numbers make the rounding tiny. And the imaginary shares claim part of any gift sent to the vault.
+    figure: solidity-vaults/virtual
+
+  - title: The defense makes the attacker pay.
+    text: Same attack, three vaults. On the plain vault, Mallory gains a hundred, and Bob loses everything. On OpenZeppelin's default, Mallory loses thirty-four, but Bob still loses thirty-three. With an offset of three, Bob gets ninety-nine back, and Mallory loses fifty.
+    figure: solidity-vaults/compare
+
+  - title: Or seed the vault first.
+    text: Another defense. The team deposits first, and never takes it out. Here it puts in a thousand tokens. Under the same attack, the price barely moves. Bob gets ninety shares, and takes back ninety-nine. Mallory gets back just one token, after putting in a hundred and one.
+    figure: solidity-vaults/seed
+
+  - quiz:
+      - q: A vault has 200 tokens and 100 shares. What do 50 tokens buy?
+        options: [25 shares, 50 shares]
+        answer: 0
+        why: Each share is worth two tokens.
+      - q: A deposit works out to 2.8 shares. What do you get?
+        options: [Two, Three]
+        answer: 0
+        why: What you receive rounds down.
+      - q: Why are tokens sent straight into an empty vault a risk?
+        options: [The price jumps, Shares appear]
+        answer: 0
+        why: A later deposit can round down to zero.
+
+  - recap:
+      points:
+        - title: Shares are slices.
+          text: Price is tokens over shares.
+        - title: Round for the vault.
+          text: Less to get, more to pay.
+        - title: Guard the first one.
+          text: Virtual shares, or a seed.
+      tagline: Price every share with care.
