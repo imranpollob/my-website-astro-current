@@ -1,0 +1,19 @@
+<rect x="8" y="10" width="344" height="274" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="25" r="4" fill="#ff6f59"/><circle cx="40" cy="25" r="4" fill="#c4d8cc"/><circle cx="54" cy="25" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.62s"><rect class="fade" style="--d:2.65s" x="14" y="60" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:8.36s"><rect class="fade" style="--d:5.67s" x="14" y="82" width="332" height="43" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:9.80s"><rect class="fade" style="--d:8.41s" x="14" y="126" width="332" height="43" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:12.44s"><rect class="fade" style="--d:9.85s" x="14" y="170" width="332" height="43" rx="4" fill="#0f5a4d"/></g>
+<g class="out" style="--d:14.50s"><rect class="fade" style="--d:12.49s" x="14" y="214" width="332" height="43" rx="4" fill="#0f5a4d"/></g>
+<rect class="fade" style="--d:14.55s" x="14" y="258" width="332" height="21" rx="4" fill="#0f5a4d"/>
+<text class="fade code" style="--d:0.20s" x="24" y="54" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> search(nums, target):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="44" y="76" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">low, high = 0, len(nums) - 1</tspan></text>
+<text class="fade code" style="--d:0.36s" x="44" y="98" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> low &lt;= high:</tspan></text>
+<text class="fade code" style="--d:0.44s" x="64" y="120" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">mid = (low + high) // 2</tspan></text>
+<text class="fade code" style="--d:0.52s" x="64" y="142" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> nums[mid] == target:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="84" y="164" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> mid</tspan></text>
+<text class="fade code" style="--d:0.68s" x="64" y="186" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> nums[mid] &lt; target:</tspan></text>
+<text class="fade code" style="--d:0.76s" x="84" y="208" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">low = mid + 1</tspan></text>
+<text class="fade code" style="--d:0.84s" x="64" y="230" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">else</tspan><tspan fill="#e6f5c8">:</tspan></text>
+<text class="fade code" style="--d:0.92s" x="84" y="252" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">high = mid - 1</tspan></text>
+<text class="fade code" style="--d:1.00s" x="44" y="274" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> -1</tspan></text>

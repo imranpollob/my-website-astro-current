@@ -1,0 +1,114 @@
+title: Binary Search
+summary: Find a number in a sorted list, or say it is missing. First by checking every spot, then by jumping ahead, then in a handful of looks, with the two slips that break it.
+music: lofi-house
+date: 2026-12-22T02:50:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 57 }
+cover:
+  figure: lc-binary-search/cover
+  intro: A list runs from smallest to largest. Say where a number sits, or that it is missing, and do it fast.
+  size: 40
+sources:
+  - { title: "LeetCode 704: Binary Search", url: "https://leetcode.com/problems/binary-search/" }
+  - { title: "NeetCode: Binary Search", url: "https://neetcode.io/problems/binary-search/question" }
+  - { title: "Coding Patterns, Part 12: Modified Binary Search", url: "https://imranpollob.com/shorts/binary-search/" }
+  - { title: "Wikipedia: Binary search", url: "https://en.wikipedia.org/wiki/Binary_search" }
+  - { title: "Wikipedia: Jump search", url: "https://en.wikipedia.org/wiki/Jump_search" }
+  - { title: "cp-algorithms: Binary search", url: "https://cp-algorithms.com/num_methods/binary_search.html" }
+
+cards:
+  - label: The problem
+    title: Find a number, and say where it is.
+    text: These twelve numbers are sorted. Look for twenty seven. It sits at spot seven, counting from zero, so the answer is seven. Now look for nine. It is not in the list, so the answer is minus one.
+    figure: lc-binary-search/the-problem
+
+  - label: The rules
+    title: Up to ten thousand numbers, sorted.
+    text: The numbers climb from small to large, some can be negative, and none repeats. There can be up to ten thousand of them. The answer must take about log n steps, so we cannot look at every number.
+    figure: lc-binary-search/the-rules
+
+  - label: Think first
+    title: If this number is too small, what else is?
+    text: Say you want twenty seven, and you peek at one spot. It holds six. That is not a match. But the list is sorted, so think about the other spots before you peek again.
+    figure: lc-binary-search/peek-once
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You want twenty seven, and a spot holds six. What can you rule out?
+        options: [That spot and all to its left, Only that one spot]
+        answer: 0
+        why: The list is sorted, so every number left of six is even smaller.
+
+  - label: The obvious way
+    title: Check each spot from the left.
+    text: Start at the first spot and compare it with twenty seven. It is not a match, so step right. Keep going until one matches. Twenty seven is at spot seven, so that takes eight looks.
+    figure: lc-binary-search/scan-all
+
+  - label: The cost
+    title: Each look rules out just one spot.
+    text: In ten thousand numbers, this can take ten thousand looks. Yet the list is sorted. One look at eleven already says that every spot before it is too small.
+    figure: lc-binary-search/scan-cost
+
+  - label: A better rung
+    title: Jump ahead, then walk one block.
+    text: Cut the list into blocks of three, and check only the last number of each. One, then fifteen, then thirty four. Thirty four is too big, so walk that block. Twenty, then twenty seven. Five looks. With ten thousand numbers and blocks of one hundred, it takes at most two hundred.
+    figure: lc-binary-search/jump-ahead
+
+  - label: The key idea
+    title: Look in the middle, and drop half.
+    text: This is binary search, and part twelve of Coding Patterns introduced it. Check the middle. If it is too small, drop it and everything on its left. If it is too big, drop it and everything on its right.
+    figure: lc-binary-search/key-idea
+
+  - label: The walk
+    title: Four looks find twenty seven.
+    text: Low starts at the first spot and high at the last. The middle is fifteen, too small, so low moves past it. Next the middle is thirty four, too big, so high moves before it. Then it is twenty, too small, so low moves up. Now low, middle and high are one spot. It holds twenty seven. Found, at spot seven.
+    figure: lc-binary-search/walk-found
+
+  - label: The walk
+    title: When it is missing, the range runs out.
+    text: Now look for nine. Fifteen is too big, so high moves left. One is too small, so low moves right. Six is too small, so low moves again. Eleven is too big, so high moves before it. Low has passed high, so the answer is minus one. And low sits exactly where nine would go.
+    figure: lc-binary-search/walk-missing
+
+  - label: The code
+    title: Keep looking while a spot is left.
+    text: Low starts at the first spot and high at the last. While low has not passed high, check the middle. Return it on a match. If it is too small, low moves past it. Otherwise high moves before it. If the loop ends, return minus one.
+    figure: lc-binary-search/code
+
+  - label: The cost
+    title: Fourteen looks, even for ten thousand.
+    text: Checking each spot took up to ten thousand looks. Jumping took up to two hundred. Halving takes at most fourteen, because every look throws away at least half of the range. It only remembers low, high and the middle.
+    figure: lc-binary-search/cost
+
+  - label: Watch out
+    title: Check the last spot too.
+    text: Write low is less than high for the loop, and both sample tests still pass. But take a list with just five, and look for five. Low already equals high, so the loop never runs. It answers minus one. Use less than or equal.
+    figure: lc-binary-search/last-spot
+
+  - label: Watch out
+    title: Always move past the middle.
+    text: Take three and eight, and look for eight. The middle is three. Set low onto the middle instead of one past it, and nothing changes. The next look is three again, forever. Moving past the middle always shrinks the range.
+    figure: lc-binary-search/stuck-loop
+
+  - quiz:
+      - q: Why is checking each spot slow?
+        options: [Each look rules out only one spot, The list has to be sorted first]
+        answer: 0
+        why: The list is already sorted. The plain scan just never uses that to skip anything.
+      - q: The middle number is smaller than the target. Where does low go?
+        options: [One past the middle, Onto the middle]
+        answer: 0
+        why: The middle is already checked. Keeping it can leave the range stuck forever.
+      - q: The list holds only the target. Which loop test finds it?
+        options: [Low is at most high, Low is below high]
+        answer: 0
+        why: Low and high are both zero. Only the at most test lets the loop look once.
+
+  - recap:
+      points:
+        - title: Look in the middle.
+          text: Drop the side that cannot win.
+        - title: Move past the middle.
+          text: Loop while a spot is left.
+        - title: Log n looks.
+          text: Ten thousand numbers, fourteen looks.
+      tagline: Sorted list? Check the middle.
