@@ -1,0 +1,27 @@
+<rect x="8" y="4" width="344" height="284" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="18" r="4" fill="#ff6f59"/><circle cx="40" cy="18" r="4" fill="#c4d8cc"/><circle cx="54" cy="18" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.49s"><g class="fade" style="--d:3.42s"><rect x="14" y="46.5" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:5.49s"><g class="fade" style="--d:3.42s"><rect x="14" y="64" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.54s"><g class="fade" style="--d:5.59s"><rect x="14" y="81.5" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.54s"><g class="fade" style="--d:5.59s"><rect x="14" y="99" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.54s"><g class="fade" style="--d:5.59s"><rect x="14" y="116.5" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.03s"><g class="fade" style="--d:8.64s"><rect x="14" y="134" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.03s"><g class="fade" style="--d:8.64s"><rect x="14" y="151.5" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.03s"><g class="fade" style="--d:8.64s"><rect x="14" y="169" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:14.19s"><g class="fade" style="--d:11.12s"><rect x="14" y="186.5" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:14.19s"><g class="fade" style="--d:11.12s"><rect x="14" y="204" width="332" height="17" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:14.29s"><rect x="14" y="221.5" width="332" height="17" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="42" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">check(node):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="59.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if not </tspan><tspan fill="#e6f5c8">node:</tspan></text>
+<text class="fade code" style="--d:0.36s" x="54" y="77" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="94.5" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">left = check(node.left)</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">left == -1:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="129.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">-1</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="147" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">right = check(node.right)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="164.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">right == -1:</tspan></text>
+<text class="fade code" style="--d:0.84s" x="54" y="182" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">-1</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="199.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#e6f5c8">abs(left - right) &gt; 1:</tspan></text>
+<text class="fade code" style="--d:1.00s" x="54" y="217" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">-1</tspan></text>
+<text class="fade code" style="--d:1.08s" x="38" y="234.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">1 + max(left, right)</tspan></text>
+<text class="fade code" style="--d:1.20s" x="22" y="262" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">is_balanced(root):</tspan></text>
+<text class="fade code" style="--d:1.28s" x="38" y="279.5" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">check(root) != -1</tspan></text>

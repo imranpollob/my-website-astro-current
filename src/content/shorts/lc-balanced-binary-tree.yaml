@@ -1,0 +1,115 @@
+title: Balanced Binary Tree
+summary: Decide whether every node in a binary tree has two sides of nearly the same height. We start by measuring at every node, and end with a way that visits each node once.
+music: zen-lullaby-gears
+date: 2026-12-22T02:20:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 44 }
+cover:
+  figure: lc-balanced-binary-tree/cover
+  intro: Decide whether every node in a binary tree has two sides of nearly the same height.
+  size: 36
+sources:
+  - { title: "LeetCode 110: Balanced Binary Tree", url: "https://leetcode.com/problems/balanced-binary-tree/" }
+  - { title: "NeetCode: Balanced Binary Tree", url: "https://neetcode.io/problems/balanced-binary-tree/question" }
+  - { title: "Coding Patterns, Part 9: Tree Depth-First Search", url: "https://imranpollob.com/shorts/tree-dfs/" }
+  - { title: "GeeksforGeeks: Balanced Tree", url: "https://www.geeksforgeeks.org/dsa/how-to-determine-if-a-binary-tree-is-balanced/" }
+  - { title: "Wikipedia: AVL tree", url: "https://en.wikipedia.org/wiki/AVL_tree" }
+  - { title: "Wikipedia: Tree traversal", url: "https://en.wikipedia.org/wiki/Tree_traversal" }
+  - { title: "Python: recursion limit", url: "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" }
+
+cards:
+  - label: The problem
+    title: At every node, compare the two sides.
+    text: In a binary tree, each node has at most two children. The height of a side is the number of nodes on its longest path down. An empty side is zero. A node is fine when its two heights differ by at most one. Every node here is fine, so the tree is balanced.
+    figure: lc-balanced-binary-tree/the-problem
+
+  - label: The problem
+    title: One bad node spoils the whole tree.
+    text: Now hang three and eleven under eight. Seventeen has a left side of height two, and an empty right side. Two and zero differ by two, so seventeen fails. The top node still looks fine, with three and two. But the answer is false.
+    figure: lc-balanced-binary-tree/one-bad-node
+
+  - label: The rules
+    title: Heights matter, node counts and values do not.
+    text: The tree has between zero and five thousand nodes. Values can be negative, but they never change a height. An empty tree is balanced. One side may hold many more nodes than the other, as long as their heights stay close.
+    figure: lc-balanced-binary-tree/the-rules
+
+  - label: Think first
+    title: Is checking the top node enough?
+    text: The top node here has sides of height three and two, which is fine. Yet the tree is not balanced. The rule holds for every node, not just the first. So each node needs the heights of its own two sides. Where could those come from?
+    figure: lc-balanced-binary-tree/top-node-only
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A node knows the height of its left side and its right side. What is its own height?
+        options: [Taller side plus one, Both sides added]
+        answer: 0
+        why: The longest path down goes through the taller side, plus the node itself. So a node's height comes straight from its children.
+
+  - label: The obvious way
+    title: Measure both sides at every node.
+    text: Start at the top. Measuring the left side visits seventeen, eight, three and eleven. Then measure the right side. The gap is one, so thirty passes. Move down to seventeen and measure again. Eight, three and eleven are visited a second time. The gap is two, so stop.
+    figure: lc-balanced-binary-tree/measure-again
+
+  - label: The cost
+    title: The same nodes are measured again and again.
+    text: A node gets measured once for every node above it. In this full tree of fifteen nodes, that is thirty four visits. With five thousand nodes, filled row by row, it is about fifty two thousand. Each height is worked out, then thrown away.
+    figure: lc-balanced-binary-tree/repeated-visits
+
+  - label: The key idea
+    title: Let each node report its height on the way up.
+    text: This is the tree depth-first search pattern, part nine of Coding Patterns. A node asks its left child and its right child first. Each one hands back its height. The node compares the two, then passes its own height up. One visit does both jobs.
+    figure: lc-balanced-binary-tree/report-height
+
+  - label: Why it works
+    title: Minus one means already broken.
+    text: A height is never negative. So minus one can carry a different message, that something below is out of balance. A node that hears it passes it straight up. Once any node fails, the answer is false anyway.
+    figure: lc-balanced-binary-tree/broken-signal
+
+  - label: The walk
+    title: Heights climb up from the bottom.
+    text: Call thirty, then seventeen, then eight, then three. Three has two empty sides, zero and zero, so it returns one. Eleven does the same, and returns one. Eight sees one and one. They match, so eight returns two.
+    figure: lc-balanced-binary-tree/walk-up
+
+  - label: The walk
+    title: Seventeen fails, and the search stops.
+    text: Seventeen now asks its right side. It is empty, so zero. Two and zero differ by two, so seventeen returns minus one. Thirty hears minus one, and returns it at once. The right side, under forty two, is never visited. The answer is false.
+    figure: lc-balanced-binary-tree/walk-stop
+
+  - label: The code
+    title: One helper returns a height, or minus one.
+    text: An empty spot has height zero. Ask the left side, and stop if it says minus one. Ask the right side, and do the same. If the gap is more than one, return minus one. Otherwise, return one plus the taller side.
+    figure: lc-balanced-binary-tree/code
+
+  - label: The cost
+    title: Every node is visited once.
+    text: Five thousand nodes means at most five thousand visits, against about fifty two thousand before. The calls stack as deep as the tree is tall. A very long line of nodes can go past Python's default limit, so raise it, or keep your own stack.
+    figure: lc-balanced-binary-tree/cost
+
+  - label: Watch out
+    title: Look for minus one before you subtract.
+    text: Skip that check, and minus one is treated like a height. Here a broken node sits beside an empty side. Minus one and zero differ by only one, so it looks fine. The code says balanced, and that is wrong.
+    figure: lc-balanced-binary-tree/watch-out
+
+  - quiz:
+      - q: Why is measuring at every node slow?
+        options: [Repeated measuring, It skips the leaves]
+        answer: 0
+        why: Each node is measured once for every node above it. The one pass works out each height a single time.
+      - q: A node hears minus one from its left child. What should it do?
+        options: [Return minus one, Compare both sides]
+        answer: 0
+        why: Something below is already broken, so the answer is false, whatever the right side holds.
+      - q: One side has four nodes, the other seven, and both have height three. Is this node fine?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Only the heights count, and three against three is a gap of zero.
+
+  - recap:
+      points:
+        - title: Check every node.
+          text: Not just the top one.
+        - title: Heights climb up.
+          text: Children first, then the node.
+        - title: Minus one is broken.
+          text: Pass it up and stop.
+      tagline: Measure once, and check on the way up.
