@@ -1,0 +1,107 @@
+title: Why can't you loop over a Solidity mapping?
+summary: Why a Solidity mapping has no length and no list of keys, and how arrays, structs and nested mappings fill the gaps.
+draft: false
+music: deep-house
+date: 2026-09-15T21:00:00Z
+tags: [solidity, blockchain]
+playlist: { id: solidity, part: 5 }
+cover:
+  figure: solidity-collections/cover
+  intro: A mapping can give you the value for any key. But ask it who has a value, and it has no answer. Here is why, and what to keep beside it.
+  size: 36
+sources:
+  - { title: "Solidity: Mapping types", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#mapping-types" }
+  - { title: "Solidity: Iterable mappings", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#iterable-mappings" }
+  - { title: "Solidity: Arrays", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#arrays" }
+  - { title: "Solidity: Structs", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#structs" }
+  - { title: "Solidity: delete", url: "https://docs.soliditylang.org/en/v0.8.39/types.html#delete" }
+  - { title: "Solidity: Gas limit and loops", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html#gas-limit-and-loops" }
+  - { title: "OpenZeppelin: EnumerableSet.sol", url: "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/utils/structs/EnumerableSet.sol" }
+
+cards:
+  - label: Think first
+    title: Three players scored. Now add them up.
+    text: This contract keeps points in a mapping, a lookup table from a key to a value. Alice, Bob and Carol each get some points. Now you want the total. Where do you start?
+    figure: solidity-collections/puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can the mapping tell you who has points?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A mapping only answers when you name a key. It keeps no list of keys.
+
+  - title: Every key already has an answer.
+    text: The short on contract parts said every possible key exists. Picture a wall of lockers, one for every address, all holding zero. Writing changes one locker. Ask about a stranger, and you get zero. So zero can mean never set, or set to zero.
+    figure: solidity-collections/lockers
+
+  - title: The mapping never saves your keys.
+    text: How can every address have a locker? Nothing is built in advance. When you give a key, it is scrambled into a hash, and the hash says where to look. The value is saved there. The key itself is not.
+    figure: solidity-collections/hashed-key
+
+  - title: No keys, so no length.
+    text: With no list of keys, a mapping has no length. There is nothing to count, and no end to walk to. Ask for its length, and the compiler refuses.
+    figure: solidity-collections/no-length
+
+  - title: Keep a list of keys beside it.
+    text: So keep your own list. An array holds each new player's address, in order. A second mapping remembers who has joined, so nobody is listed twice. Now the mapping answers questions, and the list can be walked.
+    figure: solidity-collections/key-list
+
+  - title: "Walk it: add up the points."
+    text: Start with a sum of zero. Read the length of the list once, which is three. Alice is first, so add thirty. Next is Bob, so add twenty. Last is Carol, so add fifty. The sum is a hundred.
+    figure: solidity-collections/walk
+
+  - label: Watch out
+    title: List a key twice, count it twice.
+    text: This version skips the joined check. Alice gets ten points, then ten more. The mapping says twenty, which is right. But the list now holds Alice twice. So the total says forty.
+    figure: solidity-collections/twice
+
+  - title: An array is a list you can walk.
+    text: A fixed array has a size that never changes. A dynamic array can grow and shrink. Push adds an item at the end. Pop removes the last one. And length counts them.
+    figure: solidity-collections/arrays
+
+  - label: Watch out
+    title: Delete leaves a hole.
+    text: Delete on one item does not remove it. It puts back the zero value. The length stays four, so the hole is still counted. This average now says twenty. For the three real scores, it would say twenty six.
+    figure: solidity-collections/hole
+
+  - title: Move the last one in, then pop.
+    text: To remove without a hole, take two steps. First, copy the last item over the one you want gone. Then pop the end. The array is one shorter, with no gap. The catch is that the order has changed.
+    figure: solidity-collections/swap-pop
+
+  - title: A struct keeps fields together.
+    text: A struct bundles related fields into one record. Here a player has points and a joined flag. A mapping of structs works like a table of records. An unset key gives a blank record. The flag tells a stranger apart from a player with zero.
+    figure: solidity-collections/records
+
+  - title: A mapping can hold mappings.
+    text: The value in a mapping can be another mapping. Look up the owner first, then the spender. The number is how much that spender may take. Alice allowing Bob is not Bob allowing Alice. Tokens call this an allowance.
+    figure: solidity-collections/nested
+
+  - label: Watch out
+    title: A growing list can jam a function.
+    text: If anyone can grow the list, each entry makes the loop cost more gas, until the call no longer fits. The short on gas shows that happening.
+    figure: solidity-collections/too-long
+
+  - quiz:
+      - q: You delete the second of four scores. How long is the array now?
+        options: [Four, Three]
+        answer: 0
+        why: Delete resets the item to zero. The length does not change.
+      - q: How do you visit every entry of a mapping?
+        options: [Use its length, Walk a key list]
+        answer: 1
+        why: A mapping has no length. Keep an array of keys beside it.
+      - q: What can swap and pop change?
+        options: [The order, The values]
+        answer: 0
+        why: The last item moves into the gap, so the order can change.
+
+  - recap:
+      points:
+        - title: No keys, no loop.
+          text: A mapping has no length.
+        - title: Keep your own list.
+          text: Walk it to look up values.
+        - title: Mind the holes.
+          text: Delete only resets.
+      tagline: The mapping answers. The list remembers.
