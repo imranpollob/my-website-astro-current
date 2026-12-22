@@ -1,0 +1,142 @@
+title: Task Scheduler
+summary: Run every task when the same letter must rest between its runs, in as few time slots as you can. First by trying every order, then with one good rule, then by plain counting.
+music: zen-lullaby-gears
+date: 2026-12-22T03:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 75 }
+cover:
+  figure: lc-task-scheduler/cover
+  intro: Run a list of tasks, one per time slot. The same letter must rest before it runs again. How few slots can you finish in?
+  size: 40
+sources:
+  - { title: "LeetCode 621: Task Scheduler", url: "https://leetcode.com/problems/task-scheduler/" }
+  - { title: "NeetCode: Task Scheduling", url: "https://neetcode.io/problems/task-scheduling/question" }
+  - { title: "Coding Patterns, Part 14: Top K Elements", url: "https://imranpollob.com/shorts/top-k-elements/" }
+  - { title: "AlgoMaster: Task Scheduler", url: "https://algomaster.io/learn/dsa/task-scheduler" }
+  - { title: "Wikipedia: Brute-force search", url: "https://en.wikipedia.org/wiki/Brute-force_search" }
+  - { title: "Wikipedia: Priority queue", url: "https://en.wikipedia.org/wiki/Priority_queue" }
+  - { title: "Python docs: heapq", url: "https://docs.python.org/3/library/heapq.html" }
+  - { title: "Python docs: collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+
+cards:
+  - label: The problem
+    title: The same letter has to rest between runs.
+    text: Each task has a letter, and takes one time slot. Here are three P tasks and one Q, with a rest of two. After a P, two slots must pass before the next P. Another task can fill them. If nothing can run, the slot sits idle. These four tasks take seven slots.
+    figure: lc-task-scheduler/the-problem
+
+  - label: The problem
+    title: You choose the order, and it matters.
+    text: Now take two S tasks and two T tasks, with a rest of two. Run both S first, then both T, and you need eight slots. Take turns, S then T, and five slots are enough. The goal is the fewest slots that finish every task.
+    figure: lc-task-scheduler/order-matters
+
+  - label: The rules
+    title: Ten thousand tasks, but only twenty six letters.
+    text: There are up to ten thousand tasks, named with capital letters. The rest is anywhere from zero to a hundred. With no rest, the answer is just the number of tasks. With a long rest, it can pass a million slots. You return only that number, not the order.
+    figure: lc-task-scheduler/the-rules
+
+  - label: Think first
+    title: Which letter is the hardest to fit in?
+    text: The list is shuffled, but you pick the order, so only the counts matter. K appears four times, B and C twice, and D once, with a rest of two. Which letter will force the longest waits?
+    figure: lc-task-scheduler/hardest-letter
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One letter appears five times, and the rest is two. From its first run to its last, how many slots at the very least?
+        options: [Thirteen, Five]
+        answer: 0
+        why: Five runs have four gaps of two between them. Five plus eight makes thirteen slots.
+
+  - label: The obvious way
+    title: Running letters in ABC order wastes slots.
+    text: A simple plan is to run the first ready letter, in alphabet order. B, C and D run, then B and C again, and then K. Now only K is left, and it must rest between runs. Idle, idle, K. Idle, idle, K. Idle, idle, K. That is fifteen slots.
+    figure: lc-task-scheduler/abc-order
+
+  - label: The obvious way
+    title: Trying every choice finds the true best.
+    text: So try them all. At each slot, try every ready letter, then solve what is left the same way. It is correct, and it answers ten. But these nine tasks already take eight hundred and five calls, for only a hundred and ninety four different positions. With ten thousand tasks, it is hopeless.
+    figure: lc-task-scheduler/every-choice
+
+  - label: The key idea
+    title: Run the ready letter with the most copies left.
+    text: There is no need to try every choice. Keep the counts of ready letters in a max heap, with the biggest on top. This is the top K elements pattern, part fourteen of Coding Patterns. A letter that just ran waits in a queue until its rest is over.
+    figure: lc-task-scheduler/most-left
+
+  - label: Why it works
+    title: A busy letter saved for last waits alone.
+    text: A letter with many copies needs many gaps. Other tasks can fill those gaps, but each one only once. In ABC order, B, C and D were used up early, so K was left with empty gaps. Starting K first spreads the others between its runs.
+    figure: lc-task-scheduler/waits-alone
+
+  - label: The walk
+    title: Take the top, then send it to rest.
+    text: K has four copies, so K runs first and goes to wait. Slot two takes B. Slot three takes C. At slot four, K has rested, and its three copies beat the single D. Slot five takes B again. Slot six takes C again.
+    figure: lc-task-scheduler/walk-start
+
+  - label: The walk
+    title: When nothing is ready, the slot is idle.
+    text: At slot seven, K runs again, with one copy left. Slot eight takes D. At slot nine nothing is ready, because K is still resting, so the slot is idle. At slot ten, K returns and runs. That is ten slots, with just one idle.
+    figure: lc-task-scheduler/walk-end
+
+  - label: The cost
+    title: The heap still walks through every slot.
+    text: Each slot costs very little, because there are at most twenty six letters. But the loop visits every slot, even the idle ones. Ten thousand copies of one letter, with a rest of a hundred, make over a million slots. Almost all are idle. And we only need the length.
+    figure: lc-task-scheduler/idle-slots
+
+  - label: A better rung
+    title: The busiest letter builds a frame.
+    text: Look only at K. Its four copies have three gaps between them, each at least two slots. So lay down three blocks, each one K and two empty slots. Then add the last K. Three blocks of three, plus one, is ten slots. No schedule can be shorter.
+    figure: lc-task-scheduler/the-frame
+
+  - label: A better rung
+    title: The other letters drop into the gaps.
+    text: Now pour in the rest. The two B tasks go into the first two blocks, and so do the two C tasks. D takes one gap in the third block, and one gap stays empty. Copies of a letter sit a whole block apart, so no rest is broken. The answer is ten.
+    figure: lc-task-scheduler/fill-frame
+
+  - label: Edge case
+    title: Letters tied for the most share the end.
+    text: Now K and B both appear four times, and C once, with the same rest. Every block holds one K and one B. The last part holds both of them too. So it is three blocks of three, plus two tied letters, which makes eleven.
+    figure: lc-task-scheduler/tied-letters
+
+  - label: Edge case
+    title: With enough other tasks, nobody waits.
+    text: Now K appears three times, B and C twice, and D once, with a rest of one. The frame is only five slots, but there are eight tasks. The extras just widen the blocks, which only adds rest. The answer is eight. So take the bigger of the frame and the task count.
+    figure: lc-task-scheduler/no-waiting
+
+  - label: The code
+    title: The heap code goes slot by slot.
+    text: Count each letter, and put the counts in a heap as negatives, so the biggest sits on top. Each slot, bring back a rested count. Then take the biggest, and send the rest to wait. Stop when nothing is left.
+    figure: lc-task-scheduler/code-heap
+
+  - label: The code
+    title: Counting alone gives the same answer.
+    text: Count each letter. Find the biggest count, and how many letters share it. Build the frame length from those two numbers. Then return the bigger of the frame and the number of tasks.
+    figure: lc-task-scheduler/code-frame
+
+  - label: The cost
+    title: From a million slots to one pass.
+    text: For that worst case, the heap loop runs over a million times. Counting reads the ten thousand tasks once, then looks at no more than twenty six totals. It needs only those totals in memory, and it never builds a schedule.
+    figure: lc-task-scheduler/cost-bars
+
+  - quiz:
+      - q: Why is trying every choice slow?
+        options: [It repeats positions, It misses the best]
+        answer: 0
+        why: Nine tasks took eight hundred and five calls for a hundred and ninety four positions.
+      - q: Which ready letter runs next?
+        options: [Most copies left, First in ABC order]
+        answer: 0
+        why: A busy letter needs the most gaps, so start it while others can fill them.
+      - q: The frame is five, the task count eight. The answer?
+        options: [Eight, Five]
+        answer: 0
+        why: Every task takes a slot, so never go below the task count.
+
+  - recap:
+      points:
+        - title: Busiest first.
+          text: A max heap hands it over.
+        - title: It builds the frame.
+          text: Gaps between its copies.
+        - title: Count the tasks too.
+          text: Take the bigger of the two.
+      tagline: Place the busiest, then fill the gaps.

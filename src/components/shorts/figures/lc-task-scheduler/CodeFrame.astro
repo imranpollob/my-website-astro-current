@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="166" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.08s"><g class="fade" style="--d:3.00s"><rect x="14" y="60" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:5.47s"><g class="fade" style="--d:4.28s"><rect x="14" y="82" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.20s"><g class="fade" style="--d:5.67s"><rect x="14" y="104" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.08s"><g class="fade" style="--d:7.40s"><rect x="14" y="126" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:10.28s"><rect x="14" y="148" width="332" height="22" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="52" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> least_interval(tasks, n):</tspan></text>
+<text class="fade code" style="--d:0.32s" x="38" y="74" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">counts = Counter(tasks).values()</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="96" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">most = max(counts)</tspan></text>
+<text class="fade code" style="--d:0.56s" x="38" y="118" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">tied = sum(c == most </tspan><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> counts)</tspan></text>
+<text class="fade code" style="--d:0.68s" x="38" y="140" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">frame = (most - 1) * (n + 1) + tied</tspan></text>
+<text class="fade code" style="--d:0.80s" x="38" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> max(len(tasks), frame)</tspan></text>
+<text class="fade" style="--d:4.28s" x="16" y="206" text-anchor="start" font-size="13" fill="#c4d8cc">for our nine tasks:</text>
+<text class="fade code" style="--d:4.68s" x="16" y="232" text-anchor="start" font-size="15" fill="#e6f5c8" font-weight="600">most = 4</text>
+<text class="fade code" style="--d:6.08s" x="140" y="232" text-anchor="start" font-size="15" fill="#e6f5c8" font-weight="600">tied = 1</text>
+<text class="fade code" style="--d:7.80s" x="16" y="258" text-anchor="start" font-size="15" fill="#e6f5c8" font-weight="600">frame = 3 × 3 + 1 = 10</text>
+<text class="fade code" style="--d:10.88s" x="16" y="284" text-anchor="start" font-size="15" fill="#b9e769" font-weight="600">max(9, 10) = 10</text>
