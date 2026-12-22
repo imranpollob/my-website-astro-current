@@ -69,7 +69,7 @@ Follow this order (details in the plan, section 1):
 4. **Draw.** Write `figures.py` and run `python3 -I scripts/problems/<slug>/figures.py src/components/shorts/figures/<slug>`. Code cards must match `solution.py` line for line; check this with a small script.
 5. **Narrate.** `npm run narrate -- <slug>`. The GPU is shared, so on a CUDA memory error wait a minute and retry. Then read the word timings in `public/shorts/<slug>/audio/manifest.json`, **sync your walk animations to the words** (as `two-pointers` does), and regenerate the figures. If you change card text afterwards, narrate again.
 6. **Verify.** One shared dev server runs at **http://localhost:4330**. Do not start your own, and do not run `astro build`, `astro preview` or `npm run og:shorts`.
-   - `npx astro check`: fix errors in your files.
+   - Do not run `npx astro check`: it takes over 1 GB and several builders running it at once fill the memory. The lead builds your short in a clean copy during review, which catches content errors.
    - `node scripts/patterns/frames.mjs <your CDP port> http://localhost:4330/shorts/<slug>/ <your scratch dir> 2:15 3:15 ...`: every card must say ok.
    - Timed frames of every walk, joined with `node scripts/patterns/strip.mjs`, and **look at them**: order of events, nothing clipped or overlapping, old values gone before new ones show, and the walk matching the narration.
    - Look at every card.
