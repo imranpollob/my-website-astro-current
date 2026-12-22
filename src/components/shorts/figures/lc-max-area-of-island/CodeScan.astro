@@ -1,0 +1,22 @@
+<rect x="8" y="6" width="344" height="230" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<g class="out" style="--d:4.92s"><g class="fade" style="--d:2.80s"><rect x="14" y="98" width="332" height="43" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.22s"><g class="fade" style="--d:4.92s"><rect x="14" y="142" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.62s"><g class="fade" style="--d:8.22s"><rect x="14" y="164" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:12.22s"><g class="fade" style="--d:9.62s"><rect x="14" y="186" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.42s"><g class="fade" style="--d:12.22s"><rect x="14" y="76" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:13.42s"><rect x="14" y="208" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="46" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> max_area(grid):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="68" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">seen = set()</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="90" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = 0</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="112" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> r </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(len(grid)):</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="134" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> c </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(len(grid[0])):</tspan></text>
+<text class="fade code" style="--d:0.60s" x="70" y="156" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> new_land(grid, seen, r, c):</tspan></text>
+<text class="fade code" style="--d:0.68s" x="86" y="178" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">area = measure(grid, seen, r, c)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="86" y="200" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">best = max(best, area)</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="222" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> best</tspan></text>
+<g class="pop" style="--d:5.27s"><rect x="14" y="260" width="104" height="28" rx="8" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="66" y="279" text-anchor="middle" font-size="13" fill="#e6f5c8" font-weight="600">on the grid</text></g>
+<g class="pop" style="--d:5.62s"><rect x="128" y="260" width="74" height="28" rx="8" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="165" y="279" text-anchor="middle" font-size="13" fill="#e6f5c8" font-weight="600">is a 1</text></g>
+<g class="pop" style="--d:5.97s"><rect x="212" y="260" width="108" height="28" rx="8" fill="#003a32" stroke="#b9e769" stroke-width="2"/><text x="266" y="279" text-anchor="middle" font-size="13" fill="#e6f5c8" font-weight="600">not in seen</text></g>
+<g class="fade" style="--d:6.32s"><text x="350" y="279" text-anchor="end" font-size="16" fill="#b9e769" font-weight="600">✓</text></g>
+<g class="fade" style="--d:4.92s"><text class="code" x="14" y="253" text-anchor="start" font-size="13" fill="#c4d8cc">new_land checks:</text></g>

@@ -1,0 +1,22 @@
+<rect x="8" y="6" width="344" height="279" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.25s"><g class="fade" style="--d:2.52s"><rect x="14" y="51" width="332" height="37" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:6.58s"><g class="fade" style="--d:5.25s"><rect x="14" y="108" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:8.06s"><g class="fade" style="--d:6.58s"><rect x="14" y="127" width="332" height="37" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.74s"><g class="fade" style="--d:8.06s"><rect x="14" y="165" width="332" height="37" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.35s"><g class="fade" style="--d:9.74s"><rect x="14" y="203" width="332" height="18" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.03s"><g class="fade" style="--d:11.35s"><rect x="14" y="222" width="332" height="37" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:13.03s"><rect x="14" y="260" width="332" height="18" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="46" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> measure(grid, seen, r, c):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="65" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">seen.add((r, c))</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="84" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack = [(r, c)]</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="103" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">area = 0</tspan></text>
+<text class="fade code" style="--d:0.52s" x="38" y="122" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">while</tspan><tspan fill="#e6f5c8"> stack:</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="141" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">r, c = stack.pop()</tspan></text>
+<text class="fade code" style="--d:0.68s" x="54" y="160" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">area += 1</tspan></text>
+<text class="fade code" style="--d:0.76s" x="54" y="179" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> dr, dc </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> DIRS:</tspan></text>
+<text class="fade code" style="--d:0.84s" x="70" y="198" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">nr, nc = r + dr, c + dc</tspan></text>
+<text class="fade code" style="--d:0.92s" x="70" y="217" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> new_land(grid, seen, nr, nc):</tspan></text>
+<text class="fade code" style="--d:1.00s" x="86" y="236" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">seen.add((nr, nc))</tspan></text>
+<text class="fade code" style="--d:1.08s" x="86" y="255" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack.append((nr, nc))</tspan></text>
+<text class="fade code" style="--d:1.16s" x="38" y="274" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> area</tspan></text>
