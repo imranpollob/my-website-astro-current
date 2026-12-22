@@ -1,0 +1,136 @@
+title: Combination Sum II
+summary: Find every group of numbers that adds up to a target, using each place in the list once. The list has repeats, and no group may show up twice.
+music: deep-house
+date: 2026-12-22T03:55:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 86 }
+cover:
+  figure: lc-combination-sum-ii/cover
+  intro: Given numbers that may repeat, list every group that adds up to a target. Use each number once, and list no group twice.
+  size: 36
+sources:
+  - { title: "LeetCode 40: Combination Sum II", url: "https://leetcode.com/problems/combination-sum-ii/" }
+  - { title: "NeetCode: Combination Target Sum II", url: "https://neetcode.io/problems/combination-target-sum-ii/question" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "NeetCode 150, Part 85: Combination Sum", url: "https://imranpollob.com/shorts/lc-combination-sum/" }
+  - { title: "NeetCode solution article: Combination Sum II", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/combination-target-sum-ii.md" }
+  - { title: "GeeksforGeeks: All unique subsets that add up to a target", url: "https://www.geeksforgeeks.org/dsa/all-unique-combinations-whose-sum-equals-to-k/" }
+  - { title: "Wikipedia: Backtracking", url: "https://en.wikipedia.org/wiki/Backtracking" }
+  - { title: "Wikipedia: Integer partition", url: "https://en.wikipedia.org/wiki/Integer_partition" }
+
+cards:
+  - label: The problem
+    title: Pick numbers that add up to seven.
+    text: You have the numbers three, one, five, three and four. Pick some of them so they add up to seven. Three and four work. So do one, three and three.
+    figure: lc-combination-sum-ii/the-question
+
+  - label: The problem
+    title: Use each place once, list each group once.
+    text: Each number in the list can be used only once. There are two threes, so one group may hold both. But three and four can be made with either three. List that group only once.
+    figure: lc-combination-sum-ii/once-each
+
+  - label: The rules
+    title: All positive, so too big stays too big.
+    text: There are up to one hundred numbers, each from one to fifty, and the target is at most thirty. So a group holds at most thirty numbers. And once a sum goes past the target, adding more never brings it back.
+    figure: lc-combination-sum-ii/rules
+
+  - label: Think first
+    title: Can two different picks give one group?
+    text: Take the three on the left, and add four. Now take the other three, and add four. You touched different places. Write both picks down on paper. Can you tell them apart?
+    figure: lc-combination-sum-ii/twin-picks
+
+  - label: Think first
+    title: What if equal numbers stood side by side?
+    text: Put the numbers in order. The two threes now touch. Say you have just tried the first three as your next pick. Now you stand at the second one. What could you check before trying it?
+    figure: lc-combination-sum-ii/side-by-side
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The numbers are two, two and two, and the target is four. How many groups go in the answer?
+        options: [One, Three]
+        answer: 0
+        why: Any two of them make the same group, two and two. It goes in once.
+
+  - label: The obvious way
+    title: Take or leave every number.
+    text: For each number, take it or leave it. Five numbers give thirty two ways. Add up each one, and keep the ones that make seven.
+    figure: lc-combination-sum-ii/take-leave
+
+  - label: The obvious way
+    title: The same group shows up twice.
+    text: Three of those ways make seven. One takes the first three and four. Another takes the second three and four. Sort each group, throw away the copy, and two groups remain.
+    figure: lc-combination-sum-ii/drop-copy
+
+  - label: The cost
+    title: A hundred numbers make this hopeless.
+    text: Each extra number doubles the ways. With a hundred numbers, there are more than a million trillion trillion. Most of them go past the target, or repeat a group already found.
+    figure: lc-combination-sum-ii/doubling
+
+  - label: The key idea
+    title: Build a group one pick at a time.
+    text: Sort first. Pick a number, then pick the next only from the numbers after it. Stop when one is too big. This is the backtracking pattern, part eighteen of Coding Patterns. In Combination Sum, you could pick the same number again. Here you move past it.
+    figure: lc-combination-sum-ii/move-past
+
+  - label: One problem left
+    title: Equal numbers grow twin branches.
+    text: Start with the first three, then pick four. Later, start with the second three, then pick four. Same group, built twice. With ten ones and a target of five, this makes six hundred and thirty eight calls, for just one group.
+    figure: lc-combination-sum-ii/twin-branches
+
+  - label: The fix
+    title: At each step, try each value once.
+    text: A step is one loop over the next pick. If a number equals the one just before it in that loop, skip it. One step deeper, the next copy is still welcome.
+    figure: lc-combination-sum-ii/same-step
+
+  - label: Why it works
+    title: The second copy has nothing new to offer.
+    text: After the first three, you can still pick three, four or five. After the second three, only four or five are left. All the second could build, the first already built. So skipping it loses nothing.
+    figure: lc-combination-sum-ii/nothing-new
+
+  - label: The walk
+    title: Start with one.
+    text: Pick one, and six is left. Pick three, and three is left. Pick the other three, and zero is left. That is a group. Undo both threes. At this step the second three is skipped. Four leaves two, and five leaves one. Neither can go on.
+    figure: lc-combination-sum-ii/walk-one
+
+  - label: The walk
+    title: Then three, four and five.
+    text: Undo the one, and pick three. Four is left. The other three leaves one, a dead end. Four leaves zero, the second group. Back at the start, the second three is skipped. Four alone and five alone get stuck. Eleven calls, two groups.
+    figure: lc-combination-sum-ii/walk-rest
+
+  - label: The code
+    title: Sort, then skip the twin in the same loop.
+    text: Sort first. At zero, save a copy of the path. A number bigger than the rest ends the loop. A copy of the number just before, in this loop, is skipped. Otherwise add it, search from the next place, and pop it off.
+    figure: lc-combination-sum-ii/code
+
+  - label: Watch out
+    title: Compare with the start, not with zero.
+    text: It is tempting to skip a number whenever it equals the one before. Then the second three is skipped even one step deeper, and one, three, three is lost. Skip only after the first number of this loop.
+    figure: lc-combination-sum-ii/too-much-skip
+
+  - label: The cost
+    title: From two thousand calls to six.
+    text: Take ten ones and a target of five. Take or leave makes two thousand and forty seven calls. Moving forward makes six hundred and thirty eight. Skipping copies makes six. And within these limits, skipping never needs more than about twenty nine thousand.
+    figure: lc-combination-sum-ii/cost
+
+  - quiz:
+      - q: Why does take or leave build one group several times?
+        options: [Equal numbers, Wrong order]
+        answer: 0
+        why: Choosing the first three or the second gives different picks, but the same group.
+      - q: In one loop, the number equals the one just tried. What do you do?
+        options: [Skip it, Take it again]
+        answer: 0
+        why: The first copy already built everything this one could.
+      - q: Can one group hold two threes?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The list holds two threes. One step deeper, the second one is still allowed.
+
+  - recap:
+      points:
+        - title: Each place once.
+          text: Move past every pick.
+        - title: Sort first.
+          text: Copies end up touching.
+        - title: One try per value.
+          text: At each step only.
+      tagline: Skip twins in the same loop.
