@@ -1,0 +1,15 @@
+<rect x="8" y="12" width="344" height="223" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="28" r="4" fill="#ff6f59"/><circle cx="40" cy="28" r="4" fill="#c4d8cc"/><circle cx="54" cy="28" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="56" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> min_cost(cost):</tspan></text>
+<g class="out" style="--d:5.49s"><g class="fade" style="--d:2.73s"><rect x="14" y="68" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<text class="fade code" style="--d:0.32s" x="38" y="83" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">prev, cur = 0, 0</tspan></text>
+<g class="out" style="--d:8.76s"><g class="fade" style="--d:5.59s"><rect x="14" y="95" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<text class="fade code" style="--d:0.44s" x="38" y="110" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> i </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> range(2, len(cost) + 1):</tspan></text>
+<g class="out" style="--d:12.22s"><g class="fade" style="--d:8.86s"><rect x="14" y="122" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<text class="fade code" style="--d:0.56s" x="54" y="137" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">one = cur + cost[i - 1]</tspan></text>
+<g class="out" style="--d:12.22s"><g class="fade" style="--d:9.16s"><rect x="14" y="149" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<text class="fade code" style="--d:0.68s" x="54" y="164" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">two = prev + cost[i - 2]</tspan></text>
+<g class="fade" style="--d:12.32s"><rect x="14" y="176" width="332" height="22" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.80s" x="54" y="191" font-size="14" fill="#e6f5c8"><tspan fill="#e6f5c8">prev, cur = cur, min(one, two)</tspan></text>
+<text class="fade code" style="--d:0.92s" x="38" y="218" font-size="14" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> cur</tspan></text>
+<text class="fade" style="--d:8.86s" x="180" y="262" text-anchor="middle" font-size="13" fill="#c4d8cc">one: arrive by a one stair move</text><text class="fade" style="--d:9.16s" x="180" y="282" text-anchor="middle" font-size="13" fill="#c4d8cc">two: arrive by a two stair move</text>

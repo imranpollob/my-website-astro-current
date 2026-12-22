@@ -1,0 +1,114 @@
+title: Min Cost Climbing Stairs
+summary: Leaving a stair costs money, and you climb one or two at a time. Find the cheapest way to the top, where grabbing the cheaper stair can lose, starting plain and then getting fast.
+music: marimba
+date: 2026-12-22T05:25:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 113 }
+cover:
+  figure: lc-min-cost-climbing-stairs/cover
+  intro: Each stair has a price. Pay it, then climb one or two stairs. Find the cheapest way to the top.
+  size: 36
+sources:
+  - { title: "LeetCode 746: Min Cost Climbing Stairs", url: "https://leetcode.com/problems/min-cost-climbing-stairs/" }
+  - { title: "NeetCode: Min Cost Climbing Stairs", url: "https://neetcode.io/problems/min-cost-climbing-stairs/question" }
+  - { title: "Coding Patterns, Part 24: Dynamic Programming", url: "https://imranpollob.com/shorts/dynamic-programming/" }
+  - { title: "Wikipedia: Greedy algorithm", url: "https://en.wikipedia.org/wiki/Greedy_algorithm" }
+  - { title: "Wikipedia: Optimal substructure", url: "https://en.wikipedia.org/wiki/Optimal_substructure" }
+  - { title: "Wikipedia: Dynamic programming", url: "https://en.wikipedia.org/wiki/Dynamic_programming" }
+
+cards:
+  - label: The problem
+    title: Pay a stair's price to climb off it.
+    text: Start on stair zero. Pay four and climb two. Pay nine and climb two. Pay three and climb two, past the last stair. That is the top, and this route cost sixteen. Can a route cost less?
+    figure: lc-min-cost-climbing-stairs/the-question
+
+  - label: The rules
+    title: Start on stair zero or stair one.
+    text: The top is one step past the last stair. There are two to a thousand stairs, and a price can be zero. With a thousand stairs, the number of routes has over two hundred digits. So we cannot try them one by one.
+    figure: lc-min-cost-climbing-stairs/rules
+
+  - label: Think first
+    title: Why not always step to the cheaper stair?
+    text: Start on the cheaper bottom stair, the four. Then choose seven over nine, one over nine, and two over three. That totals fourteen. But starting on stair one costs only ten. A cheap first step can waste money.
+    figure: lc-min-cost-climbing-stairs/cheaper-step
+
+  - label: Think first
+    title: How can the very last move be made?
+    text: You reach the top from stair five, paying two, or from stair four, paying three. There is no other way. So whichever you pick, how cheaply could you have arrived on that stair?
+    figure: lc-min-cost-climbing-stairs/last-move
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Reaching stair seven costs at least ten, and leaving it costs four. Reaching stair eight costs at least twelve, and leaving it costs one. What is the cheapest way to stair nine?
+        options: [Thirteen, Fourteen]
+        answer: 0
+        why: Through stair eight is twelve plus one. Through stair seven is ten plus four. Thirteen is cheaper.
+
+  - label: The obvious way
+    title: Try both last moves, then ask again.
+    text: To arrive at the top, come from stair five, or from stair four. Each of those asks the same question about lower stairs. The asking stops at stairs zero and one, where you start for free. At every split, keep the cheaper total.
+    figure: lc-min-cost-climbing-stairs/plain-recursion
+
+  - label: The cost
+    title: The same stairs are solved again and again.
+    text: For six stairs, stair four is solved twice, stair three three times, and stair two five times. That is twenty five calls in all. For fifty stairs, it is over forty billion calls.
+    figure: lc-min-cost-climbing-stairs/repeats
+
+  - label: The key idea
+    title: Find each stair's cheapest total just once.
+    text: Here are two ways to reach stair three. One costs seven, the other thirteen. The climb after it is the same, so only seven matters. Work out each stair once, lowest first. This is dynamic programming, part twenty four of Coding Patterns.
+    figure: lc-min-cost-climbing-stairs/each-once
+
+  - label: The walk
+    title: Stairs zero and one cost nothing to reach.
+    text: Stair two costs seven by way of stair one, or four by way of stair zero. Keep four. Stair three is thirteen from stair two, or seven from stair one. Keep seven. Stair four is eight from stair three, or thirteen from stair two. Keep eight.
+    figure: lc-min-cost-climbing-stairs/walk-low
+
+  - label: The walk
+    title: The top takes the cheaper of its two ways.
+    text: Stair five is eleven from stair four, or eight from stair three. Keep eight. The top is ten from stair five, or eleven from stair four. Keep ten. Follow the winners back, through stairs five and three, to start on stair one.
+    figure: lc-min-cost-climbing-stairs/walk-top
+
+  - label: Save space
+    title: Only the last two totals are ever read.
+    text: Each stair looks only one and two stairs back. So keep two numbers, the previous and the current. They go from zero and zero, to zero and four, then four and seven, seven and eight, eight and eight, and eight and ten.
+    figure: lc-min-cost-climbing-stairs/two-numbers
+
+  - label: The code
+    title: Two numbers and one short loop.
+    text: Start both at zero, for the two free stairs. Each pass handles one more stair, up to the top. Add the price of the stair you leave, one below or two below, and keep the smaller total.
+    figure: lc-min-cost-climbing-stairs/code
+
+  - label: The cost
+    title: From billions of calls to forty nine steps.
+    text: For fifty stairs, plain recursion makes over forty billion calls. The loop takes forty nine steps and keeps just two numbers. Even a thousand stairs need fewer than a thousand steps.
+    figure: lc-min-cost-climbing-stairs/cost
+
+  - label: Watch out
+    title: The top is past the last stair.
+    text: A common slip is stopping at the last stair. Here that returns eight. But you are still standing on stair five, and have not paid to leave. The loop must go one more step, to reach ten.
+    figure: lc-min-cost-climbing-stairs/stop-short
+
+  - quiz:
+      - q: Why is plain recursion slow?
+        options: [It solves the same stairs again, It adds the wrong prices]
+        answer: 0
+        why: For six stairs, stair two is solved five times. Solving each stair once removes the repeats.
+      - q: You climb from one stair to a higher one. Whose price do you pay?
+        options: [The stair you leave, The stair you land on]
+        answer: 0
+        why: You pay to leave a stair. That is why the top, which you never leave, has no price.
+      - q: There are only two stairs, priced five and three. What is the answer?
+        options: [Three, Zero]
+        answer: 0
+        why: Start on stair one, pay three, and climb one step to the top. From stair zero it would cost five.
+
+  - recap:
+      points:
+        - title: Pay when you leave.
+          text: The top is past the last stair.
+        - title: Two ways in.
+          text: From one or two below.
+        - title: Keep two totals.
+          text: Older ones are never read.
+      tagline: Keep the cheaper way in.
