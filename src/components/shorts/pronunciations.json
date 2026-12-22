@@ -4,7 +4,7 @@
   { "match": "^vs\\.$", "flags": "i", "say": "versus" },
   { "match": "^[Tt]rie\\b", "flags": "", "say": "try" },
   { "match": "^Nth$", "flags": "", "say": "enth" },
-  { "match": "^Kth\\b", "flags": "", "say": "kayth" },
+  { "match": "^Kth\\b", "flags": "i", "say": "kayth" },
   { "match": "^[kK]\\b", "flags": "", "say": "kay" },
   { "match": "^BSTs?\\b", "flags": "", "say": "B S T" },
   { "match": "^II$", "flags": "", "say": "two" },
