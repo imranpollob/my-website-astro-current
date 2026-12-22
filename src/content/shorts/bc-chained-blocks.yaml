@@ -1,0 +1,117 @@
+title: Why can't anyone rewrite an old block?
+summary: Why editing an old block breaks the chain, why hashes alone cannot stop a forger, and why the work of making blocks does.
+draft: false
+music: lofi-house
+date: 2026-12-03T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 5 }
+cover:
+  figure: bc-chained-blocks/cover
+  intro: Anyone can keep a copy of the chain, and anyone can edit their copy. So why does an edit not stick?
+  size: 34
+sources:
+  - { title: "Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Bitcoin: Block headers", url: "https://developer.bitcoin.org/reference/block_chain.html#block-headers" }
+  - { title: "Bitcoin: Block chain", url: "https://developer.bitcoin.org/devguide/block_chain.html" }
+  - { title: "Bitcoin: Verifying payment", url: "https://developer.bitcoin.org/devguide/payment_processing.html#verifying-payment" }
+  - { title: "ethereum.org: Blocks", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Bitcoin Core: first block", url: "https://github.com/bitcoin/bitcoin/blob/master/src/kernel/chainparams.cpp" }
+
+cards:
+  - label: The puzzle
+    title: Mallory wants the coins back.
+    text: Mallory paid Bob five coins for a bike. That payment sits in block two of the chain. Four more blocks came after it, and Bob handed over the bike. Now Mallory opens their own copy and changes that one line.
+    figure: bc-chained-blocks/coins-back
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Mallory changes an old payment in their copy. Does anything give it away?
+        options: ["Yes, hashes mismatch", "No, it is just text"]
+        answer: 0
+        why: Block two gets a new hash, and block three still remembers the old one.
+      - q: Could Mallory's computer just work out all the new hashes?
+        options: ["Yes, in a blink", "No, far too slow"]
+        answer: 0
+        why: Hashing is very fast. So hashes alone cannot stop a rewrite.
+
+  - title: Every block has a header.
+    text: A block is a list of payments with a short header on top. The header holds the Merkle root, which commits to the whole list, as part three showed. Put the header through a hash function, as in part two, and you get the block hash.
+    figure: bc-chained-blocks/block-header
+
+  - title: Each header names the one before.
+    text: Every header also stores the hash of the header before it, called the parent hash. Picture a notebook where each new page copies a fingerprint of the last page. Those copies tie the pages into one chain. Bitcoin and Ethereum both work this way.
+    figure: bc-chained-blocks/parent-links
+
+  - title: One hash covers all of history.
+    text: Block six holds the hash of block five. Block five holds the hash of block four, and so on down. So the newest block hash depends on every block before it. Keep that one hash, and you can tell if anything old was changed.
+    figure: bc-chained-blocks/newest-hash
+
+  - label: The walk
+    title: Mallory edits one line.
+    text: The line that paid Bob now pays Mallory. The list changed, so the Merkle root changes. The root sits in the header, so the header changes. And that means block two gets a completely new hash.
+    figure: bc-chained-blocks/edit-line
+
+  - label: The walk
+    title: The next link snaps.
+    text: Block three still holds the old hash of block two. The two no longer match, and anyone who checks can see it. Blocks four, five and six have not changed at all. But they are built on the old block two.
+    figure: bc-chained-blocks/link-snaps
+
+  - label: The walk
+    title: Fix one link, break the next.
+    text: So Mallory writes the new hash into block three. That changes block three's header, so block three gets a new hash. Now block four does not match. Fix it, and block five breaks, then block six.
+    figure: bc-chained-blocks/fix-cascade
+
+  - label: Watch out
+    title: Hashing alone will not stop this.
+    text: A computer redoes those hashes in a blink. Here, five new block hashes make every link match again. Hashes show that two copies differ. They cannot say which copy is the real one.
+    figure: bc-chained-blocks/hash-alone
+
+  - title: So a block must cost something.
+    text: In Bitcoin, a block only counts if its hash passes a hard test. Finding a header that passes takes huge numbers of guesses, but checking it takes a single hash. This is proof of work, and a later part shows how it works. Mallory's edited block fails the test at once.
+    figure: bc-chained-blocks/block-costs
+
+  - title: Every later block must be redone.
+    text: To make the forged chain count, Mallory has to win that test again for block two. Then for blocks three, four, five and six, one after another. In our toy chain, that took about two hundred thousand hashes. Real blocks are vastly harder.
+    figure: bc-chained-blocks/redo-work
+
+  - title: Meanwhile, the chain keeps growing.
+    text: Honest nodes do not stop and wait. They keep adding new blocks while Mallory redoes old ones. To win, Mallory must catch up and then get ahead. In this toy race, Mallory has thirty percent of the computing power. Ten new blocks later, Mallory is still far behind.
+    figure: bc-chained-blocks/chain-grows
+
+  - title: Deeper means safer.
+    text: The block holding a payment is its first confirmation. Each block added on top is one more. With less computing power than the honest nodes, the chance of catching up drops fast as blocks pile up. Bob waited for five, so Mallory has a lot to redo.
+    figure: bc-chained-blocks/deeper-safer
+
+  - label: Watch out
+    title: Hard to rewrite, not impossible.
+    text: Nothing stops Mallory editing their own copy. Other nodes check it and will not follow it. But someone with most of the mining power could outpace everyone else and rewrite recent history. A later part looks at that attack.
+    figure: bc-chained-blocks/rewrite-limits
+
+  - label: Watch out
+    title: Your coins stay yours.
+    text: Suppose Mallory did outrun everyone. Nodes still reject invalid payments, and Mallory cannot sign with your key. But Mallory can undo their own payment to Bob, and keep the bike.
+    figure: bc-chained-blocks/own-coins
+
+  - quiz:
+      - q: Mallory edits block two of six. Which blocks must they redo?
+        options: [Only block two, Two through six]
+        answer: 1
+        why: Each later block holds a hash that leads back to block two.
+      - q: What do parent hashes give you on their own?
+        options: [Spotting changes, Stopping changes]
+        answer: 0
+        why: A forger can recompute them fast. The work is what makes rewriting costly.
+      - q: An attacker has most of the mining power. Can they spend your coins?
+        options: ["No, not without keys", "Yes, any coins"]
+        answer: 0
+        why: They can rewrite recent history and undo their own payments, but not sign yours.
+
+  - recap:
+      points:
+        - title: Blocks link by hash.
+          text: Each names the one before.
+        - title: Edits break links.
+          text: Fix one, the next breaks.
+        - title: Work guards the past.
+          text: Redo it all, then get ahead.
+      tagline: Hashes reveal. Work protects.

@@ -1,0 +1,26 @@
+genesis hash 000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f
+target 0000
+block 2 tx Mallory pays Bob 5
+block 2 tx Alice pays Carol 2
+forged tx Mallory pays Mallory 5
+block 1 hash 00002dbb prev 00000000 root 72da2a5a tries 39268
+block 2 hash 0000550d prev 00002dbb root 11539d40 tries 89471
+block 3 hash 0000304b prev 0000550d root 65c5a7f6 tries 57553
+block 4 hash 0000ec34 prev 0000304b root 5bdde34d tries 62602
+block 5 hash 0000d54b prev 0000ec34 root b9debc01 tries 64644
+block 6 hash 00000dd8 prev 0000d54b root 0122f68d tries 2564
+guess 0 hash 88e40b22
+guess 1 hash 0b9a5dc6
+guess 2 hash d39681ae
+edited block 2 root 21321547 hash 01f962ca broken [3]
+repair block 3 prev 01f962ca hash 70f1f93f broken [4]
+repair block 4 prev 70f1f93f hash 1019aa19 broken [5]
+repair block 5 prev 1019aa19 hash 8a957764 broken [6]
+repair block 6 prev 8a957764 hash 39d2c979 broken []
+new block hashes to make every link match 5
+remine block 2 hash 00006ad7 tries 75385
+remine block 3 hash 00005a8e tries 23592
+remine block 4 hash 000014b6 tries 41190
+remine block 5 hash 00009481 tries 39261
+remine block 6 hash 0000bc2e tries 22131
+redo total tries 201559
