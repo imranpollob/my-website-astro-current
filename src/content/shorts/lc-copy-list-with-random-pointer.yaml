@@ -1,100 +1,145 @@
 title: Copy List With Random Pointer
-summary: Make an independent copy of a linked list, preserving both kinds of links.
+summary: Copy a chain of nodes whose extra arrows can point anywhere. First the plain way, then a much faster one, then a neat trick that saves memory.
 music: focus
 date: 2026-12-21T17:35:00Z
 tags: [algorithms, interviews, leetcode]
 playlist: { id: neetcode-150, part: 7 }
 cover:
   figure: lc-copy-list-with-random-pointer/cover
-  intro: Copy a linked list whose nodes can also point to any node in the list.
-  size: 32
+  intro: A chain of nodes, where each one also has an arrow that can point anywhere in the chain. Build a brand new copy of it all.
+  size: 34
 sources:
-  - { title: 'LeetCode 138: Copy List with Random Pointer', url: 'https://leetcode.com/problems/copy-list-with-random-pointer/' }
-  - { title: 'NeetCode: Copy Linked List With Random Pointer', url: 'https://neetcode.io/problems/copy-linked-list-with-random-pointer/question' }
-  - { title: 'Copy List with Random Pointer: Three approaches', url: 'https://dsa.engineeringdeepdive.com/problems/linked-list/copy-random-list/' }
-  - { title: 'Copy List with Random Pointer: Brute force', url: 'https://tamnd.github.io/brain/practice/leetcode/01xx/138/' }
+  - { title: "LeetCode 138: Copy List with Random Pointer", url: "https://leetcode.com/problems/copy-list-with-random-pointer/" }
+  - { title: "NeetCode: Copy Linked List with Random Pointer", url: "https://neetcode.io/problems/copy-linked-list-with-random-pointer/question" }
+  - { title: "Wikipedia: Object copying", url: "https://en.wikipedia.org/wiki/Object_copying" }
+  - { title: "Wikipedia: Linked list", url: "https://en.wikipedia.org/wiki/Linked_list" }
+  - { title: "Wikipedia: Hash table", url: "https://en.wikipedia.org/wiki/Hash_table" }
+  - { title: "Python docs: hashable objects", url: "https://docs.python.org/3/glossary.html#term-hashable" }
+  - { title: "GeeksforGeeks: Clone a Linked List with Random Pointer", url: "https://www.geeksforgeeks.org/dsa/a-linked-list-with-next-and-arbit-pointer/" }
+
 cards:
   - label: The problem
-    title: Make a separate list with the same links.
-    text: Each node has a value, a next link, and a random link. The random link can point anywhere in the list. Here the first node points randomly to the last. Make new nodes and reproduce both kinds of links between them.
+    title: Each node has two arrows.
+    text: A linked list is a chain of nodes. Each node holds a value and a next arrow. Here, each one also has a random arrow. It can point at any node in the chain, even itself, or at nothing. Copy the whole list.
     figure: lc-copy-list-with-random-pointer/the-problem
+
+  - label: The problem
+    title: A copy shares nothing.
+    text: A deep copy is made of all new nodes, with the same values and the same arrows. A copy arrow must land on a copy, never on an original. If the first node's random points at the third, then the first copy's random points at the third copy.
+    figure: lc-copy-list-with-random-pointer/deep-copy
+
   - label: The rules
-    title: Nodes can have equal values.
-    text: There can be up to one thousand nodes, or none. Equal values can belong to different nodes. A random link can point to its own node, or to nothing. No link in the copy may point back into the original.
-    figure: lc-copy-list-with-random-pointer/the-rules
+    title: A thousand nodes, repeats allowed.
+    text: There are at most one thousand nodes. Values can repeat, so a value does not name a node. A random arrow can point ahead, behind, at its own node, or nowhere. The list can be empty, and then the copy is empty too.
+    figure: lc-copy-list-with-random-pointer/rules
+
   - label: Think first
-    title: Which four should the copy point to?
-    text: The first four points randomly to the last four. Both have the same value, but they are different nodes. What must the first copied node point to?
+    title: Which copy should this arrow land on?
+    text: Copying the next arrows is easy. Walk the list and hang new nodes in a row. But the first random arrow points two nodes ahead. Given that original node, which new node is its copy? Seven appears twice, so the value cannot tell you.
     figure: lc-copy-list-with-random-pointer/think-first
+
   - prompt: Think before you tap.
     quiz:
-      - q: Where should the first copied four point randomly?
-        options: [The copy of the last four, The original last four]
+      - q: Two nodes hold seven. You want the copy of the second one. What can tell you which it is?
+        options: [Its place in the chain, Its value]
         answer: 0
-        why: The random link must lead to the corresponding new node, not an original node.
+        why: Both hold seven. Only the node itself, or its place counted from the front, tells them apart.
+
   - label: The obvious way
-    title: Search for the target in both lists.
-    text: First make the new nodes in order. To copy a random link, start at both heads. Walk the original and copy together until the original reaches its target. The node beside it is the copied target. Repeat for every random link.
-    figure: lc-copy-list-with-random-pointer/scanning
+    title: Walk both lists to find each partner.
+    text: Copy the values into a plain new chain. Now aim each random. Start a walker at the front of each list, and step both until the top one reaches the target. The bottom one then stands on the partner. The first arrow takes two steps. The second points at nothing. The third takes two again, and the last takes one.
+    figure: lc-copy-list-with-random-pointer/obvious-walk
+
   - label: The cost
-    title: Each random link can restart the scan.
-    text: The first node may scan the whole list. So may the second, and every node after it. With one thousand nodes, that can mean about a million visits. The repeated search takes quadratic time.
-    figure: lc-copy-list-with-random-pointer/scan-cost
+    title: Every random walks from the front.
+    text: Our list took only five paired steps. But the walk starts over for every arrow. With a thousand nodes whose random arrows all point at the last one, that is nine hundred and ninety nine thousand paired steps. It is the same walk, again and again.
+    figure: lc-copy-list-with-random-pointer/walk-cost
+
   - label: The key idea
-    title: Remember the copy of each original node.
-    text: Use a hash map whose keys are original nodes and whose values are their copies. First create every copy and record its partner. Then look up the copy of each next and random target. A missing target maps to nothing.
+    title: Remember each node's copy.
+    text: Keep a hash map from each original node to its copy. The key is the node itself, not its value. Now any arrow translates at once. Look up the node it points at, and take that copy. One lookup takes one step on average, however long the list is.
     figure: lc-copy-list-with-random-pointer/key-idea
+
   - label: Why it works
-    title: Every target has a copy before links are set.
-    text: Even a random link that points forward has a partner in the map. Looking up its original target finds the right new node. The links stay entirely inside the copied list.
-    figure: lc-copy-list-with-random-pointer/why-works
+    title: Make every copy before any arrow.
+    text: Make all the copies first, and then set the arrows. When an arrow points far ahead, that copy is already waiting in the map. An arrow that points at nothing just stays empty. So nothing is ever missing.
+    figure: lc-copy-list-with-random-pointer/why-first
+
   - label: The walk
-    title: Make all the copies first.
-    text: Copy the first four and remember its partner. Copy the nine and remember its partner. Copy the last four and remember its partner. Now all three originals have distinct copies.
-    figure: lc-copy-list-with-random-pointer/walk-copies
+    title: "Pass one: one copy for each node."
+    text: Walk the list once. Make a copy of the first seven and write it down. Then the three. Then the second seven, which gets its own copy. Then the five. Four entries in the map, and no copy arrows yet.
+    figure: lc-copy-list-with-random-pointer/pass-one
+
   - label: The walk
-    title: Translate the next links.
-    text: The first original leads to nine, so link the first copy to the copy of nine. Nine leads to the last four, so link their copies. The last node has no next link.
-    figure: lc-copy-list-with-random-pointer/walk-next
-  - label: The walk
-    title: Translate the random links.
-    text: The first four points to the last four, so its copy points to the last copy. Nine points to the first four, so copy that link. The last four points to nine, so copy that link too. Every copied link now stays in the new list.
-    figure: lc-copy-list-with-random-pointer/walk-random
+    title: "Pass two: translate every arrow."
+    text: Walk the list again. The first seven points next at three, and random at the second seven, so its copy points at their copies. Three has a next, and no random. The second seven points next at five, and random at itself. Five has no next, and its random points back at three.
+    figure: lc-copy-list-with-random-pointer/pass-two
+
   - label: The code
-    title: Make copies, then wire them.
-    text: The first pass stores a new node for every original. The second pass looks up each next target and random target. Return the copy of the head. The empty target maps to an empty target.
-    figure: lc-copy-list-with-random-pointer/map-code
-  - label: Another rung
-    title: Borrow the next links as temporary storage.
-    text: To use constant extra space, insert each copy directly after its original. Then each random target has its copy right after it. Wire the random links that way. Finally split the lists and restore the original links.
-    figure: lc-copy-list-with-random-pointer/interleave
+    title: Two passes and one dictionary.
+    text: The dictionary starts empty. The first loop makes a copy for every node. The second loop looks up the copy for each arrow's target. A missing target gives nothing. Last, return the copy of the head.
+    figure: lc-copy-list-with-random-pointer/code-map
+
   - label: The cost
-    title: One lookup replaces each scan.
-    text: The scan takes quadratic time. The map takes linear time on average, with linear extra space. Interleaving also takes linear time, with constant extra space. All three create a linear number of output nodes.
-    figure: lc-copy-list-with-random-pointer/costs
+    title: Fast, but it keeps a table.
+    text: For a thousand nodes, the table holds a thousand entries, and the second pass makes two thousand lookups, not almost a million steps. But the table grows with the list, one entry for every node. Could the list itself remember which copy belongs to which node?
+    figure: lc-copy-list-with-random-pointer/map-cost
+
+  - label: A better way
+    title: Put each copy right after its original.
+    text: Walk once, and slip a copy in after every node. Seven, its copy, three, its copy, and so on. Now the copy of any node is simply the node after it. The list itself holds the notes, so there is no table.
+    figure: lc-copy-list-with-random-pointer/weave-in
+
+  - label: The walk
+    title: Follow random, then take one more step.
+    text: A random arrow leads to an original. Its copy sits right after it. So each copy's random is the node after the original's random. The first copy points at the second copy of seven. Three's copy stays empty. The second seven's copy points at itself. And five's copy points back at three's.
+    figure: lc-copy-list-with-random-pointer/weave-random
+
+  - label: The walk
+    title: Unzip the list into two.
+    text: Now pull the two lists apart. Point each original back at the next original. Point each copy at the next copy. The old list is exactly as it was, and the copies, with their random arrows, stand on their own. Return the first copy.
+    figure: lc-copy-list-with-random-pointer/unzip
+
+  - label: The code
+    title: Weave in, then aim the randoms.
+    text: The first loop puts a copy after each node, and skips over it. The second visits only the originals. If there is a random arrow, the copy's random is the node after the target.
+    figure: lc-copy-list-with-random-pointer/code-weave
+
+  - label: The code
+    title: Unzip, and restore the original.
+    text: A dummy node starts the new list. For each original, take the copy next to it, and join the original back to its old next node. Hang the copy on the tail of the new list. Return the node after the dummy.
+    figure: lc-copy-list-with-random-pointer/code-unzip
+
+  - label: The cost
+    title: Few steps, and no table.
+    text: Here are all three, side by side. Walking can take almost a million paired steps. The dictionary takes two passes and a thousand entries. Weaving takes three passes and no table at all. Only the new nodes themselves are extra.
+    figure: lc-copy-list-with-random-pointer/cost
+
   - label: Watch out
-    title: Key by node, not by value.
-    text: Two original nodes can both hold four. A value cannot distinguish their copies. Use the original nodes themselves as keys. And restore the original list after interleaving.
+    title: Check for nothing, then unzip fully.
+    text: Reading the node after nothing crashes, so test the random before you follow it. And do not stop after aiming the randoms. The original list is still woven, so unzip it fully, and give it back as it was.
     figure: lc-copy-list-with-random-pointer/watch-out
+
   - quiz:
-      - q: Why can the first method take quadratic time?
-        options: [Repeated scans, Sorting values]
+      - q: Why is walking both lists slow?
+        options: [Every random walks from the front again, It makes too many copies]
         answer: 0
-        why: Each target search can restart at the head and walk across the list.
-      - q: What does the map associate?
-        options: [Each original node with its copy, Each value with one copy]
-        answer: 0
-        why: Distinct nodes can hold equal values, so identity matters.
-      - q: What is the copy of an empty list?
-        options: [An empty list, One empty node]
-        answer: 0
-        why: There are no original nodes to copy.
+        why: The same stretch of the list is walked for arrow after arrow.
+      - q: Why is the map keyed by the node, not its value?
+        options: [Values can be negative, Values can repeat]
+        answer: 1
+        why: Two nodes can hold seven. Only the node itself names it.
+      - q: In the woven list, where is the copy of the node that a random points at?
+        options: [At the end of the list, Right after that node]
+        answer: 1
+        why: Each copy sits just behind its original, so one more step lands on it.
+
   - recap:
       points:
-        - title: Copy the nodes first.
-          text: Pair originals with copies.
-        - title: Translate both links.
-          text: Link to copied targets.
-        - title: Save extra space.
-          text: Interleave, wire, and split.
-      tagline: Reconnect independent nodes.
+        - title: Copy nodes first.
+          text: Then set the arrows.
+        - title: Map node to copy.
+          text: Or place it right after.
+        - title: Unzip at the end.
+          text: The original ends unchanged.
+      tagline: Know the copy, follow the arrow.
