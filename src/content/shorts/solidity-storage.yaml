@@ -4,7 +4,7 @@ draft: false
 music: focus
 date: 2026-09-25T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 13 }
+playlist: { id: solidity, part: 15 }
 cover:
   figure: solidity-storage/cover
   intro: A contract keeps data in a bank vault, on a desk, or on the paper order that came with the call. Here is which is which.

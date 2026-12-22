@@ -4,7 +4,7 @@ draft: false
 music: acoustic
 date: 2026-09-30T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 18 }
+playlist: { id: solidity, part: 24 }
 cover:
   figure: solidity-read-contracts/cover
   intro: Big DeFi protocols publish their code. Here is a routine for reading it. Follow the money and the permissions.

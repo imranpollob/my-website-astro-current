@@ -4,7 +4,7 @@ draft: false
 music: space-star-sequencer
 date: 2026-09-24T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 12 }
+playlist: { id: solidity, part: 13 }
 cover:
   figure: solidity-invariants/cover
   intro: Unit tests check the cases you thought of. An invariant test is a health inspector. After every random call, it checks that the books still balance.

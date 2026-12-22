@@ -4,7 +4,7 @@ draft: false
 music: marimba
 date: 2026-09-28T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 16 }
+playlist: { id: solidity, part: 21 }
 cover:
   figure: solidity-openzeppelin/cover
   intro: Nobody machines their own bolts for a bridge. Smart contract teams start from a catalogue of standard, tested parts.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile, lint and run every code snippet of one Go or Rust short, and compare its output.
+"""Compile, lint and run every code snippet of one Go, Rust or Solidity short, and compare its output.
 
 Usage: python3 scripts/lang/check.py <slug>       (exit 1 on any failure)
 
@@ -17,6 +17,13 @@ Rust (Cargo.toml at the top, edition 2024, no dependencies):
   examples/<name>.out    its exact standard output (optional, as for Go)
   examples/<name>.stderr text its standard error must contain; then a non-zero exit is expected (a panic)
   fail/<name>.rs         code that must NOT compile; fail/<name>.err holds text the error must contain
+
+Solidity (foundry.toml at the top, solc 0.8.39; lib/ is linked to ~/.cache/sol-libs, which holds
+forge-std and OpenZeppelin Contracts v5.7.0; build output goes to /tmp, not the repo):
+  src/*.sol, test/*.t.sol  `forge build` must pass and every test in `forge test` must pass
+  fail/<name>.sol        code that must NOT compile; fail/<name>.err holds text the error must contain
+  cmd/<name>.sh          a shell command run from the project (cast, forge, chisel, a short anvil session);
+  cmd/<name>.out         every non-empty line of it must appear in the command's output (exit code not checked)
 """
 import os
 import subprocess
@@ -100,6 +107,50 @@ def check_rust(d: Path, slug: str) -> list[str]:
     return errs, n
 
 
+SOLC = Path.home() / ".local/share/svm/0.8.39/solc-0.8.39"
+SOL_LIBS = Path.home() / ".cache/sol-libs"
+REMAPS = ["forge-std/=lib/forge-std/src/", "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
+
+
+def check_sol(d: Path, slug: str) -> list[str]:
+    errs, n = [], 0
+    lib = d / "lib"
+    if not lib.exists():
+        lib.symlink_to(SOL_LIBS)
+    tmp = Path(f"/tmp/claude-1000/lang-target/{slug}")
+    env = dict(os.environ, FOUNDRY_OUT=str(tmp / "out"), FOUNDRY_CACHE_PATH=str(tmp / "cache"), NO_COLOR="1",
+               PATH=f"{Path.home()}/.foundry/bin:{os.environ['PATH']}")
+    sols = sorted((d / "src").glob("*.sol")) + sorted((d / "test").glob("*.sol"))
+    if sols:
+        n += len(sols)
+        code, out, err = run(["forge", "build"], d, env)
+        if code:
+            errs.append(f"forge build failed:\n{(out + err)[-1500:]}")
+        elif list((d / "test").glob("*.sol")):
+            code, out, err = run(["forge", "test"], d, env)
+            if code:
+                errs.append(f"forge test failed:\n{(out + err)[-1500:]}")
+    for f in sorted((d / "fail").glob("*.sol")) if (d / "fail").exists() else []:
+        n += 1
+        code, out, err = run([str(SOLC), *REMAPS, "--base-path", ".", "--include-path", "lib", "--bin", str(f.relative_to(d))], d, env)
+        want = f.with_suffix(".err").read_text().strip() if f.with_suffix(".err").exists() else None
+        if code == 0:
+            errs.append(f"fail/{f.name}: it compiled, but it should fail")
+        elif not want or want not in out + err:
+            errs.append(f"fail/{f.name}: error text {want!r} not found in:\n{(out + err)[-600:]}")
+    for c in sorted((d / "cmd").glob("*.sh")) if (d / "cmd").exists() else []:
+        n += 1
+        code, out, err = run(["bash", str(c.relative_to(d))], d, env)
+        want = c.with_suffix(".out")
+        if not want.exists():
+            errs.append(f"cmd/{c.name}: no {want.name}")
+            continue
+        missing = [l for l in want.read_text().splitlines() if l.strip() and l.strip() not in out + err]
+        if missing:
+            errs.append(f"cmd/{c.name}: lines not found: {missing[:3]}\n--- got\n{(out + err)[-800:]}")
+    return errs, n
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -110,8 +161,10 @@ def main() -> int:
         errs, n = check_go(d)
     elif (d / "Cargo.toml").exists():
         errs, n = check_rust(d, slug)
+    elif (d / "foundry.toml").exists():
+        errs, n = check_sol(d, slug)
     else:
-        print(f"{slug}: no go.mod or Cargo.toml in {d}")
+        print(f"{slug}: no go.mod, Cargo.toml or foundry.toml in {d}")
         return 1
     for e in errs:
         print("FAIL", e)

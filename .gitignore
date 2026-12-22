@@ -29,3 +29,6 @@ output/
 # Local text-to-speech environment for `npm run narrate`
 .venv-tts/
 __pycache__/
+
+# Solidity snippet projects link lib/ to ~/.cache/sol-libs
+scripts/lang/*/lib

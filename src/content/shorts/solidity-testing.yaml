@@ -4,7 +4,7 @@ draft: false
 music: zen-lullaby-gears
 date: 2026-09-23T12:00:00Z
 tags: [solidity, blockchain]
-playlist: { id: solidity, part: 11 }
+playlist: { id: solidity, part: 12 }
 cover:
   figure: solidity-testing/cover
   intro: A chef checks each dish before it leaves the kitchen. A contract test checks each function the same way. In Foundry, you write tests in Solidity.
