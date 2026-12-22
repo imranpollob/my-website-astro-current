@@ -1,0 +1,16 @@
+<rect x="8" y="8" width="344" height="228" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.04s"><g class="fade" style="--d:2.48s"><rect x="14" y="86" width="332" height="22" rx="4" fill="#0f5a4d"/><rect x="14" y="110" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.12s"><g class="fade" style="--d:5.14s"><rect x="14" y="134" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.43s"><g class="fade" style="--d:7.22s"><rect x="14" y="158" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:11.78s"><g class="fade" style="--d:10.53s"><rect x="14" y="182" width="332" height="22" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:11.88s"><rect x="14" y="206" width="332" height="22" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> fleets_stack(target, pos, speed):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="78" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack = []</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="102" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cars = sorted(zip(pos, speed))</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="126" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> p, s </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> reversed(cars):</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="150" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">hours = (target - p) / s</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="174" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if </tspan><tspan fill="#b9e769">not</tspan><tspan fill="#e6f5c8"> stack </tspan><tspan fill="#b9e769">or</tspan><tspan fill="#e6f5c8"> hours &gt; stack[-1]:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="198" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">stack.append(hours)</tspan></text>
+<text class="fade code" style="--d:0.76s" x="38" y="222" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> len(stack)</tspan></text>
+<text class="fade" style="--d:3.28s" x="180" y="266" text-anchor="middle" font-size="13" font-weight="600" fill="#c4d8cc">reversed: nearest the finish comes first</text>

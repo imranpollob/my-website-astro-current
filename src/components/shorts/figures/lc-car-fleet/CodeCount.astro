@@ -1,0 +1,16 @@
+<rect x="8" y="8" width="344" height="243" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="24" r="4" fill="#ff6f59"/><circle cx="40" cy="24" r="4" fill="#c4d8cc"/><circle cx="54" cy="24" r="4" fill="#b9e769"/>
+<g class="out" style="--d:5.62s"><g class="fade" style="--d:2.52s"><rect x="14" y="61" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.11s"><g class="fade" style="--d:5.72s"><rect x="14" y="153" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.62s"><g class="fade" style="--d:7.21s"><rect x="14" y="176" width="332" height="21" rx="4" fill="#0f5a4d"/><rect x="14" y="199" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:9.72s"><rect x="14" y="153" width="332" height="21" rx="4" fill="#0f5a4d"/></g>
+<text class="fade code" style="--d:0.20s" x="22" y="54" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def</tspan><tspan fill="#e6f5c8"> car_fleet(target, pos, speed):</tspan></text>
+<text class="fade code" style="--d:0.28s" x="38" y="77" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">fleets, longest = 0, 0</tspan></text>
+<text class="fade code" style="--d:0.36s" x="38" y="100" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">cars = sorted(zip(pos, speed))</tspan></text>
+<text class="fade code" style="--d:0.44s" x="38" y="123" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for</tspan><tspan fill="#e6f5c8"> p, s </tspan><tspan fill="#b9e769">in</tspan><tspan fill="#e6f5c8"> reversed(cars):</tspan></text>
+<text class="fade code" style="--d:0.52s" x="54" y="146" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">hours = (target - p) / s</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="169" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">if</tspan><tspan fill="#e6f5c8"> hours &gt; longest:</tspan></text>
+<text class="fade code" style="--d:0.68s" x="70" y="192" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">fleets += 1</tspan></text>
+<text class="fade code" style="--d:0.76s" x="70" y="215" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">longest = hours</tspan></text>
+<text class="fade code" style="--d:0.84s" x="38" y="238" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return</tspan><tspan fill="#e6f5c8"> fleets</tspan></text>
+<text class="fade" style="--d:10.03s" x="180" y="278" text-anchor="middle" font-size="14" font-weight="600" fill="#b9e769">&gt; not &gt;=, so equal times join</text>

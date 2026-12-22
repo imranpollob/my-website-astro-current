@@ -1,0 +1,138 @@
+title: Car Fleet
+summary: Cars on one lane bunch into fleets. See why each car's arrival time settles it, check every pair first, then count the fleets in one pass.
+music: space-star-sequencer
+date: 2026-12-22T04:25:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 94 }
+cover:
+  figure: lc-car-fleet/cover
+  intro: Cars drive down one lane to the same finish line, and nobody can pass. How many separate groups arrive?
+  size: 40
+sources:
+  - { title: "LeetCode 853: Car Fleet", url: "https://leetcode.com/problems/car-fleet/" }
+  - { title: "NeetCode: Car Fleet", url: "https://neetcode.io/problems/car-fleet/question" }
+  - { title: "Coding Patterns, Part 19: Monotonic Stack", url: "https://imranpollob.com/shorts/monotonic-stack/" }
+  - { title: "AlgoMaster: Car Fleet", url: "https://algomaster.io/learn/dsa/car-fleet" }
+  - { title: "USACO Guide: Stacks", url: "https://usaco.guide/gold/stacks" }
+
+cards:
+  - label: The problem
+    title: Five cars head for mile twenty four.
+    text: Each car starts at its own mile and drives at its own speed. All of them head for the finish at mile twenty four. It is a single lane, so no car can pass the one ahead.
+    figure: lc-car-fleet/the-road
+
+  - label: The problem
+    title: A car that catches up stays behind.
+    text: Watch the drive hour by hour. Q catches P and has to slow down. Then R catches them both, and they are one fleet. S and T never reach the car ahead. Three fleets arrive, so the answer is three.
+    figure: lc-car-fleet/hourly-drive
+
+  - label: The rules
+    title: Up to a hundred thousand cars.
+    text: With that many, checking every car against every other one is too slow. No two cars start at the same mile, and every car keeps moving. Catching up right on the finish line still makes one fleet.
+    figure: lc-car-fleet/rules
+
+  - label: Think first
+    title: What if a car had the road to itself?
+    text: Forget the other cars for a moment. S starts at mile nine and drives three miles an hour. It has fifteen miles to go, so it needs five hours. Now work out the others the same way.
+    figure: lc-car-fleet/alone-hours
+
+  - label: Think first
+    title: Does a faster car always catch up?
+    text: T drives four miles an hour. S, just ahead, drives only three. So T gains one mile every hour. But they are nine miles apart, and the road ends. Will T reach S in time?
+    figure: lc-car-fleet/faster-behind
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Only two cars are on the road. Alone, the front one needs five hours and the rear one two. When does the rear car arrive?
+        options: [After five hours, After two hours]
+        answer: 0
+        why: Alone it would get there sooner, so it catches up on the way. It cannot pass, so it arrives with the car ahead.
+
+  - label: The obvious way
+    title: A slow enough car ahead stops you.
+    text: Read every car ahead. If one of them needs as long as you or longer, you get stuck and cannot lead. If none does, you lead a new fleet. Q and R get stuck behind P. S and T need longer than anyone ahead.
+    figure: lc-car-fleet/ask-ahead
+
+  - label: The obvious way
+    title: Every car reads the line again.
+    text: Q reads one car ahead. R reads two. S reads three, and T reads all four, mostly the same numbers as before. Written as two loops, that is ten billion checks for a hundred thousand cars.
+    figure: lc-car-fleet/read-again
+
+  - label: The key idea
+    title: Start at the finish, stack fleet times.
+    text: Sort the cars so the one nearest the finish comes first. Keep one arrival time for each fleet on a stack. The next car only needs the top one. This is the monotonic stack pattern, part nineteen of Coding Patterns, in its simplest form.
+    figure: lc-car-fleet/key-idea
+
+  - label: Why it works
+    title: A fleet arrives with its front car.
+    text: Here is every drive on one chart. Q meets the line of P and follows it. Then R does the same. Nothing behind can slow P down. So this fleet arrives after three hours, exactly when P alone would.
+    figure: lc-car-fleet/time-lines
+
+  - label: Why it works
+    title: Only the fleet just ahead matters.
+    text: Going back from the finish, each new fleet takes longer than the last. So the newest time is the longest. A car that needs no more than that joins it. A car that needs more can never catch it, so it starts a new fleet.
+    figure: lc-car-fleet/fleet-only
+
+  - label: The walk
+    title: First, line them up from the finish.
+    text: The input comes in no order, R, T, P, S, Q. Sort by starting mile, biggest first. Now the order is P, Q, R, S, T. Each car is handled after every car ahead of it.
+    figure: lc-car-fleet/sort-first
+
+  - label: The walk
+    title: Q and R join the first fleet.
+    text: P needs three hours and nothing is ahead, so push three. Q needs one hour. That is not more than three, so Q joins. R needs two hours. That is still not more than three, so R joins too.
+    figure: lc-car-fleet/walk-join
+
+  - label: The walk
+    title: S and T start fleets of their own.
+    text: S needs five hours. That is more than three, so push five. T needs six, which is more than five, so push six. Each time on the stack is one fleet. There are three times, so the answer is three.
+    figure: lc-car-fleet/walk-new
+
+  - label: Less memory
+    title: Only the top is ever read.
+    text: Nothing is ever popped, and nothing under the top is read. So one variable can hold the longest time so far. P sets it to three, a first fleet. Q and R do not beat it. S lifts it to five, a second fleet. T lifts it to six, and the count ends at three.
+    figure: lc-car-fleet/one-number
+
+  - label: The code
+    title: Push only a longer time.
+    text: Sort the cars and walk them from the finish back. Work out the hours for each car. If the stack is empty, or this car needs longer than the top, push its time. The size of the stack is the answer.
+    figure: lc-car-fleet/code-stack
+
+  - label: The code
+    title: The same loop with one number.
+    text: Swap the stack for a count and the longest time so far. When a car needs longer, add one fleet and remember its time. Longer means strictly longer, so a tie joins.
+    figure: lc-car-fleet/code-count
+
+  - label: The cost
+    title: Sorting is now the biggest part.
+    text: For a hundred thousand cars, the obvious way makes ten billion checks. Sorting takes under two million comparisons, and the pass visits each car once. One variable saves the stack, but the sorted list still holds every car.
+    figure: lc-car-fleet/cost
+
+  - label: Watch out
+    title: Compare with the fleet, not the car.
+    text: A common bug compares each car with the single car just ahead. R needs two hours and Q only one, so it calls R a new fleet. But Q is stuck behind P and arrives after three. The bug counts four fleets, not three.
+    figure: lc-car-fleet/watch-out
+
+  - quiz:
+      - q: Why is reading every car ahead slow?
+        options: [It rereads the same cars, It drives hour by hour]
+        answer: 0
+        why: Each car scans the line again. For a hundred thousand cars, the two loops make ten billion checks.
+      - q: A car is faster than the fleet just ahead. Does it always join?
+        options: ["No, the road may end first", "Yes, it always catches up"]
+        answer: 0
+        why: Compare arrival times, not speeds. T was faster than S and still arrived an hour later.
+      - q: A car needs exactly as long as the fleet ahead. What happens?
+        options: [It joins the fleet, It starts a new one]
+        answer: 0
+        why: It catches up right on the finish line, and that still counts as one fleet.
+
+  - recap:
+      points:
+        - title: Turn cars into hours.
+          text: Miles left divided by speed.
+        - title: Start at the finish.
+          text: Cars ahead are settled first.
+        - title: Longer means a new fleet.
+          text: Otherwise the car joins.
+      tagline: Only a later arrival starts a new fleet.
