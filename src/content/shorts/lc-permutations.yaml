@@ -1,0 +1,135 @@
+title: Permutations
+summary: List every order of a list of different numbers. We start with a wasteful way that throws most of its work away, then build only real orders.
+music: marimba
+date: 2026-12-22T02:45:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 56 }
+cover:
+  figure: lc-permutations/cover
+  intro: Given some different numbers, list every way to put them in a row.
+  size: 40
+sources:
+  - { title: "LeetCode 46: Permutations", url: "https://leetcode.com/problems/permutations/" }
+  - { title: "NeetCode: Permutations", url: "https://neetcode.io/problems/permutations/question" }
+  - { title: "Coding Patterns, Part 11: Subsets", url: "https://imranpollob.com/shorts/subsets/" }
+  - { title: "Coding Patterns, Part 18: Backtracking", url: "https://imranpollob.com/shorts/backtracking/" }
+  - { title: "Wikipedia: Steinhaus-Johnson-Trotter, recursive structure", url: "https://en.wikipedia.org/wiki/Steinhaus%E2%80%93Johnson%E2%80%93Trotter_algorithm" }
+  - { title: "USACO Guide: Complete Search with Recursion", url: "https://usaco.guide/bronze/complete-rec" }
+  - { title: "Python docs: itertools.permutations", url: "https://docs.python.org/3/library/itertools.html#itertools.permutations" }
+
+cards:
+  - label: The problem
+    title: List every order of the numbers.
+    text: You get a list of numbers. Arrange all of them in a row. Five, seven, eight is one order. Eight, five, seven is another. Your job is to return every order.
+    figure: lc-permutations/the-question
+
+  - label: The problem
+    title: A new order is a new answer.
+    text: Every answer uses every number, and only once. Swap two numbers, and you get a different answer. Five, five, eight is not an order. It drops the seven.
+    figure: lc-permutations/new-order
+
+  - label: The rules
+    title: At most six numbers, all different.
+    text: You get between one and six numbers, and no two are equal. Six numbers can be arranged in seven hundred and twenty ways. That is small enough to list them all. The answers can come in any order.
+    figure: lc-permutations/rules
+
+  - label: Think first
+    title: Where could a new number stand?
+    text: Here is one order, five then seven. Now eight arrives. Leave five and seven as they are. Where could eight stand? And what about the order seven, five?
+    figure: lc-permutations/think-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Five and seven stay as they are. How many spots can eight take?
+        options: [Three, Two]
+        answer: 0
+        why: Before the five, between the two, or after the seven.
+
+  - label: The obvious way
+    title: Try any number in any place.
+    text: Try every number in every place. Start with five, five, five. Then five, five, seven, and so on to the last list. Keep a list only if no number repeats.
+    figure: lc-permutations/every-list
+
+  - label: The obvious way
+    title: A repeat dooms a list early.
+    text: Look at the lists that start with five, five. All three are doomed, because five already repeats. But each one is still built in full. Then it is thrown away.
+    figure: lc-permutations/doomed
+
+  - label: The cost
+    title: Most of the work builds junk.
+    text: With six numbers, this way builds forty six thousand, six hundred and fifty six lists. Only seven hundred and twenty are orders. All the others are built, checked, and thrown away.
+    figure: lc-permutations/junk
+
+  - label: The key idea
+    title: Slip each new number into every gap.
+    text: Say you have every order of five and seven. A new number can go before, between, or after them. So copy each order once for every gap. This is the subsets pattern, part eleven of Coding Patterns, which mentioned this near the end.
+    figure: lc-permutations/every-gap
+
+  - label: Why it works
+    title: Every order has exactly one parent.
+    text: Take any order of three numbers, like eight, five, seven. Cross out the eight. You are left with five, seven. So it came from that order, with eight in the front gap. No order is missed, or made twice.
+    figure: lc-permutations/one-parent
+
+  - label: The walk
+    title: First one number, then two.
+    text: Start with one empty order. Five has a single gap, so there is one order. Now seven arrives. Put it before five, then after five. That makes two orders.
+    figure: lc-permutations/walk-two
+
+  - label: The walk
+    title: Eight has three gaps in each order.
+    text: Take the order seven, five. Put eight in front, then in the middle, then at the end. Now take five, seven. Again, eight goes in front, in the middle, and last. Six orders, and no repeats.
+    figure: lc-permutations/walk-eight
+
+  - label: The code
+    title: Each order is copied once per gap.
+    text: Start with a list holding one empty order. For each number, start a new list. Copy every old order once for each gap, with the number slipped in. Then the new list takes over.
+    figure: lc-permutations/code-grow
+
+  - label: Watch out
+    title: There is one more gap than numbers.
+    text: An order of two numbers has three gaps, not two. Stop one short, and an empty order has no gap at all. So the first number goes nowhere, and you get nothing back.
+    figure: lc-permutations/missing-gap
+
+  - label: Another way
+    title: Fill places, skipping used numbers.
+    text: Fill each place with an unused number. Pick five, seven, eight, and save. Take back eight, and seven. Pick eight, then seven, and save. Then undo everything, five too.
+    figure: lc-permutations/walk-places
+
+  - label: Another way
+    title: Seven and eight get a turn.
+    text: Now start with seven. Add five and eight, both ways. Then start with eight, and add five and seven. That makes all six orders. This is the backtracking pattern, part eighteen of Coding Patterns.
+    figure: lc-permutations/walk-rest
+
+  - label: The code
+    title: Choose, explore, then take it back.
+    text: The path is the row being filled. When it is full, save a copy of it. Otherwise try each number that is not in it. Add it, go deeper, then pop it off.
+    figure: lc-permutations/code-places
+
+  - label: The cost
+    title: Far less wasted work.
+    text: With six numbers, slipping into gaps builds eight hundred and seventy three lists. Filling places makes one thousand nine hundred and fifty seven calls. The answer alone holds seven hundred and twenty orders, so no method can do far better.
+    figure: lc-permutations/cost
+
+  - quiz:
+      - q: Why is trying any number in any place slow?
+        options: [It builds repeats, It misses orders]
+        answer: 0
+        why: It finds every order, but it also builds every list that reuses a number.
+      - q: An order holds three numbers. How many gaps can take a new one?
+        options: [Four, Three]
+        answer: 0
+        why: One gap before each number, and one more at the end.
+      - q: The input holds just one number. What do you return?
+        options: [One order holding it, An empty list]
+        answer: 0
+        why: There is exactly one way to put one number in a row.
+
+  - recap:
+      points:
+        - title: Every gap.
+          text: Copy the order into each.
+        - title: One more gap.
+          text: Three numbers, four gaps.
+        - title: Or pick and undo.
+          text: Skip the used numbers.
+      tagline: New number, every gap.

@@ -1,0 +1,22 @@
+<rect x="8" y="4" width="344" height="208" rx="12" fill="#003a32" stroke="#0f5a4d" stroke-width="2"/>
+<circle cx="26" cy="20" r="4" fill="#ff6f59"/><circle cx="40" cy="20" r="4" fill="#c4d8cc"/><circle cx="54" cy="20" r="4" fill="#b9e769"/>
+<text class="fade code" style="--d:0.20s" x="22" y="48" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">def </tspan><tspan fill="#e6f5c8">permute(nums):</tspan></text>
+<text class="fade code" style="--d:0.30s" x="38" y="67" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">orders = [[]]</tspan></text>
+<text class="fade code" style="--d:0.40s" x="38" y="86" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">x </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">nums:</tspan></text>
+<text class="fade code" style="--d:0.50s" x="54" y="105" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">grown = []</tspan></text>
+<text class="fade code" style="--d:0.60s" x="54" y="124" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">p </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">orders:</tspan></text>
+<text class="fade code" style="--d:0.70s" x="70" y="143" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">for </tspan><tspan fill="#e6f5c8">i </tspan><tspan fill="#b9e769">in </tspan><tspan fill="#e6f5c8">range(len(p) + 1):</tspan></text>
+<text class="fade code" style="--d:0.80s" x="86" y="162" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">grown.append(p[:i] + [x] + p[i:])</tspan></text>
+<text class="fade code" style="--d:0.90s" x="54" y="181" font-size="13" fill="#e6f5c8"><tspan fill="#e6f5c8">orders = grown</tspan></text>
+<text class="fade code" style="--d:1.00s" x="38" y="200" font-size="13" fill="#e6f5c8"><tspan fill="#b9e769">return </tspan><tspan fill="#e6f5c8">orders</tspan></text>
+<g class="out" style="--d:5.25s"><g class="fade" style="--d:2.75s"><rect x="14" y="53" width="332" height="19" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g></g>
+<g class="out" style="--d:7.51s"><g class="fade" style="--d:5.35s"><rect x="14" y="72" width="332" height="38" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g></g>
+<g class="out" style="--d:11.34s"><g class="fade" style="--d:7.61s"><rect x="14" y="110" width="332" height="57" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g></g>
+<g class="fade" style="--d:11.44s"><rect x="14" y="167" width="332" height="19" rx="4" fill="none" stroke="#b9e769" stroke-width="2"/></g>
+<g class="fade" style="--d:7.91s"><text class="code" x="16" y="232" text-anchor="start" font-size="13" fill="#e6f5c8">p = [5, 7], x = 8, i = 1</text></g>
+<g class="up" style="--d:8.21s"><g><rect x="16" y="242" width="80" height="30" rx="5" fill="#e6f5c8"/><text x="56" y="262.4" text-anchor="middle" class="code" font-size="15" font-weight="600" fill="#00463c">[5]</text></g><text class="code" x="56" y="288" text-anchor="middle" font-size="13" fill="#c4d8cc">p[:i]</text></g>
+<g class="up" style="--d:8.56s"><g><rect x="122" y="242" width="80" height="30" rx="5" fill="#b9e769"/><text x="162" y="262.4" text-anchor="middle" class="code" font-size="15" font-weight="600" fill="#00463c">[8]</text></g><text class="code" x="162" y="288" text-anchor="middle" font-size="13" fill="#c4d8cc">[x]</text></g>
+<g class="up" style="--d:8.91s"><g><rect x="228" y="242" width="80" height="30" rx="5" fill="#e6f5c8"/><text x="268" y="262.4" text-anchor="middle" class="code" font-size="15" font-weight="600" fill="#00463c">[7]</text></g><text class="code" x="268" y="288" text-anchor="middle" font-size="13" fill="#c4d8cc">p[i:]</text></g>
+<text class="fade" style="--d:8.56s" x="109" y="263" text-anchor="middle" font-size="17" fill="#e6f5c8" font-weight="600">+</text>
+<text class="fade" style="--d:8.91s" x="215" y="263" text-anchor="middle" font-size="17" fill="#e6f5c8" font-weight="600">+</text>
+<text class="fade" style="--d:9.31s" x="330" y="263" text-anchor="middle" font-size="18" fill="#b9e769" font-weight="600">✓</text>
