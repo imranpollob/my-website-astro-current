@@ -1,0 +1,132 @@
+title: Surrounded Regions
+summary: Capture every group of O cells that has no way to the edge of the board. Searching from each cell repeats the same walk, so we look for a way to stop that.
+music: zen-lullaby-gears
+date: 2026-12-22T01:40:00Z
+tags: [algorithms, interviews, leetcode]
+playlist: { id: neetcode-150, part: 18 }
+cover:
+  figure: lc-surrounded-regions/cover
+  intro: A board holds O cells and X cells. Groups of O cells with no way to the edge get captured. Which ones turn into X?
+  size: 38
+sources:
+  - { title: "LeetCode 130: Surrounded Regions", url: "https://leetcode.com/problems/surrounded-regions/" }
+  - { title: "NeetCode: Surrounded Regions", url: "https://neetcode.io/problems/surrounded-regions/question" }
+  - { title: "NeetCode article: Surrounded Regions", url: "https://github.com/neetcode-gh/leetcode/blob/main/articles/surrounded-regions.md" }
+  - { title: "Coding Patterns, Part 2: Island", url: "https://imranpollob.com/shorts/island-matrix/" }
+  - { title: "USACO Guide: Flood Fill", url: "https://usaco.guide/silver/flood-fill" }
+  - { title: "cp-algorithms: Connected components", url: "https://cp-algorithms.com/graph/search-for-connected-components.html" }
+  - { title: "Wikipedia: Flood fill", url: "https://en.wikipedia.org/wiki/Flood_fill" }
+  - { title: "cp-algorithms: Breadth-first search", url: "https://cp-algorithms.com/graph/breadth-first-search.html" }
+  - { title: "Python docs: collections.deque", url: "https://docs.python.org/3/library/collections.html#collections.deque" }
+
+cards:
+  - label: The problem
+    title: Capture the trapped O cells.
+    text: O cells that touch up, down, left or right form one region. A region walled in by X, away from the edge, is captured. Each of its cells becomes an X cell. Here, two small regions are trapped.
+    figure: lc-surrounded-regions/the-question
+
+  - label: The problem
+    title: One edge cell saves a whole region.
+    text: This region has five cells, and only one sits on the edge. That single cell saves all five. A corner touch does not join cells. So this lone O, diagonal to a safe one, is still captured.
+    figure: lc-surrounded-regions/edge-saves
+
+  - label: The rules
+    title: Change the board in place.
+    text: Each side is at most two hundred, so up to forty thousand cells. You must change the board itself, and return nothing. A board with only one row is all edge, so nothing on it is captured.
+    figure: lc-surrounded-regions/rules
+
+  - label: Think first
+    title: Can a cell look trapped and not be?
+    text: Look at the ringed O cell. X cells sit above it, to its left and to its right. Is it trapped? Look at the cell below, and keep following the O cells.
+    figure: lc-surrounded-regions/looks-trapped
+
+  - label: Think first
+    title: Can two touching cells differ?
+    text: Take any two O cells that touch. Could one be captured while the other survives? Think about what a path to the edge means for its neighbour.
+    figure: lc-surrounded-regions/shared-answer
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two O cells touch. One of them can reach the edge. What about the other?
+        options: [It survives too, It may be captured]
+        answer: 0
+        why: It can step to its neighbour, then follow the same path to the edge.
+
+  - label: The obvious way
+    title: Ask each O for a way out.
+    text: Take one O cell and search its region for an edge cell. From this O, the search walks five cells and finds one, so it stays. From this other O, it walks three cells and finds none, so it is captured.
+    figure: lc-surrounded-regions/search-each
+
+  - label: The obvious way
+    title: The same region gets walked again.
+    text: The next cell of this region walks the very same three cells. So does the third. A region of three costs nine visits. Wrap one huge region in an X border on a two hundred by two hundred board. It has thirty nine thousand cells, so that is about one and a half billion visits.
+    figure: lc-surrounded-regions/repeat-walk
+
+  - label: The key idea
+    title: One region, one answer. Walk it once.
+    text: This is the island pattern, part two of Coding Patterns. From one O, flood out to every touching O cell. While you go, note whether you meet an edge cell. Then the whole region gets that one answer.
+    figure: lc-surrounded-regions/one-answer
+
+  - label: One step better
+    title: Stop hunting traps. Find the safe cells.
+    text: That works, but it must hold a region's cells until the verdict. So turn it around. Only the edge can save a region. Flood in from the edge O cells, and mark all they reach. Any O without a mark is trapped.
+    figure: lc-surrounded-regions/flip-around
+
+  - label: Why it works
+    title: A way out is also a way in.
+    text: A safe O has a path of O cells to the edge. Read that path backwards, and it leads from the edge to the cell. So a flood from the edge reaches every safe cell. A cell it never reaches has no way out.
+    figure: lc-surrounded-regions/way-back
+
+  - label: The walk
+    title: Flood in from the edge.
+    text: Check every edge cell. On the left side, this O is alone, so mark it S, for safe. On the bottom, this O starts a flood. It climbs two cells, turns right, then climbs once more. Six cells are marked. The other four O cells stay plain.
+    figure: lc-surrounded-regions/walk-mark
+
+  - label: The walk
+    title: One last pass rewrites the board.
+    text: Now visit every cell once. A plain O was never reached, so it becomes an X cell. An S turns back into an O cell. Four cells are captured, and six stay.
+    figure: lc-surrounded-regions/walk-sweep
+
+  - label: The code
+    title: The flood marks safe cells.
+    text: If the cell is not an O, stop. Otherwise mark it safe with an S, and put it in a queue. Take a cell from the front. Each neighbour that is an O gets marked and joins the back.
+    figure: lc-surrounded-regions/code-flood
+
+  - label: The code
+    title: Four sides first, then one pass.
+    text: First flood from every cell on the left and right sides. Then do the same along the top and bottom. Last, visit each cell once. A leftover O becomes an X cell. An S goes back to an O cell.
+    figure: lc-surrounded-regions/code-solve
+
+  - label: The cost
+    title: From a billion visits to eighty thousand.
+    text: Searching from every cell can take about one and a half billion visits. The edge flood marks each cell at most once, and the last pass visits each cell once. That is about eighty thousand visits at most. The queue also avoids deep recursion.
+    figure: lc-surrounded-regions/cost
+
+  - label: Watch out
+    title: Rewrite both letters in one pass.
+    text: Say you use two loops. The first turns every S back into an O cell. The second turns every O into an X cell. Now the safe cells are captured too, and all ten are lost. One loop with an if and an else if avoids this.
+    figure: lc-surrounded-regions/watch-out
+
+  - quiz:
+      - q: Why is searching from every O slow?
+        options: [Same cells walked again, It must sort the board]
+        answer: 0
+        why: Each cell of a region repeats the very same search.
+      - q: Where does the better flood start?
+        options: [O cells on the edge, O cells in the middle]
+        answer: 0
+        why: Only the edge can save a region, so everything it reaches is safe.
+      - q: A board has only one row. What is captured?
+        options: [Nothing, Every O]
+        answer: 0
+        why: Every cell of a single row is on the edge.
+
+  - recap:
+      points:
+        - title: One region, one fate.
+          text: One edge cell saves it all.
+        - title: Start from the edge.
+          text: Mark all it can reach.
+        - title: Rewrite in one pass.
+          text: Flip the trapped ones.
+      tagline: Keep the edge, take the rest.
