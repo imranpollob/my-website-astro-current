@@ -1,0 +1,4 @@
+honest V 1720 c 12 r 44
+no_commitment c 15 r 100 V 937 weak_accepts True full_accepts False
+no_public_key key 204 V 2026 r 887 weak_accepts True full_accepts False
+offline_grind first_success_after 14 tries, average 15.9

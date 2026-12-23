@@ -1,0 +1,11 @@
+toy group p 2039 q 1019 g 4 challenges 16
+secret 332 public 1563
+commit v 971 V 1720
+challenge 3
+response 994
+verify g^r 298 times A^c 690 equals 1720
+honest runs checked: 16304, all pass
+faker passes 6335 of 100000 = 0.0634, one in 16 is 0.0625
+faker guess 9 response 700 commitment 1091 asked 4 fails
+reuse V 1720 c 3 r 994 c2 8 r2 353 recovered 332
+real transcripts 16304, made without the secret 16304, same set: True

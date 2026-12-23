@@ -1,0 +1,16 @@
+round 1 walked left called left pass
+round 2 walked right called right pass
+round 3 walked right called left caught
+survive 1 rounds: 0.5025 expected 0.5000
+survive 2 rounds: 0.2516 expected 0.2500
+survive 3 rounds: 0.1258 expected 0.1250
+survive 5 rounds: 0.0315 expected 0.0312
+survive 10 rounds: 0.0009 expected 0.0010
+odds rounds 1 one_in 2
+odds rounds 2 one_in 4
+odds rounds 3 one_in 8
+odds rounds 5 one_in 32
+odds rounds 10 one_in 1024
+odds rounds 20 one_in 1048576
+odds rounds 40 one_in 1099511627776
+takes pass cut pass pass pass cut pass

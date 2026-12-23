@@ -1,0 +1,123 @@
+title: What is a zero-knowledge proof?
+summary: How to convince someone you know a secret without telling it, from the magic cave to Schnorr, Fiat-Shamir, SNARKs and STARKs.
+draft: false
+music: chillhop
+date: 2026-12-10T12:00:00Z
+tags: [blockchain, interviews, crypto]
+playlist: { id: blockchain, part: 26 }
+cover:
+  figure: bc-zero-knowledge/cover
+  intro: Peggy knows a secret. Can Peggy convince Victor of that, without ever telling it?
+  size: 36
+sources:
+  - { title: "Goldwasser, Micali, Rackoff", url: "https://people.csail.mit.edu/silvio/Selected%20Scientific%20Papers/Proof%20Systems/The_Knowledge_Complexity_Of_Interactive_Proof_Systems.pdf" }
+  - { title: "Quisquater et al: the cave", url: "https://www2.kenyon.edu/Depts/Math/Aydin/Teach/Sp24/328/AliBabaCave.pdf" }
+  - { title: "RFC 8235: Schnorr proof", url: "https://www.rfc-editor.org/rfc/rfc8235.html" }
+  - { title: "ethereum.org: Zero-knowledge", url: "https://ethereum.org/zero-knowledge-proofs/" }
+  - { title: "Trail of Bits: Frozen Heart", url: "https://blog.trailofbits.com/2022/04/13/part-1-coordinated-disclosure-of-vulnerabilities-affecting-girault-bulletproofs-and-plonk/" }
+  - { title: "Ben-Sasson et al: STARKs", url: "https://eprint.iacr.org/2018/046" }
+  - { title: "Zcash: zk-SNARKs", url: "https://z.cash/learn/what-are-zk-snarks/" }
+
+cards:
+  - label: The puzzle
+    title: Prove it, but do not tell.
+    text: A cave has a door that opens only to a secret phrase. Peggy says they know it. Victor wants proof. But if Peggy says it out loud, Victor learns it too. Can Peggy convince Victor and still keep it?
+    figure: bc-zero-knowledge/prove-quietly
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A faker passes a certain test half the time. Peggy passes it once. Is Victor sure?
+        options: ["Not yet", "Yes"]
+        answer: 0
+        why: One pass can be luck. Watch what repeating does.
+      - q: Victor films every test and shows Carol. Must Carol believe it?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A film can be staged. That turns out to be good news.
+
+  - label: The cave
+    title: Walk in first, then hear the call.
+    text: The cave splits into a left path and a right path. The magic door joins them at the back. Victor waits outside while Peggy walks down one side. Then Victor comes to the fork and shouts a side. Peggy comes out that way, through the door if needed.
+    figure: bc-zero-knowledge/walk-call
+
+  - title: A faker gets an even chance.
+    text: Now Mallory tries, without the phrase. Mallory must pick a side before hearing the call. If Victor calls that side, Mallory walks out and passes. If Victor calls the other, the door stays shut. Mallory is caught.
+    figure: bc-zero-knowledge/faker-half
+
+  - title: Every round halves the luck.
+    text: So they play again, with a fresh call each time. Here Mallory gets lucky twice, then fails. Passing two rounds has one chance in four. Ten rounds, about one in a thousand. Twenty rounds, about one in a million. Forty rounds, under one in a million million.
+    figure: bc-zero-knowledge/halve-luck
+
+  - title: Three promises make it work.
+    text: Completeness. If Peggy really knows the phrase, Peggy always passes. Soundness. A faker is caught, except with a tiny chance. Zero knowledge. Victor learns that the claim is true, and nothing else.
+    figure: bc-zero-knowledge/three-promises
+
+  - label: Why nothing leaks
+    title: A film of it proves nothing.
+    text: Now film Mallory many times, and cut out every failure. The edited film looks just like one of Peggy. A film that can be staged without the phrase cannot carry the phrase. Victor is sure only because Victor picked each call live.
+    figure: bc-zero-knowledge/staged-film
+
+  - label: Toy numbers
+    title: Now swap the cave for numbers.
+    text: Part four showed a secret number giving a public key, easy to make and hopeless to reverse. Here is a tiny toy version. Multiply together as many fours as the secret says, keeping only remainders. Peggy will prove knowing the secret behind the result. This is Schnorr's protocol.
+    figure: bc-zero-knowledge/toy-numbers
+
+  - label: The walk
+    title: Commit, challenge, respond.
+    text: First, Peggy picks a fresh random number and sends the public key for it. This commitment is like walking into the cave. Second, Victor sends a random challenge, like shouting a side. Third, Peggy blends the challenge, the secret and the random number into one response. Victor checks it against the public key, and it matches.
+    figure: bc-zero-knowledge/three-messages
+
+  - title: Know the question first, and you can fake it.
+    text: Mallory has no secret. Knowing the challenge early, Mallory could pick any response, then work out a commitment that fits. Such fake records look just like real ones, so records leak nothing when Victor picks at random. But live, Mallory must commit first. With sixteen toy challenges, a guess works one time in sixteen.
+    figure: bc-zero-knowledge/guess-first
+
+  - label: Watch out
+    title: Reuse the random number, lose the secret.
+    text: Peggy must never reuse that random number. Two answers to one commitment, with two different challenges, make a simple puzzle. Subtract and divide, and the secret falls out. It also shows why cheating is hard. Whoever can answer two challenges for one commitment has the secret.
+    figure: bc-zero-knowledge/reused-commit
+
+  - title: A hash can play Victor.
+    text: Talking back and forth is slow, and convinces only Victor. The Fiat-Shamir trick drops the chat. Peggy hashes the public values and the commitment, and takes the result as the challenge. Part two showed that nobody can steer a hash. Now one message convinces anyone, at any time. A faker can retry in private, so real challenges are huge.
+    figure: bc-zero-knowledge/hash-victor
+
+  - label: Watch out
+    title: Leave something out, get forged.
+    text: Suppose a coder leaves the commitment out of the hash. Mallory now knows the challenge before committing, and passes as Peggy. In twenty twenty two, Trail of Bits reported proof libraries that skipped values like this. Hash every public value, plus who and what the proof is for, so it cannot be replayed.
+    figure: bc-zero-knowledge/leave-out
+
+  - label: Beyond one number
+    title: It can vouch for a whole program.
+    text: The same idea stretches far past one secret. A prover can show that a long computation ran correctly. Validity rollups, from part twenty three, do this for whole batches of payments. Zcash uses it to check payments whose details stay encrypted. One use shrinks the checking. The other hides the data.
+    figure: bc-zero-knowledge/whole-program
+
+  - title: SNARKs are tiny, but check the setup.
+    text: A SNARK is a short proof, sent as one message and quick to check. Some SNARKs need a trusted setup first. It uses secret randomness, and whoever keeps it could forge proofs. So many people mix in their own, in a ceremony. If just one throws their share away, the system stays sound. Some newer ones need no setup.
+    figure: bc-zero-knowledge/snark-setup
+
+  - title: STARKs need no secret.
+    text: A STARK swaps the secret setup for public randomness that anyone can check. It leans only on hash functions, which are thought to hold up against quantum computers. The price is a bigger proof, which usually costs more to check on chain.
+    figure: bc-zero-knowledge/stark-hash
+
+  - quiz:
+      - q: How do you show a proof leaks nothing?
+        options: [Fake its records, Encrypt its messages]
+        answer: 0
+        why: If you could make the records without the secret, they teach nothing.
+      - q: One commitment, two answered challenges. What leaks?
+        options: [Nothing new, The secret]
+        answer: 1
+        why: Two answers, one unknown. Subtract them and solve.
+      - q: What goes into a Fiat-Shamir hash?
+        options: [The secret, All public values]
+        answer: 1
+        why: Leave one out, and a cheater can fit a proof around the challenge.
+
+  - recap:
+      points:
+        - title: Commit first.
+          text: Then hear the call.
+        - title: Reveal nothing.
+          text: Only that it is true.
+        - title: Hash everything.
+          text: Or proofs get forged.
+      tagline: Convinced, yet told nothing.
