@@ -1,0 +1,4 @@
+pages 2000
+disk_reads_first 2000
+disk_reads_second 0
+disk_reads_another_program 0

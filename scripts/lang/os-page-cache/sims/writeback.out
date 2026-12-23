@@ -1,0 +1,5 @@
+old 10 new 15
+power_cut_before_writeback disk 10
+program_crash_then_writeback disk 15
+writeback_then_power_cut disk 15
+fsync_then_power_cut disk 15

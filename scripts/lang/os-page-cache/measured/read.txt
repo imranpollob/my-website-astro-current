@@ -1,0 +1,6 @@
+machine Linux 7.0.0-56-generic, python 3.12.12
+file_mib 256 page_bytes 4096 reads 2000 rounds 5
+first_ms_each_round 265.7 273.5 262.7 731.0 256.6
+second_ms_each_round 3.60 4.40 4.03 3.88 4.02
+first_read_ms 265.7
+second_read_ms 4.02

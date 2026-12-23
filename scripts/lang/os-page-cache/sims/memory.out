@@ -1,0 +1,10 @@
+total_gb 16.0
+state programs 4.0 cache 0.8 free 11.2
+state programs 4.0 cache 2.8 free 9.2
+state programs 4.0 cache 6.8 free 5.2
+state programs 4.0 cache 10.8 free 1.2
+state programs 4.0 cache 11.2 free 0.8
+not_free_percent 95
+available_gb 12.0
+ask_gb 3.0
+after programs 7.0 cache 8.2 free 0.8
