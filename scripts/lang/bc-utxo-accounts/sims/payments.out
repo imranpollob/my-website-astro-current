@@ -1,0 +1,10 @@
+start notes: A1=5, A2=2, A3=1 | Alice's sum: 8
+pay Bob: in 5, out 3 + 1.9, fee 0.1
+  unspent now: A2=2, A3=1, B1=3, A4=1.9
+pay Carol: in 2 + 1.9 = 3.9, out 3 + 0.8, fee 0.1
+  unspent now: A3=1, B1=3, C1=3, A5=0.8
+account after Bob: Alice 4.9 nonce 1 | Bob 3
+account after Carol: Alice 1.8 nonce 2 | Carol 3
+final Alice: notes 1.8, account 1.8
+final Bob: notes 3, account 3
+final Carol: notes 3, account 3

@@ -1,0 +1,129 @@
+title: "Coins or balances: how does a chain keep score?"
+summary: How Bitcoin records money as separate unspent notes, how Ethereum keeps one balance and a nonce for each account, and what each choice costs.
+draft: false
+music: acoustic
+date: 2026-12-04T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 9 }
+cover:
+  figure: bc-utxo-accounts/cover
+  intro: Alice pays Bob three coins. Two famous chains write that down in very different ways.
+  size: 32
+sources:
+  - { title: Bitcoin whitepaper, url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Bitcoin: Transactions", url: "https://developer.bitcoin.org/devguide/transactions.html" }
+  - { title: Tx format, url: "https://developer.bitcoin.org/reference/transactions.html" }
+  - { title: "Ethereum whitepaper", url: "https://ethereum.org/whitepaper/" }
+  - { title: Yellow paper, url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: Accounts, url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: Transactions, url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: Gas, url: "https://ethereum.org/developers/docs/gas/" }
+  - { title: "EIP-155", url: "https://eips.ethereum.org/EIPS/eip-155" }
+  - { title: Cardano EUTXO, url: "https://docs.cardano.org/about-cardano/learn/eutxo-explainer" }
+  - { title: "EIP-7928", url: "https://eips.ethereum.org/EIPS/eip-7928" }
+  - { title: Glamsterdam, url: "https://ethereum.org/roadmap/glamsterdam/" }
+  - { title: "Solidity: How does a contract check a signature?", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: Where is Alice's balance?
+    text: Alice's wallet shows eight bitcoin. Search the whole Bitcoin chain, and you find no line saying Alice has eight. Still, the wallet is right. So where does that number come from?
+    figure: bc-utxo-accounts/where-balance
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: No line records Alice's total. How can the wallet show eight?
+        options: [It adds up separate payments received, A miner keeps a hidden table]
+        answer: 0
+        why: The wallet finds what Alice can spend and sums it.
+      - q: Alice pays three from a single five coin note. What happens to that note?
+        options: [It shrinks to two, It is used up whole]
+        answer: 1
+        why: Old notes are never edited. New ones are made.
+
+  - label: Unspent outputs
+    title: Bitcoin keeps notes, not balances.
+    text: Each payment creates outputs, locked to addresses like the ones in part four. Until spent, one is called an unspent transaction output, or UTXO. Think of banknotes. Alice holds five, two and one, which makes eight.
+    figure: bc-utxo-accounts/notes-pool
+
+  - label: Spending
+    title: A note is spent whole.
+    text: Alice wants to pay Bob three. The five coin note goes in, and it is gone for good. Out come two new notes, three for Bob and one point nine back to Alice. That second one is called change.
+    figure: bc-utxo-accounts/spent-whole
+
+  - title: What is left over is the fee.
+    text: Five went in, but only four point nine came out. The missing tenth is the fee, and the miner who includes the transaction collects it. No field names the fee. It is simply inputs minus outputs.
+    figure: bc-utxo-accounts/leftover-fee
+
+  - label: Combining
+    title: A bigger payment gathers notes.
+    text: Now Alice pays Carol three coins, plus a tenth in fee. No single note is big enough, so the wallet picks two. Two and one point nine go in. Three go to Carol, and eight tenths come back.
+    figure: bc-utxo-accounts/gather-notes
+
+  - label: The walk
+    title: Every node checks the notes.
+    text: A node asks three things. Is each note still unspent? Does the signature unlock it? Do the outputs stay within the inputs? Then it crosses out the old notes and adds the new ones. That blocks the double spend from part one.
+    figure: bc-utxo-accounts/node-checks
+
+  - label: Watch out
+    title: Forget the change, and lose it.
+    text: Suppose a hand built transaction spends the five and pays Bob three, with no change output. Nothing sends the rest back. All two coins become the fee. That is why most payments carry a change output.
+    figure: bc-utxo-accounts/forgot-change
+
+  - label: Accounts
+    title: Ethereum keeps one balance each.
+    text: Each address has an account with a balance and a counter, called a nonce. Alice pays Bob three ether. Alice's eight drops to four point nine, fee included, and Bob's zero becomes three. Nothing is torn up, and no change is needed.
+    figure: bc-utxo-accounts/one-balance
+
+  - label: The nonce
+    title: The nonce stops replays.
+    text: Every payment carries the sender's nonce, which must match the account. Alice's carries zero, so it runs once. Send that signed message again, and it is refused, or Bob would be paid twice. Bitcoin needs no counter, because the spent note is gone.
+    figure: bc-utxo-accounts/replay-refused
+
+  - title: The nonce keeps your order.
+    text: Say Alice's account expects two, and the network sees number three first. Three cannot run yet. Number two arrives and runs. Now three matches, and it runs too. One missing number holds back everything behind it.
+    figure: bc-utxo-accounts/waiting-line
+
+  - label: Watch out
+    title: A nonce counts on one chain.
+    text: Alice may use the same address on two chains, each with its own counter. A payment signed for one could also run on the other. So Ethereum can sign a chain ID into each transaction. The Solidity short on signatures shows replay inside a contract.
+    figure: bc-utxo-accounts/two-chains
+
+  - label: Trade-off
+    title: Separate notes check together.
+    text: A Bitcoin transaction names the exact notes it spends. If two name different notes, they cannot clash, so they can be checked side by side. An account transaction may not say what it will touch. At the time of writing, Ethereum plans lists of touched accounts.
+    figure: bc-utxo-accounts/side-by-side
+
+  - label: Trade-off
+    title: Accounts make contracts simpler.
+    text: A note is either unspent or spent. It can carry spending rules, but no running memory. A contract account has storage that it updates call after call, like a vote count. That suits apps that remember things.
+    figure: bc-utxo-accounts/contract-memory
+
+  - label: Watch out
+    title: New addresses help, with limits.
+    text: A wallet can send change to a new address each time, which is harder to follow. But spend two notes together, and it usually shows one owner held both. An account reuses one address, so its history sits in one place.
+    figure: bc-utxo-accounts/linked-notes
+
+  - quiz:
+      - q: A five goes in and only three comes out. Where are the other two?
+        options: [Back with the sender, Paid as the fee]
+        answer: 1
+        why: Whatever the outputs leave over is the fee.
+      - q: Why can't a signed Ethereum payment run twice?
+        options: [Its nonce is used, The signature expires]
+        answer: 0
+        why: The account now expects the next number.
+      - q: Why can spends of different notes be checked side by side?
+        options: [They are small, They cannot clash]
+        answer: 1
+        why: Each names exactly what it spends.
+
+  - recap:
+      points:
+        - title: Notes are spent.
+          text: The leftover is the fee.
+        - title: Balances are edited.
+          text: A nonce stops replays.
+        - title: Each has a trade.
+          text: Notes split up. Accounts remember.
+      tagline: Same money, two ledgers.

@@ -1,0 +1,4 @@
+different notes, both orders give the same set: True
+same note: two is not unspent
+contract storage after three calls: 0 -> 1 -> 2 -> 3
+linked by paying Carol: ['A2', 'A4']

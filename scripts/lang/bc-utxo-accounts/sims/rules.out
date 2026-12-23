@@ -1,0 +1,10 @@
+forgot change: fee 2
+notes, replay: five is not unspent
+notes, double spend: five is not unspent
+notes, Mallory: five: wrong signature
+accounts without a nonce check, replay: Bob 6 Alice 1.8
+accounts with it, replay: nonce 0, account expects 1
+accounts, 1 before 0: nonce 1, account expects 0
+sent 3 then 2; ran in order [2, 3] next expected 4
+same signed payment, no chain id: runs on both chains
+with chain id, other chain: signed for chain 1, this is chain 2
