@@ -1,0 +1,8 @@
+payment Alice Bob 2
+payment Bob Carol 4
+payment Carol Alice 1
+honest Alice 3 Bob 1 Carol 5 Mallory 1 root 2ffa
+false Alice 0 Bob 0 Carol 0 Mallory 10 root aa88
+toy window 7 challenged_day 2 false deleted unchallenged false final late_day 9 false final
+toy bond 10 to_challenger 5 burned 5
+arbitrum blocks 45818 seconds_per_block 12 days 6.36

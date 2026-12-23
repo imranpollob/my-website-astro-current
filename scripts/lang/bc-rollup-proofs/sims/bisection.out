@@ -1,0 +1,22 @@
+all_positions n 8 rounds 3 liar_loses yes
+all_positions n 1024 rounds 10 liar_loses yes
+honest_asserter_wins yes
+game n 8 wrong_step 6
+round n 8 1 range 0 8 mid 4 mallory b150 bob b150 agree
+round n 8 2 range 4 8 mid 6 mallory dfd8 bob c45e differ
+round n 8 3 range 4 6 mid 5 mallory 787e bob 787e agree
+one_step n 8 from 5 to 6 agreed 787e layer_one c45e mallory dfd8 bob c45e steps_run_on_layer_one 1
+ends n 8 mallory 2c26 bob da23 start cced
+game n 1024 wrong_step 664
+round n 1024 1 range 0 1024 mid 512 mallory bbe5 bob bbe5 agree
+round n 1024 2 range 512 1024 mid 768 mallory b496 bob 1d10 differ
+round n 1024 3 range 512 768 mid 640 mallory 7e0a bob 7e0a agree
+round n 1024 4 range 640 768 mid 704 mallory 2637 bob 0006 differ
+round n 1024 5 range 640 704 mid 672 mallory 229a bob 4837 differ
+round n 1024 6 range 640 672 mid 656 mallory 19a5 bob 19a5 agree
+round n 1024 7 range 656 672 mid 664 mallory 56dc bob 984c differ
+round n 1024 8 range 656 664 mid 660 mallory 5064 bob 5064 agree
+round n 1024 9 range 660 664 mid 662 mallory 5c02 bob 5c02 agree
+round n 1024 10 range 662 664 mid 663 mallory dd7d bob dd7d agree
+one_step n 1024 from 663 to 664 agreed dd7d layer_one 984c mallory 56dc bob 984c steps_run_on_layer_one 1
+ends n 1024 mallory 905c bob 170d start cced

@@ -1,0 +1,116 @@
+title: How does a rollup prove it is honest?
+summary: Challenge windows, the bisection game and validity proofs, or how the main chain can trust a state root it never computed.
+draft: false
+music: space-star-sequencer
+date: 2026-12-09T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 23 }
+cover:
+  figure: bc-rollup-proofs/cover
+  intro: The main chain never runs a rollup's payments, yet it keeps the new state root. Mallory could post a false one. What stops that?
+  size: 36
+sources:
+  - { title: "ethereum.org: Optimistic", url: "https://ethereum.org/developers/docs/scaling/optimistic-rollups/" }
+  - { title: "ethereum.org: ZK rollups", url: "https://ethereum.org/developers/docs/scaling/zk-rollups/" }
+  - { title: "Arbitrum: BoLD", url: "https://docs.arbitrum.io/how-arbitrum-works/bold/gentle-introduction" }
+  - { title: "Arbitrum: Parameters", url: "https://docs.arbitrum.io/arbitrum-essentials/reference/chain-params" }
+  - { title: "Optimism: Fault proofs", url: "https://docs.optimism.io/op-stack/fault-proofs/explainer" }
+  - { title: "Buterin: Stages, 2022", url: "https://ethereum-magicians.org/t/proposed-milestones-for-rollups-taking-off-training-wheels/11571" }
+
+cards:
+  - label: The puzzle
+    title: Mallory posts a false root.
+    text: Part twenty two showed that a rollup posts its data and a new state root to layer one. Layer one never runs the payments. Now suppose Mallory runs the rollup, and posts a root that gives Mallory all ten ether. What stops that?
+    figure: bc-rollup-proofs/false-root
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Layer one must catch the lie without running every payment. What could help?
+        options: [Trust the operator, Shrink the argument]
+        answer: 1
+        why: Two sides can narrow their fight to one tiny step.
+      - q: Must most people check the work for a lie to be caught?
+        options: ["Yes", "No"]
+        answer: 1
+        why: One honest checker who speaks up in time can be enough.
+
+  - title: Accept it, then wait.
+    text: The first answer is the optimistic rollup. Here a new root is only a claim. Whoever posts it locks up a bond, money they lose if they lie. Then a clock starts. This is the challenge window. Anyone may object with a fraud proof before it ends.
+    figure: bc-rollup-proofs/accept-wait
+
+  - title: Anyone can redo the sums.
+    text: The payments are public on layer one. So Bob replays them at home. Bob's root does not match the one Mallory posted. Bob raises a challenge.
+    figure: bc-rollup-proofs/redo-sums
+
+  - title: Where do they part ways?
+    text: Layer one could redo the whole batch, but that costs too much gas. Look closer. A computation is a long row of tiny steps. Both sides agree on where it starts. They disagree on where it ends. So somewhere there is a first step where they split.
+    figure: bc-rollup-proofs/part-ways
+
+  - label: The walk
+    title: Cut the argument in half.
+    text: Take eight steps. After step four, Mallory and Bob show the same fingerprint, so the split comes later. After step six, they differ, so it comes earlier. After step five, they agree. Only step six is left.
+    figure: bc-rollup-proofs/halve-eight
+
+  - label: The walk
+    title: A thousand steps, ten rounds.
+    text: Now use one thousand and twenty four steps. Each round, they compare one point in the middle, and keep the half that holds the split. Five hundred and twelve left. Then two hundred and fifty six. Then one hundred and twenty eight. After ten rounds, one step remains, step six hundred and sixty four. Miss your turn for too long, and you lose.
+    figure: bc-rollup-proofs/ten-rounds
+
+  - title: Layer one runs one step.
+    text: Now layer one can afford to judge. It starts from the state both sides accepted, and runs that single step itself. The result matches Bob, not Mallory. The false root is thrown out, and Mallory loses the bond.
+    figure: bc-rollup-proofs/one-step
+
+  - title: Twice the work, one more round.
+    text: Halving is powerful. Double the steps, and you add just one round. At the time of writing, one level of Arbitrum's game covers about eight million instructions. Pinning down one of them takes only twenty three rounds.
+    figure: bc-rollup-proofs/slow-growth
+
+  - title: So withdrawals must wait.
+    text: Alice wants to move ether back to layer one. Layer one cannot pay until the window has passed, or a false root could drain it. At the time of writing, Arbitrum One waits about six point four days, and Optimism about a week. A liquidity provider can pay Alice sooner, for a fee.
+    figure: bc-rollup-proofs/withdraw-wait
+
+  - label: Watch out
+    title: Someone has to be watching.
+    text: A fraud proof only works if somebody sends it. If no one checks before the window closes, Mallory's false root becomes final, and the money can be stolen. The checker also needs the posted data. Optimistic rollups need at least one honest party looking.
+    figure: bc-rollup-proofs/nobody-watching
+
+  - title: Prove it before it counts.
+    text: The second answer is the validity rollup, often called a zero knowledge rollup. A prover does heavy work to build a short proof that the batch ran correctly. A verifier contract on layer one checks it. No good proof, no new root. Mallory cannot make one for a false root. Like a finished jigsaw, checking is far quicker than building. A later part opens up the proof.
+    figure: bc-rollup-proofs/prove-first
+
+  - title: No window, but real work.
+    text: A validity rollup needs no challenge window. Alice waits only for the proof to be made and checked, though some rollups add a delay of their own. The price is the prover. It needs serious computing power, and checking on layer one costs gas too.
+    figure: bc-rollup-proofs/no-window
+
+  - label: Watch out
+    title: Zero knowledge is not privacy.
+    text: Here is a classic mix up. The proof shows the batch ran correctly. It does not hide the payments. These rollups still publish data, so anyone can rebuild the state. A proof can be designed to keep secrets, but using one for scaling does not do that by itself.
+    figure: bc-rollup-proofs/not-private
+
+  - label: Watch out
+    title: Proof code can have bugs.
+    text: Both kinds of proof are software, and software can be wrong. So many rollups keep an emergency group that can step in and override a bad result. At the time of writing, Optimism has a guardian that can reject a root. Ask who can override, and when.
+    figure: bc-rollup-proofs/proof-bugs
+
+  - quiz:
+      - q: A trace has a thousand and twenty four steps. How many rounds pin down the wrong one?
+        options: [Ten, Five hundred and twelve]
+        answer: 0
+        why: Each round halves what is left.
+      - q: Nobody challenges a false root before the window ends. What happens?
+        options: [Layer one still catches it, It becomes final]
+        answer: 1
+        why: Layer one never ran the batch. Someone had to object.
+      - q: Why does a validity rollup need no challenge window?
+        options: [The proof is checked first, Its operator is trusted]
+        answer: 0
+        why: The root counts only after the verifier accepts the proof.
+
+  - recap:
+      points:
+        - title: Optimistic waits.
+          text: One honest checker is enough.
+        - title: Halve the dispute.
+          text: Layer one runs one step.
+        - title: Validity proves first.
+          text: No window, more computing.
+      tagline: Never just trust the operator.
