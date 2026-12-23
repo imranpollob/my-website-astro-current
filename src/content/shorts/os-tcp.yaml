@@ -1,0 +1,126 @@
+title: Why is a new connection slow?
+summary: Handshakes, slow start, lost packets and connection pools, shown on a wallet backend that calls a node provider across an ocean.
+draft: false
+music: space-star-sequencer
+date: 2027-01-06T12:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 9 }
+cover:
+  figure: os-tcp/cover
+  intro: In our example, a node provider works for two milliseconds, and the wallet waits a hundred and seventy. Here is where the rest goes.
+  size: 36
+sources:
+  - { title: "RFC 9293: TCP", url: "https://www.rfc-editor.org/rfc/rfc9293" }
+  - { title: "RFC 5681", url: "https://www.rfc-editor.org/rfc/rfc5681" }
+  - { title: "RFC 6928", url: "https://www.rfc-editor.org/rfc/rfc6928" }
+  - { title: "RFC 8446: TLS 1.3", url: "https://www.rfc-editor.org/rfc/rfc8446" }
+  - { title: "RFC 9112: HTTP 1.1", url: "https://www.rfc-editor.org/rfc/rfc9112" }
+  - { title: "RFC 9113: HTTP 2", url: "https://www.rfc-editor.org/rfc/rfc9113" }
+  - { title: "Linux tcp.h", url: "https://github.com/torvalds/linux/blob/v6.17/include/net/tcp.h" }
+  - { title: "Linux tcp_ipv4.c", url: "https://github.com/torvalds/linux/blob/v6.17/net/ipv4/tcp_ipv4.c" }
+  - { title: "Go: net", url: "https://pkg.go.dev/net" }
+  - { title: "Go: net/http", url: "https://pkg.go.dev/net/http" }
+  - { title: "Grigorik: TCP", url: "https://hpbn.co/building-blocks-of-tcp/" }
+  - { title: "Grigorik: TLS", url: "https://hpbn.co/transport-layer-security-tls/" }
+  - { title: "Web Security: TLS", url: "https://imranpollob.com/shorts/tls/" }
+  - { title: "Go: talking to a node", url: "https://imranpollob.com/shorts/go-json-rpc/" }
+  - { title: "System Design: RPC gateway", url: "https://imranpollob.com/shorts/sd-rpc-gateway/" }
+
+cards:
+  - label: The puzzle
+    title: Tiny work, long wait.
+    text: Alice opens her wallet. Its backend, in New York, asks a provider in London for her balance. In our example, the provider needs two milliseconds. The backend waits a hundred and seventy. And it does this on every single call. Where does the rest of the time go?
+    figure: os-tcp/wait-puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The provider works for two milliseconds. Where does most of the wait go?
+        options: [Crossing the ocean, Reading its disk]
+        answer: 0
+        why: Messages cross the ocean several times before the answer lands.
+      - q: Would a much wider link fix it?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The wait is distance, crossed again and again. Width does not shorten it.
+
+  - label: The idea
+    title: Far away means slow to answer.
+    text: A message and its reply make one round trip. High Performance Browser Networking puts New York to London and back at about fifty six milliseconds, over fibre. Light needs that long, however wide the link. So for speed, count the trips.
+    figure: os-tcp/far-and-back
+
+  - title: TCP says hello first.
+    text: Before two programs can trade data, their kernels agree to talk. The client's kernel asks, can we talk? The server's answers, yes, I hear you. The client's says, good. That is the three way handshake. It costs one whole round trip before the first byte of the request.
+    figure: os-tcp/three-hellos
+
+  - label: The backend
+    title: TLS adds a trip of its own.
+    text: For HTTPS, the two sides must then set up encryption. The Web Security short on TLS shows why. With TLS one point three, a new full handshake costs one more round trip. A full handshake in the older TLS one point two takes two. Only then can the balance request go out.
+    figure: os-tcp/secure-trip
+
+  - label: The walk
+    title: A pool keeps the line open.
+    text: Say hello once. The backend keeps a few connections open, called a pool. A call borrows one, sends, gets the answer, and puts it back. No handshake, so one round trip, fifty eight milliseconds here. HTTP one point one keeps connections open by default. In Go, read and close each reply, as the Go short on talking to a node shows.
+    figure: os-tcp/pooled-line
+
+  - title: A hundred calls add up.
+    text: New connection each call, and each pays three round trips. Pooled, only the first one does, and the rest pay one. For a hundred calls, one after another, our toy takes seventeen seconds against about six. The System Design short on RPC gateways shows the provider's side.
+    figure: os-tcp/hundred-calls
+
+  - label: A second cost
+    title: A new connection starts small.
+    text: A new connection does not know how much the road can carry. So the sender starts carefully. It sends a few packets, then waits for word back. Each answer lets it send more, so the window roughly doubles each round trip. This is called slow start. Linux begins with ten packets, at the time of writing.
+    figure: os-tcp/window-grows
+
+  - label: The backend
+    title: A big reply takes four trips.
+    text: Say the backend asks for a whole block, two hundred thousand bytes in our toy. Ten packets go first, then twenty, then forty, and the last sixty seven. Four trips. If the window had already grown, one trip could carry it all. A tiny balance reply fits in the first ten, so slow start costs it nothing.
+    figure: os-tcp/big-reply
+
+  - label: Watch out
+    title: A quiet connection can go cold.
+    text: A pool keeps the connection open. It does not always keep the window big. After a quiet spell, TCP may shrink the window back toward where it began. Linux does this by default. In our toy, that block then takes four trips again. There is no new handshake, yet it is slow.
+    figure: os-tcp/goes-cold
+
+  - label: In order
+    title: One lost packet holds the line.
+    text: TCP hands data to a program strictly in order. Lose packet three, and packets four to eight still arrive, but they wait in the kernel. The program sees nothing past packet two until three is sent again. This is called head of line blocking.
+    figure: os-tcp/lost-packet
+
+  - label: The backend
+    title: One stall can hit three calls.
+    text: HTTP two lets many calls share one connection. Say a balance, a block and a nonce ride together. A lost packet from the block call can hold back the other two as well. On separate connections, only the block would wait. HTTP two does not fix this, as its own standard says.
+    figure: os-tcp/shared-lane
+
+  - label: Watch out
+    title: Two small writes can stall.
+    text: Nagle's algorithm holds a small write while earlier data is still unacknowledged. The other side may delay that acknowledgment. It cannot reply either, since it needs the whole request. Both wait. The standard says that delay must stay under half a second. Send the request in one write, or turn Nagle off, as Go does by default.
+    figure: os-tcp/small-writes
+
+  - label: Watch out
+    title: A small pool keeps redialing.
+    text: With HTTP one point one, each call in flight needs its own connection. Go's standard client, for one, keeps just two idle connections per host by default. In our toy, twenty bursts of ten calls then pay a hundred and sixty two handshakes instead of ten. Size the pool to your busiest moments. Part four showed each one also takes a row.
+    figure: os-tcp/small-pool
+
+  - quiz:
+      - q: Each call opens a new connection to a far server. What first?
+        options: [Reuse them, Add bandwidth]
+        answer: 0
+        why: Each new connection pays round trips before data moves.
+      - q: An idle pooled connection fetched a big block slowly. Why?
+        options: [New handshake, Shrunk window]
+        answer: 1
+        why: It stayed open, but the window can shrink while quiet.
+      - q: Ten calls share one HTTP two connection. One packet is lost. Then?
+        options: [One call waits, Others wait too]
+        answer: 1
+        why: TCP delivers in order, so later bytes must wait.
+
+  - recap:
+      points:
+        - title: New is slow.
+          text: Hellos first, then a small window.
+        - title: Order can stall.
+          text: One lost packet holds the rest.
+        - title: Reuse, sized right.
+          text: Keep enough for the peak.
+      tagline: Say hello once, not every call.

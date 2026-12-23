@@ -1,0 +1,5 @@
+hpbn: 45 segments, rounds [10, 20, 15], new 264 ms, reused 96 ms
+block: 200000 bytes, 137 segments, initial window 10
+cold rounds [10, 20, 40, 67], warm rounds [137]
+small reply rounds [1]
+after idle rounds [10, 20, 40, 67]

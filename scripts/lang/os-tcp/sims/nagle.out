@@ -1,0 +1,2 @@
+two writes with nagle: 284 ms, one write: 28 ms, nagle off: 28 ms
+delayed ack bound: under 500 ms

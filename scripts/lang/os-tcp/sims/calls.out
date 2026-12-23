@@ -1,0 +1,5 @@
+round trip 56 ms, server work 2 ms
+new connection TLS 1.3: tcp 1 tls 1 request 1 -> 170 ms
+new connection TLS 1.2: tcp 1 tls 2 request 1 -> 226 ms
+pooled call: 58 ms
+100 calls: new each time 17000 ms, pooled 5912 ms
