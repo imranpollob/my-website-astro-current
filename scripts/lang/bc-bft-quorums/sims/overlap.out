@@ -1,0 +1,8 @@
+n 4 q 3 quorums 4 pairs 6 every pair shares 2
+quorum V1 V2 V3
+quorum V1 V2 V4
+quorum V1 V3 V4
+quorum V2 V3 V4
+n 3 q 2 groups V1 V3 and V2 V3 share V3
+n 3 q 2 smallest honest overlap 0
+n 3 q 3 one silent leaves 2 votes: stalls

@@ -1,0 +1,9 @@
+a safe and live quorum exists only if n >= 3f+1
+line n 3 f 1 safe from 3 live up to 2 allowed []
+line n 4 f 1 safe from 3 live up to 3 allowed [3]
+recipe f 1 n 4 q 3 overlap 2
+recipe f 2 n 7 q 5 overlap 3
+recipe f 3 n 10 q 7 overlap 4
+hundred q 51 overlap 2 liars 33 honest 0
+hundred q 67 overlap 34 liars 33 honest 1
+crash n 3 f 1 q 2 overlap 1

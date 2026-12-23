@@ -1,0 +1,125 @@
+title: Why does BFT need two thirds of the votes?
+summary: Why a voting chain waits for more than two thirds, how any two quorums share an honest validator, and what breaks with too few voters or too many liars.
+draft: false
+music: acoustic
+date: 2026-12-07T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 17 }
+cover:
+  figure: bc-bft-quorums/cover
+  intro: Some voters may lie, and some may stay silent. How many yes votes should a block need before anyone trusts it?
+  size: 34
+sources:
+  - { title: "Castro, Liskov: Practical BFT", url: "https://css.csail.mit.edu/6.824/2014/papers/castro-practicalbft.pdf" }
+  - { title: "Buchman et al.: Tendermint", url: "https://arxiv.org/pdf/1807.04938" }
+  - { title: "Dwork, Lynch, Stockmeyer: Partial synchrony", url: "https://groups.csail.mit.edu/tds/papers/Lynch/jacm88.pdf" }
+  - { title: "Lamport et al.: Byzantine Generals", url: "https://lamport.azurewebsites.net/pubs/byz.pdf" }
+  - { title: "Buterin et al.: Gasper", url: "https://arxiv.org/pdf/2003.03052" }
+
+cards:
+  - label: The puzzle
+    title: Four voters, one is Mallory's.
+    text: A chain has four validators, V1 to V4. These are the computers that vote on blocks. Mallory controls V4, and it can tell each one a different story. Two rival blocks appear. One pays Bob, one pays Carol. How many yes votes should a block need?
+    figure: bc-bft-quorums/four-voters
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A block passes with two yes votes of four. Can both rival blocks pass?
+        options: ["Yes, both can", "No, only one"]
+        answer: 0
+        why: Two voters can back one block, and the other two can back the other.
+      - q: Why not demand all four votes?
+        options: [Too slow, It could stall]
+        answer: 1
+        why: Then nothing passes, and nobody even has to lie.
+
+  - title: A yes count called a quorum.
+    text: Part six showed a liar who tells two stories. Voting that survives this is called Byzantine fault tolerant, or BFT. A block passes once it has enough yes votes, called a quorum. An honest validator says yes to only one block in each round.
+    figure: bc-bft-quorums/quorum-line
+
+  - label: Too small
+    title: Ask for two, and it splits.
+    text: Try a quorum of two. V1 and V2 vote for Bob's block. V3 and V4 vote for Carol's. Both blocks pass, and nobody lied. Some nodes now accept one history, some the other. Safety is broken.
+    figure: bc-bft-quorums/too-small
+
+  - label: Too big
+    title: Ask for all, and it freezes.
+    text: So ask for all four. Now Mallory does not need to lie. V4 simply says nothing. Only three votes arrive, and the block waits forever. If one validator may be faulty, you can wait for only three.
+    figure: bc-bft-quorums/too-big
+
+  - label: Just right
+    title: So wait for three of four.
+    text: With a quorum of three, count any two groups that could each pass a block. There are four voters and three in each group. So the two must share at least two voters. Slide the groups around however you like.
+    figure: bc-bft-quorums/share-two
+
+  - label: The walk
+    title: One of the two is honest.
+    text: Mallory's V4 votes for both blocks. V1 and V2 vote for Bob's, so it gets three and passes. Now Carol's block needs three. V3 votes yes. Mallory adds another yes. The third vote must come from V1 or V2, and both already voted. Carol's block stops at two.
+    figure: bc-bft-quorums/walk-votes
+
+  - label: Watch out
+    title: Three voters are not enough.
+    text: Now drop to three validators. Mallory runs V3. You can only wait for two. V1 and V3 pass Bob's block. V2 and V3 pass Carol's. The only voter in both is the liar. V1 and V2 have not heard each other yet, so both blocks pass.
+    figure: bc-bft-quorums/three-only
+
+  - title: Two limits squeeze the quorum.
+    text: A quorum can be at most everyone minus the f who may stay silent. And two quorums must share more than f, so someone honest sits in both. Both rules fit only with three f plus one validators or more. Four validators make it. Three do not.
+    figure: bc-bft-quorums/two-limits
+
+  - label: The recipe
+    title: Two f plus one of three f plus one.
+    text: The usual recipe is three f plus one validators, and a quorum of two f plus one. That is just over two thirds. Four need three. Seven need five. Ten need seven, the number Part six promised. Any two share f plus one, so one is honest.
+    figure: bc-bft-quorums/recipe-bars
+
+  - label: Compare
+    title: Crashes need fewer than lies.
+    text: What if validators only crash? A dead node never says two different things. Then two f plus one validators are enough, waiting for f plus one. One shared voter settles it, because nobody here votes twice. Lies are what push the count to three f plus one.
+    figure: bc-bft-quorums/crash-only
+
+  - label: Watch out
+    title: A majority is not enough.
+    text: A simple majority sounds fine. Take a hundred validators with thirty three liars. Two groups of fifty one may share only two voters. Both can be liars. Two groups of sixty seven share at least thirty four, so at least one is honest.
+    figure: bc-bft-quorums/half-not
+
+  - label: Watch out
+    title: Too many liars break safety.
+    text: The promise holds only while at most f validators lie. Now give Mallory two of the four. V1 and both of Mallory's pass Bob's block. V2 and both of Mallory's pass Carol's. The overlap is all liars, and safety is gone. But they signed both, and a staking chain can slash them for it.
+    figure: bc-bft-quorums/two-liars
+
+  - label: Watch out
+    title: Too many silent, and it waits.
+    text: Now let two of the four go silent instead. Only two votes arrive, one short. No block passes, so nothing can conflict. Voting waits, as Part six showed. Safety holds, and liveness pauses.
+    figure: bc-bft-quorums/two-silent
+
+  - label: Watch out
+    title: Signatures alone do not lower it.
+    text: Signatures stop Mallory forging another validator's vote. They cannot stop Mallory signing two of its own. When delays have no dependable limit, signed voting still needs three f plus one validators. Dwork, Lynch and Stockmeyer proved it. With a strict, known limit, signatures can do better.
+    figure: bc-bft-quorums/signed-twice
+
+  - title: Chains count weight, not heads.
+    text: Real chains weigh votes by stake or voting power, not by head count. A quorum takes more than two thirds of the total weight. In a toy, V1 holds forty of a hundred. That is more than a third. So by staying silent, V1 alone can freeze the vote.
+    figure: bc-bft-quorums/stake-weight
+
+  - quiz:
+      - q: Seven validators. How many liars can the recipe handle, and with what quorum size?
+        options: ["Three liars, four", "Two liars, five"]
+        answer: 1
+        why: Seven is three times two plus one, so the quorum is two times two plus one.
+      - q: Why must two quorums share more than f validators?
+        options: [One is honest, To save time]
+        answer: 0
+        why: Honest validators vote once a round, so two rivals cannot both pass.
+      - q: Why can a crash only system use a smaller group?
+        options: [Crashes are rare, The dead are quiet]
+        answer: 1
+        why: A silent node cannot say yes to two rival blocks.
+
+  - recap:
+      points:
+        - title: Wait for most, not all.
+          text: Some may stay silent.
+        - title: Quorums must overlap.
+          text: In an honest validator.
+        - title: So three f plus one.
+          text: And a quorum of two f plus one.
+      tagline: Two quorums, one honest witness.

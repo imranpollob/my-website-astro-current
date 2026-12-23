@@ -1,0 +1,7 @@
+small: q 2 bob V1 V2 passes carol V3 V4 passes
+all: q 4 bob V1 V2 V3 fails, V4 silent
+walk: q 3 bob V1 V2 V4 passes carol V3 V4 fails
+walk: no split of V1 V2 V3 passes both
+three: q 2 bob V1 V3 passes carol V2 V3 passes
+liars: q 3 bob V1 V3 V4 passes carol V2 V3 V4 passes
+silent: q 3 bob V1 V2 fails carol  fails
