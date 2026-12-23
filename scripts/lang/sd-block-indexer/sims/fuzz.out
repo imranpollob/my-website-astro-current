@@ -1,0 +1,6 @@
+steps 2000 reorgs by depth {1: 267, 2: 145, 3: 123}
+table checked against a fresh rebuild 1608 times
+head 1730 rows 2598 change log entries 3327
+naive indexer: ghost rows 624 missing rows 808
+a reader that ignores undo entries keeps 1091 extra rows
+backfill: ranges 4 out of order, plus the head follower: equals a full rebuild

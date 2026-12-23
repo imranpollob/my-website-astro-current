@@ -1,0 +1,25 @@
+b100 100 8bcd parent 8b88
+old101 101 c14a parent 8bcd
+new101 101 225c parent 8bcd
+new102 102 c737 parent 225c
+naive ghost [(101, 'Mallory', 'Alice', 9)]
+naive missing [(101, 'Bob', 'Mallory', 4)]
+crash mid-swap: tables unchanged
+swap: undone 1 added [101, 102]
+  99 Bob -> Alice 1
+  100 Alice -> Bob 3
+  101 Bob -> Alice 2
+  101 Bob -> Mallory 4
+  102 Alice -> Bob 1
+replay: rows before 5 after 5
+keys for Bob's 2: ['c14a/0', '225c/0']
+by number 101 gives [('Bob', 'Alice', 2), ('Bob', 'Mallory', 4)]
+by hash c14a gives [('Bob', 'Alice', 2), ('Mallory', 'Alice', 9)]
+two deep: undone 2 added [101, 102, 103]
+log [('undo', 102), ('undo', 101), ('add', 101), ('add', 102), ('add', 103)]
+  99 Bob -> Alice 1
+  100 Alice -> Bob 3
+  101 Bob -> Alice 2
+  101 Bob -> Mallory 4
+  102 Alice -> Bob 1
+  103 Bob -> Alice 6

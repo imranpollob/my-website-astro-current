@@ -1,0 +1,141 @@
+title: How do you index a chain that can rewrite itself?
+summary: How to turn blocks into tables you can search, and keep them right when the chain replaces a block.
+draft: false
+music: space-star-sequencer
+date: 2026-12-18T06:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 16 }
+cover:
+  figure: sd-block-indexer/cover
+  intro: Wallets and explorers search a chain by address. Here is how to build those tables, and keep them right when blocks get replaced.
+  size: 31
+sources:
+  - { title: "Why index chain data", url: "https://ethereum.org/developers/docs/data-and-analytics/" }
+  - { title: "JSON-RPC API", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Blocks", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Bitcoin: block chain", url: "https://developer.bitcoin.org/devguide/block_chain.html" }
+  - { title: "Geth pub sub", url: "https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub" }
+  - { title: "EIP-234", url: "https://eips.ethereum.org/EIPS/eip-234" }
+  - { title: "Finality", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Time to finality", url: "https://ethereum.org/roadmap/single-slot-finality/" }
+  - { title: "Postgres transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" }
+  - { title: "Postgres insert", url: "https://www.postgresql.org/docs/current/sql-insert.html" }
+  - { title: "Graph Node rollback", url: "https://github.com/graphprotocol/graph-node/blob/v0.45.0/docs/implementation/time-travel.md" }
+  - { title: "Graph Node settings", url: "https://github.com/graphprotocol/graph-node/blob/v0.45.0/docs/environment-variables.md" }
+  - { title: "Substreams forks", url: "https://docs.substreams.dev/reference-material/core-concepts/reliability-guarantees" }
+  - { title: "Kafka design", url: "https://kafka.apache.org/42/design/design/" }
+  - { title: "Blockchain: forks", url: "https://imranpollob.com/shorts/bc-forks/" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+  - { title: "Go: surviving a reorg", url: "https://imranpollob.com/shorts/go-reorg-safe/" }
+  - { title: "Go: fetching a million blocks", url: "https://imranpollob.com/shorts/go-worker-pool/" }
+
+cards:
+  - label: The problem
+    title: Alice asks for her history.
+    text: Alice opens her wallet and asks for every token she ever received. Part fifteen put many nodes behind one door. But a node stores the chain block by block, not by address. An indexer reads each block once and writes rows into tables. It is like the index at the back of a book.
+    figure: sd-block-indexer/the-problem
+
+  - label: Requirements
+    title: Correct first, then fresh.
+    text: Find all the transfers for one address quickly. Stay within seconds of the newest block. Never show a row from a block that has left the chain. And let each reader choose fresh or final. Correct matters most. A wrong history is worse than a late one.
+    figure: sd-block-indexer/the-needs
+
+  - label: How big
+    title: History is the heavy part.
+    text: These numbers are made up, except the block time. Twenty million old blocks, with three hundred transfers each, make six billion rows, about one point two terabytes. A new block comes every twelve seconds, only twenty five rows a second. But one worker reading fifty blocks a second needs more than four days to load the history.
+    figure: sd-block-indexer/the-sizes
+
+  - label: First design
+    title: Fetch the next block, save its rows.
+    text: Start simple. When a new block arrives, the indexer asks the node for its token transfers, inserts them into a table, and remembers the block number. Block one hundred and one holds two payments to Alice. Bob sent her two coins, and Mallory sent her nine. For most blocks, this works.
+    figure: sd-block-indexer/first-design
+
+  - label: What breaks
+    title: The chain replaces a block.
+    text: This is called a reorg, as the Blockchain short on forks showed. A new block one hundred and one wins. It keeps Bob's two, drops Mallory's nine, and adds Bob paying Mallory four. Then block one hundred and two arrives. The indexer only knows a number, so it just fetches the next one. Alice still sees nine coins that never arrived.
+    figure: sd-block-indexer/what-breaks
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The indexer saved the number 101. Can that number reveal the swap?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The old and new blocks carry the same number. Only their hashes differ.
+      - q: Block 102 arrives. What in it gives the swap away?
+        options: ["Its parent hash", "Its own number"]
+        answer: 0
+        why: It names the block it was built on, and that is not the one you saved.
+
+  - label: Better design
+    title: Check every new block's parent.
+    text: Store each block's hash, a kind of fingerprint, and its parent's hash. A new block must name your newest one as its parent. Block one hundred and two names a hash you have never seen. So stop, and insert nothing yet. The Go short on surviving a reorg shows this in code.
+    figure: sd-block-indexer/check-parent
+
+  - label: Better design
+    title: Walk back to the common ancestor.
+    text: Ask the node for that missing parent, by its hash. It is the new block one hundred and one. Its parent is block one hundred, which you already hold. So block one hundred is the common ancestor, the last block both chains share. If the swap were deeper, you would just keep stepping back.
+    figure: sd-block-indexer/walk-back
+
+  - label: Better design
+    title: Swap the rows in one go.
+    text: Now remove the old block's rows, add the rows of the new one hundred and one and one hundred and two, and save your new position. Do it all in one database transaction. Readers see the old table or the new one, never a half mix. If the indexer crashes in the middle, nothing changed, and it tries again.
+    figure: sd-block-indexer/one-swap
+
+  - label: Better design
+    title: Key every row by its block hash.
+    text: Restarts and repeats can hand you the same block twice. So key each row by its block's hash and its position inside the block. A second insert finds the key taken and does nothing. Writing twice equals writing once, which part six called idempotent. Bob's two coins sit in both versions of the block, under two different keys.
+    figure: sd-block-indexer/hash-keys
+
+  - label: Watch out
+    title: Ask for logs by hash, not number.
+    text: A token transfer shows up as a log inside a block. Say you see block one hundred and one, then ask for the logs of block number one hundred and one. A reorg slips in between. Now you get the new block's logs and file them under the old one. Ask by block hash instead. The answer is about that block, or it is an error.
+    figure: sd-block-indexer/by-hash
+
+  - label: Fresh or final
+    title: Draw a line where data settles.
+    text: Ethereum marks older blocks as finalized, as the Blockchain short on finality explains. Rows below that line stay. Rows above it may still change. At the time of writing, the line trails the newest block by about fifteen minutes. Readers choose. Take every row, fresh but able to change, or only final rows.
+    figure: sd-block-indexer/watermark
+
+  - label: Two modes
+    title: Load history in parallel.
+    text: The indexer has two jobs. One follows the newest block, in order. The other loads history, called backfill. Cut it into ranges and give each to a worker, like the Go short on fetching a million blocks. Stop them at the finalized block. Those numbers will not change. With thirty two workers, four days become about three and a half hours.
+    figure: sd-block-indexer/backfill
+
+  - label: Tell the others
+    title: Publish every change on a log.
+    text: Other services need the news, such as Alice's alerts. So in the same transaction, the indexer appends each change to a log. That is a list you only add to, where every entry has a number, its offset. An entry says add this block, or undo this block. Each service remembers its offset and reads on from there. An undo tells it to take things back.
+    figure: sd-block-indexer/change-log
+
+  - label: A walk
+    title: One reorg, two blocks deep.
+    text: The indexer holds blocks one hundred and one and one hundred and two. Then block one hundred and three arrives, on another branch. It walks back to block one hundred. In one transaction, it undoes two blocks and adds three. The log carries the same five steps. Bob's alert said Mallory paid him five. The undo entry takes it back.
+    figure: sd-block-indexer/the-walk
+
+  - label: The trade-off
+    title: An alert cannot be unsent.
+    text: Reading at the newest block is fresh, but it can change. Waiting for final is safe, but late. A table row can be undone. A sent message or a paid out coin cannot. So show a new payment as pending, and move money only when it is final. And keep enough history to undo. A deeper reorg than you keep leaves wrong rows behind.
+    figure: sd-block-indexer/trade-off
+
+  - quiz:
+      - q: A new block's parent is one you have never seen. What do you do first?
+        options: ["Insert it anyway", "Walk back by hash"]
+        answer: 1
+        why: Keep stepping back to a block you hold. Then undo and apply.
+      - q: A restart makes the indexer handle one block twice. What stops double rows?
+        options: ["Block hash keys", "A faster database"]
+        answer: 0
+        why: The same block gives the same keys, so the second insert does nothing.
+      - q: Backfill workers finish out of order. Why is that safe here?
+        options: ["Nodes reply in order", "Blocks are final"]
+        answer: 1
+        why: The blocks will not change, and each transfer row stands on its own.
+
+  - recap:
+      points:
+        - title: Trust hashes.
+          text: Check parents, and walk back.
+        - title: Swap as one.
+          text: Undo and apply together.
+        - title: Fresh or final.
+          text: Move money on final only.
+      tagline: Expect the chain to change.

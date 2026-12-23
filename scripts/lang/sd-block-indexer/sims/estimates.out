@@ -1,0 +1,10 @@
+history_blocks 20000000
+transfers_per_block 300
+bytes_per_row 200
+rows 6000000000
+size_tb 1.2
+head_rows_per_second 25.0
+worker_blocks_per_second 50
+workers 32
+one_worker_days 4.6
+many_workers_hours 3.5
