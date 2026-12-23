@@ -1,0 +1,140 @@
+title: How does an exchange send a withdrawal safely?
+summary: From the Withdraw button to a final transaction, with a risk gate, a ledger hold, one nonce counter, and retries that cannot pay twice.
+draft: false
+music: focus
+date: 2026-12-19T18:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 21 }
+cover:
+  figure: sd-withdrawals/cover
+  intro: A deposit brings money in. A withdrawal sends it out for good. One retry, or one cheap fee, can go badly wrong.
+  size: 34
+sources:
+  - { title: "Yellow Paper", url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: "EIP-1559", url: "https://eips.ethereum.org/EIPS/eip-1559" }
+  - { title: "Block time", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Finality", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "EIP-658", url: "https://eips.ethereum.org/EIPS/eip-658" }
+  - { title: "Geth replace rule", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/legacypool/list.go" }
+  - { title: "Geth default", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/legacypool/legacypool.go" }
+  - { title: "Geth errors", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/errors.go" }
+  - { title: "Cancel", url: "https://info.etherscan.com/how-to-cancel-ethereum-pending-transactions/" }
+  - { title: "Batching", url: "https://bitcoinops.org/en/payment-batching/" }
+  - { title: "Crypto.com", url: "https://help.crypto.com/en/articles/6006803-24h-withdrawal-lock-on-newly-added-withdrawal-address" }
+  - { title: "Kraken", url: "https://support.kraken.com/articles/360000672863-adding-and-confirming-a-new-cryptocurrency-withdrawal-address" }
+  - { title: "Stripe", url: "https://docs.stripe.com/api/idempotent_requests" }
+  - { title: "Send to final", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+  - { title: "Hot and cold", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "UTXOs", url: "https://imranpollob.com/shorts/bc-utxo-accounts/" }
+
+cards:
+  - label: The problem
+    title: Alice taps Withdraw.
+    text: Alice has one hundred coins at an exchange. She taps Withdraw, to send thirty to her own wallet. The exchange must sign a payment and put it on a chain. Once it is final there, nobody can take it back.
+    figure: sd-withdrawals/alice-withdraws
+
+  - label: Requirements
+    title: Safe first, then fast.
+    text: Four things matter. Only the real Alice asks. She cannot send more than she has. One request pays once. And it should not hang for hours. Safety comes before speed.
+    figure: sd-withdrawals/four-needs
+
+  - label: How big
+    title: Many withdrawals, one wallet.
+    text: These numbers are made up for the example. One hundred thousand withdrawals a day is about one a second. Say the peak is five times that. Then about seventy arrive in one twelve second Ethereum block, at the time of writing. All leave from one hot wallet, the coins kept online.
+    figure: sd-withdrawals/one-wallet
+
+  - label: First design
+    title: Check, sign, send, subtract.
+    text: Start simple. The service checks Alice's balance. A signer signs the transaction. The service sends it to a node, then lowers her balance. Four steps, easy to build, and fine on a quiet day.
+    figure: sd-withdrawals/first-design
+
+  - label: What breaks
+    title: A lost reply pays her twice.
+    text: The node takes the transaction, but its reply is lost. The service hears nothing and tries again. It signs a fresh transaction with the next nonce, the count of an address's transactions. Both are valid, so both run. Alice gets sixty coins for one tap.
+    figure: sd-withdrawals/lost-reply
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The send times out. Did the transaction go out?
+        options: ["No", You cannot know]
+        answer: 1
+        why: The request may be lost, or only the reply.
+      - q: Nonce five waits with too low a fee. Can nonce six run first?
+        options: ["No", "Yes"]
+        answer: 0
+        why: An address's transactions run in nonce order.
+
+  - label: Change one
+    title: A risk gate comes first.
+    text: Before any money moves, a risk gate asks questions. Is it over her limit? Is this a new address? Did her password just change? At the time of writing, Crypto.com can lock a new address for twenty four hours. Kraken can hold new addresses after some password changes. A thief has to wait, and Alice gets time to react.
+    figure: sd-withdrawals/risk-gate
+
+  - label: Change two
+    title: Hold the money, and write it down.
+    text: Part twelve's ledger holds the thirty coins, so they cannot be spent twice. The same step opens one record for this withdrawal, under part eight's idempotency key. Each later step updates it. After a crash, the service reads it and carries on. If her app retries, the key finds the record, and nothing new starts.
+    figure: sd-withdrawals/hold-record
+
+  - label: Change three
+    title: One counter hands out nonces.
+    text: An Ethereum transaction is valid only when its nonce is the account's next one. So two workers must not both ask the node, and both hear five. Only one of those could ever run. Instead the service keeps one counter. In one database step, a withdrawal takes a number and the counter moves on.
+    figure: sd-withdrawals/nonce-counter
+
+  - label: Change four
+    title: Save it, then send it.
+    text: Sign once. Save the signed transaction in the record, and only then send it. If the reply is lost, or the service restarts, send the very same bytes again. It is the same transaction, so it can run only once. A node may answer already known. That is fine.
+    figure: sd-withdrawals/save-then-send
+
+  - label: Watch out
+    title: One cheap fee stops the line.
+    text: Fees jump past what number five offered, so no block can take it. Six and seven pay enough, but must wait too. At our peak, one minute stuck leaves about three hundred and fifty waiting. The Blockchain short on the life of a transaction shows why fees matter.
+    figure: sd-withdrawals/stuck-line
+
+  - label: The fix
+    title: Replace it, at the same nonce.
+    text: Sign number five again with higher fees, and send it. Geth, a common client, asks by default for both fees to rise at least ten percent. Once five lands, six and seven follow. Now one withdrawal has two hashes, so the record keeps both. Either one may be the one that lands.
+    figure: sd-withdrawals/same-nonce
+
+  - label: Settle
+    title: Only the chain closes the hold.
+    text: The service watches for any of those hashes. In a block is not done, because a reorg can drop that block. Once it is final and succeeded, the hold becomes posted, and the thirty is gone. If it failed, release the hold. The Blockchain short on exchange deposits counts from the other side.
+    figure: sd-withdrawals/close-hold
+
+  - label: Watch out
+    title: A timeout is not a no.
+    text: The tempting rule says, no answer in ten minutes, so give Alice her coins back. But the signed payment still exists, and can land later. Then she has the coins and the balance. To cancel, replace it with a payment of nothing to yourself, at the same nonce. Release the hold only when that one is final.
+    figure: sd-withdrawals/timeout-trap
+
+  - label: Trade-off
+    title: Batching saves fees, but waits.
+    text: Bitcoin spends coins, not numbered accounts, and one transaction can pay many people. By Bitcoin Optech's sizes, one payment takes one hundred forty virtual bytes. Five together take two hundred sixty four, about fifty three each. The price is that the first payment waits, and a batch can be harder to speed up.
+    figure: sd-withdrawals/batch-payments
+
+  - label: The walk
+    title: Alice's thirty coins, end to end.
+    text: The gate passes her request. The ledger holds thirty and a record opens. The counter gives it nonce eight. Sign, save, send. The reply is lost, so the same bytes go again. Fees jump, so it is replaced at nonce eight. The new one lands and is final. The hold is posted, and Alice has seventy.
+    figure: sd-withdrawals/whole-walk
+
+  - quiz:
+      - q: The service crashes after saving the signed transaction, before sending it. What now?
+        options: [Send the saved bytes, Sign a new one]
+        answer: 0
+        why: Its nonce is already taken, and a gap would stall the line.
+      - q: You replaced a stuck withdrawal. Which hash do you watch?
+        options: [Only the new one, Both of them]
+        answer: 1
+        why: The old one can still be the one that lands.
+      - q: An hour has passed with no confirmation. Can you release Alice's hold?
+        options: ["Yes", Not yet]
+        answer: 1
+        why: The signed transaction can still land later.
+
+  - recap:
+      points:
+        - title: Hold before sending.
+          text: Check risk, set money aside.
+        - title: Save, then send.
+          text: Retry with the same bytes.
+        - title: One line per address.
+          text: Replace at the same number.
+      tagline: A timeout is not a no.

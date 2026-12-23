@@ -1,0 +1,5 @@
+first design, reply lost: nonces 5 6 paid 60
+first design, request lost: paid 30
+save first, reply lost: node answers already known, paid 30
+save first, request lost: node answers ok, paid 30
+withdrawals 10000: paid twice, first design 490, save first 0

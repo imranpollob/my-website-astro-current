@@ -121,6 +121,7 @@
   { "match": "^KYC\\b", "flags": "", "say": "K Y C" },
   { "match": "^ACH\\b", "flags": "", "say": "A C H" },
   { "match": "^WebSockets?\\b", "flags": "", "say": "web socket" },
+  { "match": "^Crypto\\.com", "flags": "", "say": "Crypto dot com" },
   { "match": "^HSMs\\b", "flags": "", "say": "H S Ms" },
   { "match": "^HSM\\b", "flags": "", "say": "H S M" },
   { "match": "^PBS\\b", "flags": "", "say": "P B S" },

@@ -1,0 +1,3 @@
+release on timeout: balance 100 wallet 30, exchange lost 30
+cancel wins: node says ok, balance 100 wallet 0
+cancel loses: node says nonce too low, balance 70 wallet 30

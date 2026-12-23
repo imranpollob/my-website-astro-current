@@ -1,0 +1,8 @@
+request key w-81 amount 30
+gate passed
+held: balance 100 available 70
+nonce 8, saved hash A
+sent, reply lost
+sent again: already known
+replaced at nonce 8: saved hash B
+hash B final: posted, balance 70 available 70

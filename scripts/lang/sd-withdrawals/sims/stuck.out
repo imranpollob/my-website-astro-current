@@ -1,0 +1,6 @@
+base fee 10 then 16
+old 5 max 12 tip 1
+six seven max 25 tip 2
+blocks waited 3, included 0
+replacement max 13 tip 1: underpriced
+new 5 max 25 tip 2: ok, next block takes 5 6 7

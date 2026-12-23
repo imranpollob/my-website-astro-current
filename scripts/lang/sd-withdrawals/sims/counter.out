@@ -1,0 +1,3 @@
+same fee: both got 5, second is replacement underpriced, only one runs
+higher fee: both got 5, second replaces the first, alice paid 0
+counter: handed out 5 and 6, next is 7, both run

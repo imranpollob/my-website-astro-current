@@ -1,0 +1,3 @@
+runs 500 of 20 withdrawals: all paid exactly once in 500
+client retries 1484, crashes 489, resends 1412, replacements 13
+withdrawal-blocks spent waiting: with replacement 230, without 1346
