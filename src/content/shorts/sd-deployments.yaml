@@ -1,0 +1,129 @@
+title: How do you ship without breaking production?
+summary: Rolling, blue green and canary releases, feature flags and safe database changes, so a bad release reaches few users and is easy to undo.
+draft: false
+music: chillhop
+date: 2026-12-16T12:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 11 }
+cover:
+  figure: sd-deployments/cover
+  intro: Every release is a risk. Here is how teams let out new code a little at a time, and take it back fast when it goes wrong.
+  size: 34
+sources:
+  - { title: "SRE: changes", url: "https://sre.google/sre-book/introduction/" }
+  - { title: "SRE: releases", url: "https://sre.google/sre-book/release-engineering/" }
+  - { title: "SRE: canaries", url: "https://sre.google/workbook/canarying-releases/" }
+  - { title: "Fowler: blue green", url: "https://martinfowler.com/bliki/BlueGreenDeployment.html" }
+  - { title: "Fowler: canary", url: "https://martinfowler.com/bliki/CanaryRelease.html" }
+  - { title: Feature toggles, url: "https://martinfowler.com/articles/feature-toggles.html" }
+  - { title: Parallel change, url: "https://martinfowler.com/bliki/ParallelChange.html" }
+  - { title: Database changes, url: "https://martinfowler.com/articles/evodb.html" }
+  - { title: "Stripe: migrations", url: "https://stripe.com/blog/online-migrations" }
+  - { title: "K8s: deployments", url: "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" }
+  - { title: "K8s: probes", url: "https://kubernetes.io/docs/concepts/workloads/pods/probes/" }
+
+cards:
+  - label: The puzzle
+    title: One push, every server.
+    text: At noon a team sends a new payment service to all ten servers at once. The tests passed. A minute later, Alice's payment fails, and so does everyone's. The only way back is to ship the old version again, while users wait. What would have limited the damage?
+    figure: sd-deployments/every-server
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A buggy version goes to every server at once. Who meets the bug?
+        options: [Every user, Only a few]
+        answer: 0
+        why: No copy of the old version is left to serve anyone.
+      - q: The tests passed. Is the release safe?
+        options: ["Yes", Not for sure]
+        answer: 1
+        why: Tests rarely cover everything that real traffic does.
+
+  - label: The cause
+    title: Change is the usual cause.
+    text: Google's reliability book says roughly seventy percent of outages come from changes to a live system. New code counts, and so do new settings. You cannot stop changing. So make each change small, let it out slowly, and keep a way back. Part nine's error budget says how much risk you can take.
+    figure: sd-deployments/change-cause
+
+  - label: Rolling
+    title: Replace a few at a time.
+    text: A rolling deploy changes copies in small batches. Take two of the ten away from part three's load balancer, install the new version, and check their health. Only a copy that passes gets traffic. Then do the next two. In our toy run, that is five steps, and at least eight copies are always serving.
+    figure: sd-deployments/two-by-two
+
+  - label: Health checks
+    title: A health check is not proof.
+    text: If a new copy never passes its check, the rollout stalls, and the old ones keep serving. Kubernetes, a tool for running services, calls this check a readiness probe. Going back is a separate command. And a bug that passes the check, then gets payments wrong, reaches every copy.
+    figure: sd-deployments/health-gate
+
+  - label: Blue green
+    title: Run both, then flip.
+    text: Blue green keeps two full sets of servers. Blue serves everyone. You install the new version on green and test it there. Then the router sends all traffic to green. If it misbehaves, flip it back. It costs twice the servers, and every user meets the new version at once. But flipping back does not undo what green wrote.
+    figure: sd-deployments/blue-green
+
+  - label: Canary
+    title: Try a few users first.
+    text: A canary sends a small share of traffic, say five percent, to the new version. The rest stays on the old one, called the control. Compare the two over the same minutes, because traffic changes by the hour. Miners once carried canary birds to warn them of gas.
+    figure: sd-deployments/canary-split
+
+  - label: Canary
+    title: Split the chart by version.
+    text: In our toy model, the old version fails one request in a hundred, and the new build fails three. With five percent on the canary, the total only moves from one percent to one point one. That is easy to miss. On part ten's dashboard, chart each version on its own, and the canary stands three times as high.
+    figure: sd-deployments/version-lines
+
+  - label: The walk
+    title: Catch it, then snap back.
+    text: Every hundred canary requests, our toy check asks how likely this many errors are by luck. Under one in a thousand, it raises the alarm. At a hundred requests a second, that typically takes eighty seconds. Traffic snaps back to the old version. About eight extra requests failed. Shipping to everyone for that long would have meant about a hundred and sixty.
+    figure: sd-deployments/snap-back
+
+  - label: Feature flags
+    title: Ship it switched off.
+    text: A feature flag is a switch the running code checks. Deploy the new checkout with the switch off, and users see no change. Turn it on for a few, then for everyone. If it misbehaves, turn it off. With a flag you can change live, that needs no new deploy. Shipping and releasing become two steps. Delete the flag when done.
+    figure: sd-deployments/flag-switch
+
+  - label: The database
+    title: One rename breaks old code.
+    text: During a rollout, old and new copies share one database. Say the new code wants the column called name to become full name. Rename it in one step, and every old copy looks for a column that is gone. Rolling back to the old code fails the same way.
+    figure: sd-deployments/rename-break
+
+  - label: The walk
+    title: First expand, then fill.
+    text: So change it in stages, called expand, migrate, contract. To expand, add full name beside name. Old code still works. Next, deploy code that writes both columns. Only when every copy does, copy the old rows across. That is called a backfill.
+    figure: sd-deployments/expand-fill
+
+  - label: The walk
+    title: Switch reads, then clean up.
+    text: Now deploy code that reads full name, still writing both. Next, deploy code that stops writing name. Last, contract and drop the old column. Every step works with the code just before it, so the two can run side by side. Stripe's engineers describe moving live data in a similar way.
+    figure: sd-deployments/switch-drop
+
+  - label: Watch out
+    title: Backfill too early, lose changes.
+    text: Say you copy the rows while one old copy still runs. Bob then changes his name to Robert through that copy, which writes only the old column. Later, the new code reads the new column and shows the old name. So backfill only after every copy writes both.
+    figure: sd-deployments/early-backfill
+
+  - label: Watch out
+    title: A quiet canary proves little.
+    text: A canary needs traffic. At ten requests a second, our toy check typically needs thirteen minutes, not eighty seconds. Some bugs show only under heavy load, so a night release can miss them. Give the canary real traffic and enough time, and watch signals users feel, such as errors and latency.
+    figure: sd-deployments/quiet-canary
+
+  - quiz:
+      - q: The total error rate looks normal during a canary. What do you check?
+        options: [Each version, Only the total]
+        answer: 0
+        why: A small canary barely moves the total, even when it is failing.
+      - q: You must rename a column with no downtime. What comes first?
+        options: [Rename at once, Add a new column]
+        answer: 1
+        why: Old code keeps working while both columns exist.
+      - q: A new feature behind a live flag breaks. What is the fastest fix?
+        options: [Turn it off, Ship a new build]
+        answer: 0
+        why: The old path is still deployed, so a switch is enough.
+
+  - recap:
+      points:
+        - title: Go in small steps.
+          text: Rolling, canary, or flag.
+        - title: Compare versions.
+          text: Same minutes, per version.
+        - title: Change data in stages.
+          text: Expand, migrate, contract.
+      tagline: Small, slow and easy to undo.

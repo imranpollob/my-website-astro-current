@@ -1,0 +1,6 @@
+share 5 base 1 bad 3 overall 1.1
+rate 100 night 10
+check every 100 canary requests, alarm under 1 in 1000
+runs 2000 flagged 2000 false alarms on healthy builds 22
+median canary requests 400 all requests 8000 seconds 80 night seconds 800
+extra failures canary 8 full 160

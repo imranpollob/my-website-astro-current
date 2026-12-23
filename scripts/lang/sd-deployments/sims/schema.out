@@ -1,0 +1,9 @@
+rename in one step: old code cannot find name
+expand: old code still works
+write both: old and new code agree
+backfill: 3 rows match
+switch reads: old and new code agree
+stop writing the old column: old and new code agree
+contract: old column dropped
+backfill too early: new code reads Bob instead of Robert
+after old writes stop: one step back is safe, two steps back reads stale data

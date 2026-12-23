@@ -1,0 +1,4 @@
+rolling copies 10 batch 2 steps 5 serving 8
+unhealthy stops after batch 1, old still serving 8
+passes check but wrong: bad copies at the end 10
+bluegreen servers 20 share after flip 100 after flip back 0
