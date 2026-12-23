@@ -1,0 +1,121 @@
+title: What is data availability?
+summary: Why a state root is useless without the data behind it, how Ethereum blobs work, and how a few random checks can show a whole block was published.
+draft: false
+music: acoustic
+date: 2026-12-10T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 25 }
+cover:
+  figure: bc-data-availability/cover
+  intro: A rollup writes a new fingerprint on the main chain. What if nobody can see the data behind it?
+  size: 36
+sources:
+  - { title: "EIP-4844", url: "https://eips.ethereum.org/EIPS/eip-4844" }
+  - { title: "EIP-7594: PeerDAS", url: "https://eips.ethereum.org/EIPS/eip-7594" }
+  - { title: "EIP-7918", url: "https://eips.ethereum.org/EIPS/eip-7918" }
+  - { title: "Specs: PeerDAS", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/fulu/das-core.md" }
+  - { title: "Specs: Config", url: "https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml" }
+  - { title: "ethereum.org: DA", url: "https://ethereum.org/developers/docs/data-availability/" }
+  - { title: "ethereum.org: PeerDAS", url: "https://ethereum.org/roadmap/fusaka/peerdas/" }
+  - { title: "ethereum.org: Dencun", url: "https://ethereum.org/roadmap/dencun/" }
+  - { title: "ethereum.org: Validium", url: "https://ethereum.org/developers/docs/scaling/validium/" }
+  - { title: "Al-Bassam et al., 2018", url: "https://arxiv.org/abs/1809.09044" }
+  - { title: "Buterin: DA note", url: "https://github.com/ethereum/research/wiki/A-note-on-data-availability-and-erasure-coding" }
+  - { title: "Celestia: DA", url: "https://docs.celestia.org/learn/celestia-101/data-availability" }
+  - { title: "EigenDA", url: "https://github.com/Layr-Labs/eigenda" }
+
+cards:
+  - label: The puzzle
+    title: A root with nothing behind it.
+    text: Part twenty two showed a rollup posting its data with a new state root. Now Mallory runs one, and posts only the root. Carol wants to take five ether out. The balance hides behind that one fingerprint. Can Carol prove it?
+    figure: bc-data-availability/root-alone
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Layer one holds only the new root. Can Carol work out the balances from it?
+        options: ["No", "Yes"]
+        answer: 0
+        why: A root is a hash. You cannot run it backwards.
+      - q: Could Bob then prove the root is wrong by replaying the payments?
+        options: ["Yes", "No"]
+        answer: 1
+        why: There are no payments to replay.
+
+  - title: A fingerprint, not a copy.
+    text: Part two showed that a hash runs one way. Here four balances squeeze into one short root. Change one balance, and the root changes. But the root cannot be unpacked into the list. A real chain has far too many accounts to guess.
+    figure: bc-data-availability/fingerprint
+
+  - title: No data, no way to check.
+    text: Without the payments, nobody can replay them, so there is no fraud proof. Without the balances, Carol cannot build the Merkle proof from part three. A false root may slip through. Even a true one can leave money stuck.
+    figure: bc-data-availability/no-check
+
+  - title: Available means published.
+    text: Data availability means a block's data was published, so anyone could download it. Think of a notice on a public board. Anyone may copy it while it hangs. It says nothing about keeping it forever.
+    figure: bc-data-availability/published-notice
+
+  - title: Blobs ride beside the block.
+    text: At first, rollups put data inside ordinary transactions, which stays in the chain for good. In twenty twenty four, Ethereum added blobs. A blob holds about one hundred and twenty eight kilobytes, and travels beside the block. Contracts cannot read it. They see only a short fingerprint of it, called a commitment.
+    figure: bc-data-availability/blobs-beside
+
+  - title: Blobs have their own price.
+    text: Blobs pay for blob gas, in a market of their own. Each block aims for a target number of blobs. Above the target, the blob price climbs. Below it, the price falls, down to a floor. Ordinary gas has a separate price.
+    figure: bc-data-availability/blob-price
+
+  - title: Then the data expires.
+    text: At the time of writing, Ethereum nodes only have to serve blob data for four thousand and ninety six epochs, about eighteen days. Then they may delete it. The commitment stays on chain. Part twenty three showed challenge windows of about a week. That fits, with room to spare.
+    figure: bc-data-availability/blob-expiry
+
+  - title: Must every node take it all?
+    text: If every node downloads every blob, blobs must stay few, or home computers drop out, as part twenty one showed. Could a node check a few random pieces instead? Here is the catch. Mallory hides one piece of sixty four. Eight random looks miss it seven times in eight.
+    figure: bc-data-availability/hidden-piece
+
+  - title: Make any half enough.
+    text: The fix is erasure coding. Say the data is two numbers, three and five. Draw a line through them, and read off two more, seven and nine. Now any two of the four give back the whole line. So any half of the pieces rebuilds everything.
+    figure: bc-data-availability/draw-line
+
+  - label: The walk
+    title: Now hiding has to be big.
+    text: To stop a rebuild, Mallory must now hide more than half. Look one finds a piece. Look two finds one too. Look three hits a hole. Alarm. Ten lucky looks in a row happen less than once in a thousand. Each piece is checked against the commitment, so fakes fail.
+    figure: bc-data-availability/hiding-big
+
+  - title: Ethereum samples by column.
+    text: Ethereum does this with peer sampling, called PeerDAS, live since December twenty twenty five. At the time of writing, each blob is doubled and cut into one hundred and twenty eight columns. An ordinary node checks at least eight of them each slot. Any sixty four rebuild the rest.
+    figure: bc-data-availability/column-samples
+
+  - title: The crowd is hard to fool.
+    text: Mallory could still serve exactly the columns one node asks for. But each node asks for its own set. The proposal for this worked out ten thousand nodes. Fooling even two in a hundred has odds below one in a hundred billion billion.
+    figure: bc-data-availability/crowd-check
+
+  - label: Watch out
+    title: Missing data cannot be proved.
+    text: Why not prove the data is missing? Say Bob raises the alarm, and Mallory then publishes it. Anyone who looks later cannot tell who was wrong. So no fraud proof works here. Each node must check for itself, at the time.
+    figure: bc-data-availability/cannot-show
+
+  - label: Watch out
+    title: Elsewhere is another promise.
+    text: Some chains keep data off Ethereum, with a committee or a separate layer such as Celestia or EigenDA. Then you rely on them, not on Ethereum. If the data is withheld, money can be stuck, even with perfect validity proofs. Always ask where the data lives.
+    figure: bc-data-availability/data-elsewhere
+
+  - quiz:
+      - q: What does data availability mean?
+        options: [The data was published, The data is kept forever]
+        answer: 0
+        why: Anyone could download it. Keeping it for years is a separate job.
+      - q: Data is coded to twice its size. How much must Mallory hide to block a rebuild?
+        options: [One piece, More than half]
+        answer: 1
+        why: Any half rebuilds everything, so hiding less changes nothing.
+      - q: A rollup's proof is valid, but its data is withheld. What can happen?
+        options: [Users cannot get out, Nothing at all]
+        answer: 0
+        why: A correct root does not give Carol the data for an exit proof.
+
+  - recap:
+      points:
+        - title: A root is not data.
+          text: Publish both.
+        - title: Any half rebuilds.
+          text: So random looks work.
+        - title: Not kept forever.
+          text: Blobs expire.
+      tagline: Check the data is there.
