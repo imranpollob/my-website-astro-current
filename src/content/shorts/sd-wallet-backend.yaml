@@ -1,0 +1,132 @@
+title: How does a wallet app show your balance on every chain?
+summary: The last design in the series puts the parts together, from block indexer to push alert, to show balances and history across chains.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-23T18:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 33 }
+cover:
+  figure: sd-wallet-backend/cover
+  intro: One app shows your coins on several chains, and buzzes when money arrives. Here is the system behind that screen, built from earlier parts.
+  size: 31
+sources:
+  - { title: "JSON-RPC API", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Block tags", url: "https://github.com/ethereum/execution-apis/blob/main/src/schemas/block.yaml" }
+  - { title: "EIP-1898", url: "https://eips.ethereum.org/EIPS/eip-1898" }
+  - { title: "Data and analytics", url: "https://ethereum.org/developers/docs/data-and-analytics/" }
+  - { title: "Slot times", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Time to finality", url: "https://ethereum.org/roadmap/single-slot-finality/" }
+  - { title: "Accounts and keys", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "Bitcoin: Payments", url: "https://developer.bitcoin.org/devguide/payment_processing.html" }
+  - { title: "Solana commitment", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/index.mdx" }
+  - { title: "EIP-20", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Token Lists", url: "https://github.com/Uniswap/token-lists" }
+  - { title: "Apple: sending pushes", url: "https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+  - { title: "Blockchain: exchange deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+
+cards:
+  - label: The problem
+    title: One screen, three chains.
+    text: Alice opens her wallet app. It shows her coins on Ethereum, Bitcoin and Solana, and her past payments. When Bob pays her, the phone buzzes. But no chain knows about her app. So what sits behind the screen?
+    figure: sd-wallet-backend/problem
+
+  - label: Requirements
+    title: Right first, then fast.
+    text: Show balances, history and alerts to millions of people, with a screen that loads in about a second. Never call unfinished money final. And hold no keys. Keys stay on Alice's phone, so our servers can read the chains, but cannot spend a coin.
+    figure: sd-wallet-backend/needs
+
+  - label: How big
+    title: Estimate the load.
+    text: These numbers are made up for the example. Five million people a day each open the app five times. Each open reads twelve balances. That is about three thousand five hundred reads a second, and near ten thousand at the peak. With three chains each, we also watch fifteen million addresses.
+    figure: sd-wallet-backend/sizes
+
+  - label: First design
+    title: Ask a node every time.
+    text: Start simple. The phone asks our server, and the server asks a node for each balance, right then. For history, it searches the chain. To spot new payments, it asks about every address again and again. It is easy to build, and fine for a hundred users.
+    figure: sd-wallet-backend/first-design
+
+  - label: What breaks
+    title: Two things break.
+    text: History first. A balance call says how much, not who paid, so past payments mean searching block after block. Then alerts. Ask about five million Ethereum addresses every block, now twelve seconds apart. That is over four hundred thousand calls a second, forty times our screens' peak.
+    figure: sd-wallet-backend/what-breaks
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Does a balance call tell you who paid Alice?
+        options: ["No", "Yes"]
+        answer: 0
+        why: It returns one number. The history must be built from the blocks.
+      - q: How do you spot payments for millions of addresses?
+        options: [Ask about each one, Read each block once]
+        answer: 1
+        why: One block holds every new payment, so match them all at once.
+
+  - label: "Better: history"
+    title: Read each block once.
+    text: Part sixteen built an indexer. It reads each new block once, and files every payment under the address that received it. Now Alice's history is one quick lookup. A stream, like part seventeen's, brings blocks in as they arrive. If the chain replaces a block, the indexer undoes its rows.
+    figure: sd-wallet-backend/indexer
+
+  - label: "Better: balances"
+    title: Read every balance at one block.
+    text: Balances come through part fifteen's gateway. The trap is mixing blocks. History may stop at block one hundred, while a node is at one hundred and one. So ask the indexer where it is, and read each balance at that block's hash. Cache it under the hash, as part fifteen did.
+    figure: sd-wallet-backend/one-block
+
+  - label: "Better: alerts"
+    title: Match payments, not addresses.
+    text: The indexer also writes each change to a log. A watcher reads it, and checks each receiver against the set of watched addresses. A match goes to the notifier. The work now grows with the traffic on the chain. Fifteen million addresses are just a set to look things up in.
+    figure: sd-wallet-backend/watcher
+
+  - label: How sure
+    title: Each chain says sure differently.
+    text: The Blockchain short on finality showed Ethereum's tags. Finalized takes about fifteen minutes, at the time of writing. Bitcoin counts confirmations, so we choose how many are enough. Solana has processed and finalized. Our app turns all of this into two words. Pending could still vanish. Final is settled.
+    figure: sd-wallet-backend/how-sure
+
+  - label: Tokens
+    title: Trust the address, not the name.
+    text: A token picks its own name, as the Blockchain short on counting a deposit showed. Spam tokens also land in Alice's wallet unasked. So check each contract address against a token list you trust. Listed tokens get a name and a price from part twenty nine's feed. Hide the rest, and leave them out of the total.
+    figure: sd-wallet-backend/tokens
+
+  - label: The walk
+    title: Bob pays Alice five.
+    text: Alice chose early alerts. Bob sends her five coins, and a block carries them. The indexer adds a row marked pending. The watcher spots her address, and her phone buzzes. The app asks again, and shows fifteen, five of them pending. More blocks pile on. Once the block is final, the row turns final.
+    figure: sd-wallet-backend/walk
+
+  - label: The walk
+    title: A payment vanishes.
+    text: Mallory sends Alice nine, and her phone buzzes, marked pending. Then the chain replaces that block. The indexer strikes out the row, and the balance drops back. But a buzz cannot be taken back. With final alerts, nothing would have buzzed. In our toy runs, no final alert was for a removed payment.
+    figure: sd-wallet-backend/reorg
+
+  - label: Watch out
+    title: A push is only a nudge.
+    text: Alerts travel through a push service. Apple, for one, calls its service best effort. Pushes can arrive out of order, and while the phone is offline, only one may be kept. So never put the truth in a push. When Alice taps it, the app asks our server again.
+    figure: sd-wallet-backend/nudge
+
+  - label: Trade-off
+    title: Easy for Alice costs privacy.
+    text: One backend makes the app quick, so the phone never reads whole chains. But it learns that Alice's addresses belong to one phone. So store as little as you can. And let her choose her alerts. Early ones are fast, but can be wrong. Final ones are safe, but late.
+    figure: sd-wallet-backend/tradeoff
+
+  - quiz:
+      - q: The balance shows a payment that the history does not. What fixes it?
+        options: [Read both at one block, Refresh more often]
+        answer: 0
+        why: Two sources at different blocks will disagree, however often you ask.
+      - q: The user count grows tenfold. Which work barely changes?
+        options: [Answering app opens, Indexing each block]
+        answer: 1
+        why: A block is read once, however many people use the app.
+      - q: Alice's phone was offline for a day. Where does the app learn what happened?
+        options: [From the backend, From her pushes]
+        answer: 0
+        why: Pushes can be lost, so the app reads the record again.
+
+  - recap:
+      points:
+        - title: Read blocks once.
+          text: Index them, then match.
+        - title: Pin one block.
+          text: Balances match history.
+        - title: Say how sure.
+          text: Pending can vanish.
+      tagline: Small parts, one system.

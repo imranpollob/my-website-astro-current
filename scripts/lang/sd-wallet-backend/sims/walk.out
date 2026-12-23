@@ -1,0 +1,5 @@
+start block 100 balance 10
+bob pays 5 in block 101: shown 15 final 10 early alerts 1 final-choice alerts 0
+final after 3 blocks on top: shown 15 final 15
+mallory pays 9 in block 105 hash 6b412cdb: shown 24 final 15
+block 105 replaced by dd7b33f8: shown 15 alerts for mallory early 1 final-choice 0

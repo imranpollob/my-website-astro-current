@@ -1,0 +1,7 @@
+shown 0xAAA1 USDX 50 value 50
+price USDX 1
+shown 0xBBB2 GOLDY 2 value 8 price old
+price GOLDY 4
+hidden 0xF4CE USDX 1000000
+hidden 0xDDD4 FREE-GIFT 777
+total 58
