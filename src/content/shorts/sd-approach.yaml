@@ -1,0 +1,116 @@
+title: How do you answer a system design question?
+summary: "The order that turns an open design question into a design: requirements, size, calls and data, a simple sketch, the weak spot, and the trade-offs."
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-13T09:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 1 }
+cover:
+  figure: sd-approach/cover
+  intro: Someone says, design a payment status page. No numbers, no rules. Here is an order that turns an open question into a design.
+  size: 34
+sources:
+  - { title: "Google SRE Workbook: Non-Abstract Large System Design", url: "https://sre.google/workbook/non-abstract-design/" }
+  - { title: "AWS Well-Architected Framework: the six pillars", url: "https://aws.amazon.com/architecture/well-architected/" }
+  - { title: "AWS Well-Architected Framework: overview", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" }
+
+cards:
+  - label: The puzzle
+    title: The question has no numbers in it.
+    text: Alice pays a shop, then checks whether it went through. Design that. How many users? How fast? What if a machine dies? Nobody says. Draw boxes now, and you are guessing.
+    figure: sd-approach/open-question
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Someone says, design a payment status page. What do you do first?
+        options: [Ask what it must do, Draw the database]
+        answer: 0
+        why: Boxes need requirements to point at.
+      - q: Nobody gave you a user count. What now?
+        options: ["Guess one, and say so", Skip the numbers]
+        answer: 0
+        why: A labelled guess still sizes the design, and the reasoning matters more than a perfect guess.
+
+  - label: The frame
+    title: Six steps turn it into a design.
+    text: Ask what it must do. Estimate the size. Sketch the calls and the data. Draw the simplest design. Deepen the weakest part. Name the trade-offs. Forty five minutes might split like this, but it is a suggestion, not a rule.
+    figure: sd-approach/six-steps
+
+  - label: Step one
+    title: First, ask what it must do.
+    text: Think of a menu. The kitchen cooks only what is on it. These are the functional requirements, what the system does. Alice pays. Alice checks if it went through. Say refunds are out for now, and agree on the short list.
+    figure: sd-approach/must-do
+
+  - label: Step one
+    title: Then ask how well it must do it.
+    text: These are the non functional requirements, the qualities. How many users, how fast, how often it may be down, how exact, how costly. Cloud guides sort them into pillars such as reliability, performance and cost. Where you can, write each as a number you can measure. Then say which matters most. Here it is accuracy, because a lost payment is worse than a slow page.
+    figure: sd-approach/how-well
+
+  - label: Step two
+    title: Then estimate how big it is.
+    text: Guess, and say it is a guess. One thousand users, ten checks each a day, makes ten thousand a day. A day has eighty six thousand four hundred seconds. So that is about one check every nine seconds. Guess peak at three times that, and it is still under one a second. These numbers are made up for the example.
+    figure: sd-approach/size-it
+
+  - label: Step three
+    title: Next, sketch the calls and the data.
+    text: Now sketch what goes in and out. The first call is pay. It creates a payment and returns its ID. The second is check. It takes an ID and returns the status. Then list what you store. An ID, who paid, the amount and the status. Together they tell you which boxes you need.
+    figure: sd-approach/calls-and-data
+
+  - label: Step four
+    title: Draw the simplest design that works.
+    text: Think of a map before the street names. A client calls one service. The service reads and writes one database. Our peak is under one request a second. A Google guide assumes a hard drive might manage about two hundred operations a second. So one database has room to spare.
+    figure: sd-approach/simple-design
+
+  - label: Step five
+    title: Then ask what breaks first.
+    text: Take each box in turn, the client, the service, the database, and ask what happens when it fails. The Google guide asks this of every part. Here the database is one machine. If it dies, the payments on it die too, and every check fails. Our top requirement said never lose one.
+    figure: sd-approach/weak-box
+
+  - label: The walk
+    title: Open the weak box and fix it.
+    text: Zoom into the database. Keep a second copy on another machine, and write every payment to both. Now replay the failure. The first machine dies. A check reads the second copy and still answers paid. A later part explains copies in depth.
+    figure: sd-approach/second-copy
+
+  - label: Step six
+    title: Finish by naming what you gave up.
+    text: Every choice costs something. The second copy survives a dead machine. But it means two machines to pay for, and a rule to keep them equal. Say that out loud. Then say what you would do next, measure real traffic, and grow the design only when the numbers say so.
+    figure: sd-approach/trade-offs
+
+  - label: Watch out
+    title: Boxes first means starting over.
+    text: A common trap is to draw boxes before asking anything. Then a requirement shows up. No payment may be lost or doubled. The boxes you drew may not fit, so you tear them up. The Google guide says that putting reliability off until later costs more. Ask first, and draw once.
+    figure: sd-approach/boxes-first
+
+  - label: Watch out
+    title: Do not design for a billion.
+    text: You were asked about one thousand users. A billion users would mean over one hundred thousand requests a second, a million times more. That needs many more machines, and every machine can fail. Size the design to the number you were given, and say how it could grow.
+    figure: sd-approach/billion-trap
+
+  - label: Watch out
+    title: Give a reason for every box.
+    text: A tool name is not a reason. Say you add a cache, and the interviewer asks why. Our peak is under one request a second, and one database has room for that. A cache would only be one more box that can fail. A box earns its place from the requirements or the numbers.
+    figure: sd-approach/say-why
+
+  - quiz:
+      - q: Peak is under one request a second. Do you add a cache?
+        options: ["Yes, always", "Not without a reason"]
+        answer: 1
+        why: Add a box only when the requirements or the numbers call for it.
+      - q: Halfway through, a new requirement arrives. What do you do?
+        options: [Finish the old design, Revisit the boxes it touches]
+        answer: 1
+        why: A new requirement can surface mid design. Extend the design to meet it.
+      - q: What did the second database copy cost?
+        options: [A second machine, Nothing at all]
+        answer: 0
+        why: Two machines to pay for, and a rule to keep them equal. Naming the cost is part of the answer.
+
+  - recap:
+      points:
+        - title: Ask before you draw.
+          text: Requirements first, then size.
+        - title: Boxes need reasons.
+          text: From the needs or the numbers.
+        - title: Say what it costs.
+          text: Every design is a trade.
+      tagline: Narrow it, size it, draw it, test it.

@@ -1,0 +1,2 @@
+copies 1 after first machine dies: check returns None
+copies 2 after first machine dies: check returns paid

@@ -1,0 +1,20 @@
+shop per day 10000
+shop average per second 0.1157
+shop peak per second 0.3472
+seconds between checks 8.64
+billion per day 10000000000
+billion average per second 115741
+billion peak per second 347222
+billion over shop 1000000
+disk operations a second 200
+headroom over peak 576
+step Ask what it must do 5
+step Estimate the size 5
+step Sketch calls and data 5
+step Draw the simple design 10
+step Deepen the weak part 15
+step Name the trade-offs 5
+round minutes 45
+speed target 99 in 100 under 300 ms
+row p17 Alice 25 paid
+row p18 Bob 40 pending
