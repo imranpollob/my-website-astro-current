@@ -158,9 +158,9 @@ The date field is `2026-12-DDTHH:MM:00Z`.
 
 **Teach.** An API is a promise other engineers build on, so design it to be hard to misuse. Make unsafe operations retry-safe with **idempotency keys** (from the Distributed Systems short on idempotency). Paginate with **cursors**, not page numbers, so new rows don't shift results. Return clear errors and say which ones are worth retrying. Version the API so old clients keep working. **Webhooks** for events: sign each one so receivers can check it really came from you, retry with backoff, and expect receivers to dedupe. Long jobs return a status to poll instead of hanging the request.
 
-**Animate.** Page-number pagination skipping a row when a new one arrives; a cursor carrying on cleanly. A webhook travelling to a receiver with a signature stamp; a forged one without a valid stamp being rejected; a failed delivery retried later and deduped.
+**Animate.** Page-number pagination showing a row twice when a new one arrives, and skipping a row when one is removed; a cursor carrying on cleanly. A webhook travelling to a receiver with a signature stamp; a forged one without a valid stamp being rejected; a failed delivery retried later and deduped.
 
-**Sim.** Page-number versus cursor pagination over a list with inserts between pages: count skipped and repeated rows (assert zero with cursors). Webhook signature check with HMAC-SHA256: valid passes, a one-byte change fails.
+**Sim.** Page-number versus cursor pagination over a list with inserts and removals between pages: count repeated rows (from inserts) and skipped rows (from removals) (assert zero with cursors). Webhook signature check with HMAC-SHA256: valid passes, a one-byte change fails.
 
 **Links.** The Distributed Systems short on retries and idempotency.
 
