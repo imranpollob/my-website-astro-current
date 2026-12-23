@@ -1,0 +1,4 @@
+page bytes 8192
+sector bytes 512
+sectors in a page 16
+cut after sectors 8: new sectors 8 old sectors 8

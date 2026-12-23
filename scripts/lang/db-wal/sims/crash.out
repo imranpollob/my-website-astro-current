@@ -1,0 +1,9 @@
+power cuts 10000
+no log, books unbalanced 2910
+log first, books unbalanced after recovery 0
+log first, acknowledged deposits lost 0
+log first, half applied deposits 0
+log first, cuts that left records with no commit mark 3137
+log first, cuts with a commit on disk but no reply sent 1595
+log first, pages disagreed before recovery 3007
+page written before the log, books unbalanced 4695

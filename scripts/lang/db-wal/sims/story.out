@@ -1,0 +1,10 @@
+no log, cut between the two page writes 7 5 total 12 was 15
+log records on disk 0 after restart 10 5
+log records on disk 1 after restart 10 5
+log records on disk 2 after restart 10 5
+log records on disk 3 after restart 7 8
+deposit, log records on disk 0 ledger rows 0 balance 10
+deposit, log records on disk 1 ledger rows 0 balance 10
+deposit, log records on disk 2 ledger rows 0 balance 10
+deposit, log records on disk 3 ledger rows 1 balance 15
+block changes Alice:-4 Bob:+3 V1:+1

@@ -1,0 +1,117 @@
+title: How does a database survive a power cut?
+summary: Why changing two pages is never one step, and how a write-ahead log, a commit mark and a shared flush keep the books balanced.
+draft: false
+music: focus
+date: 2026-12-31T06:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 4 }
+cover:
+  figure: db-wal/cover
+  intro: An exchange is halfway through saving a payment, and the power fails. Will the books still add up?
+  size: 35
+sources:
+  - { title: "Postgres: WAL", url: "https://www.postgresql.org/docs/current/wal-intro.html" }
+  - { title: "Postgres: group commit", url: "https://www.postgresql.org/docs/current/wal-configuration.html" }
+  - { title: "Postgres: reliability", url: "https://www.postgresql.org/docs/current/wal-reliability.html" }
+  - { title: "Postgres: page copies", url: "https://www.postgresql.org/docs/current/runtime-config-wal.html#GUC-FULL-PAGE-WRITES" }
+  - { title: "ARIES paper", url: "https://web.stanford.edu/class/cs345d-01/rl/aries.pdf" }
+  - { title: "OSTEP: journaling", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf" }
+  - { title: "SQLite: WAL", url: "https://www.sqlite.org/wal.html" }
+  - { title: "Pebble", url: "https://pkg.go.dev/github.com/cockroachdb/pebble" }
+  - { title: "Distributed Systems: logs", url: "https://imranpollob.com/shorts/ds-logs/" }
+  - { title: "Distributed Systems: transactions", url: "https://imranpollob.com/shorts/ds-transactions/" }
+  - { title: "Distributed Systems: retries", url: "https://imranpollob.com/shorts/ds-retries-idempotency/" }
+  - { title: "System Design: ledger", url: "https://imranpollob.com/shorts/sd-ledger/" }
+
+cards:
+  - label: The puzzle
+    title: Three coins vanish.
+    text: Alice pays Bob three coins. Her balance sits on one page of the disk, and his on another. The database writes Alice's page. Then the power fails, before Bob's page is written. Where are the three coins?
+    figure: db-wal/coins-vanish
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: After the restart, can the two pages alone show that a payment was under way?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Pages hold balances, not plans. Nothing says Bob is owed.
+      - q: Would a much faster disk close the gap?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Two writes are still two writes. Power can fail between them.
+
+  - label: The general idea
+    title: Write the note first.
+    text: Before touching a page, the database writes a note at the end of a log. Alice becomes seven. Bob becomes eight. Then a commit mark, meaning the note is complete. It forces all this onto the disk. Only then does it say done. This is a write-ahead log.
+    figure: db-wal/note-first
+
+  - title: Now the pages can wait.
+    text: The pages can be updated later, because the note is already safe. So changed pages wait in memory, on the desk from part three. Writing the log is one run at the end of a file. The pages are spread all over the disk. The Distributed Systems short on logs takes the log further.
+    figure: db-wal/pages-wait
+
+  - title: A page never gets ahead.
+    text: One rule holds this together. A changed page may not go to disk until its note is there. Break it, and a crash can leave a change that no note explains. We broke it on purpose in our toy model. The books went wrong, even after recovery.
+    figure: db-wal/never-ahead
+
+  - label: The blockchain case
+    title: A deposit is two changes.
+    text: Now an exchange credits Alice's deposit of five coins. It adds a row to its ledger, and raises her balance from ten to fifteen. Both notes go into the log, then the commit mark. The System Design short on ledgers shows why money is kept this way.
+    figure: db-wal/two-changes
+
+  - label: The walk
+    title: Power dies before the mark.
+    text: Cut the power before the commit mark is safely on disk, and before any page is written. On restart, the database reads the log. There is no mark, so it ignores both notes. Alice has ten, and there is no new row. A half written mark fails its checksum, so it does not count.
+    figure: db-wal/cut-before
+
+  - title: Power dies after the mark.
+    text: Now the mark is on disk, but neither page was written. On restart, the database reads the log. It sees the mark, and redoes both changes. Alice has fifteen, and the ledger has her row. A committed deposit is never half there. The Distributed Systems short on transactions promised that.
+    figure: db-wal/cut-after
+
+  - label: Count it
+    title: Ten thousand power cuts.
+    text: In our toy model, we cut the power at random, ten thousand times. With no log, the books came out wrong two thousand nine hundred and ten times. With the log, never. And every deposit the exchange had confirmed was still there.
+    figure: db-wal/ten-thousand
+
+  - label: Speed
+    title: Many commits, one flush.
+    text: Forcing the log to disk is called a flush, and it is slow. Commits that arrive during one flush wait together. The next flush takes all of them. This is group commit. Nobody hears done before their own mark is safe. In our toy model, a thousand commits needed only two hundred and forty three flushes.
+    figure: db-wal/one-flush
+
+  - label: On a node
+    title: Save a block as one batch.
+    text: A blockchain node has the same problem. One block changes many accounts. Stop halfway, and the state matches no block at all. So write the changes as one batch. Pebble, a key value store, logs the whole batch first. After a crash, you get all of it, or none.
+    figure: db-wal/node-batch
+
+  - label: Watch out
+    title: A replay must be safe twice.
+    text: Say Alice's page reached disk before the cut. Replay a note that says add five, and she gets twenty. So log the new value, fifteen. Or number each note, and stamp the page with the last number it holds. The Distributed Systems short on retries calls this idempotent.
+    figure: db-wal/safe-twice
+
+  - label: Watch out
+    title: A page can tear in half.
+    text: A page is bigger than a disk sector. Postgres typically writes eight kilobytes at a time, which is sixteen sectors. Power can fail partway, leaving new sectors beside old ones. A short change note may not mend that. So Postgres also logs a full copy of the page, when it first changes after a checkpoint. A later part explains checkpoints.
+    figure: db-wal/torn-page
+
+  - quiz:
+      - q: The log holds a transaction's changes, but no commit mark. What does recovery leave?
+        options: [The changes, The old values]
+        answer: 1
+        why: Without the mark, nobody was told it was done.
+      - q: The commit mark reached disk, but the reply to Alice never left. Is her deposit in?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The log decides. So her app's retry must not add it twice.
+      - q: Why is flushing the log cheaper than flushing every changed page at commit?
+        options: [One run at the end, The log stays in memory]
+        answer: 0
+        why: One write at the end of a file, instead of pages all over the disk.
+
+  - recap:
+      points:
+        - title: Log first, pages later.
+          text: Flush the log, then say done.
+        - title: The mark decides.
+          text: All of it, or none.
+        - title: Redo safely.
+          text: A replay must not add twice.
+      tagline: Write it down first.
