@@ -1,0 +1,132 @@
+title: How do you choose a database?
+summary: Why the way your data is read and written picks the store, from indexes to relational, key-value, wide-column and time-series, then replicas and shards.
+draft: false
+music: focus
+date: 2026-12-14T12:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 5 }
+cover:
+  figure: sd-databases/cover
+  intro: Every service has to keep data somewhere. The right place depends on how that data is read and written, not on the brand.
+  size: 36
+sources:
+  - { title: "PostgreSQL indexes", url: "https://www.postgresql.org/docs/current/indexes-intro.html" }
+  - { title: "Index, Luke: tree", url: "https://use-the-index-luke.com/sql/anatomy/the-tree" }
+  - { title: "Index, Luke: insert", url: "https://use-the-index-luke.com/sql/dml/insert" }
+  - { title: "PostgreSQL transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" }
+  - { title: "PostgreSQL rules", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }
+  - { title: "PostgreSQL joins", url: "https://www.postgresql.org/docs/current/tutorial-join.html" }
+  - { title: "PostgreSQL isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" }
+  - { title: "PostgreSQL replicas", url: "https://www.postgresql.org/docs/current/hot-standby.html" }
+  - { title: "Redis expiry", url: "https://redis.io/docs/latest/commands/expire/" }
+  - { title: "Redis get", url: "https://redis.io/docs/latest/commands/get/" }
+  - { title: "Bigtable paper", url: "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf" }
+  - { title: "Bigtable keys", url: "https://cloud.google.com/bigtable/docs/schema-design" }
+  - { title: "Hypertables", url: "https://docs.timescale.com/use-timescale/latest/hypertables/" }
+  - { title: "Prometheus storage", url: "https://prometheus.io/docs/prometheus/latest/storage/" }
+
+cards:
+  - label: The puzzle
+    title: The page that slowed down by itself.
+    text: Alice opens her order history. A year ago it appeared at once. Now it takes seconds. The code did not change, and the database is healthy. The table just grew. What is the database doing all that time?
+    figure: sd-databases/slow-page
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You are choosing a database for a new service. What do you decide first?
+        options: [Which brand is popular, How the data is read and written]
+        answer: 1
+        why: The access pattern decides which store fits. A brand cannot tell you that.
+      - q: A table has a million rows and no index. One lookup by id may read how many rows?
+        options: [Up to a million, About three]
+        answer: 0
+        why: With no index, the database reads row after row until it finds a match.
+
+  - label: The first step
+    title: Ask how the data is used.
+    text: You pick a vehicle by what it carries and how far, not by its badge. Do the same here. Ask four things. What do you read, and by which field? What do you write? How many of each a second? And what must never be wrong?
+    figure: sd-databases/four-questions
+
+  - label: Indexes
+    title: An index turns a scan into a jump.
+    text: Without one, a lookup reads row after row, like hunting through a book page by page. An index works like the one at the back. In our toy tree, with three hundred keys in each node, a million rows need three levels, then the row. Grow the table a hundred times, and the lookup takes one step more.
+    figure: sd-databases/scan-or-jump
+
+  - label: The cost
+    title: Every index slows every write.
+    text: Add a page to a book, and its index needs a new line. Tables are the same. Each insert writes the row, and then an entry in every index. In our toy table, that is one write with no index, two with one, and four with three. Index what you search, and no more.
+    figure: sd-databases/index-cost
+
+  - label: Relational
+    title: Relational is for data that must agree.
+    text: Money and relationships belong here. A transaction bundles steps, so all happen or none do. A rule can forbid a balance below zero. A join combines tables in one query. When Alice pays Bob, both balances move together, or neither moves.
+    figure: sd-databases/relational-shelf
+
+  - label: Key-value
+    title: Key-value gives one key, one answer.
+    text: A session store asks one thing. Whose session is this key? It jumps straight to the answer, and can let old sessions expire by themselves. But ask which sessions come from Berlin, and it must check every one. The strength is also the limit.
+    figure: sd-databases/key-value-shelf
+
+  - label: Wide-column
+    title: Wide-column is built to soak up writes.
+    text: Picture a huge table sorted by row key and cut into ranges. Each range is served by one machine, so writes spread out. Bigtable works this way, but offers transactions only inside one row. Start keys with the time, and every new write hits the last range.
+    figure: sd-databases/wide-column-shelf
+
+  - label: Time-series
+    title: Time-series takes ticks in and old ticks out.
+    text: Price ticks and metrics arrive in time order, and are read by time range. A time-series store cuts data into chunks by time. In our toy model, a chunk holds one day. The last hour touches one chunk of ten. And old data leaves a whole chunk at a time, not row by row.
+    figure: sd-databases/time-series-shelf
+
+  - label: Putting it together
+    title: Match each workload to a shelf.
+    text: Now sort. Balances must agree, so they go on the relational shelf. Sessions are fetched by key, so they go key-value. Price ticks arrive by time, so time-series. A firehose of events, spread by key, goes wide-column. The workload picks the shelf.
+    figure: sd-databases/shelves
+
+  - label: More reads
+    title: Replicas add reads, not writes.
+    text: A replica is a copy that replays the main database's changes. With made-up numbers, nine hundred reads a second over three copies is three hundred each. But every copy still replays every write. And a copy runs a little behind, so a read just after a write can be stale, like the cache in part four.
+    figure: sd-databases/replicas
+
+  - label: More writes
+    title: Shards add writes, but split transactions.
+    text: To spread writes, split the rows by key into shards, like four filing cabinets. Each takes a quarter of the writes. But a payment between two users can touch two shards, and then no single database keeps both balances. That needs extra machinery. In our toy model, three in four transfers do.
+    figure: sd-databases/shards
+
+  - label: The walk
+    title: Alice taps Pay.
+    text: The app finds Alice's session by its key. Then one transaction in the relational store moves thirty from Alice's hundred to Bob's fifty. Alice tries to pay ninety more. Her balance would go below zero, so the rule fires and the transaction is undone.
+    figure: sd-databases/pay-walk
+
+  - label: Watch out
+    title: Do the arithmetic before you shard.
+    text: Ten thousand users making twenty writes a day is about two writes a second. Those numbers are made up, but the habit is real. Sharding that load would add cross-shard work for a problem you do not have. Run the estimates from part two first.
+    figure: sd-databases/do-the-math
+
+  - label: Watch out
+    title: With only get and set, both requests win.
+    text: Say a store only gets and sets. Alice has one hundred, and two requests each withdraw eighty. Both read one hundred, both say yes, and each writes twenty. One hundred sixty went out. A relational update subtracts inside the database. The second waits, starts from twenty, and the rule refuses it.
+    figure: sd-databases/both-win
+
+  - quiz:
+      - q: Your service writes about twice a second. A teammate proposes sharding. What is your first move?
+        options: [Estimate the load first, Shard to be safe]
+        answer: 0
+        why: Sharding adds extra work for payments across shards. Two writes a second is not the problem it solves.
+      - q: A table has five indexes that no query uses. What do they cost?
+        options: [Nothing, Extra work on every write]
+        answer: 1
+        why: Every insert must add an entry to every index, used or not.
+      - q: You add read replicas. Alice pays, reloads, and sees her old balance. Why?
+        options: [The replica was behind, The payment was lost]
+        answer: 0
+        why: A replica replays changes a little later, so a read just after a write can be stale.
+
+  - recap:
+      points:
+        - title: Start from access.
+          text: Access picks the store.
+        - title: Indexes cost writes.
+          text: Faster lookups, slower inserts.
+        - title: Scale comes last.
+          text: Estimate before scaling.
+      tagline: Choose the shelf by the workload.

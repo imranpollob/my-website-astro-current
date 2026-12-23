@@ -1,0 +1,8 @@
+one server: reads 900 writes 100
+primary plus 3 replicas: each replica reads 300 and replays 100 writes; primary writes 100
+replica read after write: before replay 100 after replay 70
+writes per shard 24826 24951 25658 24565
+writes per second per shard 25 of 100
+transfers touching two shards 7522 of 10000 (75 percent)
+share from the formula 75 percent
+writes per second 2.3 for 10000 users at 20 writes a day

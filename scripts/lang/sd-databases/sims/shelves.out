@@ -1,0 +1,10 @@
+key-value lookup reads 1 of 100000
+key-value 'all sessions from berlin' reads 100000
+spread keys writes per server 25299 25250 24423 25028
+timestamp-first keys writes per server 0 0 0 100000
+time-series last hour touches 1 of 10 chunks
+time-series keep 7 days: dropped 3 chunks, not 259200 rows one by one
+balances -> relational
+sessions -> key-value
+price ticks -> time-series
+event firehose -> wide-column

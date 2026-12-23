@@ -1,0 +1,7 @@
+rows 1000000 fanout 300
+nodes per level 3334 12 1
+levels 3
+index lookup reads 3 nodes then 1 row = 4
+scan worst 1000000
+depth for 10000 rows 2, 1000000 rows 3, 100000000 rows 4
+scan growth 100 times, index reads 4 to 5

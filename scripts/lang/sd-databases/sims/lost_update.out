@@ -1,0 +1,4 @@
+no transaction: balance 20 paid out 160 started with 100
+update with a rule: balance 20 paid out 80 refused 1
+crash without transaction: alice 70 bob 50 total 120
+crash with transaction: alice 100 bob 50 total 150

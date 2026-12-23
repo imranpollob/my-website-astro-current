@@ -1,0 +1,3 @@
+session s-91f2 is alice
+pay 30 ok alice 70 bob 80
+pay 90 refused alice 70 bob 80

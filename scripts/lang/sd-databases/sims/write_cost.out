@@ -1,0 +1,12 @@
+indexes 0 writes per insert 1 for 1000 inserts 1000
+  column id scan
+  column user scan
+  column time scan
+indexes 1 writes per insert 2 for 1000 inserts 2000
+  column id index
+  column user scan
+  column time scan
+indexes 3 writes per insert 4 for 1000 inserts 4000
+  column id index
+  column user index
+  column time index
