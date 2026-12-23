@@ -1,0 +1,6 @@
+evidence slot 77 blocks 'pay Bob' 'pay Carol' slashable yes
+network validators 1000000
+slashed alone first 0.0078125 later 0.000096 lost 0.0079 of 32 percent 0.025
+slashed 1% first 0.0078125 later 0.960000 lost 0.9678 of 32 percent 3.024
+slashed 10% first 0.0078125 later 9.600000 lost 9.6078 of 32 percent 30.024
+slashed 34% first 0.0078125 later 32.000000 lost 32.0000 of 32 percent 100.000

@@ -1,0 +1,6 @@
+slot seconds 12
+slots per epoch 32
+epoch minutes 6.4
+stake min 32 max counted 2048
+energy cut percent 99.95
+exit days 36.4 halfway 18.2

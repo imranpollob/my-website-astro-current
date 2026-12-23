@@ -1,0 +1,7 @@
+slots 3200
+V1 stake 128 share 1/2 expected 1600 got 1575
+V2 stake 64 share 1/4 expected 800 got 831
+V3 stake 32 share 1/8 expected 400 got 406
+V4 stake 32 share 1/8 expected 400 got 388
+first V1 V4 V1 V1 V2 V1 V3 V1 V2 V1
+split V1 into 4 names got 1545 expected 1600

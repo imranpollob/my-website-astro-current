@@ -1,0 +1,4 @@
+miner power 100 splits 50 and 50
+validator stake 100 signs 100 and 100
+shared 3 real 11 fake 11
+checkpoint r9 real accepted yes fake accepted no

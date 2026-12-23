@@ -1,0 +1,5 @@
+validators 16 slots 4
+slot 1 committee V4 V8 V10 V15
+slot 2 committee V5 V6 V12 V14
+slot 3 committee V1 V2 V9 V13
+slot 4 committee V3 V7 V11 V16

@@ -1,0 +1,125 @@
+title: How does proof of stake replace mining?
+summary: How locked deposits choose who adds blocks, how committees vote, what slashing takes, and the attacks stake must answer.
+draft: false
+music: space-star-sequencer
+date: 2026-12-06T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 15 }
+cover:
+  figure: bc-proof-of-stake/cover
+  intro: Ethereum switched off its miners. Now a locked deposit decides who adds blocks, and what cheating costs.
+  size: 34
+sources:
+  - { title: "Spec: Phase 0", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Spec: Electra", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/electra/beacon-chain.md" }
+  - { title: "Spec: rewards", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/altair/beacon-chain.md" }
+  - { title: "ethereum.org: Proof-of-stake", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "ethereum.org: The Merge", url: "https://ethereum.org/roadmap/merge/" }
+  - { title: "ethereum.org: Block proposal", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/block-proposal/" }
+  - { title: "ethereum.org: Attestations", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attestations/" }
+  - { title: "ethereum.org: Attack and defense", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attack-and-defense/" }
+  - { title: "ethereum.org: Weak subjectivity", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/weak-subjectivity/" }
+  - { title: "Buterin: PoS FAQ", url: "https://vitalik.eth.limo/general/2017/12/31/pos_faq.html" }
+  - { title: "Casper FFG paper", url: "https://arxiv.org/abs/1710.09437" }
+
+cards:
+  - label: The puzzle
+    title: One turn, two blocks.
+    text: Mallory runs validator V3, and it is V3's turn to add a block. It signs two different ones. One pays Bob, the other pays Carol. With no mining, the second block costs almost nothing. So what stops this?
+    figure: bc-proof-of-stake/two-blocks
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What can make V3 think twice?
+        options: [Risking its deposit, A slow computer]
+        answer: 0
+        why: Signing is quick. But two signatures are proof, and the deposit pays.
+      - q: With no mining race, who adds the next block?
+        options: [The richest goes first, A draw weighted by stake]
+        answer: 1
+        why: Bigger stakes are drawn more often, but nobody wins every time.
+
+  - label: The switch
+    title: A deposit replaces the mining rig.
+    text: Part seven showed miners guessing to win blocks, and that burns electricity. In September twenty twenty two, Ethereum stopped that. Its validators now lock ether as a deposit, like one on a rented flat. Energy use fell by more than ninety nine percent.
+    figure: bc-proof-of-stake/deposit-not-rig
+
+  - label: The Sybil defence
+    title: Names are free. Stake is not.
+    text: A validator needs at least thirty two ether. Part six showed why votes must cost something. Here, a vote weighs as much as the stake behind it. One big deposit split over four names keeps the same weight.
+    figure: bc-proof-of-stake/names-free
+
+  - title: Time runs on a fixed clock.
+    text: Mining found blocks whenever luck struck. Proof of stake uses a clock instead. At the time of writing, every twelve seconds is one slot, one chance for one block. Thirty two slots make an epoch, about six minutes.
+    figure: bc-proof-of-stake/slot-clock
+
+  - title: Each slot draws one proposer.
+    text: For every slot, one validator is picked to propose the block. The draw looks random, but every node computes the same answer. The chance of being picked grows with your stake. Think of a raffle where more stake buys more tickets.
+    figure: bc-proof-of-stake/proposer
+
+  - label: The walk
+    title: Half the stake, about half the slots.
+    text: Here is a toy with four validators. V1 locked a hundred and twenty eight ether, half of the total. V2 locked a quarter. V3 and V4 locked an eighth each. Over three thousand two hundred slots, V1 drew one thousand five hundred and seventy five, close to half. The others came close to their shares too.
+    figure: bc-proof-of-stake/draw-walk
+
+  - title: A committee checks each block.
+    text: One proposer is not trusted alone. Every slot also has a committee, a group of validators chosen at random. Each member checks the block and signs a vote, called an attestation. Over one epoch, every validator gets one turn.
+    figure: bc-proof-of-stake/committee
+
+  - label: The walk
+    title: One slot, step by step.
+    text: A slot begins. V2 is the proposer. It builds a block, signs it, and sends it around. The committee checks it, and each member sends a signed yes. Those votes usually go into the next block, and give this block weight. A later part shows how that weight settles the chain.
+    figure: bc-proof-of-stake/one-slot
+
+  - title: Do the job, get paid.
+    text: A validator earns ether for votes that arrive on time, and for proposing blocks. Miss your votes, and you lose somewhat less than you would have earned. Going offline only drains you slowly. Cheating is another matter.
+    figure: bc-proof-of-stake/pay-penalty
+
+  - label: Slashing
+    title: Two signatures are the proof.
+    text: Back to V3. Its two blocks carry two signatures for the same slot. Anyone can pass the pair on, and a later block records it. Every node can check it. V3 is slashed, which means it loses part of its deposit and is forced out. Nobody can frame it without its key. Conflicting votes are punished too.
+    figure: bc-proof-of-stake/slash-proof
+
+  - label: Watch out
+    title: Cheating in a crowd costs more.
+    text: How much is lost? For one lone cheat the first cut is tiny, under a tenth of one percent. The deposit also keeps draining while it waits to leave. Then comes a second cut that grows with how many others were slashed around then. If a third of all stake is slashed together, those cheats can lose their whole deposit.
+    figure: bc-proof-of-stake/together
+
+  - label: An old objection
+    title: Why not back both sides?
+    text: Say the chain forks. A miner must split its power between the two sides. A signature costs almost nothing, so a validator could back both. This is called nothing at stake. Slashing answers it. The two signatures are evidence, and the deposit pays.
+    figure: bc-proof-of-stake/both-sides
+
+  - label: Watch out
+    title: Old keys can fake old history.
+    text: Suppose validators who held most of the stake long ago have withdrawn it. They have nothing left to lose, and their old keys can sign a different chain from far back. This is a long range attack. A running node never undoes a final block. A new or long offline node starts from a recent trusted checkpoint. That trust is called weak subjectivity.
+    figure: bc-proof-of-stake/old-keys
+
+  - label: Watch out
+    title: Stake cannot forge a payment.
+    text: Owning most of the stake is still dangerous. It can reorder blocks or censor payments. But it cannot create ether from nothing, or spend your coins without your signature. Every node still checks every transaction, as Part seven showed for miners.
+    figure: bc-proof-of-stake/no-forge
+
+  - quiz:
+      - q: Why can't Mallory win by making a million validators?
+        options: [Each one needs locked stake, Nodes check each identity]
+        answer: 0
+        why: Weight comes from stake, so more names add nothing.
+      - q: One lone validator double signs. What happens?
+        options: [It loses it all, A small cut]
+        answer: 1
+        why: It is forced out too. The cut grows when many are slashed around the same time.
+      - q: Why does a new node need a recent checkpoint?
+        options: [Old keys can sign a fake history, Old blocks get deleted]
+        answer: 0
+        why: Withdrawn validators have nothing left to lose, so their votes are not enough.
+
+  - recap:
+      points:
+        - title: Stake picks blocks.
+          text: More stake, more slots.
+        - title: Cheating costs stake.
+          text: Two signatures are the proof.
+        - title: Trust a checkpoint.
+          text: Old history can be faked.
+      tagline: Lock it, and behave.
