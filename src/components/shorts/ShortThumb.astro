@@ -3,7 +3,7 @@
 import "./player.css";
 import Figure from "./Figure.astro";
 import { formatDate } from "@lib/utils";
-import { searchWords, shortUrl, type Short } from "@lib/shorts";
+import { cardTitleWords, searchWords, shortUrl, type Short } from "@lib/shorts";
 import { PLAYLISTS } from "@lib/playlists";
 
 interface Props {
@@ -13,9 +13,11 @@ interface Props {
 const { short } = Astro.props;
 const { title, summary, cover, cards, tags, date, playlist } = short.data;
 const part = playlist && `${PLAYLISTS[playlist.id].title} · Part ${playlist.part}`;
-// What the /shorts/ search box matches: the title first, then the summary, tags and playlist.
+// What the /shorts/ search box matches: the title first, then the summary, tags, playlist and
+// the words of the concept card titles.
 const searchTitle = searchWords(title);
-const search = searchWords([summary, ...tags, part ?? ""].join(" "));
+const rest = [summary, ...tags, part ?? ""].join(" ");
+const search = searchWords(`${rest} ${cardTitleWords(short, `${title} ${rest}`)}`);
 ---
 
 <li class="short-thumb" data-tags={tags.join(" ")} data-search-title={searchTitle} data-search={search}>
