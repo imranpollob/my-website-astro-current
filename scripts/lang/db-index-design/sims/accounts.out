@@ -1,0 +1,2 @@
+[('Alice', 4), ('Alice', 9), ('Alice', 12), ('Bob', 2), ('Bob', 7), ('Bob', 11)]
+Alice's run at [0, 1, 2] ; account numbers along the list: [4, 9, 12, 2, 7, 11]

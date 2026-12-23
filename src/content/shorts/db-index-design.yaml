@@ -1,0 +1,121 @@
+title: Which index does a query need?
+summary: Why column order decides what an index can do, how a covering index skips the table, and why every extra index is paid for on every write.
+draft: false
+music: focus
+date: 2027-01-02T18:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 12 }
+cover:
+  figure: db-index-design/cover
+  intro: A wallet asks for every transfer Alice received, newest first. The table has an index, yet the query reads every row. Here is why.
+  size: 40
+sources:
+  - { title: "Postgres multicolumn", url: "https://www.postgresql.org/docs/current/indexes-multicolumn.html" }
+  - { title: "Postgres ordering", url: "https://www.postgresql.org/docs/current/indexes-ordering.html" }
+  - { title: "Postgres index-only", url: "https://www.postgresql.org/docs/current/indexes-index-only-scans.html" }
+  - { title: "Postgres partial", url: "https://www.postgresql.org/docs/current/indexes-partial.html" }
+  - { title: "Postgres indexes", url: "https://www.postgresql.org/docs/current/indexes-intro.html" }
+  - { title: "Index, Luke: columns", url: "https://use-the-index-luke.com/sql/where-clause/the-equals-operator/concatenated-keys" }
+  - { title: "Index, Luke: order", url: "https://use-the-index-luke.com/sql/sorting-grouping/indexed-order-by" }
+  - { title: "Index, Luke: top-N", url: "https://use-the-index-luke.com/sql/partial-results/top-n-queries" }
+  - { title: "Index, Luke: covering", url: "https://use-the-index-luke.com/sql/clustering/index-only-scan-covering-index" }
+  - { title: "Index, Luke: insert", url: "https://use-the-index-luke.com/sql/dml/insert" }
+  - { title: "System Design: databases", url: "https://imranpollob.com/shorts/sd-databases/" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: There is an index, yet it crawls.
+    text: Alice opens her wallet and asks for every transfer she received, newest first. Our toy indexer holds ten thousand transfers. Someone already added an index on the block number. Still, the database looks at every single row. Why?
+    figure: db-index-design/slow-scan
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The only index is on the block number. Alice received twenty transfers. How many rows must the database check through it?
+        options: [About twenty, All ten thousand]
+        answer: 1
+        why: Block order says nothing about who received what.
+
+  - label: The general idea
+    title: Sorted by one column, then the next.
+    text: An index on two columns is called a composite index. Think of a phone book, sorted by surname, then by first name. Here, accounts are indexed by owner, then by account number. All of Alice's entries sit together. Bob's come after them.
+    figure: db-index-design/phone-order
+
+  - label: The general idea
+    title: The first column decides where you can jump.
+    text: Ask for Alice's accounts, and the database jumps to her run, already in number order. Now ask for account seven, whoever owns it. Sorting by owner says nothing about where that is. So the database reads entry after entry until it has checked them all.
+    figure: db-index-design/first-column
+
+  - label: Blockchain case
+    title: Block first cannot find Alice.
+    text: Back to the indexer from the System Design short on indexing a chain. Walking the block index backward gives newest first for free. But it cannot tell where Alice's transfers are. So it reads all ten thousand entries, and fetches every row to look. A real database would more likely just read the whole table and sort.
+    figure: db-index-design/block-index
+
+  - label: Second try
+    title: Right columns, wrong order.
+    text: Add the receiver, but put it second. Block, then receiver. Now the index itself can check the receiver, so only Alice's twenty rows are fetched. But her entries are spread along the whole list. All ten thousand still get read. Some databases can skip ahead when the first column has few values. Block numbers have far too many.
+    figure: db-index-design/wrong-order
+
+  - label: The fix
+    title: Matched column first, sorted column next.
+    text: Swap them. Receiver, then block. Now all of Alice's entries sit in one run, already in block order. The database walks down the tree from part two, reads twenty entries backward, and it is done. No sorting, and nothing extra.
+    figure: db-index-design/right-order
+
+  - label: The walk
+    title: Walking Alice's newest transfers.
+    text: One request. The tree leads to the end of Alice's run, her newest entry, at block four hundred and ninety six. It holds the row's address, so fetch that table page. Step back one entry, to block four hundred and seventy nine, and fetch again. Twenty entries in all, on nineteen table pages, scattered as part one showed.
+    figure: db-index-design/newest-walk
+
+  - label: Only a few
+    title: Ask for five, and stop at five.
+    text: A wallet screen often shows only the newest few. With the receiver first, the walk stops after five entries. With the block index, it walks back through history until it finds five of Alice's. In our toy, that takes one thousand seven hundred and eighty nine entries, and as many row fetches.
+    figure: db-index-design/top-five
+
+  - label: Covering
+    title: Copy the amount, and skip the table.
+    text: Alice's screen needs only the block and the amount. So copy the amount into the index too. Now every column the query asks for is inside it. That is a covering index. Twenty entries, and no table rows. Ask for the transaction hash as well, and it must visit the table again.
+    figure: db-index-design/covering
+
+  - label: A second query
+    title: Sent transfers need their own index.
+    text: Now Alice asks what she sent. The receiver index is no help, because the sender is not in it. The database is back to reading all ten thousand. A second index, sender then block, finds her eight at once. A full history needs both lookups.
+    figure: db-index-design/sender-query
+
+  - label: The cost
+    title: Every index is paid on every block.
+    text: A new block brings two hundred transfers in our toy. With no index, that is two hundred writes. Each index adds two hundred entries. Hash, receiver and sender indexes make it eight hundred writes. The System Design short on choosing a database showed this cost. So add only the indexes your queries prove they need.
+    figure: db-index-design/write-cost
+
+  - label: Watch out
+    title: A common value needs no index.
+    text: Say each row has a yes or no flag, and only ten say yes. An index on it finds those ten fast. Now ask for the rows that say no. It points at nearly every row, on all two hundred and fifty pages, so it only adds work. What counts is how much of the table a value matches.
+    figure: db-index-design/flag-values
+
+  - label: Watch out
+    title: Covering is not always table free.
+    text: Part ten showed that a row can have several versions. In Postgres, the index does not say which version you may see. Unless the table page is marked as visible to everyone, the database checks the row anyway. An indexer writes all the time, so its newest rows often need that visit.
+    figure: db-index-design/visible-check
+
+  - quiz:
+      - q: A query matches the receiver exactly and sorts by block. Which index?
+        options: [Receiver first, Block first]
+        answer: 0
+        why: The matched column goes first, so one run holds the rows in order.
+      - q: You have an index on sender, then block. Can it jump to everything in one block?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Block is second, so one block's entries are spread across the list.
+      - q: Every column a query needs is in the index, yet Postgres reads the table. Why?
+        options: [Recent changes, Index too small]
+        answer: 0
+        why: Unless a page is marked visible to all, the row must be checked.
+
+  - recap:
+      points:
+        - title: Order decides.
+          text: Match first, then sort.
+        - title: Cover to skip.
+          text: Hold each column you need.
+        - title: Indexes cost writes.
+          text: Add what your queries prove.
+      tagline: Design the index from the query.

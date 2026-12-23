@@ -1,0 +1,7 @@
+table: 10000 rows on 250 pages; Alice received 20, sent 8
+no index            entries     0  rows 10000  pages 250  sort yes
+block               entries 10000  rows 10000  pages 250  sort no
+block_to            entries 10000  rows    20  pages  19  sort no
+to_block            entries    20  rows    20  pages  19  sort no
+cover               entries    20  rows     0  pages   0  sort no
+Alice's blocks, newest first: [496, 479, 465, 419, 408, 403] ...

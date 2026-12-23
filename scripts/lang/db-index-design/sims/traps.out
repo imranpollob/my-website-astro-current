@@ -1,0 +1,5 @@
+newest 5: receiver-first index reads 5 entries, block index reads 1789
+sent by Alice: (to, block) reads 10000 entries and 10000 rows; (from, block) reads 8
+writes for 200 new rows with 0 to 3 indexes: [200, 400, 600, 800]
+flag yes: 10 rows on 10 pages; flag no: 9990 rows on 250 of 250 pages
+recent 25 pages hold 3 of Alice's rows
