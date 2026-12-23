@@ -1,0 +1,7 @@
+toy load: 20 writes a second
+async, lag 0.1 s: 2 confirmed writes lost per crash
+async, lag 1 s: 20 confirmed writes lost per crash
+async, lag 5 s: 102 confirmed writes lost per crash
+sync on S2, promote S2: lost 0 in every run
+sync on S2, promote S3 (1 s behind): lost 20 on average
+promoting the most caught up follower loses fewer than always promoting S2

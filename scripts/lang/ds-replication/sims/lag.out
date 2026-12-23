@@ -1,0 +1,6 @@
+read 100 ms after the write
+lag 10 ms: 0.0 stale reads in 100
+lag 100 ms: 36.8 stale reads in 100
+lag 1000 ms: 90.5 stale reads in 100
+sync, wait until saved: stale reads possible: yes
+sync, wait until applied: stale reads possible: no

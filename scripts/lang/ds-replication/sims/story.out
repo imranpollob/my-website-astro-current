@@ -1,0 +1,10 @@
+vanished: Alice saw 5, after failover 0
+stall: waiting for S2 only, S2 down: confirmed 0 of 3
+stall: waiting for either of S2 and S3, S2 down: confirmed 3 of 3
+failover: entries leader 5, S2 3, S3 2; promote S2; lost 2
+rebuild: Alice's deposit credited once again; trade gone for good: 1
+split brain: logs share 1 entry then differ; Alice had 5 and took out 10
+chain: N1 at 1000: receipt in block 999
+chain: N2 at 1000: receipt in block 999
+chain: N3 at 997: receipt none yet
+chain: 3 blocks behind, 12 s slots: at least 36 s

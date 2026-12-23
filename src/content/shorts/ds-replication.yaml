@@ -1,0 +1,125 @@
+title: How does a database keep its copies in sync?
+summary: One leader, many followers. When a write counts as done, why copies lag, and what a failover can lose, seen through an exchange's ledger and chain nodes.
+draft: false
+music: space-star-sequencer
+date: 2026-12-26T06:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 7 }
+cover:
+  figure: ds-replication/cover
+  intro: An exchange keeps copies of its database, so one dead machine cannot lose your money. So how can a deposit still vanish?
+  size: 31
+sources:
+  - { title: "Postgres: standbys", url: "https://www.postgresql.org/docs/current/warm-standby.html" }
+  - { title: "Postgres: commits", url: "https://www.postgresql.org/docs/current/runtime-config-wal.html" }
+  - { title: "Postgres: failover", url: "https://www.postgresql.org/docs/current/warm-standby-failover.html" }
+  - { title: "Nodes and clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "Blocks and slots", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Block number", url: "https://github.com/ethereum/execution-apis/blob/main/src/eth/client.yaml" }
+  - { title: "Receipts", url: "https://github.com/ethereum/execution-apis/blob/main/src/eth/transaction.yaml" }
+  - { title: "Blockchain: nodes", url: "https://imranpollob.com/shorts/bc-nodes/" }
+  - { title: "Go: storing data", url: "https://imranpollob.com/shorts/go-postgres/" }
+  - { title: "Design: databases", url: "https://imranpollob.com/shorts/sd-databases/" }
+  - { title: "Design: RPC calls", url: "https://imranpollob.com/shorts/sd-rpc-gateway/" }
+
+cards:
+  - label: The puzzle
+    title: The deposit that vanished.
+    text: An exchange keeps every balance in a database, its ledger. Alice deposits five coins, and her screen shows five. Then the database machine dies. A spare copy takes over. Now her screen shows zero.
+    figure: ds-replication/the-vanished
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice already saw five. Can the spare copy still miss it?
+        options: ["No", "Yes"]
+        answer: 1
+        why: A screen can show a write that the copy never received.
+      - q: The spare was a little behind. Which writes is it missing?
+        options: ["The newest ones", "The oldest ones"]
+        answer: 0
+        why: Changes arrive in order, so a late copy misses the end.
+
+  - label: The general idea
+    title: Keep copies, called replicas.
+    text: Part one showed why we use many machines. One can die. For data, that means copies, called replicas. If one machine dies, another still has the data. Copies can also share the reading, as the System Design short on databases shows. The hard part is that data keeps changing.
+    figure: ds-replication/keep-copies
+
+  - title: One leader takes the writes.
+    text: The common design makes one replica the leader. Every write goes to it. The leader lists each change in an ordered log, and streams it to the followers. They replay the changes in the same order. Postgres calls them the primary and the standbys.
+    figure: ds-replication/one-leader
+
+  - label: When to say done
+    title: "Asynchronous: answer, then copy."
+    text: In the exchange's ledger, the leader can save a deposit, say done, and copy it to followers afterwards. That is asynchronous, and it is fast. But if the leader dies before the copy arrives, a confirmed deposit is gone. At the time of writing, Postgres streams this way by default.
+    figure: ds-replication/asynchronous
+
+  - title: "Synchronous: copy, then answer."
+    text: Or the leader waits until a follower has saved the change, and only then says done. That is synchronous. It is like a courier who waits for your signature. If that follower takes over, nothing confirmed is lost. But every write now waits at least one round trip.
+    figure: ds-replication/synchronous
+
+  - label: Watch out
+    title: Waiting can freeze writes.
+    text: Say the leader waits for one named follower, and that follower dies. Postgres warns that such writes may never complete. The leader is healthy, yet no deposit gets through. So name two followers, and wait for either one.
+    figure: ds-replication/wait-stalls
+
+  - label: Replication lag
+    title: Followers run behind.
+    text: A follower trails the leader by its replication lag. Alice deposits, and a tenth of a second later reads a follower. In our toy model, with that much average lag, about thirty seven reads in a hundred are stale. With one second of lag, about ninety.
+    figure: ds-replication/lag
+
+  - label: Watch out
+    title: Saved is not yet visible.
+    text: Synchronous does not mean fresh. At the time of writing, Postgres by default waits until the follower has the change on disk, not until queries can see it. So a read there, right after done, can still be old. A stricter setting waits until it is applied, and writes wait longer.
+    figure: ds-replication/saved-not-visible
+
+  - label: The walk
+    title: "Failover: promote a follower."
+    text: Replication here is asynchronous. Our leader holds five entries, one follower three, the other two. The leader dies. Making a follower the leader is called failover. Pick the one furthest ahead. Entries four and five are gone. At twenty writes a second and one second of lag, our toy model loses about twenty.
+    figure: ds-replication/failover
+
+  - label: The exchange
+    title: The chain remembers deposits.
+    text: Entry four was Alice's deposit. The chain still has it, so the exchange can read the blocks again and credit it once. The Go short on storing data safely shows the unique key for that. Entry five was a trade inside the exchange. Only the database knew it. It is gone.
+    figure: ds-replication/rebuild
+
+  - label: Watch out
+    title: The old leader comes back.
+    text: Part two showed that silence does not prove a server is dead. Say the leader was only cut off. A follower is promoted, and the old leader carries on. Now two leaders take writes. This is split brain. Alice has five coins, and each lets her take five. Shut the old one out first. A later part shows how.
+    figure: ds-replication/split-brain
+
+  - label: The chain case
+    title: Every node is a replica too.
+    text: A chain is a log with many copies. Every full node builds its own, as the Blockchain short on nodes showed. There is no fixed leader. On Ethereum, a validator is picked for each slot to propose the block. Blocks reach nodes at different times, and some fall behind the newest one, the head.
+    figure: ds-replication/chain-copies
+
+  - title: Alice's payment goes missing.
+    text: Alice's payment is in block nine hundred and ninety nine. Nodes one and two are at block one thousand, and show its receipt. Node three is at nine hundred and ninety seven, so it has no receipt yet. At best it says still waiting. In our toy pool, one lookup in three comes back without it.
+    figure: ds-replication/payment-missing
+
+  - title: Compare block numbers first.
+    text: So ask each node for its newest block number, and skip the ones that trail. Three blocks is at least thirty six seconds, with a slot every twelve at the time of writing. From a trailing node, not found only means it has not caught up. The System Design short on serving calls to nodes builds this check.
+    figure: ds-replication/check-height
+
+  - quiz:
+      - q: Replication is synchronous. Can a follower read still be stale?
+        options: ["No, never", "Yes, until applied"]
+        answer: 1
+        why: Saved on disk is not yet visible to queries.
+      - q: The leader stops replying. What must happen before a follower takes over?
+        options: ["Shut the old leader out", "Delete its data"]
+        answer: 0
+        why: It may only be cut off, and two leaders would split the data.
+      - q: A node three blocks behind finds no receipt. Did the payment fail?
+        options: ["Yes, send it again", "Not proven"]
+        answer: 1
+        why: That node has not reached the payment's block yet.
+
+  - recap:
+      points:
+        - title: One leader writes.
+          text: Followers replay its log.
+        - title: Pick when it is done.
+          text: Sync is safer, and slower.
+        - title: Copies lag.
+          text: Stale reads, lost writes.
+      tagline: A copy can be behind.

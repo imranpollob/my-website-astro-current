@@ -1,0 +1,9 @@
+payment 0 blocks below the head: 33 lookups in 100 find no receipt
+payment 1 blocks below the head: 34 lookups in 100 find no receipt
+payment 2 blocks below the head: 33 lookups in 100 find no receipt
+payment 3 blocks below the head: 0 lookups in 100 find no receipt
+skip nodes more than 1 block behind: 0 lookups in 100 find no receipt
+random lag, payment 0 blocks below the head: 75 lookups in 100 find no receipt
+random lag, payment 1 blocks below the head: 50 lookups in 100 find no receipt
+random lag, payment 2 blocks below the head: 25 lookups in 100 find no receipt
+random lag, payment 3 blocks below the head: 0 lookups in 100 find no receipt
