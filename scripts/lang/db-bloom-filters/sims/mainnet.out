@@ -1,0 +1,4 @@
+blocks 100 mean_lit 0.806 min 0.129 max 1.000
+blocks_over_half_lit 90 blocks_every_bit_lit 9
+made_up_addresses 2000 mean_maybe_blocks_of_100 62.1
+lit_every_tenth_block 0.94 0.99 0.70 0.95 0.91 0.63 0.65 0.61 0.71 0.50

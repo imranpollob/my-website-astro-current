@@ -1,0 +1,129 @@
+title: How do you skip files without opening them?
+summary: How a small row of bits says a key is definitely not in a file, why it can only ever say maybe otherwise, and where Ethereum puts one in every block header.
+draft: false
+music: zen-lullaby-gears
+date: 2027-01-01T12:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 8 }
+cover:
+  figure: db-bloom-filters/cover
+  intro: A read may check file after file for one key. A tiny row of bits can rule most of them out before any of them is read.
+  size: 32
+sources:
+  - { title: "Bloom, 1970", url: "https://crystal.uta.edu/~mcguigan/cse6350/papers/Bloom.pdf" }
+  - { title: "Ethereum Yellow Paper", url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: "RocksDB filters", url: "https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter" }
+  - { title: "EIP-7668", url: "https://eips.ethereum.org/EIPS/eip-7668" }
+  - { title: "Ethereum blocks", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Block data API", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Solidity ABI: events", url: "https://docs.soliditylang.org/en/v0.8.39/abi-spec.html#events" }
+  - { title: "ERC-20 events", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Blockchain: hashes", url: "https://imranpollob.com/shorts/bc-hash-functions/" }
+  - { title: "Solidity: events", url: "https://imranpollob.com/shorts/solidity-events/" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: Six files read, just to hear no.
+    text: Part six ended on the slowest read. A node asks its store for a key that no file holds. With six files on disk, the read checks all six, only to learn the key is not there. Could the store know that before it reads a file?
+    figure: db-bloom-filters/the-puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A tiny summary of a file can sometimes be wrong. Which mistake can a read survive?
+        options: ["A wrong maybe", "A wrong no"]
+        answer: 0
+        why: A false maybe costs one wasted read. A false no hides real data.
+      - q: Can a summary much smaller than the keys always be right?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It cannot remember every key exactly, so something has to give.
+
+  - label: The general idea
+    title: A row of bits, all switched off.
+    text: Beside each file, keep a short row of bits in memory. To add Alice, run the name through a hash, and let it pick three bits to switch on. The Blockchain short on hash functions explains hashes. Dave and Judy go in the same way. This is a Bloom filter, and names are not stored in it.
+    figure: db-bloom-filters/bit-row
+
+  - label: The general idea
+    title: One dark bit means no.
+    text: Is Bob in the file? Run Bob through the same hash and look at the three bits. Two are lit, but one is still off. Had Bob been added, all three would be on, because bits are only ever switched on. So Bob is definitely not there, and the file stays closed.
+    figure: db-bloom-filters/dark-bit
+
+  - label: The general idea
+    title: All lit only means maybe.
+    text: Now Carol, whose three bits are all on, though nobody added that name. Judy lit one, Dave lit another, and Alice and Dave share the third. So the filter says maybe. The database reads the file and finds nothing. That is a false positive. A real key is never told no.
+    figure: db-bloom-filters/all-lit
+
+  - label: The walk
+    title: Ask the filters first.
+    text: Back to the node, in a toy store. Each of its six files has a filter in memory. Alice's balance sits only in the oldest, file one. File six says no, so does five, so does four. File three says maybe, so read it and find nothing. File two says no. File one says maybe, and there is Alice. Two files read, not six. Across ten thousand missing keys, reads fell from sixty thousand to under five hundred.
+    figure: db-bloom-filters/ask-first
+
+  - label: The price
+    title: More bits, fewer false maybes.
+    text: Give every key more bits, and unlucky matches get rarer. In our toy filter, two bits for each key let about four in ten absent keys through. Ten bits let fewer than one in a hundred through. RocksDB, a store built this way, says about ten bits per key gives about one percent. The filters live in memory, so memory buys fewer disk reads.
+    figure: db-bloom-filters/bits-per-key
+
+  - label: The blockchain case
+    title: Every block header has one.
+    text: Ethereum puts a Bloom filter in each block header, called the logs bloom. It is two thousand and forty eight bits. It covers every log in the block, taking the contract that wrote the log and its topics. For a token transfer, the topics name the event, the sender and the receiver, as the Solidity short on events showed.
+    figure: db-bloom-filters/in-header
+
+  - label: Inside the header
+    title: One hash, three bits.
+    text: For each item, Ethereum takes one Keccak hash. It cuts three small pieces from the front, and each piece picks a bit. Here is the item for Alice's address, padded to thirty two bytes. It lights bit nine hundred and seventy one, bit three hundred and twelve and bit nine hundred and thirty. We rebuilt a real block's filter this way, and every bit matched.
+    figure: db-bloom-filters/three-bits
+
+  - label: The walk
+    title: A wallet skims the headers.
+    text: A wallet wants token transfers to Alice, the job this filter was built for. For each block header, it asks about the transfer event and Alice's address. Seven toy blocks say no, so their logs are never fetched. Three say maybe. The wallet opens them. Two hold a payment to Alice. One holds nothing, which is the price of a maybe.
+    figure: db-bloom-filters/wallet-scan
+
+  - label: Watch out
+    title: It forgets who came with whom.
+    text: A filter is one bag of items. Here one log is a transfer from Bob to Carol. Another is an approval by Alice. The bag now holds the transfer event and Alice's address, so it says maybe. Yet no transfer touches Alice. Open the block and read the log itself. Never credit a deposit on a maybe.
+    figure: db-bloom-filters/came-together
+
+  - label: Inside the header
+    title: A fixed size fills up.
+    text: A store can give a bigger file a bigger filter. The header filter cannot grow. It is two thousand and forty eight bits, however busy the block. By the formula, with a hundred items, a missing one gets a maybe about once in four hundred times. With a thousand, nearly half the time. With two thousand, more than eight times in ten.
+    figure: db-bloom-filters/fixed-size
+
+  - label: On real blocks
+    title: Real blocks are very full.
+    text: We checked one hundred recent Ethereum blocks. On average, eighty one percent of bits were on, and nine blocks had every bit on. A made up address gets a maybe from about sixty two of them. A proposal, EIP-7668, marked stagnant, would empty the field. It says most apps use outside services instead. The System Design short on indexing a chain builds one.
+    figure: db-bloom-filters/real-blocks
+
+  - label: Watch out
+    title: You cannot rub a key out.
+    text: Say Dave closes the account. Switch those bits back off, and one of Alice's goes dark with them, because the two share it. Now the filter tells Alice's read no. So plain Bloom filters never delete. When compaction, from part seven, writes a new file, it builds a new filter from scratch.
+    figure: db-bloom-filters/no-erase
+
+  - label: Watch out
+    title: It answers one exact key.
+    text: A filter can say whether account forty two might be here. It cannot say whether anything between forty and fifty is here. Hashing scatters neighbours across the bits, so their order is lost. A range scan has to look in the files. Some stores add filters on a shared prefix to help.
+    figure: db-bloom-filters/exact-key
+
+  - quiz:
+      - q: Why can a plain Bloom filter not delete a key?
+        options: [Bits are shared, Bits are read only]
+        answer: 0
+        why: Switching them off can make a key that is still there answer no.
+      - q: You need fewer wasted reads from each filter. What do you spend?
+        options: [More memory, More disk reads]
+        answer: 0
+        why: More bits per key means fewer unlucky matches, at the cost of memory.
+      - q: Why does the header filter help less on a busy block?
+        options: [Hashes repeat, Size is fixed]
+        answer: 1
+        why: The same bits hold more items, so more of them are lit.
+
+  - recap:
+      points:
+        - title: No is certain.
+          text: Maybe means go and look.
+        - title: Bits buy accuracy.
+          text: Size it for its keys.
+        - title: Never erase.
+          text: Rebuild the filter instead.
+      tagline: Rule out first, then read.

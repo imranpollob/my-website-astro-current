@@ -1,0 +1,10 @@
+block 26695833 logs 185 distinct_items 376 bits_set 876 of 2048
+transfer_topic 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef positions [1443, 481, 1060]
+alice_address 0x6d989dac9519c24447c56354c87f60fd4bdc5b61
+alice_topic positions [971, 312, 930]
+transfer from Bob plus approval by Alice: maybe, and no transfer touches Alice
+items   100 lit 0.136 false_maybe 0.0025
+items   300 lit 0.356 false_maybe 0.0450
+items  1000 lit 0.769 false_maybe 0.4547
+items  2000 lit 0.947 false_maybe 0.8483
+items  3000 lit 0.988 false_maybe 0.9635

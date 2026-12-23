@@ -1,0 +1,6 @@
+bits_per_key  2 probes  1 toy 0.3948 formula 0.3935
+bits_per_key  4 probes  3 toy 0.1492 formula 0.1469
+bits_per_key  6 probes  4 toy 0.0560 formula 0.0561
+bits_per_key  8 probes  6 toy 0.0209 formula 0.0216
+bits_per_key 10 probes  7 toy 0.0080 formula 0.0082
+bits_per_key 16 probes 11 toy 0.0005 formula 0.0005

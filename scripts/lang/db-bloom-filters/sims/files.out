@@ -1,0 +1,3 @@
+story seed 24 answers_file6_to_file1 no no no maybe no maybe files_read 2 of 6
+missing lookups 10000 reads_without 60000 reads_with 491
+present keys always found: yes

@@ -1,0 +1,10 @@
+add Alice bits [7, 8, 2]
+add Dave  bits [6, 9, 8]
+add Judy  bits [4, 12, 14]
+lit [2, 4, 6, 7, 8, 9, 12, 14] 8 of 16
+Bob [10, 8, 12] dark [10] -> no
+Carol [12, 8, 6] lit by {12: ['Judy'], 8: ['Alice', 'Dave'], 6: ['Dave']} -> maybe
+erase Dave: shared [8] -> Alice told no
+key bal_40 bits [3, 2, 12]
+key bal_41 bits [13, 1, 4]
+key bal_42 bits [15, 10, 8]
