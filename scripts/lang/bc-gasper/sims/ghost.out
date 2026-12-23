@@ -1,0 +1,5 @@
+weights, first votes: {'P': 1, 'Q': 1, 'R': 1, 'S': 4, 'X': 5, 'Y': 3, 'Z': 2}
+longest chain tip: R | most voted block: S | GHOST head: Y ['J', 'X', 'Y']
+weights, newer votes: {'P': 1, 'Q': 1, 'R': 1, 'S': 6, 'X': 3, 'Y': 1, 'Z': 2}
+GHOST head: S ['J', 'S']
+below the checkpoint: K weighs 6 J weighs 4 head from J: A

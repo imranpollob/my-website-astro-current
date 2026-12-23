@@ -1,0 +1,5 @@
+epoch 1: 100% vote, source 0, justified [1], finalized up to 0
+epoch 2: 80% vote, source 1, justified [1, 2], finalized up to 1
+epoch 3: 60% vote, source 2, justified [1, 2], finalized up to 1
+epoch 4: 75% vote, source 2, justified [1, 2, 4], finalized up to 1
+epoch 5: 80% vote, source 4, justified [1, 2, 4, 5], finalized up to 4

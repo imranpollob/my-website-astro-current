@@ -1,0 +1,125 @@
+title: How does Ethereum's consensus work?
+summary: How Ethereum picks the head of the chain by vote weight, locks old blocks with two thirds of the stake, and which votes can get a validator slashed.
+draft: false
+music: deep-house
+date: 2026-12-08T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 19 }
+cover:
+  figure: bc-gasper/cover
+  intro: Validators can disagree about the newest block, and some can cheat. Ethereum uses two rules together. One picks the tip of the chain. The other locks the past.
+  size: 36
+sources:
+  - { title: "Buterin et al.: Gasper", url: "https://arxiv.org/abs/2003.03052" }
+  - { title: "Spec: fork choice", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/fork-choice.md" }
+  - { title: "Spec: beacon chain", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Casper FFG paper", url: "https://arxiv.org/abs/1710.09437" }
+  - { title: "ethereum.org: Gasper", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/gasper/" }
+  - { title: "ethereum.org: Attestations", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attestations/" }
+  - { title: "ethereum.org: Attack and defense", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attack-and-defense/" }
+
+cards:
+  - label: The puzzle
+    title: The longest branch loses.
+    text: Ten validators see three branches grow from one block. The left branch is the longest. The middle block has more votes than any other single block. Yet Ethereum picks a block on the right. Why?
+    figure: bc-gasper/longest-loses
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What might Ethereum be counting?
+        options: [Blocks in each branch, Votes in each whole branch]
+        answer: 1
+        why: A vote for a later block also backs the blocks it was built on.
+      - q: A block is at the head of the chain. Is it final?
+        options: ["No, it can still change", "Yes, it is final"]
+        answer: 0
+        why: Choosing the head and locking old blocks are separate jobs.
+
+  - label: Two rules
+    title: One vote does two jobs.
+    text: Validators sign votes called attestations, as Part fifteen showed. Each one carries two things. It names the block at the tip of the chain, called the head. And it links an older checkpoint to a newer one. A rule called LMD GHOST reads the head. A rule called Casper FFG reads the link. Together they are Gasper.
+    figure: bc-gasper/two-jobs
+
+  - label: GHOST
+    title: A block counts its whole family.
+    text: In this toy, each validator has the same stake and one vote for a block. A block's weight is the stake behind it, and behind everything built on it. Think of a parent who counts all the children. So the right side weighs five, though no single block there has more than three.
+    figure: bc-gasper/family-weight
+
+  - label: The walk
+    title: Follow the heavier side.
+    text: Start at a block that is already settled. Look at its children and pick the heaviest. Five beats four and one, so go right. At the next fork, three beats two. Nothing is built on Y, so Y is the head. Neither the longest branch nor the biggest single block won.
+    figure: bc-gasper/heavy-walk
+
+  - label: LMD
+    title: Only your newest vote counts.
+    text: An epoch later, V6 and V7 vote for S. Their old votes are dropped, not added. That is what latest message driven means. S now weighs six, and the right side only three. The head jumps to S. X and Y fall off the chain. That is a reorg.
+    figure: bc-gasper/newest-vote
+
+  - label: Watch out
+    title: A hidden block can strike late.
+    text: Say each committee has a hundred votes, and Mallory holds thirty. On Mallory's turn, the new block is kept secret, then released as the next honest block appears. Thirty votes for it beat the honest block's none. So an on time block gets a temporary boost, forty votes at the time of writing. Forty beats thirty. Winning would take over a third.
+    figure: bc-gasper/head-start
+
+  - label: Casper FFG
+    title: Each epoch has a checkpoint.
+    text: The head can change, so a second rule locks older blocks. Time is split into epochs. The first block of each epoch is its checkpoint. If that first slot is empty, the last block before it stands in. Casper votes only on checkpoints, not on every block.
+    figure: bc-gasper/epoch-flags
+
+  - label: Justified
+    title: Two thirds make it justified.
+    text: A finality vote is a link from a justified checkpoint to a newer one. When at least two thirds of the stake signs the same link, the newer one becomes justified. It is a bit like the first vote in Part eighteen. Promising, but not yet final.
+    figure: bc-gasper/two-thirds-stamp
+
+  - label: The walk
+    title: The next link finalizes.
+    text: Checkpoint one is already justified. In epoch two, eight in ten of the stake vote a link from one to two. Two becomes justified. One becomes final, because its winning link goes straight to the next one. In epoch three, only six in ten vote. Nothing changes.
+    figure: bc-gasper/next-link
+
+  - label: Watch out
+    title: Justified is not yet final.
+    text: Six in ten was too few for three. In epoch four, votes link two to four, and four is justified. Two stays only justified, because its link skipped past three, which never got enough. In epoch five, four links to five. Now four is final, and everything before it comes with it.
+    figure: bc-gasper/skipped-link
+
+  - label: Slashing
+    title: Two votes you must never sign.
+    text: Casper has two rules. No double vote, which means never sign two different votes for the same epoch. No surround vote, which means never wrap one link around another. A link from one to four wraps around a link from two to three. Break either rule and you can be slashed.
+    figure: bc-gasper/forbidden-votes
+
+  - label: Why surround
+    title: The surround rule closes a gap.
+    text: Checkpoint two is justified, and V1 to V4 link it to three. That finalizes two. V3 to V6 link one to four on a rival chain, heading for a second final. V3 and V4 signed both, the overlap Part seventeen described. The targets differ, so this is no double vote. Only the surround rule catches them. That is a third of the stake, and it can be slashed.
+    figure: bc-gasper/surround-catch
+
+  - label: Where they meet
+    title: The walk starts at a checkpoint.
+    text: The head walk does not start at the very first block. It starts at the last justified checkpoint. A branch that split off before it is never looked at, even with more votes. Here the right branch is heavier, yet the head stays on the left.
+    figure: bc-gasper/checkpoint-floor
+
+  - label: When votes stall
+    title: Blocks come while finality waits.
+    text: Say only six in ten of the stake is voting. No link reaches two thirds, so nothing new is final. But the head rule needs no quorum, so blocks keep coming. A chain that votes on every block, as in Part sixteen, would stop. Ethereum keeps moving, and finality can catch up later.
+    figure: bc-gasper/stall-grows
+
+  - quiz:
+      - q: At a fork, how does Ethereum pick a side?
+        options: [The most blocks, The heaviest whole branch]
+        answer: 1
+        why: Newest votes count for a block and everything it was built on.
+      - q: Two is justified, but three gets too few votes. Is two final?
+        options: ["No, only justified", "Yes, it got two thirds"]
+        answer: 0
+        why: It needs a two thirds link straight to the next one. A later final can also cover it.
+      - q: A validator signs links one to four and two to three. What happens?
+        options: ["Nothing, the epochs differ", It can be slashed]
+        answer: 1
+        why: The first link surrounds the second, which Casper forbids.
+
+  - recap:
+      points:
+        - title: Weight picks the head.
+          text: Newest votes, counted by branch.
+        - title: Two steps lock it.
+          text: Justified first, then final.
+        - title: Cheating costs stake.
+          text: No double or surround votes.
+      tagline: Pick by weight, lock by two thirds.
