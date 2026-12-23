@@ -1,0 +1,7 @@
+ping standby: block 1 is A1 alice and also B1 bob
+majority: cut off leader publishes 0, new leader term 2
+two of three down: no new leader, no blocks
+random trials 3000 blocks 22710 leader terms 18700 stale leader attempts refused 8414
+two leaders in one term 0, two blocks at one height 0
+alice nonce 7
+resent transaction runs once with the nonce check, twice without

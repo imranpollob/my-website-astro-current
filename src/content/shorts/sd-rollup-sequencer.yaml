@@ -1,0 +1,137 @@
+title: How do you design a rollup's sequencer?
+summary: The service that takes a rollup's transactions, orders them and answers fast, then posts them to Ethereum, survives a crash and leaves users another way in.
+draft: false
+music: acoustic
+date: 2026-12-18T18:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 18 }
+cover:
+  figure: sd-rollup-sequencer/cover
+  intro: One service takes your transaction, lines it up, and answers in a blink. What if it crashes, or says no to you?
+  size: 36
+sources:
+  - { title: "Arbitrum: Flow", url: "https://docs.arbitrum.io/how-arbitrum-works/deep-dives/sequencer-transaction-flow" }
+  - { title: "Arbitrum: Forcing", url: "https://docs.arbitrum.io/how-arbitrum-works/deep-dives/forced-transactions" }
+  - { title: "Arbitrum: Spares", url: "https://docs.arbitrum.io/launch-arbitrum-chain/run-a-node/high-availability-sequencer" }
+  - { title: "OP: Finality", url: "https://docs.optimism.io/op-stack/transactions/transaction-finality" }
+  - { title: "OP: Conductor", url: "https://docs.optimism.io/chain-operators/tools/op-conductor" }
+  - { title: "Conductor design", url: "https://github.com/ethereum-optimism/optimism/blob/develop/op-conductor/README.md" }
+  - { title: "OP: Outages", url: "https://docs.optimism.io/op-stack/protocol/outages" }
+  - { title: "OP: Batcher", url: "https://docs.optimism.io/chain-operators/guides/configuration/batcher" }
+  - { title: "ZKsync", url: "https://docs.zksync.io/zksync-protocol/era-vm/transactions/transaction-lifecycle" }
+  - { title: "EIP-4844", url: "https://eips.ethereum.org/EIPS/eip-4844" }
+  - { title: "Slots", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Blockchain: Sequencers", url: "https://imranpollob.com/shorts/bc-sequencers/" }
+  - { title: "Blockchain: Rollups", url: "https://imranpollob.com/shorts/bc-rollups/" }
+  - { title: "Blockchain: Blobs", url: "https://imranpollob.com/shorts/bc-data-availability/" }
+
+cards:
+  - label: The problem
+    title: Alice wants an answer now.
+    text: Alice swaps tokens on a rollup and watches her screen. Ethereum makes a block every twelve seconds, and takes minutes to make it final. Yet her wallet shows a tick in a blink. Which service said yes?
+    figure: sd-rollup-sequencer/fast-tick
+
+  - label: Requirements
+    title: Fast, ordered, and never locked out.
+    text: The Blockchain short on sequencers showed what one can do to you. Now we design it. It must answer in under a second. It must keep one strict order. It must not lose what it ticked. And users must get in if it refuses or dies. The last two matter most.
+    figure: sd-rollup-sequencer/four-needs
+
+  - label: Estimates
+    title: How much must it carry?
+    text: These numbers are made up for the example. Twenty transactions arrive each second. Compressed, each one is a hundred bytes. That is two thousand bytes a second. Rollup data goes to Ethereum in blobs, of about one hundred and twenty eight kilobytes. One blob takes about a minute to fill.
+    figure: sd-rollup-sequencer/blob-filling
+
+  - label: First design
+    title: One sequencer, one batcher.
+    text: Start simple. Every user sends to one sequencer. It lines up each transaction, runs it, and answers with a tick. In our toy, within a third of a second. A batcher then packs what ran and posts it to Ethereum. Optimism, Arbitrum and ZKsync all run a sequencer.
+    figure: sd-rollup-sequencer/first-design
+
+  - label: The order
+    title: The line needs a rule.
+    text: On Arbitrum, waiting transactions sit in the sequencer's own memory, not a public pool. A rule picks who goes next. First come, first served follows arrival. Or the highest tip wins. Alice came first, but Bob tips more. At the time of writing, Arbitrum One puts higher tips first, in short rounds.
+    figure: sd-rollup-sequencer/line-rule
+
+  - label: What breaks it
+    title: One box, one way to fail.
+    text: Now the sequencer crashes. New transactions hit a dead box. Ethereum keeps making blocks, but the rollup stands still. The obvious fix is a standby. It pings the sequencer, and takes over when the pings stop.
+    figure: sd-rollup-sequencer/dead-box
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The standby takes over when the pings stop. What can go wrong?
+        options: [Two sequencers, Smaller blocks]
+        answer: 0
+        why: A cut cable looks just like a crash. Both may carry on.
+      - q: Alice has her tick, but her batch never reaches Ethereum. Is her payment safe?
+        options: ["Yes", "No, not yet"]
+        answer: 1
+        why: A tick is only the sequencer's promise.
+
+  - label: The trap
+    title: A cut cable looks like a crash.
+    text: Say only the link between them breaks. The first sequencer is alive and still serving. The standby hears nothing, so it starts too. Now two chains grow. Alice is told one story, and Bob another. Only one can be the real chain.
+    figure: sd-rollup-sequencer/split-brain
+
+  - label: Change one
+    title: Three sequencers, one leader.
+    text: Run three, with one leader at a time. A new leader needs two votes of three, and gets a higher number, called a term. Before a block goes out, two of the three must record it. The cut off leader cannot get two, so its blocks never leave. Optimism's conductor tool follows this plan. Arbitrum's software uses a shared lock instead.
+    figure: sd-rollup-sequencer/three-vote
+
+  - label: Change two
+    title: Fill the blob before posting.
+    text: You pay for a whole blob, full or not. With our made up traffic, post every twelve seconds, and each blob is under one fifth full. That is five blobs a minute. Wait a minute, and one blob carries it all, about nine tenths full. Five times fewer blobs to buy, but the data reaches Ethereum later.
+    figure: sd-rollup-sequencer/fill-blob
+
+  - label: Three steps
+    title: Soft, posted, then final.
+    text: Each transaction climbs three steps. Soft, when the sequencer has run it. Posted, once its data is in an Ethereum block. Final, once Ethereum finalizes that block. Optimism's main network takes about two seconds, then a few minutes, and fifteen to thirty minutes in all. An exchange should wait for posted at least.
+    figure: sd-rollup-sequencer/three-steps
+
+  - label: Change three
+    title: Leave a door through Ethereum.
+    text: Now Mallory runs the sequencer and ignores Alice. So the design adds an inbox, a contract on Ethereum. Alice sends her transaction there, and the rollup must take it. On Arbitrum One, anyone can force it in after at most a day. On Optimism's toolkit, nodes add it within twelve hours by default. On Arbitrum, the chain's owner can still pause that inbox.
+    figure: sd-rollup-sequencer/side-door
+
+  - label: The walk
+    title: Follow one payment.
+    text: Alice pays Bob. The leader lines it up and runs it. It records the block with a standby, so two of three hold it. Alice gets her tick. Other nodes hear the block by gossip, as part fourteen showed. The batcher adds that block to a blob and posts it. Ethereum includes the blob, and later finalizes it.
+    figure: sd-rollup-sequencer/one-payment
+
+  - label: The walk
+    title: The leader dies mid line.
+    text: Now the leader crashes. Recorded blocks live on in the other two, so no tick is lost. A standby wins term two and carries on. But the waiting line was in memory, and it is gone. Alice's wallet sends the same signed transaction again. Its nonce stops it running twice.
+    figure: sd-rollup-sequencer/leader-dies
+
+  - label: Watch out
+    title: A tick can still vanish.
+    text: Until the data is on Ethereum, a tick is the operator's word. If Optimism's batch misses its twelve hour window, nodes build the chain without it. On Arbitrum, a forced message can slip ahead of blocks not yet posted. Those blocks are redone, and a payment can be lost.
+    figure: sd-rollup-sequencer/tick-gone
+
+  - label: The trade-off
+    title: Speed comes from trusting one.
+    text: One leader answers fast, but it decides who waits. The majority rule guards against crashes, not against a dishonest operator. With two of three down, the chain stops, which beats two histories. Bigger batches cost less, but post later. And the side door works, but slowly.
+    figure: sd-rollup-sequencer/what-costs
+
+  - quiz:
+      - q: Two of three sequencers are down. Should the last one carry on alone?
+        options: ["No, stop", "Yes, carry on"]
+        answer: 0
+        why: It cannot tell a crash from a cut cable.
+      - q: Traffic is quiet, and blobs go out nearly empty. What cuts the cost?
+        options: [Wait longer, Post more often]
+        answer: 0
+        why: You pay per blob. The price is a later post.
+      - q: An exchange credits a rollup deposit. What should it wait for?
+        options: [The soft tick, Data on Ethereum]
+        answer: 1
+        why: Before that, the sequencer can still change it.
+
+  - recap:
+      points:
+        - title: One leader at a time.
+          text: Two of three record each block.
+        - title: A tick is a promise.
+          text: Ethereum makes it firm.
+        - title: Keep a side door.
+          text: Users get in through Ethereum.
+      tagline: Answer fast. Settle for real.

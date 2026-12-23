@@ -1,0 +1,6 @@
+transactions per second 20
+bytes raw 300
+bytes compressed 100
+bytes per second 2000
+blob bytes 131072
+seconds to fill one blob 66

@@ -1,0 +1,3 @@
+post every 12 s: blobs per minute 5 fill 18 mean wait 6 worst wait 12
+post every 60 s: blobs per minute 1 fill 92 mean wait 30 worst wait 60
+post every 120 s: blobs per minute 1 fill 92 mean wait 60 worst wait 120
