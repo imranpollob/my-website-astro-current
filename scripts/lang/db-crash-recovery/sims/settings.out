@@ -1,0 +1,4 @@
+10000 crashes, answered commits lost: strict 0, relaxed more than 0, lying drive more than 0
+relaxed flushes after commits: 3 6
+strict: answered 8, kept 8, lost 0
+relaxed: answered 8, kept 6, lost 2

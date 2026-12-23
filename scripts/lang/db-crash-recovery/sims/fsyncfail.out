@@ -1,0 +1,2 @@
+first fsync error, second fsync ok, disk has 100, expected 70
+after replaying the log: disk has 70

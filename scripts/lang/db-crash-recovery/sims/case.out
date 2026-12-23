@@ -1,0 +1,5 @@
+disk pages before replay: alice 100 bob 100
+log 1: alice 70 bob 130
+log 2: alice 80 bob 120
+never flushed: alice 75 bob 125
+after replay: alice 80 bob 120

@@ -1,0 +1,5 @@
+crashes 10000: every acknowledged transfer recovered, none half applied
+interval: page writes by checkpoints, average replay, longest replay, over 10000 commits
+every 10: 15602 6 10
+every 100: 7804 50 100
+every 1000: 1000 500 1000

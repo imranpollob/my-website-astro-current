@@ -1,0 +1,120 @@
+title: What does saved really mean?
+summary: Where a write waits before it is safe, how a database recovers from its log, and when a node can afford to skip the flush and an exchange cannot.
+draft: false
+music: lofi-house
+date: 2026-12-31T12:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 5 }
+cover:
+  figure: db-crash-recovery/cover
+  intro: The database said your change was saved. Then the power went out. Was it really safe? That depends on where the change was waiting.
+  size: 32
+sources:
+  - { title: "Linux: fsync", url: "https://man7.org/linux/man-pages/man2/fsync.2.html" }
+  - { title: "Postgres: reliability", url: "https://www.postgresql.org/docs/current/wal-reliability.html" }
+  - { title: "Postgres: checkpoints", url: "https://www.postgresql.org/docs/current/wal-configuration.html" }
+  - { title: "Postgres: async commit", url: "https://www.postgresql.org/docs/current/wal-async-commit.html" }
+  - { title: "Postgres 11.2: fsync", url: "https://www.postgresql.org/docs/release/11.2/" }
+  - { title: "Postgres wiki", url: "https://wiki.postgresql.org/wiki/Fsync_Errors" }
+  - { title: "SQLite: synchronous", url: "https://www.sqlite.org/pragma.html#pragma_synchronous" }
+  - { title: "Geth: Pebble", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/ethdb/pebble/pebble.go" }
+  - { title: "Geth: head repair", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/core/blockchain.go" }
+  - { title: "System Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+  - { title: "Distributed Systems: retries", url: "https://imranpollob.com/shorts/ds-retries-idempotency/" }
+
+cards:
+  - label: The puzzle
+    title: The node went back in time.
+    text: A node says its latest block is number nine hundred and three. Then the power fails. When it starts again, it says nine hundred. Nobody broke in, and the disk is fine. Where did three blocks go?
+    figure: db-crash-recovery/went-back
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The node wrote those blocks, and every write succeeded. Were they safely on disk?
+        options: ["Yes, they were", Not necessarily]
+        answer: 1
+        why: A successful write can mean only that the data is in memory.
+
+  - label: The general idea
+    title: A write stops along the way.
+    text: Alice's balance drops to seventy inside a program. At first it sits in the program's own buffer. A write call hands it to the operating system, on the desk. Later it goes to the drive, which has a small memory of its own. Last comes the disk, the shelf. Only what reaches the shelf survives losing power.
+    figure: db-crash-recovery/write-stops
+
+  - label: The word
+    title: A flush pushes it to the disk.
+    text: On Linux, a program can call fsync. It pushes the file's changes from memory to the disk, and through the drive's cache. The call does not return until the drive says it is done. That wait is slow. It is the price of saved.
+    figure: db-crash-recovery/flush-push
+
+  - label: Two failures
+    title: Two crashes, two answers.
+    text: If only the program crashes, the system's memory lives on, so a written change still reaches the disk. If the power fails, that memory is gone. So a write without a flush can survive the first, but not the second. The program's own buffer is lost either way.
+    figure: db-crash-recovery/two-crashes
+
+  - label: Recovery
+    title: The log fills the pages back in.
+    text: Part four showed why the log is written before the pages. So after a crash, the pages can be behind. The database replays the log and redoes each change. Alice's and Bob's rows catch up. A change that never reached the disk stays lost.
+    figure: db-crash-recovery/replay-log
+
+  - label: Checkpoints
+    title: A checkpoint sets the start.
+    text: Now and then, the database writes every changed page to disk and marks the spot. Replay starts at this checkpoint. More checkpoints mean quicker restarts but more page writes. At the time of writing, Postgres waits at most five minutes between them by default.
+    figure: db-crash-recovery/checkpoint-mark
+
+  - label: A setting
+    title: Saved is something you choose.
+    text: Postgres can wait for its log to be flushed before it says committed. Or it can answer first, and flush a moment later. That is faster, but a crash can lose the latest commits. It loses them cleanly, and the rest is not corrupted. SQLite has a similar setting.
+    figure: db-crash-recovery/strict-relaxed
+
+  - label: The node
+    title: This node skips the wait.
+    text: Geth, a common Ethereum client, writes to its Pebble database without waiting for the disk, by default. Its code says why. Frequent flushing can cost a lot of speed. So a crash may lose recent data, and Geth is expected to recover.
+    figure: db-crash-recovery/geth-skips
+
+  - label: The walk
+    title: The node rewinds, then catches up.
+    text: In our toy model, the node reported block nine hundred and three, but its disk only held up to nine hundred. After the cut, it gets the three missing blocks from its peers and runs them again. Geth rewinds too, when the state for its newest block is missing.
+    figure: db-crash-recovery/node-rewinds
+
+  - label: The exchange
+    title: An exchange cannot get it back.
+    text: Alice asks to withdraw thirty coins. The exchange answers, recorded. With relaxed saving, a power cut can erase that record. If it lived nowhere else, no one can send it back. Postgres's docs warn against answering early when someone will act on the answer.
+    figure: db-crash-recovery/exchange-lost
+
+  - label: The rule
+    title: Ask if you can rebuild it.
+    text: Choose how strict to be for each kind of data. A node's state can be rebuilt from the chain, and so can an indexer's tables. A ledger or a withdrawal record has no other source. Be strict there. The System Design short on withdrawals saves each signed payment before sending it.
+    figure: db-crash-recovery/rebuild-rule
+
+  - label: Watch out
+    title: Never just retry a failed flush.
+    text: Calling fsync again after an error looks sensible. But Linux may already have marked that data clean, so the next call succeeds and the disk never gets it. Postgres now panics and replays its log. The Distributed Systems short on retries covers safe repeats, and this is not one.
+    figure: db-crash-recovery/flush-failed
+
+  - label: Watch out
+    title: A drive can say done too soon.
+    text: Some drives answer done while the data is still in their own volatile cache. Postgres's docs warn that many solid state drives do not honor flush commands by default. Then even a flush cannot keep the promise. Know what your storage really does.
+    figure: db-crash-recovery/drive-lies
+
+  - quiz:
+      - q: A program crashes just after a write call, but the machine stays on. Is the data gone?
+        options: ["Yes, always", "Usually not"]
+        answer: 1
+        why: The operating system still holds it. A power cut is what would lose it.
+      - q: You make checkpoints much rarer. What changes?
+        options: [Recovery takes longer, Committed work is lost]
+        answer: 0
+        why: Replay starts further back. The log still holds the committed work.
+      - q: A flush reports an error. What is the safe move?
+        options: [Flush again, Replay the log]
+        answer: 1
+        why: The data may be gone already, so a second flush can falsely succeed.
+
+  - recap:
+      points:
+        - title: Saved is flushed.
+          text: A write call is not enough.
+        - title: Replay the log.
+          text: Start at the last checkpoint.
+        - title: Strict if unique.
+          text: Relax only what you can rebuild.
+      tagline: Saved is a promise. Know who keeps it.

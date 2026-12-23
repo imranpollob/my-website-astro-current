@@ -1,0 +1,6 @@
+program buffer: program crash lost, power cut lost
+system memory: program crash kept, power cut lost
+drive cache: program crash kept, power cut lost
+disk: program crash kept, power cut kept
+write without fsync: survives a program crash, not a power cut
+fsync with a drive that lies: lost in a power cut

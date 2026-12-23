@@ -1,0 +1,6 @@
+node reported 903, restarted at 900, behind by 3
+ran again: 901 902 903
+state matches a node that never crashed
+request: alice withdraws 30
+exchange relaxed: answered recorded, record after restart: gone
+exchange strict: answered recorded, record after restart: there
