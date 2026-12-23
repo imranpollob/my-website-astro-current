@@ -1,0 +1,9 @@
+toy modulus 101 fixed 7 message 23
+signer V1 secret 13 key 91 sig 97
+signer V2 secret 20 key 39 sig 56
+signer V3 secret 31 key 15 sig 6
+sum secret 64 key 44 sig 58
+scale left 2 right 2
+rogue bob 91 own 35 announced 45 sum 35 forged 14
+rogue-scale left 98 right 98
+proof bob=pass rogue-with-own-secret=fail

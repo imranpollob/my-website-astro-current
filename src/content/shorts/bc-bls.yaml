@@ -1,0 +1,129 @@
+title: How can thousands of validators sign as one?
+summary: How BLS signatures let many validators' votes be checked together, what that check needs, and how the rogue key attack is stopped.
+draft: false
+music: focus
+date: 2026-12-08T12:00:00Z
+tags: [blockchain, interviews, crypto]
+playlist: { id: blockchain, part: 20 }
+cover:
+  figure: bc-bls/cover
+  intro: Many validators vote on the same block. Add their signatures together, and one check covers them all.
+  size: 34
+sources:
+  - { title: "IETF draft: BLS signatures", url: "https://datatracker.ietf.org/doc/draft-irtf-cfrg-bls-signature/" }
+  - { title: "Spec: Phase 0", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Spec: Electra", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/electra/beacon-chain.md" }
+  - { title: "Spec: Validator duties", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/validator.md" }
+  - { title: "Spec: mainnet config", url: "https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml" }
+  - { title: "ethereum.org: Attestations", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attestations/" }
+  - { title: "Upgrading Ethereum: BLS", url: "https://eth2book.info/latest/part2/building_blocks/signatures/" }
+  - { title: "Boneh et al.: BLS multisig", url: "https://crypto.stanford.edu/~dabo/pubs/papers/BLSmultisig.html" }
+  - { title: "Boneh et al.: Compact", url: "https://eprint.iacr.org/2018/483" }
+  - { title: "BIP-340: Schnorr", url: "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" }
+  - { title: "BIP-327: MuSig2", url: "https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki" }
+  - { title: "BLS test vectors", url: "https://github.com/ethereum/bls12-381-tests" }
+
+cards:
+  - label: The puzzle
+    title: Too many votes for one slot.
+    text: Part fifteen showed validators signing votes, slot by slot. At the time of writing, a slot lasts twelve seconds. Picture five hundred thousand validators. Each slot brings over fifteen thousand votes. Checked one by one on a laptop, that is about forty seconds of work. How can a node keep up?
+    figure: bc-bls/too-many
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Many validators sign the same block. Must a node check each signature alone?
+        options: ["No, add them first", "Yes, one at a time"]
+        answer: 0
+        why: Some signature schemes let you add signatures into one.
+      - q: If signatures merge into one, what must a checker still know?
+        options: [Every secret key, Which keys signed]
+        answer: 1
+        why: The sum only matches the public keys of the real signers.
+
+  - label: The trick
+    title: Signatures you can add.
+    text: Part four showed dots on a curve that can be added. Ethereum validators use BLS signatures, on a different curve. Each signature is a point, so you can add them. Many signatures on one message become one signature. It is no bigger than a single one.
+    figure: bc-bls/fold-signatures
+
+  - title: Public keys add up too.
+    text: Each validator's public key is also a point. Add the keys of everyone who signed, and you get one key that acts like any other. Both sums can be done by anyone, even later. The signers do not need to be asked.
+    figure: bc-bls/fold-keys
+
+  - title: Why the sums still match.
+    text: Here is a toy with small numbers. A signer's public key is a secret times a fixed number. The signature is the same secret times the message's number. Add three keys, and add three signatures. Both totals now carry the same combined secret.
+    figure: bc-bls/why-match
+
+  - title: One check, like a balance scale.
+    text: The checker never sees a secret. It uses a pairing, a special function that takes two points and gives a value. One pan gets the signature and a fixed point. The other gets the public key and the message's point. They balance only if the same secret is behind both.
+    figure: bc-bls/balance-scale
+
+  - label: The walk
+    title: Three votes, one check.
+    text: V1, V2 and V3 each sign the same vote for a block. An aggregator adds the three signatures. A node adds the three public keys. Then it runs one check. It passes, so these three keys signed this exact vote.
+    figure: bc-bls/three-votes
+
+  - title: A row of bits says who signed.
+    text: A merged signature cannot say who is inside it. So Ethereum sends bits with it, one for each committee member. A one means that member's vote is in. If fifteen thousand all agree, signature and bits take about two kilobytes. Sent separately, the signatures take one and a half megabytes.
+    figure: bc-bls/who-signed
+
+  - title: One wrong key and it fails.
+    text: These results come from a real test run. V1, V2 and V4 signed block X. With exactly their keys, the check passes. Add V3's key by mistake, and it fails. Swap in block Y, and it fails too.
+    figure: bc-bls/wrong-set
+
+  - label: Ethereum
+    title: Votes are merged along the way.
+    text: Part nineteen showed how one vote does two jobs. Validators in a committee share their votes in one small group. About sixteen of them are chosen as aggregators. Each one adds up matching votes and passes the result on. The block proposer packs those results into the block.
+    figure: bc-bls/merge-way
+
+  - label: Watch out
+    title: Only the same message merges cheaply.
+    text: The shortcut needs everyone to sign the exact same bytes. If messages differ, you can still add the signatures. But the check then needs a pairing for every message. And pairings are slow. One BLS check takes over thirty times as long as checking a wallet's signature.
+    figure: bc-bls/same-bytes
+
+  - label: The attack
+    title: A key built to cancel another.
+    text: Adding keys opens a trap. Mallory sees Bob's public key. Then Mallory announces a strange key, their own key minus Bob's. Add the two, and Bob's key cancels out. Only Mallory's own key is left. Here it is with toy numbers.
+    figure: bc-bls/rogue-key
+
+  - title: Now Mallory signs for Bob.
+    text: Mallory signs a message alone. A checker adds Bob's key to the announced key. The scale balances. It looks as if both signed, yet Bob never saw the message. This is the rogue key attack.
+    figure: bc-bls/for-bob
+
+  - label: The fix
+    title: Prove you hold the secret.
+    text: The fix is a proof of possession. Before a key counts, its owner signs something with it, such as the key itself. Mallory does not know the secret behind the rogue key. So Mallory cannot make that proof, and the key is turned away.
+    figure: bc-bls/proof-gate
+
+  - label: Ethereum
+    title: Ethereum checks it at the deposit.
+    text: A new validator's deposit carries a signature made with its key. That is its proof of possession. The deposit contract does not check it, but the consensus layer does. If the check fails, no validator is added.
+    figure: bc-bls/deposit-check
+
+  - label: Bitcoin
+    title: Bitcoin adds them while signing.
+    text: Bitcoin uses Schnorr signatures, on its own curve. Several signers can share one, but they must swap messages in two rounds while signing. The result looks like one ordinary signature. With BLS, anyone can add signatures later, without the signers.
+    figure: bc-bls/two-styles
+
+  - quiz:
+      - q: Validators sign one message and merge the signatures. How many pairings does the check need?
+        options: [Two, One per signer]
+        answer: 0
+        why: It adds the public keys first, then compares two pairings.
+      - q: What stops a rogue key attack?
+        options: [A longer signature, Proof of possession]
+        answer: 1
+        why: Nobody knows the rogue key's secret, so no proof can be signed.
+      - q: The signers sign different messages. Is the check still as cheap?
+        options: ["Yes, still two pairings", "No, more for each message"]
+        answer: 1
+        why: Each different message needs its own pairing.
+
+  - recap:
+      points:
+        - title: Add them up.
+          text: Many signatures become one.
+        - title: Know who signed.
+          text: Bits say which keys to add.
+        - title: Prove each key.
+          text: Or a rogue key can cancel others.
+      tagline: Many votes, one check.

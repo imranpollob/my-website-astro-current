@@ -1,0 +1,9 @@
+vectors sign aggregate fast_valid fast_extra ok
+key V1 a24b5aca sig b7cac923
+key V2 a2f86e5d sig 83406923
+key V3 b7fdaf7a sig 8366e182
+key V4 a3234968 sig 8865f58e
+walk aggsig a57434e0 aggkey 87e50e0c bytes 96 48 pass
+set V1+V2+V4 aggsig ac1e30a5 right=pass with-V3=fail other-message=fail
+different-messages aggregate_verify=pass fast=fail
+proof own-key=pass other-key=fail

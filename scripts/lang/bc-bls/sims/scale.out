@@ -1,0 +1,8 @@
+votes 15625 per-second 1302 one-by-one-seconds 42 slot 12
+ratio-vs-ecdsa 34
+example-validators 500000
+verify-ms bls 2.7 ecdsa 0.08
+aggregators-per-committee 16
+agg-pairings same-message 2 distinct-messages 3 pairings 4
+bytes separate 1500000 bits 1954 merged 2050
+pairings separate 31250 merged 2
