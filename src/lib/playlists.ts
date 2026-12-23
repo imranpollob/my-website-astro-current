@@ -32,6 +32,11 @@ export const PLAYLISTS = {
     seoTitle: "System Design for Blockchain and Payments Engineers",
     description: "How to design real systems, from caches and queues to exchanges, wallets and rollups, one design at a time.",
   },
+  "distributed-systems": {
+    title: "Distributed Systems",
+    seoTitle: "Distributed Systems for Blockchain Engineers",
+    description: "Timeouts, retries, clocks, replication, quorums and consensus, each taught through a real blockchain system.",
+  },
   solidity: {
     title: "Solidity",
     seoTitle: "Learn Solidity for Smart Contracts and Security",

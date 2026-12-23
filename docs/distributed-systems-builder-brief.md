@@ -1,0 +1,123 @@
+# Builder brief: one Distributed Systems short
+
+You are building **one** short for the new Distributed Systems playlist on imranpollob.com. The playlist teaches the ideas behind distributed systems (timeouts, retries, clocks, replication, consistency, quorums, leaders, consensus, sharding, transactions, logs, backpressure) for engineers preparing for interviews at blockchain and payments companies. **Every part teaches its idea through blockchain infrastructure**: a chain is a replicated log kept by many nodes, and the services around it are classic distributed systems. The shorts are **conceptual explainers**: the idea, why it matters and the classic trap. They are not a course in any tool. Four other builders work in parallel on other parts. The lead (the agent that started you) reviews your work, does the final build, and commits. **Read this whole brief before you start.**
+
+## What the owner wants
+
+- **Animation is the main thing.** The figures must *show* the idea: messages crossing between nodes and getting lost, a cable cut between two groups, clocks drifting apart, a log growing on three replicas, a quorum's overlap lighting up, a lease running out while a paused server wakes up, a retry landing twice. A learner should understand by watching. A static diagram where a moving one is possible is a miss.
+- **Appropriate for learning.** Start from what the learner knows from earlier parts. Build the idea step by step, with an everyday analogy where it helps. Show the trap after the rule.
+- **Interview ready.** The quiz asks what an interviewer would ask. No "in an interview, say" line anywhere.
+- **Quality and understanding over card count.** About 12 to 18 cards.
+- **Every fact is true and sourced.** Numbers come from your checked simulations or a fetched primary source, never from memory or from the plan.
+
+## Read first
+
+1. `docs/distributed-systems-shorts-plan.md`: the series rules, the final order, and your part's entry (what to teach, the blockchain worked example, what to animate, what to simulate, links, sources). The series rules are binding, especially: **general idea first, blockchain case second**, crash faults only (nodes may crash, pause or lose messages, but do not lie; point to the Blockchain BFT shorts for nodes that lie), **sharding** for splitting data and **partition** only for a network cut, and facts about real systems need a fetched source.
+2. `docs/shorts-blueprint.md`: YAML schema, writing style, figures, colours, animation classes (`move`, `out`, `fade`, `pop`, `up`, ...), Astro gotchas. All of it applies.
+3. Finished shorts with rich animation, for voice and technique: `src/content/shorts/bc-consensus.yaml` and `src/content/shorts/bc-bft-quorums.yaml` with their `scripts/lang/` folders (nodes, messages, quorums), `src/content/shorts/bc-forks.yaml`, and from the System Design playlist `src/content/shorts/sd-withdrawals.yaml` and `src/content/shorts/sd-block-indexer.yaml` with `scripts/lang/sd-withdrawals/` and `scripts/lang/sd-block-indexer/`. Helpers worth copying: `scripts/patterns/two-pointers/figures.py` (`cell`, `row`, `ptr`, `walk`, `swap_text`, `code_window`, `caption`, `txt`).
+4. The shorts your entry links to in other playlists (their YAML in `src/content/shorts/`), so you point to them correctly and do not reteach them.
+5. `docs/patterns-builder-brief.md`, section "Lessons from earlier batches", and "Special cases" in `docs/problems-builder-brief.md` (`rm` with literal paths, late-appearing animations, figure names). They apply. Never use a one-letter word in a figure name (for example `not-a-law`): it silently cuts the short off at that card. Use `not-law` or `no-law` instead.
+
+**Pointers within this playlist.** The earlier Distributed Systems parts are being built at the same time as yours and may not exist yet. Point to them in the narration by number and idea as the plan says ("Part three showed why a retry can run twice"), but **do not link them** in `sources` or anywhere else: links within this playlist are spoken only.
+
+**Pointers to the System Design playlist.** The System Design playlist is finished and published. It puts these ideas to work in designs. Where your idea is used by a System Design short, point to it in one sentence **by its topic, never its part number** ("the System Design short on withdrawals uses this"), and add it to `sources` as `{ title: "System Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }`. Do not reteach the design. Read its YAML first so the pointer is accurate. The System Design shorts:
+
+- `sd-approach`: How do you answer a system design question?
+- `sd-estimates`: How big does the system need to be?
+- `sd-load-balancing`: How does a load balancer share the work?
+- `sd-caching`: Where should the cache go, and when does it lie?
+- `sd-databases`: How do you choose a database?
+- `sd-queues`: Why put a queue between two services?
+- `sd-rate-limiting`: How does a rate limiter say no?
+- `sd-api-design`: What makes an API hard to misuse?
+- `sd-reliability`: How do you keep a service up when parts fail?
+- `sd-observability`: How do you know what your system is doing?
+- `sd-deployments`: How do you ship without breaking production?
+- `sd-ledger`: How should a system store money?
+- `sd-node-storage`: How does a node store state that can fork?
+- `sd-node-p2p`: How does a node talk to its peers?
+- `sd-rpc-gateway`: How do you serve millions of calls to blockchain nodes?
+- `sd-block-indexer`: How do you index a chain that can rewrite itself?
+- `sd-chain-streaming`: How do you stream live chain data to 10,000 clients?
+- `sd-rollup-sequencer`: How do you design a rollup's sequencer?
+- `sd-prover-network`: How do you run a proving service for a rollup?
+- `sd-block-builder`: How do you build the most valuable block in time?
+- `sd-withdrawals`: How does an exchange send a withdrawal safely?
+- `sd-signing-service`: How do you design a wallet's signing service?
+- `sd-risk-screening`: How does an exchange check whether coins are tainted?
+- `sd-proof-of-reserves`: How does an exchange prove it holds your money?
+- `sd-validator-fleet`: How do you run thousands of validators without getting slashed?
+- `sd-payment-flow`: What happens after you tap Pay?
+- `sd-token-issuer`: How does a token issuer mint and redeem?
+- `sd-cross-chain-relayer`: How do you deliver a message from one chain to another?
+- `sd-price-feed`: How do you build a live price feed?
+- `sd-swap-router`: How does a swap find the best price across pools?
+- `sd-liquidation-bot`: How does a lending market stay solvent when prices crash?
+- `sd-matching-engine`: How does an exchange match buyers and sellers?
+- `sd-wallet-backend`: How does a wallet app show your balance on every chain?
+
+Links to the Blockchain, Go, Solidity, Identity and Web App Security shorts the plan names are fine too, named by topic. Use the plan's shared vocabulary and cast (Alice, Bob, Mallory; servers S1, S2, S3; chain nodes N1, N2, N3; validators V1, V2), so the series reads as one.
+
+## The card shape
+
+1. **Cover.** The title is the question in your plan entry. The figure hints at the idea.
+2. **The hook** (1 to 2 cards). A scene and a puzzle: a withdrawal that may or may not have gone out, two servers that both think they lead, a balance that goes backwards. Then a mid-deck quiz with the prompt "Think before you tap."
+3. **The general idea** (1 to 3 cards). The idea in plain terms with a generic picture (servers S1, S2, S3), so it reads outside blockchain too.
+4. **The blockchain case** (most of the deck). The worked example from your plan entry carries the rest: one idea per card, each animated, synced to the words of the narration. Most cards are diagrams, not code.
+5. **A walk** (1 to 2 cards): one request, one message or one failure stepped through in the blockchain case, the state changing as the narration moves.
+6. **Watch out** (1 to 3 cards): the classic trap, with its source.
+7. **Quiz** (3 questions, interview style) and **recap** (3 points and a tagline). The recap states the general idea, not only the blockchain case.
+
+Reuse the same nodes and positions from card to card, so the learner sees one system, not a new picture each time.
+
+The narration must make sense without the figures. Body text has no symbols: write numbers and operators in words ("two f plus one"). Figures can show symbols and hex.
+
+## Numbers: every one comes from a checked simulation
+
+In a distributed systems short, "numbers" means what a toy model of the idea does: how many credits a retry doubles, how often two replicas disagree, which writes a quorum keeps, how far two clocks drift, how many messages a gossip round needs. Model the idea in a small Python sim (a few nodes, a network that can drop, delay or cut messages, seeded) and assert what the cards say about it.
+
+Your simulations live in `scripts/lang/<slug>/sims/` and are checked by `python3 scripts/lang/check.py <slug>`, which must print "all ok". Its docstring gives the layout:
+
+- `sims/<name>.py` runs with the shared Python env `~/.cache/bc-venv` (Python 3.12 standard library, plus pycryptodome 4.8.0 for Keccak-256 if you need a real hash), from inside `sims/`, with a fixed hash seed. It must exit 0. **Assert every fact a card states** inside it: the proof length, the overlap of two quorums, the reorg that reverses a credit.
+- `sims/<name>.out` (optional) holds its exact output; with it, the checker compares.
+- A helper module shared by your sims goes in `sims/_<name>.py` (a leading underscore means the checker does not run it as a sim).
+- `cmd/<name>.sh` with `cmd/<name>.out` for a command whose output a card shows (for example `cast keccak`), as in the Solidity shorts.
+- Seed every random generator (`random.Random(7)`), and sort anything you print from a set or dict.
+- **Do not install packages**, and do not use the network inside a sim. If you need a data file (the BIP-39 wordlist), download it once into `sims/`, and give its URL and SHA-256 in your report.
+- **Toy models are labelled.** A design sim is a toy: say so on the card where a number comes from it ("in our toy model"). Real-world figures (clock drift, timeout defaults, a database's isolation rules) and real limits come from a fetched source, never from memory. Any real hash or signature you show must match a published test vector.
+- **`figures.py` reads its numbers from your sims** (import the sim's functions, or parse its `.out`). Never retype a number into a figure.
+- Protocol and product constants (slot times, challenge windows, a provider's limits, an HTTP status code) come from a fetched primary source. Name it in your report. If a constant changed recently, use the current value and say so.
+
+## Your files (touch nothing else)
+
+- `src/content/shorts/<slug>.yaml`
+- `src/components/shorts/figures/<slug>/`: generated by your `figures.py`
+- `scripts/lang/<slug>/`: `sims/`, optional `cmd/`, and `figures.py`
+- `public/shorts/<slug>/audio/`: made by the narrate command
+
+**Do not edit** shared files: `player.css`, `playlists.ts`, `pronunciations.json`, `scripts/lang/check.py`, the blueprint, the plans, or other shorts. If you need a pronunciation rule or a player change, put it in your report. Rules already exist for CAP, etcd, 2PC, NTP, PTP, CRDT, PACELC, SLO, p99, TTL, MEV, EIP, IP, API, RPC, JSON, HTTP, SQL, PostgreSQL, RocksDB, ZKsync and more; check `src/components/shorts/pronunciations.json` before asking.
+
+## Steps
+
+1. **Sources.** Read every source in your plan entry (and any you add): check each URL returns HTTP 200 and says what your card claims. Drop a claim you cannot support. Prefer primary sources: the original papers (Lamport 1978, Fischer Lynch Paterson, Gilbert and Lynch, the Raft paper, Dynamo, Spanner), a database's own docs (PostgreSQL, Kafka, etcd), the Bitcoin and Ethereum docs and specs, a project's own docs or post-mortem. Jepsen analyses are good secondary sources for what a database really does.
+2. **Sims.** Write them, run the checker, make them pass.
+3. **YAML.** The slug, part, date and music from your assignment. `tags` as the plan says. `playlist: { id: distributed-systems, part: <part> }`. `draft: false`. Sources: the ones you used, primary first. No source or link may point to another `/shorts/ds-` page. Links to System Design shorts are fine.
+4. **Draw.** `python3 -I scripts/lang/<slug>/figures.py src/components/shorts/figures/<slug>` (or run it with `~/.cache/bc-venv/bin/python -s` if it imports your sims). Generate the figures **before** the YAML names them.
+5. **Narrate.** `npm run narrate -- <slug>`. The GPU is shared: on a CUDA memory error wait a minute and retry. Read the word timings in `public/shorts/<slug>/audio/manifest.json`, **sync every animation to the words**, and regenerate the figures. If you change card text afterwards, narrate again. A cue that matches words in the card title fires early, because the title is read first.
+6. **Verify.** One shared dev server runs at **http://localhost:4330**. Do not start your own. Do not run `astro build`, `astro check`, `astro preview` or `npm run og:shorts` (the lead does these).
+   - `node scripts/patterns/frames.mjs <your CDP port> http://localhost:4330/shorts/<slug>/ <your scratch dir> 2:15 3:15 ...`: every card must say ok.
+   - Timed frames of every animated card, joined with `node scripts/patterns/strip.mjs`, and **look at them**: order of events, nothing clipped or overlapping, old values gone before new ones show, the animation matching the narration.
+   - Look at every card.
+7. **Report** to the lead with `hc send <lead address> "<report>"`: the URL, the card count, what each animation shows, the checker result, sources, anything unverified, and any pronunciation needs. Keep it short; put detail in `report.md` in your scratch dir and send its path. Then stop. Do not commit or push.
+
+## Rules
+
+- No subagents. Do not start any other agents or servers. Do not kill processes you did not start.
+- Use your own scratch directory: `/tmp/claude-1000/lang-<slug>/`.
+- A `drop`, `slide` or `shake` group shows its element before its delay. Wrap the content in a `fade` with the same delay.
+- No em dashes in the text. Spoken text has no symbols.
+- No price talk, no investment advice, no token promotion. Hacks, outages and incidents are stated only as their sources state them. Never say "this is how <company> does it" unless a fetched engineering post from that company says so. Kafka, Postgres, etcd and similar tools appear only as named examples of an idea, never as a walkthrough of commands or settings.
+- **Close your headless Chrome before you report** (kill the Chrome you started on your CDP port, by its process id).
+- **Do not break the shared dev server.** A YAML file with a bad indent, or a figure it names that does not exist yet, breaks every short page for every builder. Keep the YAML valid whenever you save it.
+- Never `rm` with a variable in the path; write literal paths.
+- The machine has 15 GB of RAM shared by five builders: keep only one headless Chrome and one heavy command running at a time.

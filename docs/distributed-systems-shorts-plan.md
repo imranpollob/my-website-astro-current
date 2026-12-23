@@ -6,7 +6,7 @@ The shorts are **conceptual explainers**, not a course in any tool. Each part te
 
 **Every part is taught through blockchain infrastructure.** A blockchain is a replicated log kept by many nodes, and the services around it (RPC gateways, indexers, exchange ledgers, signers, validators) are classic distributed systems. Each part states the general idea first, in a card or two, then uses a blockchain case as its main worked example. This makes the playlist useful for blockchain interviews, not a generic course.
 
-This playlist teaches the ideas. The **System Design** playlist (`docs/system-design-shorts-plan.md`) puts them to work, and is built first. Where a part here shows an idea that a System Design part already used, point to that short by its topic ("the System Design short on withdrawals").
+This playlist teaches the ideas. The **System Design** playlist (`docs/system-design-shorts-plan.md`) puts them to work. It was built first and is published, so link to it. Where a part here shows an idea that a System Design part already used, point to that short by its topic ("the System Design short on withdrawals").
 
 ## Series rules
 
@@ -38,7 +38,7 @@ This playlist teaches the ideas. The **System Design** playlist (`docs/system-de
 
 ## Final order and dates
 
-**Proposed dates (to confirm when building starts):** three a day after the System Design playlist, which ends 2026-12-23: 2026-12-24 to 12-29 at 06:00, 12:00 and 18:00 UTC.
+**Dates:** three a day after the System Design playlist, which ends 2026-12-23: 2026-12-24 to 12-29 at 06:00, 12:00 and 18:00 UTC.
 
 | Part | Slug | Title | Blockchain worked example | Date (UTC) | Music |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A toy capacity model: deposits per second against one server versus three (with one failed), showing headroom. A latency table for same-rack versus cross-continent round trips, labelled as illustrative or taken from a cited source.
 
-**Links.** The Blockchain short on why blockchains exist.
+**Links.** The Blockchain short on why blockchains exist. System Design shorts that use this idea (link by topic): approach, reliability.
 
 **Sources.** Peter Deutsch and others, "Fallacies of Distributed Computing" (as summarised by Arnon Rotem-Gal-Oz's paper, or a reputable copy). AWS Builders' Library, "Challenges with distributed systems". ethereum.org, "Nodes and clients" (for the network of nodes).
 
@@ -91,7 +91,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A toy RPC with random delay and loss. Measure how often a fixed timeout wrongly declares a healthy node dead, at three timeout values. Show that looking up by hash afterwards finds the true outcome in every case.
 
-**Links.** The Blockchain shorts on consensus (partial synchrony) and on the life of a transaction. The Go short on stopping code on time.
+**Links.** The Blockchain shorts on consensus (partial synchrony) and on the life of a transaction. The Go short on stopping code on time. System Design shorts that use this idea (link by topic): withdrawals (a timeout is not a no), reliability.
 
 **Sources.** AWS Builders' Library, "Timeouts, retries, and backoff with jitter". Jim Gray's description of the two generals problem ("Notes on Data Base Operating Systems", 1978) or a reputable summary. Ethereum JSON-RPC specification: `eth_sendRawTransaction`, `eth_getTransactionByHash`, `eth_getTransactionCount` (ethereum.github.io/execution-apis).
 
@@ -105,7 +105,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A withdrawal sender under random reply loss: new-nonce retries over-send, same-nonce resends send exactly once (assert). A retry-storm toy: load on a recovering server with fixed retries versus backoff with full jitter.
 
-**Links.** The Blockchain short on the life of a transaction (nonces). The Go short on reorg-safe code.
+**Links.** The Blockchain short on the life of a transaction (nonces). The Go short on reorg-safe code. System Design shorts that use this idea (link by topic): withdrawals, API design, ledger.
 
 **Sources.** Stripe API docs, "Idempotent requests". AWS Builders' Library, "Making retries safe with idempotent APIs" and "Timeouts, retries, and backoff with jitter". AWS Architecture blog, "Exponential Backoff And Jitter". ethereum.org, "Transactions" (the nonce).
 
@@ -119,7 +119,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A consumer with a crash at random points: ack-first loses deposits, ack-after credits some twice, ack-after with the dedup key in the same transaction credits each exactly once. Assert the totals.
 
-**Links.** Part 3. The Blockchain short on exchange deposits.
+**Links.** Part 3. The Blockchain short on exchange deposits. System Design shorts that use this idea (link by topic): queues, chain streaming.
 
 **Sources.** Apache Kafka documentation, design section on message delivery semantics (kafka.apache.org). Tyler Treat, "You Cannot Have Exactly-Once Delivery" (bravenewgeek.com). Ethereum JSON-RPC specification, `eth_getLogs` (logs carry a transaction hash and log index).
 
@@ -133,7 +133,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Two servers with clock skew writing the same key under last-write-wins: how often the truly later write is lost, at three skew values. A toy chain whose timestamps follow a median-of-11 rule: assert some timestamps decrease while heights never do.
 
-**Links.** Part 4.
+**Links.** Part 4. System Design shorts that use this idea (link by topic): block indexer.
 
 **Sources.** RFC 5905 (NTPv4). Corbett and others, "Spanner: Google's Globally-Distributed Database" (OSDI 2012), TrueTime section. Bitcoin developer guide on block headers and timestamps, and BIP-113 (median time past) (developer.bitcoin.org, github.com/bitcoin/bips). Ethereum consensus specs, `compute_timestamp_at_slot` (github.com/ethereum/consensus-specs; slot length "at the time of writing"). Go `time` package docs on monotonic clocks.
 
@@ -147,7 +147,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Three processes exchanging messages: compute Lamport and vector timestamps. Assert every happens-before pair has smaller Lamport numbers, and that vector clocks find exactly the concurrent pairs (checked against a brute-force graph search). Two simulated mempools receiving gossip with random delay end up in different orders.
 
-**Links.** Part 5. The Blockchain shorts on nodes and on the life of a transaction.
+**Links.** Part 5. The Blockchain shorts on nodes and on the life of a transaction. System Design shorts that use this idea (link by topic): rollup sequencer.
 
 **Sources.** Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System" (CACM 1978). Colin Fidge (1988) and Friedemann Mattern (1989) on vector time. DeCandia and others, "Dynamo" (SOSP 2007), section on vector clocks. ethereum.org, "Transactions" (mempool).
 
@@ -163,7 +163,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Leader-follower toy with random replication delay: stale-read rate at different lags, and lost writes on a leader crash under sync versus async. Nodes with random lag behind the head: the share of lookups that miss a recent transaction.
 
-**Links.** The Blockchain short on nodes. The Go short on storing data safely.
+**Links.** The Blockchain short on nodes. The Go short on storing data safely. System Design shorts that use this idea (link by topic): databases, RPC gateway.
 
 **Sources.** PostgreSQL docs, "High Availability, Load Balancing, and Replication" (streaming replication, synchronous_commit). ethereum.org, "Nodes and clients" (syncing). Ethereum JSON-RPC specification, `eth_blockNumber` and `eth_syncing`.
 
@@ -177,7 +177,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A small history checker: given operations with start and end times, decide by brute force whether a linearizable order exists. Run it on three histories (linearizable, sequential only, stale read) and assert the verdicts. A load-balanced reader over lagging nodes: count backward block numbers with random routing versus sticky routing (assert zero with sticky).
 
-**Links.** Part 7. The Blockchain short on finality.
+**Links.** Part 7. The Blockchain short on finality. System Design shorts that use this idea (link by topic): RPC gateway, caching.
 
 **Sources.** Jepsen, "Consistency Models" (jepsen.io/consistency). Herlihy and Wing, "Linearizability" (1990). Terry and others, "Session Guarantees for Weakly Consistent Replicated Data" (1994). ethereum.org on block tags (latest, safe, finalized). EIP-1898 (asking for state at a specific block).
 
@@ -191,7 +191,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A partition toy with two node groups (60/40): blocks produced per side and blocks reorged after healing under longest-chain rules, versus a BFT rule where neither side has two thirds and nothing is produced. Assert no conflicting final blocks under the BFT rule.
 
-**Links.** Part 8. The Blockchain shorts on forks, BFT quorums and Gasper.
+**Links.** Part 8. The Blockchain shorts on forks, BFT quorums and Gasper. System Design shorts that use this idea (link by topic): databases.
 
 **Sources.** Gilbert and Lynch, "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services" (2002). Eric Brewer, "CAP Twelve Years Later" (IEEE Computer 2012). Daniel Abadi, PACELC (IEEE Computer 2012). Neu, Tas and Tse, "Ebb-and-Flow Protocols: A Resolution of the Availability-Finality Dilemma" (IEEE S&P 2021). CometBFT docs on consensus and liveness. ethereum.org, proof-of-stake finality and the inactivity leak.
 
@@ -205,7 +205,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** For N = 3 and N = 5, enumerate every write set and read set; assert overlap exactly when W + R > N. Three nodes with random lag and one with occasional wrong answers: error rate trusting one node versus a 2-of-3 majority at a fixed block.
 
-**Links.** Part 7. The Blockchain shorts on BFT quorums and nodes.
+**Links.** Part 7. The Blockchain shorts on BFT quorums and nodes. System Design shorts that use this idea (link by topic): RPC gateway, rollup sequencer.
 
 **Sources.** DeCandia and others, "Dynamo" (SOSP 2007), sections on quorums and sloppy quorums. Gifford, "Weighted Voting for Replicated Data" (SOSP 1979). Ethereum JSON-RPC specification, `eth_getTransactionReceipt` and block-number parameters.
 
@@ -219,7 +219,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Gossip spread in networks of 100, 1,000 and 10,000 nodes, each forwarding to a few random peers: rounds until every node has the block, showing growth like log n. Message count per round, all-to-all versus gossip.
 
-**Links.** Part 2. The Blockchain short on nodes.
+**Links.** Part 2. The Blockchain short on nodes. System Design shorts that use this idea (link by topic): node peer-to-peer layer, load balancing.
 
 **Sources.** Das, Gupta and Motivala, "SWIM" (DSN 2002). Hayashibara and others, "The φ Accrual Failure Detector" (2004). libp2p gossipsub specification (github.com/libp2p/specs, pubsub/gossipsub). Ethereum consensus specs, p2p interface (gossip topics). Google SRE book, "Addressing Cascading Failures".
 
@@ -235,7 +235,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A lock service plus storage with random pauses: double writes without fencing, zero with fencing (assert). A validator pair with failover and random pauses: double-sign count without protection, zero with a shared signing record (assert).
 
-**Links.** Part 5. The Blockchain shorts on staking risks and proof of stake.
+**Links.** Part 5. The Blockchain shorts on staking risks and proof of stake. System Design shorts that use this idea (link by topic): validator fleet.
 
 **Sources.** Martin Kleppmann, "How to do distributed locking" (martin.kleppmann.com, 2016). Burrows, "The Chubby lock service" (OSDI 2006), sequencers section. EIP-3076 (slashing protection interchange format). Lighthouse book, "Doppelganger Protection" (lighthouse-book.sigmaprime.io). Web3Signer docs on slashing protection, as a named remote signer.
 
@@ -249,7 +249,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A compact Raft toy (elections and log replication, no snapshots) over random crashes and message loss. Assert election safety (at most one leader per term) and log matching (committed entries never change) over many seeded runs.
 
-**Links.** Parts 2, 10 and 12. The Blockchain shorts on sequencers, BFT quorums and BFT voting.
+**Links.** Parts 2, 10 and 12. The Blockchain shorts on sequencers, BFT quorums and BFT voting. System Design shorts that use this idea (link by topic): rollup sequencer.
 
 **Sources.** Ongaro and Ousterhout, "In Search of an Understandable Consensus Algorithm (Extended Version)" (USENIX ATC 2014), and raft.github.io. Optimism docs on op-conductor (docs.optimism.io), if they confirm the Raft use. CometBFT docs on Tendermint consensus. etcd docs, as a named Raft user.
 
@@ -265,7 +265,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** 100,000 keys: the share that moves going from 10 to 11 servers under `mod N` versus consistent hashing with virtual nodes (assert about 91% versus about 9%). Transfers drawn from a skewed (Zipf-like) address distribution: load on the hottest shard versus the average.
 
-**Links.** Part 7. The Go short on fetching a million blocks.
+**Links.** Part 7. The Go short on fetching a million blocks. System Design shorts that use this idea (link by topic): databases, block indexer.
 
 **Sources.** Karger and others, "Consistent Hashing and Random Trees" (STOC 1997). DeCandia and others, "Dynamo", partitioning section. PostgreSQL docs, "Table Partitioning", or Citus docs on distributed tables, as a named example.
 
@@ -279,7 +279,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Interleavings of the double withdrawal under toy read committed, snapshot and serializable rules: count overdrafts per level and assert zero under serializable and with a row lock.
 
-**Links.** The Go short on storing data safely. The Blockchain short on Solana.
+**Links.** The Go short on storing data safely. The Blockchain short on Solana. System Design shorts that use this idea (link by topic): ledger, withdrawals.
 
 **Sources.** PostgreSQL docs, "Transaction Isolation" and "Explicit Locking". Berenson and others, "A Critique of ANSI SQL Isolation Levels" (SIGMOD 1995). Ports and Grittner, "Serializable Snapshot Isolation in PostgreSQL" (VLDB 2012). Solana docs on transactions and account locks. ethereum.org on transactions (atomic execution, reverts).
 
@@ -293,7 +293,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Two-phase commit with a coordinator crash at a random point: count blocked participants. A withdrawal saga with random chain failures and crashes: assert every withdrawal ends settled or released, never both and never neither.
 
-**Links.** Parts 4 and 15. The Blockchain shorts on bridges and on Lightning (hashed time locks).
+**Links.** Parts 4 and 15. The Blockchain shorts on bridges and on Lightning (hashed time locks). System Design shorts that use this idea (link by topic): withdrawals, payment flow, cross-chain relayer.
 
 **Sources.** Gray and Lamport, "Consensus on Transaction Commit" (2006). Garcia-Molina and Salem, "Sagas" (SIGMOD 1987). microservices.io, "Saga" and "Transactional outbox" patterns. BIP-199 (hashed time-locked contracts).
 
@@ -307,7 +307,7 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** Events for several addresses hashed into partitions: assert per-address order holds and global order doesn't. Rebuild balances by replaying from offset zero and assert they match the live state, including after a simulated two-block reorg.
 
-**Links.** Parts 4 and 13. The Blockchain short on forks. The Go shorts on reorg-safe code and fetching a million blocks.
+**Links.** Parts 4 and 13. The Blockchain short on forks. The Go shorts on reorg-safe code and fetching a million blocks. System Design shorts that use this idea (link by topic): chain streaming, block indexer, queues.
 
 **Sources.** Jay Kreps, "The Log: What every software engineer should know about real-time data's unifying abstraction" (LinkedIn Engineering, 2013). Apache Kafka documentation, introduction and design. ethereum.org, "Nodes and clients" (sync modes).
 
@@ -321,6 +321,6 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Sim.** A single-server queue at 50% to 99% utilisation: average wait checked against the M/M/1 formula ρ/(1 − ρ) service times. A toy EIP-1559 update over a run of full and empty blocks (the base fee rule from the EIP): assert the fee rises at most 12.5% per full block and falls when blocks are below target.
 
-**Links.** Part 3 (retry storms). The Go short on worker pools. The Blockchain short on the life of a transaction.
+**Links.** Part 3 (retry storms). The Go short on worker pools. The Blockchain short on the life of a transaction. System Design shorts that use this idea (link by topic): queues, rate limiting, chain streaming.
 
 **Sources.** John D. C. Little, "A Proof for the Queuing Formula: L = λW" (1961), or a reputable summary. Google SRE book, "Handling Overload". AWS Builders' Library, "Using load shedding to avoid overload". EIP-1559 (base fee update rule). Geth docs on the transaction pool (limits and eviction), as a named example. Martin Fowler, "CircuitBreaker".
