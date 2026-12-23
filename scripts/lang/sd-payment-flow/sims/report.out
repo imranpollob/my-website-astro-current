@@ -1,0 +1,6 @@
+order 40 amount 2500 ours captured report captured
+order 41 amount 6000 ours captured report captured
+order 42 amount 4000 ours authorized report captured
+order 43 amount 1500 ours captured report captured
+missed capture: order 42
+after the report: all 4 settled, each captured once

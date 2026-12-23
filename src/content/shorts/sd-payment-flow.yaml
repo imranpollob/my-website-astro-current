@@ -1,0 +1,134 @@
+title: What happens after you tap Pay?
+summary: How a card payment is authorized, captured and settled, and how a state machine keeps late and repeated messages from breaking it.
+draft: false
+music: acoustic
+date: 2026-12-21T19:00:00Z
+tags: [system-design, interviews, payments]
+playlist: { id: system-design, part: 26 }
+cover:
+  figure: sd-payment-flow/cover
+  intro: Alice taps Pay and sees a tick. Behind it, several companies talk, and the money moves later. How do you build the shop's side?
+  size: 38
+sources:
+  - { title: "Card settlement", url: "https://www.philadelphiafed.org/-/media/frbp/assets/consumer-finance/discussion-papers/D-2013-October-Clearing-Settlement.pdf" }
+  - { title: "Payment states", url: "https://docs.stripe.com/payments/paymentintents/lifecycle" }
+  - { title: "Holds", url: "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method" }
+  - { title: "Webhooks", url: "https://docs.stripe.com/webhooks" }
+  - { title: "Idempotency", url: "https://docs.stripe.com/api/idempotent_requests" }
+  - { title: "Refunds", url: "https://docs.stripe.com/refunds" }
+  - { title: "Reconciling", url: "https://docs.stripe.com/reports/payout-reconciliation" }
+  - { title: "Disputes", url: "https://docs.stripe.com/disputes/how-disputes-work" }
+  - { title: "Stablecoins", url: "https://docs.stripe.com/payments/stablecoin-payments" }
+  - { title: "Blockchain: stablecoins", url: "https://imranpollob.com/shorts/bc-stablecoins/" }
+  - { title: "Blockchain: deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+
+cards:
+  - label: The problem
+    title: One tap asks four parties.
+    text: Alice buys shoes from Bob's shop for forty dollars, and taps Pay. The shop asks a payment processor, the company that takes cards for it. The processor asks a card network. The network asks Alice's bank. Then approved travels all the way back.
+    figure: sd-payment-flow/alice-pays
+
+  - label: Requirements
+    title: Charge once, and lose nothing.
+    text: Four things matter. Alice is never charged twice. No payment gets lost. The shop always knows where each one stands. And Alice is not left waiting. Being right comes before being fast.
+    figure: sd-payment-flow/four-needs
+
+  - label: How big
+    title: Small traffic, strict rules.
+    text: These numbers are made up for the example. A platform takes one million payments a day. That is about twelve a second. Say the peak is ten times that. Keep five history rows of five hundred bytes per payment, and a year is under one terabyte. Modest. The hard part is being right.
+    figure: sd-payment-flow/how-big
+
+  - label: Authorize
+    title: First, the bank only holds it.
+    text: This step is called authorization. Alice's bank checks that the card is valid, and that she has the money. If all is well, it says approved, and sets forty dollars aside. Nothing has moved yet. It works like the hold in part twelve.
+    figure: sd-payment-flow/bank-holds
+
+  - label: Capture and settle
+    title: The money moves later.
+    text: Next the shop captures the held money, which means, take it now. The sale joins a batch, and travels through the card network to the bank. That exchange of records is called clearing. Then the banks settle, and money moves as one net sum. Here, three sales and a refund become one transfer.
+    figure: sd-payment-flow/money-later
+
+  - label: First design
+    title: One field says how it went.
+    text: Start simple. The shop keeps one status for each order. It calls the processor, and writes down what comes back. The processor also sends messages later, and the shop writes those down too. It works, while everything arrives once and in order.
+    figure: sd-payment-flow/one-field
+
+  - label: What breaks
+    title: A late message turns back time.
+    text: Say the order is captured. Then an old message, saying authorized, limps in late. The shop writes it over captured. That night, a cleanup job cancels every order not yet captured. Alice has paid, and her order is gone.
+    figure: sd-payment-flow/late-message
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The call to authorize times out. Did the bank approve?
+        options: [It said no, You cannot know]
+        answer: 1
+        why: The request may be lost, or only the reply.
+      - q: Your order says captured. An older authorized message arrives. What should it say?
+        options: [Authorized, Captured]
+        answer: 1
+        why: A message can arrive late. A payment should not move back.
+
+  - label: Change one
+    title: Give every payment a state.
+    text: A state machine is a list of states, and the moves allowed between them. Created, then authorized, then captured, then settled, which means paid out. A hold can be canceled instead, and it expires if nobody captures it. A captured payment can be refunded. Nothing else is allowed.
+    figure: sd-payment-flow/state-machine
+
+  - label: Change two
+    title: Every call carries one key.
+    text: Part eight's idempotency key comes next. The shop saves the order and its key first, then calls. The reply is lost, so it asks again with the same key. The processor knows the key, and returns the first answer. One hold, however many tries. In our toy, a new key on every try held two hundred payments twice or more.
+    figure: sd-payment-flow/one-key
+
+  - label: Change three
+    title: News comes later, maybe twice.
+    text: The processor also calls the shop back. That call is a webhook. Some news is slow, as a bank debit can take days. Stripe says an event can arrive twice, and out of order. So check its signature, save it to a queue, and answer success at once. Then work through the queue.
+    figure: sd-payment-flow/webhook-inbox
+
+  - label: Change four
+    title: A payment only moves forward.
+    text: Run the late authorized message again. The payment is already captured, and no arrow leads back. So nothing changes. Still reply with success, or it keeps coming. If captured arrives first, that is still forward, so take it. In our toy of two thousand payments, overwriting left five hundred seventeen wrong. Moving only forward left none.
+    figure: sd-payment-flow/forward-only
+
+  - label: Watch out
+    title: Some messages never arrive.
+    text: Stripe retries a failed webhook for up to three days, in live mode. Your server can be down longer, or your own code can drop one. So every day, match your records with the processor's report, as part twelve did with a bank. Order forty two shows a capture you never saw. Feed it through the same state machine. Orders in the payout become settled.
+    figure: sd-payment-flow/match-report
+
+  - label: The walk
+    title: Alice's order, end to end.
+    text: The shop saves order forty two as created, with its key. The first reply is lost. The retry gets the same approval, so now it is authorized. The shop captures, and the shoes ship. An old authorized message arrives, and changes nothing. Days later the report shows the payout, and the order is settled.
+    figure: sd-payment-flow/whole-walk
+
+  - label: Trade-off
+    title: Ship now, or wait to be sure?
+    text: Even settled is not final. Alice can dispute the charge with her bank, usually within one hundred twenty days, and the money is pulled back. Waiting that long is no way to run a shop. So ship once the capture succeeds, accept that risk, and add a disputed state.
+    figure: sd-payment-flow/ship-when
+
+  - label: Stablecoins
+    title: A transfer replaces the hold.
+    text: Alice could pay with a stablecoin, as in the Blockchain short on stablecoins. Her wallet sends it on a chain. At the time of writing, Stripe offers no hold and later capture for these, and no chargebacks. A refund is a new transfer back to her wallet. Take the coins yourself, and you must wait for the chain, as the Blockchain short on exchange deposits shows.
+    figure: sd-payment-flow/stable-transfer
+
+  - quiz:
+      - q: A payment is authorized but never captured. Has Bob been paid?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A hold only sets money aside, and it expires.
+      - q: The same captured webhook arrives again. What do you answer?
+        options: [Success and skip it, An error]
+        answer: 0
+        why: An error makes the sender try again.
+      - q: Your webhook server was down for a week. How do you find what you missed?
+        options: [Wait for retries, Match the report]
+        answer: 1
+        why: Retries stop after a few days. The report lists what happened.
+
+  - recap:
+      points:
+        - title: Hold, capture, settle.
+          text: Approved is not yet paid.
+        - title: Only move forward.
+          text: Late news changes nothing.
+        - title: Match every day.
+          text: The report finds what you missed.
+      tagline: Trust the state, not the order.

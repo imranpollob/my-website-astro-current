@@ -1,0 +1,8 @@
+payments 2000
+messages 6836, of which repeats 897
+overwrite: wrong final state 517, illegal moves in 997
+overwrite: paid but still marked authorized 151
+forward only: wrong final state 0, illegal moves in 0, captured twice 0
+late authorized after captured: ignored, state captured
+captured first: history created authorized captured, older authorized ignored
+overwrite, same three messages: state authorized

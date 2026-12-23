@@ -1,0 +1,6 @@
+order 42 amount 4000 key k7f3: created
+reply lost
+retry: same answer, holds 1, authorized, available 6000 of 10000
+captured
+old authorized: ignored, captured
+report: settled
