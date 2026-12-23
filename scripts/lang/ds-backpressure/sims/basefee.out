@@ -1,0 +1,23 @@
+setup: 10 full blocks then 10 empty, largest change 1/8
+block  0: 100.0
+block  1: 112.5
+block  2: 126.6
+block  3: 142.4
+block  4: 160.2
+block  5: 180.2
+block  6: 202.7
+block  7: 228.1
+block  8: 256.6
+block  9: 288.7
+block 10: 324.7
+block 11: 284.1
+block 12: 248.6
+block 13: 217.5
+block 14: 190.4
+block 15: 166.6
+block 16: 145.7
+block 17: 127.5
+block 18: 111.6
+block 19: 97.6
+block 20: 85.4
+ten full blocks: 325; ten empty blocks after: 85

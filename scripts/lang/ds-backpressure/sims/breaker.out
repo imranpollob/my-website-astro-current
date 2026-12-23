@@ -1,0 +1,11 @@
+setup: 2 s timeout, trips after 5 failures, stays open 10 s
+no breaker: 300 calls sent to the dead service, each waiting 2 s
+breaker: 26 calls sent to the dead service, 338 failed at once, 3 trial calls
+  2.4 s open
+  12.4 s half-open
+  14.4 s open
+  24.4 s half-open
+  26.4 s open
+  36.4 s half-open
+  36.5 s closed
+breaker closed again at 36.5 s; the service was back at 30.0 s

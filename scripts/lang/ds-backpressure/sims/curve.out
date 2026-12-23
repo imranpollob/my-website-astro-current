@@ -1,0 +1,4 @@
+50% busy: formula 2 (of which waiting 1), measured 2.0
+80% busy: formula 5 (of which waiting 4), measured 5.0
+95% busy: formula 20 (of which waiting 19), measured 19.8
+99% busy: formula 100 (of which waiting 99), measured 93.0

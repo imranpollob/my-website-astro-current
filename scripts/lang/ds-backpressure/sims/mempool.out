@@ -1,0 +1,6 @@
+full pool: a:9 b:7 c:6 d:5 e:4 f:3
+room for 6, a block takes 3
+new g offering 8: added, f dropped
+new h offering 2: refused
+next block takes: a:9 g:8 b:7
+Geth default: 5120 + 1024 = 6144 slots

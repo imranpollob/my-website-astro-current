@@ -1,0 +1,129 @@
+title: What happens when work arrives faster than you can do it?
+summary: Why a growing queue turns a small overload into an outage, how backpressure, load shedding and circuit breakers answer it, and how a chain pushes back with fees.
+draft: false
+music: chillhop
+date: 2026-12-29T18:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 18 }
+cover:
+  figure: ds-backpressure/cover
+  intro: Requests arrive a little faster than a server can finish them. Nothing crashes. Yet soon, almost nobody gets an answer in time.
+  size: 31
+sources:
+  - { title: "Little's law at 50", url: "https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf" }
+  - { title: "EIP-1559", url: "https://eips.ethereum.org/EIPS/eip-1559" }
+  - { title: "Geth pool source", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/legacypool/legacypool.go" }
+  - { title: "RFC 6585", url: "https://www.rfc-editor.org/rfc/rfc6585.html" }
+  - { title: "Alchemy", url: "https://www.alchemy.com/docs/reference/throughput" }
+  - { title: "SRE: overload", url: "https://sre.google/sre-book/handling-overload/" }
+  - { title: "SRE: cascades", url: "https://sre.google/sre-book/addressing-cascading-failures/" }
+  - { title: "AWS: shedding", url: "https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload" }
+  - { title: "Fowler", url: "https://martinfowler.com/bliki/CircuitBreaker.html" }
+  - { title: "M/M/1 queue", url: "https://en.wikipedia.org/wiki/M/M/1_queue" }
+  - { title: "Nodes", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "System Design: queues", url: "https://imranpollob.com/shorts/sd-queues/" }
+  - { title: "System Design: rate limiting", url: "https://imranpollob.com/shorts/sd-rate-limiting/" }
+  - { title: "System Design: streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+  - { title: "Go: worker pools", url: "https://imranpollob.com/shorts/go-worker-pool/" }
+  - { title: "Blockchain: send to final", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+
+cards:
+  - label: The puzzle
+    title: Busy all day, helping nobody.
+    text: S1 answers balance checks for wallets. It can finish ten a second. A rush sends twelve a second. Each wallet stops waiting after five seconds. The server never rests. Yet in our toy model, anyone who asks after the first twenty five seconds hears back too late.
+    figure: ds-backpressure/flat-out
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Twelve requests arrive each second, and ten get done. What does the line do?
+        options: [Keeps growing, Settles down]
+        answer: 0
+        why: Two more join every second, for as long as this lasts.
+      - q: The server is busy the whole time. Does that mean users are served?
+        options: ["Yes, it is working", Not by itself]
+        answer: 1
+        why: Work for someone who has left is wasted.
+
+  - label: The general idea
+    title: The line grows by the difference.
+    text: Think of a coffee shop with one barista. Twelve people arrive each minute, and ten get served. The line grows by two every minute, for as long as the rush lasts. S1 does the same in seconds. After a minute, about a hundred and twenty requests are inside. A new one waits twelve seconds.
+    figure: ds-backpressure/growing-line
+
+  - label: The general idea
+    title: A long line is a long wait.
+    text: Here is a rule worth knowing, called Little's law. In a steady system, the average number inside equals how fast they arrive, times how long each stays. Ten arrive a second, and each stays half a second, so five are inside. Turn it round. Fifty inside, at ten a second, means each stays five seconds. The Go short on fetching a million blocks caps how many run at once.
+    figure: ds-backpressure/inside-count
+
+  - label: The trap
+    title: Waiting explodes near full.
+    text: Real arrivals bunch up. In the textbook model of one server, they come at random, and a job takes one second on average. Half busy, a job is done two seconds after it arrives. At eighty percent busy, five. At ninety five, twenty. At ninety nine, a hundred. There is no slack left to clear a bunch.
+    figure: ds-backpressure/busy-curve
+
+  - label: The blockchain case
+    title: N1 works for people who left.
+    text: Now N1, a chain node that answers wallets, gets the rush. Its line has no limit. Alice asks at sixty seconds. Her wallet gives up after five. N1 reaches her after twelve, and does the work anyway. Wallets that retry, as in Part three, make the line longer still. In our toy, only two hundred ninety five of one thousand four hundred and forty requests got an answer in time.
+    figure: ds-backpressure/late-work
+
+  - label: Backpressure
+    title: Cap the line, and push back.
+    text: So N1 lets only twenty requests wait. When the line is full, it says no at once, or makes the sender wait. Pushing the load back to the sender is called backpressure. In our toy, no answer is late, and two a second are refused. At the time of writing, the node provider Alchemy says no with status four twenty nine, too many requests, when you pass your limit.
+    figure: ds-backpressure/capped-line
+
+  - label: Load shedding
+    title: Choose what to drop first.
+    text: Refusing work early and cheaply is called load shedding. Not all requests matter equally. N1 can turn away a long history report, and still serve Alice's payment. Google sorts requests into four levels, and an overloaded server refuses the lower ones sooner. Even a refusal costs a little, so keep it cheap. The System Design short on rate limiting caps each client.
+    figure: ds-backpressure/drop-order
+
+  - label: Circuit breaker
+    title: Stop calling what is failing.
+    text: Alice's app calls N1, and N1 is down. Each call waits two seconds before it fails. A circuit breaker counts the failures. After five, it opens, and calls fail at once. After ten seconds, it lets one trial call through. If that works, it closes again. In our toy, only twenty six calls reached the dead node, instead of three hundred.
+    figure: ds-backpressure/breaker-states
+
+  - label: The blockchain case
+    title: The mempool is a waiting line.
+    text: A chain meets overload every day. A block has limited room, so a transaction may have to wait. It waits in a mempool, and each node keeps its own. That pool is bounded. At the time of writing, Geth's default pool holds about six thousand slots.
+    figure: ds-backpressure/waiting-room
+
+  - label: The walk
+    title: A full pool drops the cheapest.
+    text: Our toy pool holds six, and it is full. Alice's transaction offers a fee of eight. It gets in, and the cheapest one, offering three, drops out. Bob offers two, and is turned away. The next block takes the three highest fees. This is load shedding by price. A dropped transaction is not cancelled. Another node may still hold it.
+    figure: ds-backpressure/pool-eviction
+
+  - label: Price as backpressure
+    title: Full blocks raise the price.
+    text: Ethereum also pushes back with price. Each block aims to be half full. A full block raises the base fee by one eighth, and an empty one lowers it. In our toy run, ten full blocks take it from one hundred units to three hundred and twenty five. Then ten empty ones bring it to eighty five. The Blockchain short from send to final follows one payment.
+    figure: ds-backpressure/base-fee
+
+  - label: Around the chain
+    title: An indexer cannot drop events.
+    text: An indexer copies chain events into a database. It must not lose one, so it cannot shed. It reads at its own pace, as Part seventeen showed, and the chain holds the backlog. In our toy busy minute, it falls twelve hundred events behind. With thirty a second to spare, it catches up in forty seconds. The System Design short on chain streaming handles slow readers.
+    figure: ds-backpressure/indexer-backlog
+
+  - label: Watch out
+    title: A longer line is not a fix.
+    text: Refusals look bad, so someone raises the limit to a thousand. Now nothing is refused. But only two hundred ninety five requests are answered in time, the same as with no limit. A queue stores work. It does not do it. Google's reliability book suggests short lines for steady traffic. The System Design short on queues shows how backlogs drain.
+    figure: ds-backpressure/longer-line
+
+  - quiz:
+      - q: Ten requests arrive a second, and each stays half a second. How many are inside, on average?
+        options: [Five, Twenty]
+        answer: 0
+        why: Arrival rate times the time each one stays.
+      - q: A server gets more than it can do. What protects its users?
+        options: [A much longer queue, Refusing early]
+        answer: 1
+        why: A longer line only makes every answer later.
+      - q: A dependency is down. What does an open circuit breaker do?
+        options: [Keeps retrying, Fails calls at once]
+        answer: 1
+        why: It stops calls that would only time out.
+
+  - recap:
+      points:
+        - title: Lines only grow.
+          text: When arrivals beat the work.
+        - title: Bound every queue.
+          text: Push back, or drop early.
+        - title: Keep some slack.
+          text: Waiting explodes near full.
+      tagline: A queue only stores work.

@@ -1,0 +1,12 @@
+setup: 12 arrive and 10 finish a second, give up after 5 s, lines of 20 and 1000
+no limit: after 10 s, 21 requests inside
+no limit: after 30 s, 61 requests inside
+no limit: after 60 s, 121 requests inside
+no limit: a request arriving at 60 s is done 12.1 s later
+no limit: first answer that comes too late was asked at 24.6 s
+no limit: of 1145 requests asked after that, answered in time: 0
+no limit: server busy 100% of the whole run
+no limit: of 1440 requests in two minutes, 295 answered in time
+line of 20: 220 refused, 1220 answered in time, 0 late
+line of 20: 2.0 refused a second once full, worst wait 2.1 s
+line of 1000: 0 refused, 295 answered in time, 1145 late
