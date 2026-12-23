@@ -1,0 +1,19 @@
+supply 10000000000
+each way a day 100000000
+seconds between requests 86.4
+naive notice twice minted 200 reserve 100
+naive returned wire minted 100 reserve 0
+fixed notice twice minted 100 reserve 100
+unlisted address refused
+thief with allowance mints 5000000
+frozen address cannot send or be minted to
+wire first then burn: tokens 100 reserve 70
+redeem (tokens, reserve): 100/100 100/100 70/100 70/70
+bounced payout: still owed 40
+walk checked chain1 0 chain2 0 tokens 0 reserve 0
+walk wire chain1 0 chain2 0 tokens 0 reserve 100000
+walk mint chain1 100000 chain2 0 tokens 100000 reserve 100000
+walk moved chain1 60000 chain2 40000 tokens 100000 reserve 100000
+walk burned chain1 30000 chain2 40000 tokens 70000 reserve 100000
+walk paid chain1 30000 chain2 40000 tokens 70000 reserve 70000
+random run steps 12911 refused 7089: tokens never above reserve

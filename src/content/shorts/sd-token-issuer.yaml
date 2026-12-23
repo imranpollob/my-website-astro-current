@@ -1,0 +1,132 @@
+title: How does a token issuer mint and redeem?
+summary: Dollars in a bank, tokens on chains, and the system that keeps the two in step, from the first wire to the burn.
+draft: false
+music: chillhop
+date: 2026-12-21T22:00:00Z
+tags: [system-design, interviews, blockchain, payments]
+playlist: { id: system-design, part: 27 }
+cover:
+  figure: sd-token-issuer/cover
+  intro: A stablecoin promises a dollar for each token. The token is a few lines of code. Keeping the promise takes a whole system.
+  size: 36
+sources:
+  - { title: "Circle: mint and redeem", url: "https://developers.circle.com/circle-mint/concepts/how-minting-works" }
+  - { title: "Circle: address list", url: "https://developers.circle.com/circle-mint/howtos/transfer-on-chain" }
+  - { title: "Circle: token roles", url: "https://github.com/circlefin/stablecoin-evm/blob/master/doc/tokendesign.md" }
+  - { title: "Circle: USDC terms", url: "https://www.circle.com/legal/usdc-terms" }
+  - { title: "Circle: reserves", url: "https://www.circle.com/transparency" }
+  - { title: "Circle: CCTP", url: "https://developers.circle.com/cctp" }
+  - { title: "CCTP finality", url: "https://developers.circle.com/cctp/concepts/finality-and-block-confirmations" }
+  - { title: "CCTP contract", url: "https://github.com/circlefin/evm-cctp-contracts/blob/master/src/v2/MessageTransmitterV2.sol" }
+  - { title: "Paxos: identity", url: "https://docs.paxos.com/guides/identity/identity-lifecycle" }
+  - { title: "Ondo: USDY limits", url: "https://docs.ondo.finance/general-access-products/usdy/minting-and-redeeming" }
+  - { title: "Paxos: failed wires", url: "https://docs.paxos.com/api-reference/webhooks/transfer-wire-deposit-failed" }
+  - { title: "OFAC: addresses", url: "https://ofac.treasury.gov/faqs/563" }
+  - { title: "Blockchain: Stablecoins", url: "https://imranpollob.com/shorts/bc-stablecoins/" }
+  - { title: "Blockchain: Bridges", url: "https://imranpollob.com/shorts/bc-bridges/" }
+
+cards:
+  - label: The problem
+    title: A dollar in a bank, a token on a chain.
+    text: Alice's shop pays suppliers abroad. She wants to send dollars on a chain, day or night. An issuer offers one token for each dollar. The dollar stays in a bank. The token lives on the chain. The Blockchain short on stablecoins showed why swapping back matters. Our job is to keep both sides in step.
+    figure: sd-token-issuer/two-worlds
+
+  - label: Requirements
+    title: Safe first, fast second.
+    text: Four rules matter. Never mint without money behind it. Never pay out for a token that still exists. Only checked customers may mint or redeem. And on any day, show that the reserve covers every token. The reserve is the money held for token holders.
+    figure: sd-token-issuer/money-rules
+
+  - label: How big
+    title: Few requests, huge sums.
+    text: These numbers are made up for the example. Ten billion tokens are out. Five hundred mints and five hundred redemptions arrive a day, averaging two hundred thousand dollars. That is one request every eighty six seconds. Yet a hundred million dollars moves each way.
+    figure: sd-token-issuer/issuer-sizes
+
+  - label: First design
+    title: One service, one key.
+    text: Start simple. Alice wires her dollars. Her bank says the wire is sent. Our service mints the tokens with one key. To redeem, she sends tokens back, and the service wires dollars. With so few requests, one small service is plenty.
+    figure: sd-token-issuer/first-design
+
+  - label: What breaks
+    title: Sent is not the same as arrived.
+    text: A wire that was sent can still fail. And a message can arrive twice. In our toy, the service mints on every message. Alice's one wire of a hundred dollars becomes two hundred tokens. Half of them have no money behind them.
+    figure: sd-token-issuer/sent-twice
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The bank says Alice's wire is on its way. Mint now?
+        options: ["Yes", Not yet]
+        answer: 1
+        why: A sent wire can still fail.
+      - q: One wire's message arrives twice. How many mints?
+        options: [One, Two]
+        answer: 0
+        why: It is one wire, so it backs one mint.
+
+  - label: Change one
+    title: Know the customer and the address.
+    text: First, check who Alice is, including sanctions lists, before any money moves. Then her wallet goes on an allowed list, and tokens go only there. In Circle's Mint service, an administrator approves each new address. By default it then waits at least twenty four hours, at the time of writing.
+    figure: sd-token-issuer/check-first
+
+  - label: Change two
+    title: One wire, one entry, one mint.
+    text: Part twelve stored money as entries in a ledger. Each wire gets one entry, named by the bank's reference. It starts as pending, and pending cannot mint. Once the money lands, it mints once. A repeated message, like part twenty six's duplicate webhook, finds that entry and does nothing. In our toy, one wire now gives exactly one hundred.
+    figure: sd-token-issuer/one-wire-entry
+
+  - label: Change three
+    title: Give the mint key a budget.
+    text: The mint key lives in part twenty two's signing service. Circle's token contract gives each minter an allowance, and every mint lowers it. In our toy, a thief with a key that has five million left can mint five million at most. Pausing and blocking are separate roles.
+    figure: sd-token-issuer/mint-budget
+
+  - label: Change four
+    title: Redeem. Burn first, then pay.
+    text: To redeem, Alice sends tokens back to the issuer. Once that transfer is final, the issuer burns them, which destroys them. Only then does it wire the dollars. Money in before mint. Burn before money out. So at every step, the tokens never outnumber the dollars in reserve.
+    figure: sd-token-issuer/burn-then-pay
+
+  - label: Trade-off
+    title: A rush waits in line.
+    text: Only part of a reserve is cash in a bank. In our toy, one billion dollars of redemptions arrive in one day, but we can pay three hundred million a day. A queue pays in order and clears on day four. Customers wait. Ondo limits its instant redemptions per network per day, at the time of writing.
+    figure: sd-token-issuer/rush-queue
+
+  - label: Across chains
+    title: Burn here, mint there.
+    text: Alice wants tokens on another chain. The Blockchain short on bridges showed wrapped copies. An issuer can burn on the first chain and mint on the second. In its standard mode, Circle's transfer protocol signs a proof once the burn is final. Each proof works once, so the total never grows.
+    figure: sd-token-issuer/one-supply
+
+  - label: Controls
+    title: The issuer can freeze an address.
+    text: The United States Treasury's sanctions list can name crypto addresses. The USDC contract lets a blacklister role block one. A blocked address cannot send or receive, and nothing can be minted to it. That serves legal duties. It is also a power that every holder must trust.
+    figure: sd-token-issuer/frozen-address
+
+  - label: Watch out
+    title: Read the bank and chains together.
+    text: Every day, add the tokens on every chain, plus any in transit, and compare with the bank. Read both at the same moment. In our toy, reading the bank at nine and the chains later raises a false alarm. A real gap means stop minting and find out why.
+    figure: sd-token-issuer/same-moment
+
+  - label: The walk
+    title: Alice's money, end to end.
+    text: Alice passes the checks and lists her wallets. Her wire of a hundred thousand dollars lands, and one ledger entry mints a hundred thousand tokens. She moves forty thousand to a second chain by burn and mint. Later she sends back thirty thousand. They are burned, then she is paid. Seventy thousand tokens, seventy thousand in reserve.
+    figure: sd-token-issuer/full-walk
+
+  - quiz:
+      - q: The tokens are burned, but the payout wire bounces. What now?
+        options: [Still owed, Nothing owed]
+        answer: 0
+        why: The ledger keeps the debt until the dollars reach her.
+      - q: A thief steals a mint key. What caps the damage?
+        options: [Its allowance, Holder count]
+        answer: 0
+        why: Each mint lowers the allowance, and it stops at zero.
+      - q: A burn on the first chain is not final. Mint on the second?
+        options: ["Yes", Not yet]
+        answer: 1
+        why: A reorg could undo the burn, leaving the money counted twice.
+
+  - recap:
+      points:
+        - title: Money in, then mint.
+          text: One wire, one entry, one mint.
+        - title: Burn, then pay.
+          text: Tokens never outnumber dollars.
+        - title: One supply.
+          text: Count every chain together.
+      tagline: Guard the promise.

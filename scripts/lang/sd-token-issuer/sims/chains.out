@@ -1,0 +1,6 @@
+per chain 600 300 100 total 1000 reserve 1000
+burned on chain 1: tokens 960 in transit 40 reserve 1000
+after mint per chain 560 340 100 total 1000
+mint before final, then reorg: tokens 140 reserve 100
+read at different moments: false gap -1
+forgot the third chain: false surplus 100
