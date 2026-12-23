@@ -1,0 +1,25 @@
+limit_mb 200
+after_reading_file anon_mb 6 cache_mb 150
+allocated_mb 10 anon_mb 16 cache_mb 150
+allocated_mb 20 anon_mb 26 cache_mb 150
+allocated_mb 30 anon_mb 36 cache_mb 150
+allocated_mb 40 anon_mb 46 cache_mb 147
+allocated_mb 50 anon_mb 56 cache_mb 137
+allocated_mb 60 anon_mb 66 cache_mb 128
+allocated_mb 70 anon_mb 76 cache_mb 118
+allocated_mb 80 anon_mb 86 cache_mb 108
+allocated_mb 90 anon_mb 96 cache_mb 99
+allocated_mb 100 anon_mb 106 cache_mb 89
+allocated_mb 110 anon_mb 116 cache_mb 79
+allocated_mb 120 anon_mb 126 cache_mb 69
+allocated_mb 130 anon_mb 136 cache_mb 60
+allocated_mb 140 anon_mb 146 cache_mb 50
+allocated_mb 150 anon_mb 156 cache_mb 40
+allocated_mb 160 anon_mb 166 cache_mb 30
+allocated_mb 170 anon_mb 176 cache_mb 21
+allocated_mb 180 anon_mb 186 cache_mb 11
+allocated_mb 190 anon_mb 196 cache_mb 1
+Killed
+exit_status 137
+oom_kill 1
+machine_available_mb 9402

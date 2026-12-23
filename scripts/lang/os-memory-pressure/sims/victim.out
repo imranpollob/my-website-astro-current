@@ -1,0 +1,3 @@
+at_kill n1 11.0 shipper 4.0 other 1.0
+victim n1
+victim_with_n1_adjusted shipper

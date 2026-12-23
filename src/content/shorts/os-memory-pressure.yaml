@@ -1,0 +1,125 @@
+title: What happens when memory runs out?
+summary: How Linux reclaims cache, swaps, and then kills a process, why a container limit can kill a node on a half empty machine, and how to keep it under.
+draft: false
+music: marimba
+date: 2027-01-06T06:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 8 }
+cover:
+  figure: os-memory-pressure/cover
+  intro: A node is syncing the chain. Hours in, it vanishes, with no error. Here is where it went.
+  size: 36
+sources:
+  - { title: "Linux memory", url: "https://docs.kernel.org/admin-guide/mm/concepts.html" }
+  - { title: "swappiness", url: "https://docs.kernel.org/admin-guide/sysctl/vm.html" }
+  - { title: "cgroup v2", url: "https://docs.kernel.org/admin-guide/cgroup-v2.html" }
+  - { title: "OOM killer source", url: "https://github.com/torvalds/linux/blob/v7.0/mm/oom_kill.c" }
+  - { title: "oom_score(5)", url: "https://man7.org/linux/man-pages/man5/proc_pid_oom_score.5.html" }
+  - { title: "signal(7)", url: "https://man7.org/linux/man-pages/man7/signal.7.html" }
+  - { title: "OSTEP: thrashing", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf" }
+  - { title: "Kubernetes limits", url: "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" }
+  - { title: "Go GC guide", url: "https://go.dev/doc/gc-guide" }
+  - { title: "SetMemoryLimit", url: "https://pkg.go.dev/runtime/debug#SetMemoryLimit" }
+  - { title: "Geth v1.17.12", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/cmd/utils/flags.go" }
+  - { title: "Go: performance", url: "https://imranpollob.com/shorts/go-performance/" }
+
+cards:
+  - label: The puzzle
+    title: Gone halfway through the sync.
+    text: Alice runs N1, a chain node, and it is syncing from scratch. Hours later, the process is gone. Its log simply stops. No error, no stack trace. And the machine still has plenty of free memory. What happened?
+    figure: os-memory-pressure/log-stops
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The machine has free memory. Can N1 still be killed for using too much?
+        options: ["Yes, its own limit", "No, not possible"]
+        answer: 0
+        why: A memory limit can apply to one program, or a group of programs.
+      - q: The kernel kills a program for memory. Can the program catch that and save first?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It is a kill signal that no program can catch.
+
+  - label: Running low
+    title: The cheap memory goes first.
+    text: Think of memory as a desk. Part three showed idle memory filling with copies of file pages. When programs ask for more, the kernel clears copies that match the disk. They can be read again, so dropping them is cheap. Our toy clears all it can. Real kernels also weigh moving other pages out.
+    figure: os-memory-pressure/cheap-first
+
+  - label: Swap
+    title: Swap buys room and costs speed.
+    text: A program's heap has no file behind it. With swap set up, the kernel can write such pages to disk and reuse the room. Touch one again, and that is part two's major fault. The program waits for the disk. In our toy, a block that took a tenth of a second now takes half a second. Paging with little progress is thrashing.
+    figure: os-memory-pressure/swap-out
+
+  - label: The out of memory killer
+    title: With nothing left, one process dies.
+    text: When reclaim cannot free enough, and swap is full or missing, the kernel calls the out of memory killer. It picks one process to sacrifice, mostly by how much memory it uses. So the biggest one is usually chosen. Here, that is N1.
+    figure: os-memory-pressure/pick-one
+
+  - label: The kill
+    title: No warning, no goodbye.
+    text: The kernel sends a kill signal that no program can catch. N1 cannot flush, cannot save, and cannot print an error. The kernel's own log records the kill. N1's log just stops, like the one Alice saw.
+    figure: os-memory-pressure/no-goodbye
+
+  - label: A memory limit
+    title: A limit draws a smaller machine.
+    text: Linux can put processes in a control group with its own memory limit. Containers use this, and a later part looks inside them. Say N1 gets eight gigabytes, on a machine with sixty four. Its cached file pages count against that too. When reclaim inside the group fails, the killer strikes inside, with room to spare outside.
+    figure: os-memory-pressure/small-box
+
+  - label: Measured on one machine
+    title: We watched it happen.
+    text: We gave a test program a two hundred megabyte limit, with no swap. It wrote a file, and the cache grew to one hundred and fifty megabytes. Then it took private memory, ten megabytes at a time. The cache shrank to one megabyte. At the twentieth piece, the kernel killed it, exit code one hundred and thirty seven. The machine had about nine gigabytes available.
+    figure: os-memory-pressure/measured-kill
+
+  - label: Garbage collection
+    title: The collector lets the heap double.
+    text: Say N1 is written in Go, with a garbage collector. By default the heap grows to about twice the live data before collecting. The sync fills N1's caches, so live data grows. At four gigabytes, the heap wants eight, plus a little outside it. That is over the limit. N1 dies, though its live data would fit. Go sets no memory limit unless you do.
+    figure: os-memory-pressure/heap-doubles
+
+  - label: The loop
+    title: Restart, climb, and die again.
+    text: Kubernetes sees the container die, and can restart it. N1 comes back with the same settings. It resumes the sync, the caches fill again, and the heap climbs the same way. Same wall, same kill. The pod reports that it was killed for memory, with exit code one hundred and thirty seven.
+    figure: os-memory-pressure/crash-loop
+
+  - label: The soft limit
+    title: Tell the runtime where the wall is.
+    text: Give Go a soft memory limit below the container's. The Go short on performance covers this dial. Here we pick seven point two gigabytes, leaving ten percent spare. Near that line, the collector runs more often, more than twice as often in our toy. N1 stays under, and keeps syncing.
+    figure: os-memory-pressure/soft-wall
+
+  - label: Cache size
+    title: Or give the cache less room.
+    text: The other fix is to hold less data. With a smaller cache, live data stops at three and a half gigabytes, and even a doubled heap fits. The price is more reads from disk. At the time of writing, Geth caps its cache at one third of the memory limit it sees, from the container or the machine.
+    figure: os-memory-pressure/smaller-cache
+
+  - label: Watch out
+    title: A soft limit cannot shrink live data.
+    text: Now set N1's cache to six gigabytes, and keep the soft limit. Live data heads for seven. The collector runs harder and harder, and frees little. Go caps it at about half the processor time, then lets memory pass the soft limit. N1 slows down, and is killed anyway. Give live data real room.
+    figure: os-memory-pressure/trap-live
+
+  - label: Watch out
+    title: The victim may not be the culprit.
+    text: On a shared machine, say a log shipper leaks until nothing is left. The killer looks mostly at size, not at who grew. N1 is far bigger, so N1 dies. A setting called the score adjustment can tilt that choice. So check what was growing, not only what died.
+    figure: os-memory-pressure/wrong-victim
+
+  - quiz:
+      - q: A node is killed at its eight gigabyte limit while the machine has memory free. Why?
+        options: [It hit its own limit, The disk was full]
+        answer: 0
+        why: A control group limit triggers the kill inside the group.
+      - q: A Go node dies, though its live data would fit the limit. What is a likely cause?
+        options: [The heap doubled, Go never frees]
+        answer: 0
+        why: By default the collector waits for the heap to roughly double.
+      - q: Memory is exhausted. Which process is usually killed?
+        options: [The newest one, The biggest one]
+        answer: 1
+        why: The score is based mostly on memory use, with an adjustment.
+
+  - recap:
+      points:
+        - title: Cheap memory first.
+          text: Cache, then maybe swap.
+        - title: Then a process dies.
+          text: Usually the biggest.
+        - title: Stay under the limit.
+          text: Size cache and heap.
+      tagline: Know where your wall is.
