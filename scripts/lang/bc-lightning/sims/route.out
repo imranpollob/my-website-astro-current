@@ -1,0 +1,8 @@
+amount 3
+secret 38b4e652 hash ea431b01
+before ab 6:4 bc 5:5
+after ab 3:7 bc 2:8
+now 100 bc_expiry 118 ab_expiry 152 gap 34
+unlock_order Bob->Carol Alice->Bob
+equal_deadlines bob_loses 3
+next_payment 3 bob_side 2 fails yes

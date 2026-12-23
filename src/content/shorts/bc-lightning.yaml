@@ -1,0 +1,127 @@
+title: How does Lightning pay without touching the chain?
+summary: How a payment channel lets two people pay each other off the chain, why cheating backfires, and how one secret carries a payment across several channels.
+draft: false
+music: focus
+date: 2026-12-11T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 28 }
+cover:
+  figure: bc-lightning/cover
+  intro: Alice pays Bob again and again, in moments. The Bitcoin chain records none of those payments. So what keeps the two of them honest?
+  size: 32
+sources:
+  - { title: "Lightning paper, 2016", url: "https://lightning.network/lightning-network-paper.pdf" }
+  - { title: BOLT 2, url: "https://github.com/lightning/bolts/blob/master/02-peer-protocol.md" }
+  - { title: BOLT 3, url: "https://github.com/lightning/bolts/blob/master/03-transactions.md" }
+  - { title: BOLT 5, url: "https://github.com/lightning/bolts/blob/master/05-onchain.md" }
+  - { title: BIP-65, url: "https://github.com/bitcoin/bips/blob/master/bip-0065.mediawiki" }
+  - { title: BIP-112, url: "https://github.com/bitcoin/bips/blob/master/bip-0112.mediawiki" }
+  - { title: "Bitcoin whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Optech: HTLC", url: "https://bitcoinops.org/en/topics/htlc/" }
+  - { title: "Optech: Watchtowers", url: "https://bitcoinops.org/en/topics/watchtowers/" }
+
+cards:
+  - label: The puzzle
+    title: Paid, yet nothing on chain.
+    text: Alice pays Bob for coffee, again and again. Each payment takes a moment. The Bitcoin chain records none of them. Still, Bob hands over the coffee. What makes Bob so sure?
+    figure: bc-lightning/paid-nothing
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice and Bob sign a transaction but send it nowhere. Can it be sent later?
+        options: ["Yes, it is still signed", "No, it expires at once"]
+        answer: 0
+        why: It stays usable while the coins it spends are unspent.
+      - q: Two signed transactions spend the same coins. How many can the chain accept?
+        options: [Only one, Both]
+        answer: 0
+        why: Part nine showed that a note is spent whole, and only once.
+
+  - label: Open a channel
+    title: Lock the coins behind two keys.
+    text: Alice moves ten coins into a shared output. Spending it needs both Alice and Bob. Part fourteen showed two of three keys. This is two of two, like a jar with two locks. This funding transaction goes on the chain.
+    figure: bc-lightning/two-locks
+
+  - label: Before paying in
+    title: Sign the way out first.
+    text: If Bob vanished now, could Alice get the coins back? Not alone. So first, Alice collects Bob's signature on a refund. It pays all ten back to Alice. Only then does Alice send the funding transaction.
+    figure: bc-lightning/exit-first
+
+  - label: The walk
+    title: Paying means signing a new split.
+    text: To pay, they sign a new split of the jar, and send it nowhere. It is called a commitment transaction. Alice pays three. That makes seven and three. Alice pays two more, so five and five. Bob pays one back, so six and four.
+    figure: bc-lightning/signed-unsent
+
+  - label: The catch
+    title: Old splits are still signed.
+    text: Now put Mallory in Alice's place. Mallory put in ten, then paid Bob three, and three more. But Mallory still holds the first split, with all ten. Bob signed it. The chain cannot tell it is old.
+    figure: bc-lightning/old-splits
+
+  - label: Revocation
+    title: Each update arms a penalty.
+    text: So with each update, each side hands over a secret for its old split. Nothing gets erased, and Mallory keeps the copy. But Bob now holds the secret that punishes it. Each side's copy is different, so the sender is known.
+    figure: bc-lightning/penalty-armed
+
+  - label: The penalty
+    title: Cheat, and lose it all.
+    text: Mallory sends the first split anyway. Now Mallory's ten coins must wait an agreed delay, say one hundred forty four blocks, about a day. Bob uses the secret right away and takes all ten. Mallory loses even the four coins Mallory fairly owned.
+    figure: bc-lightning/cheat-caught
+
+  - label: Watch out
+    title: Always keep something at stake.
+    text: Later, Mallory may have almost nothing left. Then sending an old split would risk nearly nothing. So each side must keep a small reserve in the channel. The specification suggests one percent of it.
+    figure: bc-lightning/keep-stake
+
+  - label: Watch out
+    title: Sleep through it, and lose.
+    text: The penalty only works before the delay ends. Suppose Bob is offline the whole time. Mallory collects all ten, and Bob's six are gone. So stay online, or have a watchtower watch the chain. It can send the penalty, but never holds your funds.
+    figure: bc-lightning/keep-watch
+
+  - label: Routing
+    title: Pay only for the secret.
+    text: Alice has no channel with Carol, but Bob has one with each. So Carol picks a secret and sends Alice its hash. Alice offers Bob three coins, paid only for that secret. If time runs out first, Alice gets them back. This is a hashed time locked contract, or HTLC.
+    figure: bc-lightning/hash-lock
+
+  - label: The walk
+    title: The secret travels back.
+    text: Bob offers Carol the same deal, with the same hash. Carol shows Bob the secret and takes three coins. Now Bob knows it too. Bob shows it to Alice and takes three back. None of this reaches the chain.
+    figure: bc-lightning/secret-back
+
+  - label: Time locks
+    title: Deadlines must step down.
+    text: Carol's deal with Bob ends at block one hundred eighteen. Alice's deal with Bob ends later, at one hundred fifty two. So even a last moment secret leaves Bob time. With equal deadlines, Carol could reveal late. Bob would pay, and Alice would take a refund.
+    figure: bc-lightning/stepped-deadlines
+
+  - label: The limit
+    title: Liquidity points one way.
+    text: Bob and Carol's channel holds ten coins. After that payment, Bob's side has only two. So another three cannot pass from Bob to Carol. Carol could still pay Bob, the other way. Every hop must also be online.
+    figure: bc-lightning/one-direction
+
+  - label: Closing
+    title: One transaction ends it.
+    text: To finish, Alice and Bob sign one closing transaction. It pays out the latest balances, three and seven. If Bob vanishes, Alice sends the latest split alone. Then Alice's share waits out the delay. Either way, the history stays off chain.
+    figure: bc-lightning/one-close
+
+  - quiz:
+      - q: Mallory sends an old split, and Bob is watching. What happens?
+        options: [Bob can take it all, Bob just gets the newest split]
+        answer: 0
+        why: Bob holds the secret for that split, and uses it before the delay ends.
+      - q: Why must Carol's deadline come before Alice's?
+        options: [So Bob has time to claim, So the fees stay low]
+        answer: 0
+        why: Bob may learn the secret late, and still needs time to use it.
+      - q: A channel holds ten coins, two of them yours. Can you send three?
+        options: ["Yes, it holds ten", "No, only your side counts"]
+        answer: 1
+        why: You can only send what is on your own side.
+
+  - recap:
+      points:
+        - title: Two keys, one jar.
+          text: Fund it on chain, then trade signatures.
+        - title: Old splits are traps.
+          text: Send one, and lose it all.
+        - title: One secret pays all.
+          text: Hash locks pay. Time locks refund.
+      tagline: Sign often, settle once.
