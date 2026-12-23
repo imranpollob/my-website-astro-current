@@ -1,0 +1,129 @@
+title: How does an exchange check whether coins are tainted?
+summary: How an exchange reads where money came from before it credits a deposit or sends a withdrawal.
+draft: false
+music: marimba
+date: 2026-12-20T09:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 23 }
+cover:
+  figure: sd-risk-screening/cover
+  intro: Money on a blockchain carries its history. Here is how an exchange reads that history before it credits a deposit or sends a withdrawal.
+  size: 31
+sources:
+  - { title: "OFAC: virtual currency guidance", url: "https://ofac.treasury.gov/media/913571/download" }
+  - { title: "OFAC: listed addresses", url: "https://ofac.treasury.gov/faqs/562" }
+  - { title: "OFAC: searching addresses", url: "https://ofac.treasury.gov/faqs/594" }
+  - { title: "OFAC: same duties", url: "https://ofac.treasury.gov/faqs/560" }
+  - { title: "OFAC: Ronin address listed", url: "https://ofac.treasury.gov/recent-actions/20220414" }
+  - { title: "Ronin post-mortem", url: "https://web.archive.org/web/20230330114518/https://roninblockchain.substack.com/p/back-to-building-ronin-security-breach" }
+  - { title: "Risk scoring paper", url: "https://www.ifca.ai/fc14/bitcoin/papers/bitcoin14_submission_15.pdf" }
+  - { title: "TRM Labs: indirect exposure", url: "https://www.trmlabs.com/resources/blog/indirect-exposure-valid-invalid-paths" }
+  - { title: "Chainalysis KYT", url: "https://www.chainalysis.com/product/kyt/" }
+  - { title: "Blockchain: coins or balances", url: "https://imranpollob.com/shorts/bc-utxo-accounts/" }
+  - { title: "Blockchain: bridge hacks", url: "https://imranpollob.com/shorts/bc-bridge-hacks/" }
+
+cards:
+  - label: The problem
+    title: The coins have a past.
+    text: Alice sells her bike, and gets one coin from a stranger. Bob pays her three more. She sends all four to her exchange. One of those coins came from a hack, two payments back. The exchange sees only Alice's deposit. Should it credit it?
+    figure: sd-risk-screening/coins-past
+
+  - label: Requirements
+    title: Stop the bad, free the rest.
+    text: First block any address on a sanctions list. In the United States, dealing with one can break the law. Second, rarely hold up an honest customer. Third, answer inside the deposit or withdrawal. Fourth, write down why. If the check cannot answer, the money waits.
+    figure: sd-risk-screening/the-rules
+
+  - label: How big
+    title: Few checks, long histories.
+    text: These numbers are made up. The exchange handles two hundred thousand deposits and withdrawals a day. That is only about two checks a second, or twenty three at a busy peak. The heavy part is history. If each wallet was paid by ten others, five steps back is a hundred thousand wallets.
+    figure: sd-risk-screening/how-big
+
+  - label: First design
+    title: First, look the address up.
+    text: Keep a table of labels, saying who is behind an address. Some come from the sanctions list, where the US Treasury includes crypto addresses. Others mark known hacks and known services. When a deposit arrives, look up the sender. No match, so credit it in the ledger from part twelve.
+    figure: sd-risk-screening/list-lookup
+
+  - label: What breaks
+    title: One hop walks around it.
+    text: Mallory's stolen coins sit on a listed address. So Mallory moves them to a brand new one, and deposits from there. The new address is on no list. The check says allow, and the stolen coins are credited. The Treasury itself says its address list is not likely to be exhaustive.
+    figure: sd-risk-screening/one-hop
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What would have caught Mallory's new address?
+        options: [A faster list lookup, Looking at who paid it]
+        answer: 1
+        why: The money's history still leads back to the listed address.
+      - q: An address is on no list. Is it safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Making a new address costs nothing, so criminals make many.
+
+  - label: Better design
+    title: Follow the money back.
+    text: Payments form a graph. Each wallet is a dot, and each payment an arrow. Each arrow back is called a hop. Mallory's new wallet is one hop from the hack, and Alice is two. Only one of Alice's four coins came that way. So her exposure is twenty five percent.
+    figure: sd-risk-screening/trace-back
+
+  - label: What breaks
+    title: Walking back is too slow.
+    text: Doing that walk while Alice waits means reading a crowd of wallets. Say one lookup takes a tenth of a millisecond, a made up number. Five hops back is then about eleven seconds for one check. At the peak, that is over two million lookups a second.
+    figure: sd-risk-screening/slow-walk
+
+  - label: Better design
+    title: Carry the score forward.
+    text: So do the work as blocks arrive. The indexer from part sixteen reads every payment. When money moves, its tainted share moves with it, like dye in water. A check is then one lookup. If the chain replaces a block, undo that block's scores too.
+    figure: sd-risk-screening/carry-score
+
+  - label: Better design
+    title: Money pools, and the trail stops.
+    text: Say a tainted coin enters a big exchange wallet. Bob later withdraws from it. It is one mixed balance, as in the Blockchain short on coins and balances, so nobody can say which money is his. Tracing usually stops at known services. Otherwise every customer would look tainted.
+    figure: sd-risk-screening/pooled-money
+
+  - label: Better design
+    title: Allow, review, or block.
+    text: A rule turns the score into one of three answers. A listed address, sending or receiving, is blocked. That covers part twenty one's withdrawals too. A large share, or a large sum, goes to a person. Everything else is allowed. Check both, because one percent of a huge deposit is still a lot.
+    figure: sd-risk-screening/three-answers
+
+  - label: The walk
+    title: Alice's four coins, step by step.
+    text: The block arrives, and the indexer updates Alice's score. One coin in four is tainted. Her deposit asks for it. Twenty five percent is over the limit, so it opens a case. The money shows as pending. An analyst sees the path, and decides. The record keeps the answer, the path, and which labels were used.
+    figure: sd-risk-screening/alice-walk
+
+  - label: Watch out
+    title: A label can arrive weeks late.
+    text: In March twenty twenty two, the Ronin bridge was robbed, as the Blockchain short on bridge hacks showed. The US Treasury listed the thief's address twenty two days later. Deposits screened in between could have passed. So when a new label lands, follow that money forward and reopen what it reached.
+    figure: sd-risk-screening/late-label
+
+  - label: The trade off
+    title: Look further, hold more people.
+    text: In our toy, Mallory hides twenty deposits behind one to five hops. Looking one hop back catches four. Five hops catches all twenty. Flag any trace, and honest customers held climb from zero to thirty four. Our share and amount rule levels off at eleven. But a launderer who splits and mixes money can slip under it.
+    figure: sd-risk-screening/hop-tradeoff
+
+  - label: Watch out
+    title: Anyone can send you a stain.
+    text: Anyone can send you coins. Mallory sends a speck of stolen money into Carol's account of fifty coins. Our toy tracks one balance per account, so the speck mixes in. A poison rule says any taint spoils the whole balance, so all fifty are flagged. A haircut rule counts only the share, under one hundredth of one percent. With poison, anyone could stain you.
+    figure: sd-risk-screening/dust-speck
+
+  - quiz:
+      - q: The screening service times out on a deposit. What now?
+        options: [Credit it and check later, Keep it pending]
+        answer: 1
+        why: Once credited, the money can leave before you check it.
+      - q: A rule flags only by percent. Which deposit slips past?
+        options: ["A huge one, one percent tainted", "A tiny one, all tainted"]
+        answer: 0
+        why: One percent of a huge sum is still a lot of stolen money.
+      - q: A new label lands today. What about last week's deposits?
+        options: ["They passed, so leave them", "Reopen the ones it reached"]
+        answer: 1
+        why: They passed on what you knew then.
+
+  - recap:
+      points:
+        - title: Follow the money.
+          text: Weigh share, sum and hops.
+        - title: Score early.
+          text: Then each check is one lookup.
+        - title: Check again later.
+          text: New labels reopen old cases.
+      tagline: A new address is not clean money.

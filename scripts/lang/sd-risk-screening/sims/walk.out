@@ -1,0 +1,12 @@
+first design: listed block fresh allow
+alice coins 4 tainted 1 share 25 hops 2
+alice paid fresh 1 bob 3
+shares hack 100 fresh 100 fresh hops 1
+gate: alice review listed destination block
+limits share 10 amount 5
+whale deposit 10000 share 1 tainted 100
+pool stop=False customers tainted 20 of 20
+pool stop=True customers tainted 0 of 20
+dust share below percent 0.01
+dust speck 0.001 poison flags 50 haircut flags 0.001
+mixed and split: share 4 tainted 4 allow

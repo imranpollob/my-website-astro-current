@@ -1,0 +1,5 @@
+limit 1 caught 4 of 20 honest flagged share rule 0 any trace 0 of 100
+limit 2 caught 8 of 20 honest flagged share rule 11 any trace 11 of 100
+limit 3 caught 12 of 20 honest flagged share rule 11 any trace 20 of 100
+limit 4 caught 16 of 20 honest flagged share rule 11 any trace 29 of 100
+limit 5 caught 20 of 20 honest flagged share rule 11 any trace 34 of 100
