@@ -1,0 +1,3 @@
+wait 1: sent 10000 delivered 10000 unbacked 32
+wait 3: sent 10000 delivered 9970 unbacked 2
+wait final: sent 10000 delivered 9968 unbacked 0

@@ -1,0 +1,2 @@
+applied while 3 is stuck [1, 2], waiting [4, 5]
+applied after 3 arrives [1, 2, 3, 4, 5]

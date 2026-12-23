@@ -1,0 +1,4 @@
+bucket 500 refill 100 an hour, pause after 2 hours
+no limit: lost 10000
+one forged 10000: refused
+split into pieces: lost 700

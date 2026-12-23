@@ -1,0 +1,125 @@
+title: How do you deliver a message from one chain to another?
+summary: The design of a cross-chain relayer, from waiting for finality and checking a proof to using each message once and capping what a forgery can take.
+draft: false
+music: deep-house
+date: 2026-12-22T10:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 28 }
+cover:
+  figure: sd-cross-chain-relayer/cover
+  intro: Alice locks five coins on one chain. Another chain should mint five. Neither chain can see the other. Who carries the news?
+  size: 32
+sources:
+  - { title: "Chainlink: finality", url: "https://docs.chain.link/ccip/concepts/execution-latency/ftf" }
+  - { title: "Chainlink: rate limits", url: "https://docs.chain.link/ccip/evm/concepts/cross-chain-token/rate-limits/overview" }
+  - { title: "Chainlink: delivery", url: "https://docs.chain.link/ccip/concepts/manual-execution" }
+  - { title: "IBC: relayer", url: "https://ibcprotocol.dev/docs/ibc/02-how-ibc-works/05-relayer" }
+  - { title: "IBC: packets", url: "https://github.com/cosmos/ibc/blob/main/spec/core/ics-004-channel-and-packet-semantics/README.md" }
+  - { title: "Wormhole: Guardians", url: "https://wormhole.com/docs/protocol/infrastructure/guardians/" }
+  - { title: "Wormhole: messages", url: "https://wormhole.com/docs/protocol/infrastructure/vaas/" }
+  - { title: "AWS: retries", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" }
+  - { title: "Ethereum: finality", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Blockchain: bridges", url: "https://imranpollob.com/shorts/bc-bridges/" }
+  - { title: "Blockchain: bridge hacks", url: "https://imranpollob.com/shorts/bc-bridge-hacks/" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+
+cards:
+  - label: The problem
+    title: Someone has to carry the news.
+    text: Alice locks five coins on the home chain. A contract on the far chain should mint five. But the far chain cannot read the home chain, as the Blockchain short on bridges showed. So a program called a relayer watches, and delivers the message. Part twenty seven burned and minted across chains. Today we build the carrier.
+    figure: sd-cross-chain-relayer/carry-news
+
+  - label: Requirements
+    title: Once, final, and never fake.
+    text: Four things matter. Every real message arrives. Each one takes effect only once. Nothing moves until the home block is final. And a fake message must never pass. When they clash, safety beats speed.
+    figure: sd-cross-chain-relayer/four-needs
+
+  - label: How big
+    title: Many messages are always waiting.
+    text: These numbers are made up for the example. One hundred thousand messages a day is a little over one a second. On Ethereum, at the time of writing, finality takes about thirteen to nineteen minutes. So about eleven hundred messages are waiting at any moment. The relayer must not forget one.
+    figure: sd-cross-chain-relayer/many-waiting
+
+  - label: First design
+    title: See it, send it.
+    text: Start simple. The relayer watches the home chain. It sees Alice's lock, and at once sends a transaction to the far chain. The contract there trusts the relayer's key, and mints. It has few parts, and it is done in seconds.
+    figure: sd-cross-chain-relayer/see-send
+
+  - label: What breaks
+    title: A reorg leaves coins from nowhere.
+    text: A new block can still be swapped out. The relayer delivers, then the home chain reorganizes. Alice's lock vanishes, but five coins still exist on the far chain. Nothing backs them. In our toy run of ten thousand messages, delivering after one block left thirty two like that.
+    figure: sd-cross-chain-relayer/reorg-orphan
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The far chain's reply is lost, so the relayer sends Alice's message again. What happens in this first design?
+        options: [Alice gets five more, Nothing happens]
+        answer: 0
+        why: Nothing on the far chain remembers the first delivery.
+      - q: Mallory steals the relayer's key. What can Mallory mint?
+        options: [Only what was locked, Anything]
+        answer: 1
+        why: The contract believes the key, not the home chain.
+
+  - label: Change one
+    title: Wait until the block is final.
+    text: So the relayer writes each message down, in a queue as in part six, and waits. Only when the home block is final does it move on. The Blockchain short on finality explains that word. In our toy, three blocks still let two bad ones through. Waiting for finality lets none.
+    figure: sd-cross-chain-relayer/wait-final
+
+  - label: Change two
+    title: The far chain checks a proof.
+    text: Next, stop trusting the relayer. Each message carries a proof that the far contract checks for itself. That can be a committee's signatures, or a light client of the home chain. Wormhole, for one, needs thirteen of its nineteen Guardians. Now the relayer is just a courier. It can delay a message, but cannot change it.
+    figure: sd-cross-chain-relayer/check-proof
+
+  - label: Change three
+    title: Each message gets an id, used once.
+    text: Each message has an id, made from where it came from, where it goes, and a running number. The far contract keeps a list of used ids. A new id mints, and is written down. A used id is refused. So the relayer can retry freely, and two relayers can race. The effect happens once.
+    figure: sd-cross-chain-relayer/used-once
+
+  - label: Change four
+    title: Keep gas in the tank, and retry.
+    text: Delivering costs gas on the far chain, paid from the relayer's own key, kept in a signer as in part twenty two. If the key runs dry, messages pile up. In our toy, gas for five hundred deliveries lasts about seven minutes. So watch the balance. Retry a failed send, waiting longer each time, and first check that nobody else delivered it.
+    figure: sd-cross-chain-relayer/gas-tank
+
+  - label: Order
+    title: Keep order only where it matters.
+    text: Some messages must arrive in order, like open an account, then fund it. Then the far contract takes only the next number. If number three is stuck, four and five wait behind it, like nonces in part twenty one. The IBC protocol offers ordered and unordered channels. Do not make everyone wait.
+    figure: sd-cross-chain-relayer/keep-order
+
+  - label: Change five
+    title: Cap what a forgery can take.
+    text: The worst case is a forged message, signed with stolen keys. So add a rate limit and a pause, as in the Blockchain short on bridge hacks. In our toy, a bucket from part seven holds five hundred coins, and refills one hundred an hour. A forged ten thousand is refused. In pieces, Mallory gets seven hundred before a pause at hour two.
+    figure: sd-cross-chain-relayer/cap-damage
+
+  - label: The walk
+    title: Alice's five coins, end to end.
+    text: Alice's lock lands on the home chain. The relayer writes it down and waits. The block becomes final. The relayer collects thirteen signatures, and submits. The far contract checks the proof, the id, and the limit. It mints five, and records the id. A second copy arrives, and is refused.
+    figure: sd-cross-chain-relayer/whole-walk
+
+  - label: The trade-off
+    title: Faster than final can pay twice.
+    text: Waiting costs about a quarter of an hour. Some services let you skip it. But Chainlink's docs warn that a deep reorg can then run a transfer twice. Alice's lock lands again on the new branch, under a new number, so a new id. The used list lets it through, and five locked coins become ten.
+    figure: sd-cross-chain-relayer/faster-twice
+
+  - quiz:
+      - q: Your relayer is offline for an hour. In this design, what is lost?
+        options: [Only time, The messages]
+        answer: 0
+        why: They stay on the home chain, ready to deliver later.
+      - q: Two relayers deliver the same message. What stops a double mint?
+        options: [The used id list, The relayers agreeing]
+        answer: 0
+        why: The far contract refuses a second copy.
+      - q: Does a rate limit stop a forged message?
+        options: ["Yes, fully", It only caps the loss]
+        answer: 1
+        why: Small forged pieces still pass until someone pauses.
+
+  - recap:
+      points:
+        - title: Wait for final.
+          text: A reorg can erase a lock.
+        - title: Check, and only once.
+          text: Verify the proof, remember the id.
+        - title: Cap the damage.
+          text: Rate limit, then pause.
+      tagline: Trust the proof, not the courier.
