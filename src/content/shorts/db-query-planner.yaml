@@ -1,0 +1,124 @@
+title: How does a database decide how to run a query?
+summary: SQL says what you want, not how. How the planner prices candidate plans from statistics, picks a join, and why stale statistics or linked columns send it the wrong way.
+draft: false
+music: lofi-house
+date: 2027-01-03T06:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 13 }
+cover:
+  figure: db-query-planner/cover
+  intro: A query was quick yesterday. Today it crawls, and nobody changed a line of code. The database changed its mind about how to run it.
+  size: 34
+sources:
+  - { title: "Postgres planner", url: "https://www.postgresql.org/docs/current/planner-optimizer.html" }
+  - { title: "Postgres statistics", url: "https://www.postgresql.org/docs/current/planner-stats.html" }
+  - { title: "Postgres estimates", url: "https://www.postgresql.org/docs/current/row-estimation-examples.html" }
+  - { title: "Postgres cost settings", url: "https://www.postgresql.org/docs/current/runtime-config-query.html" }
+  - { title: "Postgres EXPLAIN", url: "https://www.postgresql.org/docs/current/using-explain.html" }
+  - { title: "Postgres bulk loads", url: "https://www.postgresql.org/docs/current/populate.html" }
+  - { title: "Postgres explain command", url: "https://www.postgresql.org/docs/current/sql-explain.html" }
+  - { title: "Postgres autovacuum", url: "https://www.postgresql.org/docs/current/routine-vacuuming.html" }
+  - { title: "Selinger et al. 1979", url: "https://people.eecs.berkeley.edu/~brewer/cs262/3-selinger79.pdf" }
+  - { title: "System Design: observability", url: "https://imranpollob.com/shorts/sd-observability/" }
+
+cards:
+  - label: The puzzle
+    title: Same query, suddenly slow.
+    text: Alice's wallet shows each transfer she received, with what it was worth that day. So our toy indexer joins her transfers to a price table. It was quick. Then a backfill loaded older blocks, and now it crawls. The query did not change. What did?
+    figure: db-query-planner/same-query-slow
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The query text did not change. What else can change how it runs?
+        options: [Nothing at all, The plan the database picks]
+        answer: 1
+        why: SQL names the result. The database chooses the steps.
+
+  - label: The general idea
+    title: You say what, not how.
+    text: Think of a map app. You name the place, and it picks the route. SQL works the same way. You ask for each account with its owner's city. You never say which table to read first, or how. A part of the database called the query planner decides.
+    figure: db-query-planner/what-not-how
+
+  - label: First choice
+    title: Read it all, or jump?
+    text: Say accounts fill ten pages. To find one row, an index jumps to one page. At the time of writing, Postgres by default prices a jumped page at four, and a page read in order at one. So four beats ten. But if the rows sit on eight pages, jumping costs thirty two. Reading everything costs ten.
+    figure: db-query-planner/read-or-jump
+
+  - label: Join one
+    title: A nested loop looks up each row.
+    text: To join two tables, one way is a loop. Take each account, and find its owner. With a few rows, that is quick. With a million rows, it is a million searches.
+    figure: db-query-planner/loop-join
+
+  - label: Join two
+    title: A hash join builds once.
+    text: Another way reads the owners once, into a lookup table in memory. Then it runs the accounts through it, with one quick check each. Building costs something up front, so it pays off when there are many rows.
+    figure: db-query-planner/hash-join
+
+  - label: Join three
+    title: A merge join zips two lists.
+    text: A third way needs both sides sorted by owner. Then two fingers walk down the lists together, like merging two stacks of sorted papers. Each side is read once. It shines when rows already arrive in order, say from an index.
+    figure: db-query-planner/merge-join
+
+  - label: Blockchain case
+    title: It guesses from statistics.
+    text: Back to the indexer and its receiver index from part twelve. The database cannot try each plan to see which is fast. It estimates, using statistics from a sample of the table. How many rows there are, and how common each value is. Fresh ones say Alice has about twenty of two hundred thousand transfers.
+    figure: db-query-planner/sample-stats
+
+  - label: The walk
+    title: Three plans, three price tags.
+    text: The planner builds candidates and prices each one. Read every transfer and hash the prices. Or use the receiver index, then hash. Or use the index, and look up each price in turn. In our toy, they cost four thousand seven hundred and thirty, eight hundred and ten, and one hundred and sixty. The loop wins.
+    figure: db-query-planner/three-plans
+
+  - label: Small or large
+    title: More rows, a different winner.
+    text: The best plan depends on how many rows Alice has. In the loop, each extra row adds a lookup. The hash join pays a fixed price to read every price first. In our toy, below about one hundred and eighty rows, the loop wins. Past that, the hash wins. Past a thousand or so, reading every transfer wins.
+    figure: db-query-planner/winner-changes
+
+  - label: Stale statistics
+    title: Old statistics, new table.
+    text: Rewind. The statistics were gathered when the table held two hundred rows, and twenty were Alice's. That is one row in ten. Then the backfill loaded the old blocks. Postgres notices the table grew. But it still believes Alice owns one row in ten.
+    figure: db-query-planner/stale-share
+
+  - label: The walk
+    title: A confident, wrong plan.
+    text: So it expects twenty thousand rows, not twenty. Twenty thousand lookups look far too dear. So it reads every transfer instead, all two hundred thousand, to find twenty. In our toy, that is about thirty times the work of the loop.
+    figure: db-query-planner/wrong-plan
+
+  - label: The fix
+    title: Refresh the statistics, not the code.
+    text: The fix is to sample the table again. In Postgres, that is the analyze command. Now it estimates about twenty rows, and picks the loop. Same query, new plan. Postgres can run this by itself as tables change. After a big load, run it yourself.
+    figure: db-query-planner/refresh-stats
+
+  - label: Watch out
+    title: Ask which plan it chose.
+    text: Postgres's explain command shows the chosen plan and its guessed row counts, without running it. Explain analyze is a different thing. It runs the query for real, writes included, and shows the actual counts. A big gap is your first clue. The System Design short on observability finds the slow step. The plan shows why.
+    figure: db-query-planner/guess-actual
+
+  - label: Watch out
+    title: Fresh statistics can still mislead.
+    text: The planner treats two conditions as unrelated. Say an exchange's hot wallet sends one transfer in a hundred, and USDC is one in twenty. It guesses one hundred rows match both. But that wallet sends mostly USDC, so eighteen hundred do. It picks the loop, and does three times the work of the best plan. Postgres can be told to measure the columns together.
+    figure: db-query-planner/linked-columns
+
+  - quiz:
+      - q: Five rows each need one indexed match in a huge table. Which join fits?
+        options: [Nested loop, Hash join]
+        answer: 0
+        why: Five rows mean five lookups, far cheaper than reading a whole table.
+      - q: A step guessed one row and got fifty thousand. What do you check first?
+        options: [The statistics, The network]
+        answer: 0
+        why: The plan was chosen from a bad row estimate.
+      - q: A new plan is picked. Do the rows returned change?
+        options: ["No, only the work differs", "Yes, it finds more"]
+        answer: 0
+        why: Every correct plan returns the same rows.
+
+  - recap:
+      points:
+        - title: You say what.
+          text: The planner chooses how.
+        - title: Plans are priced.
+          text: Row estimates pick the join.
+        - title: Check the guess.
+          text: Compare it with the real count.
+      tagline: Read the plan before you rewrite the query.

@@ -1,0 +1,10 @@
+from     1 rows: index, loop
+from   183 rows: index, hash
+from   998 rows: scan all, hash
+20 {'scan all, hash': 4730, 'index, hash': 810, 'index, loop': 160}
+182 {'scan all, hash': 4732, 'index, hash': 1462, 'index, loop': 1460}
+183 {'scan all, hash': 4732, 'index, hash': 1466, 'index, loop': 1468}
+500 {'scan all, hash': 4735, 'index, hash': 2740, 'index, loop': 4010}
+997 {'scan all, hash': 4740, 'index, hash': 4738, 'index, loop': 7996}
+998 {'scan all, hash': 4740, 'index, hash': 4742, 'index, loop': 8004}
+2000 {'scan all, hash': 4750, 'index, hash': 8770, 'index, loop': 16040}

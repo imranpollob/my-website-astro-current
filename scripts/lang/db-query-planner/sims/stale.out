@@ -1,0 +1,6 @@
+share before the backfill 0.1 stale estimate 20000 real rows 20
+believed scan all, hash         4,930   real   4,730.2
+believed index, hash           81,130   real     810.4
+believed index, loop          160,400   real     160.4
+stale picks: scan all, hash real work 29.5 times the loop
+after refresh: estimate 20 picks: index, loop

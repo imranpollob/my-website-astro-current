@@ -1,0 +1,4 @@
+scan all, hash      4,730.2
+index, hash           810.4
+index, loop           160.4
+fresh estimate 20 chooses: index, loop
