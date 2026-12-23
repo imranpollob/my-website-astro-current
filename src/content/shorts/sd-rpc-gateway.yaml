@@ -1,0 +1,136 @@
+title: How do you serve millions of calls to blockchain nodes?
+summary: A gateway in front of many nodes, with health checks by block height, routing by method, caching by block and fair limits per key.
+draft: false
+music: marimba
+date: 2026-12-17T18:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 15 }
+cover:
+  figure: sd-rpc-gateway/cover
+  intro: Wallets and apps ask a chain for data all day. Here is how to put many nodes behind one front door, without handing out old answers.
+  size: 31
+sources:
+  - { title: "JSON-RPC API", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Block tags", url: "https://github.com/ethereum/execution-apis/blob/main/src/schemas/block.yaml" }
+  - { title: "EIP-1898", url: "https://eips.ethereum.org/EIPS/eip-1898" }
+  - { title: "Archive nodes", url: "https://ethereum.org/developers/docs/nodes-and-clients/archive-nodes/" }
+  - { title: "Slot times", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Account nonce", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "Geth errors", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/core/txpool/errors.go" }
+  - { title: "Geth pub sub", url: "https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub" }
+  - { title: "Alchemy costs", url: "https://www.alchemy.com/docs/reference/compute-unit-costs" }
+  - { title: "Alchemy limits", url: "https://www.alchemy.com/docs/reference/throughput" }
+  - { title: "Blockchain: nodes", url: "https://imranpollob.com/shorts/bc-nodes/" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+  - { title: "Go: talking to a node", url: "https://imranpollob.com/shorts/go-json-rpc/" }
+
+cards:
+  - label: The problem
+    title: Every app asks a node.
+    text: Alice's wallet asks for a balance. Bob's exchange asks for each new block. Apps talk to a chain through a node, with calls in a format called JSON-RPC. The Go short on talking to a node shows the code. One node cannot serve everyone, so a node provider runs many behind one address.
+    figure: sd-rpc-gateway/problem
+
+  - label: Requirements
+    title: Correct first, then fast.
+    text: Our service takes a very large number of calls, and answers quickly. Each customer gets a limit. But correct comes first. A quick answer from old data is worse than a slow one. Alice would think her payment never arrived.
+    figure: sd-rpc-gateway/needs
+
+  - label: How big
+    title: Estimate the load.
+    text: These numbers are made up for the example. Five hundred million calls a day is about five thousand eight hundred a second. Say the peak is three times that, about seventeen thousand. If one node handles a thousand a second, the peak needs eighteen nodes.
+    figure: sd-rpc-gateway/sizes
+
+  - label: First design
+    title: A gateway and a pool of nodes.
+    text: Start simple. A gateway is the front door. Behind it sit the nodes, and like part three's load balancer, it takes turns between them. If one node crashes, the others carry on. We draw five of our eighteen.
+    figure: sd-rpc-gateway/first-design
+
+  - label: What breaks
+    title: A node falls behind, and still answers.
+    text: Node five stops receiving new blocks. It still answers every call, so a simple ping says it is healthy. In our toy pool of five, it gets a fifth of the calls, and one in five answers comes from an old block. Alice's new payment is missing.
+    figure: sd-rpc-gateway/stuck-node
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A node answers every ping, but is thirty blocks behind. Is it healthy?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Its answers are old, however quickly they come.
+      - q: Two calls from one app reach two healthy nodes. Do both see the same newest block?
+        options: ["Yes, always", Not always]
+        answer: 1
+        why: A new block reaches each node at a slightly different moment.
+
+  - label: Health
+    title: Check the height, not the pulse.
+    text: The gateway asks every node for its newest block number, again and again. The highest answer is the head. A node more than one block behind gets no calls until it catches up. In our toy run, answers more than one block old fell from one in five to none.
+    figure: sd-rpc-gateway/health-height
+
+  - label: Still a gap
+    title: Newest differs from node to node.
+    text: Healthy nodes get each block at different moments. Alice's app asks for the head, and hears block one hundred and one. Its next call asks a node that has only one hundred, and gets an error. In our toy run, that hit about one pair of calls in seventy. So the gateway hands out only heights it has seen, and picks a node that has that block.
+    figure: sd-rpc-gateway/pin-block
+
+  - label: Routing
+    title: Old state goes to archive nodes.
+    text: The Blockchain short on nodes showed two kinds. A full node keeps state for recent blocks, typically the last hundred and twenty eight. An older balance it must rebuild by replaying, which is slow. An archive node has it ready, and needs far more disk. So the gateway checks which block each call asks about, and routes old state there.
+    figure: sd-rpc-gateway/archive-route
+
+  - label: Sending
+    title: Send a transaction to two nodes.
+    text: Sending goes the other way, into the network. Our design hands a signed transaction to two well connected nodes, so one bad node cannot lose it. Copies are safe. A nonce can run only once, so Alice cannot pay twice. Geth, for one, may answer already known. That is not a failure.
+    figure: sd-rpc-gateway/send-twice
+
+  - label: Caching
+    title: A finalized answer can be kept.
+    text: Part four showed that a cache can lie. The Blockchain short on finality showed the finalized block. Short of people stepping in by hand, it is never undone. So its answers can be cached for good. The latest block changes every twelve seconds, at the time of writing. In our toy mix, finalized calls hit the cache ninety three times in a hundred, latest ones sixty five.
+    figure: sd-rpc-gateway/cache-final
+
+  - label: Watch out
+    title: A block number can change blocks.
+    text: Near the head, a reorg can put a different block at the same number. Say block one hundred gave Alice fifteen coins, and was then replaced. A cache filed by block number still says fifteen. So file by block hash. The gateway looks up which hash holds that number now, and the old entry is never asked for.
+    figure: sd-rpc-gateway/number-trap
+
+  - label: Limits
+    title: A call is not one unit.
+    text: Each key gets a budget, as in part seven. But calls do not cost the same. Alchemy, for one, prices them in compute units. At the time of writing, a newest block number costs ten, and a log search sixty. So log searches drain a budget six times faster. Past the budget, the answer is four twenty nine.
+    figure: sd-rpc-gateway/budgets
+
+  - label: Live updates
+    title: One subscription in, many out.
+    text: Ten thousand apps asking for the newest block every second make ten thousand calls a second, for a block that comes every twelve. So each app holds a WebSocket open. The gateway subscribes to one node, and pushes each new head to all of them. If that node dies, it subscribes to another, and fetches the blocks it missed.
+    figure: sd-rpc-gateway/fan-out
+
+  - label: The walk
+    title: One balance call, start to finish.
+    text: Alice asks for her latest balance. The gateway checks her key's budget. It turns latest into a real block, one hundred and one, and its hash. The cache has nothing for that. So it picks a node that has block one hundred and one, saves the answer, and sends it back. The same question, before the next block, comes straight from the cache.
+    figure: sd-rpc-gateway/walk
+
+  - label: Trade-off
+    title: Fresh answers cost spare capacity.
+    text: A stricter height check means fresher answers, but fewer nodes to carry the load. In our toy run, allowing no lag at all sometimes left one node carrying everything. But if the whole pool stalls, the highest answer is old too. So also check how old the newest block is. And run several gateways, or the front door is the single point of failure.
+    figure: sd-rpc-gateway/tradeoff
+
+  - quiz:
+      - q: Every node is stuck at the same block, so all pass the height check. What catches it?
+        options: [The block's age, A faster ping]
+        answer: 0
+        why: The heights agree, so only the block's own time shows that it is old.
+      - q: A send call times out. What is safe to do?
+        options: [Resend the same bytes, Sign a new nonce]
+        answer: 0
+        why: The same bytes can run only once. A new nonce could pay twice.
+      - q: Which cache key stays right through a reorg?
+        options: [Block number, Block hash]
+        answer: 1
+        why: A replaced block has a new hash, so the old entry is not used.
+
+  - recap:
+      points:
+        - title: Healthy means current.
+          text: Compare block heights.
+        - title: Route by the call.
+          text: Old state, sends, newest.
+        - title: Cache by block.
+          text: Finalized stays. Key by hash.
+      tagline: Up is not the same as current.

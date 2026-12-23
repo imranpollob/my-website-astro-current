@@ -1,0 +1,10 @@
+hit rate latest 65
+hit rate finalized 93
+block 100 before reorg hash 100a balance 15
+block 100 after reorg hash 100b balance 10
+filed by number says 15
+filed by hash says 10
+random reorgs: number keys wrong sometimes
+random reorgs: number keys filed early, still wrong after finality sometimes
+random reorgs: hash keys wrong 0
+random reorgs: number keys saved only when finalized, wrong 0

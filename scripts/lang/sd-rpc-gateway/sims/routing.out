@@ -1,0 +1,13 @@
+limit 1
+stuck node height 70 head at start 100 behind 30
+requests 100000
+old share round robin 20.0
+old share lag aware 0.0
+one block behind lag aware 3.6
+pairs 100000
+second call fails unpinned 1.4
+second call fails pinned 0.0
+limit 0 fewest nodes 1 most 4
+limit 1 fewest nodes 4 most 4
+stalled pool passing height check 5
+newest block age 60 limit 36
