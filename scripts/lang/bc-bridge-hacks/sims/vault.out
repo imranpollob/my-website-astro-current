@@ -1,0 +1,4 @@
+locked alice 4 bob 3 carol 3 vault 10 wrapped 10
+forged mallory 8 vault 10 wrapped 18
+mallory redeems 8 vault 2 wrapped 10
+alice redeems 4 refused vault 2 alice still holds 4

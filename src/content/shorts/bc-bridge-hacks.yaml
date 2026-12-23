@@ -1,0 +1,123 @@
+title: Why do bridges get hacked?
+summary: How bridges holding locked coins were emptied through stolen keys, a broken check and a bad default, and what limits the damage next time.
+draft: false
+music: marimba
+date: 2026-12-11T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 30 }
+cover:
+  figure: bc-bridge-hacks/cover
+  intro: A bridge guards a pile of locked coins, and opens it when a message says so. Three real break ins show how that goes wrong.
+  size: 38
+sources:
+  - { title: "Ronin post-mortem", url: "https://web.archive.org/web/20230330114518/https://roninblockchain.substack.com/p/back-to-building-ronin-security-breach" }
+  - { title: "FBI statement", url: "https://web.archive.org/web/20261205202827/https://www.fbi.gov/news/press-releases/fbi-statement-on-attribution-of-malicious-cyber-activity-posed-by-the-democratic-peoples-republic-of-korea" }
+  - { title: "Wormhole report", url: "https://web.archive.org/web/20261205115414/https://wormholecrypto.medium.com/wormhole-incident-report-02-02-22-ad9b8f21eec6" }
+  - { title: "Nomad report", url: "https://web.archive.org/web/20231224103548/https://medium.com/nomad-xyz-blog/nomad-bridge-hack-root-cause-analysis-875ad2e5aacd" }
+  - { title: "ethereum.org", url: "https://ethereum.org/developers/docs/bridges/" }
+  - { title: "IBC", url: "https://ibcprotocol.dev/how-ibc-works" }
+  - { title: "Chainlink", url: "https://docs.chain.link/ccip/evm/concepts/cross-chain-token/rate-limits/overview" }
+  - { title: "rekt: Ronin", url: "https://rekt.news/ronin-rekt" }
+  - { title: "Immunefi", url: "https://immunefi.com/blog/bug-fix-reviews/hack-analysis-nomad-bridge-august-2022/" }
+  - { title: "Mandiant", url: "https://cloud.google.com/blog/topics/threat-intelligence/dissecting-nomad-bridge-hack" }
+  - { title: "Solidity: What breaks smart contracts?", url: "https://imranpollob.com/shorts/solidity-bugs/" }
+
+cards:
+  - label: The puzzle
+    title: A safe wallet, and missing ether.
+    text: Part twenty nine showed lock and mint. Alice locks four ether in a bridge and gets four wrapped ether. Nobody ever touches Alice's wallet. Yet when Alice comes back, the bridge cannot pay. Where did the ether go?
+    figure: bc-bridge-hacks/vault-short
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What makes Alice's wrapped ether worth real ether?
+        options: [A private key, The coins still locked]
+        answer: 1
+        why: It is a claim on the vault. Empty the vault and the claim is hollow.
+      - q: To empty the vault, what must an attacker fool?
+        options: [The message check, Alice's wallet]
+        answer: 0
+        why: The vault opens when a message passes the bridge's check.
+
+  - title: A vault that obeys messages.
+    text: One chain cannot see another. So the vault opens when a message says wrapped coins were burned. Everyone's deposits sit behind that one door. A big pile and a single door make a rich target.
+    figure: bc-bridge-hacks/vault-door
+
+  - label: Stolen keys
+    title: Five of nine keys opened the vault.
+    text: The Ronin bridge served the game Axie Infinity. Nine validators held keys, and any five could approve a withdrawal. In March twenty twenty two, an attacker controlled five. Two forged withdrawals took one hundred seventy three thousand six hundred ether, and more.
+    figure: bc-bridge-hacks/five-keys
+
+  - label: The walk
+    title: Nine keys, but not nine owners.
+    text: One company, Sky Mavis, ran four validators. Phishing an employee let the attacker reach them. Four keys, one short. Earlier, the Axie DAO had let Sky Mavis sign for its validator. The help ended, but the permission stayed. That gave signature five.
+    figure: bc-bridge-hacks/fifth-key
+
+  - label: Watch out
+    title: Nobody noticed for six days.
+    text: The theft was on March twenty third. It was found on March twenty ninth, after a user could not withdraw. The team said nothing tracked large outflows. The FBI later blamed Lazarus Group, hackers tied to North Korea.
+    figure: bc-bridge-hacks/six-days
+
+  - label: A broken check
+    title: The guard never checked the logbook.
+    text: Wormhole is a message bridge. More than two thirds of its nineteen Guardians must sign. On Solana, the contract read a system record of those checks. It never asked if the record was real, like a guard reading any logbook handed over.
+    figure: bc-bridge-hacks/wrong-record
+
+  - label: The walk
+    title: Fake record, unbacked ether.
+    text: In February twenty twenty two, an attacker faked that record. No Guardian had signed, yet the contract minted one hundred twenty thousand wrapped ether. Nothing was locked. Ninety three thousand seven hundred fifty went to Ethereum for real ether. A backer later refilled the vault.
+    figure: bc-bridge-hacks/unbacked-mint
+
+  - label: A bad default
+    title: A zero made forged messages pass.
+    text: Nomad accepted a message proven under a trusted root, like the Merkle roots of Part three. A message never proven reads as zero. At setup, zero had been marked trusted. A June twenty twenty two upgrade let the two meet. Then any new message passed.
+    figure: bc-bridge-hacks/zero-root
+
+  - label: The crowd
+    title: Then a crowd copied the thief.
+    text: In August twenty twenty two, someone used the flaw. Others copied that theft, put in their own address, and sent it. No key was needed. The same message cannot run twice, but a new address makes a new one. Hundreds joined in, and some later sent funds back.
+    figure: bc-bridge-hacks/copy-crowd
+
+  - label: Watch out
+    title: An audit and a watcher missed it.
+    text: The risky change went in while an audit was running. Nomad's Watchers guarded against a stolen signing key. This bug needed no signature, so they stayed quiet. The Solidity short on what breaks smart contracts shows more traps like this.
+    figure: bc-bridge-hacks/missed-watch
+
+  - label: Defence
+    title: Spread the keys across real owners.
+    text: Part fourteen showed why several keys beat one. But count the owners, not just the keys. If one break in reaches five of nine, the rule protects nothing. Nine separate owners force five break ins. Ronin raised its bar to eight of nine and added validators.
+    figure: bc-bridge-hacks/separate-hands
+
+  - label: Defence
+    title: Check the chain, not a committee.
+    text: A light client checks the other chain's own consensus. A small group's signatures cannot stand in for it. A protocol called IBC can connect chains this way. That drops the committee. But its code can still have bugs, like any code.
+    figure: bc-bridge-hacks/light-client
+
+  - label: Defence
+    title: A speed limit buys time.
+    text: A rate limit is a bucket that refills slowly. A withdrawal bigger than the bucket is refused. In a toy bridge of a thousand coins, the bucket holds one hundred. Pause it after three hours, and only one hundred twenty are gone. If nobody looks, the drain goes on.
+    figure: bc-bridge-hacks/speed-limit
+
+  - quiz:
+      - q: Ronin needed five signatures. Why was breaking into one company enough?
+        options: [It reached five, Maths broke]
+        answer: 0
+        why: Four of its own, plus an old permission to sign for a fifth.
+      - q: No Guardian signed the fake Wormhole message. What failed?
+        options: [Guardian keys, A record check]
+        answer: 1
+        why: The contract trusted an account without checking which one it was.
+      - q: Why did Nomad accept a message nobody had proven?
+        options: [Zero was trusted, A stolen key]
+        answer: 0
+        why: A missing entry reads as zero, and zero was trusted.
+
+  - recap:
+      points:
+        - title: Count real owners.
+          text: Separate keys, high thresholds.
+        - title: Check what you get.
+          text: Which account, and which default.
+        - title: Limit and watch.
+          text: Slow the drain, then stop it.
+      tagline: A bridge is only as safe as its door.

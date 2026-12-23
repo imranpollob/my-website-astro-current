@@ -1,0 +1,7 @@
+proven message honest True broken True
+never proven honest False broken True
+same message again broken False
+copy dan honest False broken True
+copy eve honest False broken True
+copy frank honest False broken True
+old check with zero trusted, never proven False

@@ -1,0 +1,5 @@
+vault 1000 bucket 100 refill per hour 10
+one big withdrawal of 1000 allowed False
+no limit taken 1000
+limit and pause after 3 hours taken 120 steps 100 10 10
+limit and nobody looks for 24 hours taken 330
