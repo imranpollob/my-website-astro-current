@@ -1,0 +1,8 @@
+chunk 1 calls 1048576 toy_time 524392858
+chunk 100 calls 10486 toy_time 5347858
+chunk 4096 calls 256 toy_time 232858
+chunk 65536 calls 16 toy_time 112858
+measured function_call_ns 1.22
+measured system_call_ns 143.44
+measured ratio_call 118
+measured ratio_read 2412

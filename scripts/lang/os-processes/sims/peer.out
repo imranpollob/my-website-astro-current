@@ -1,0 +1,3 @@
+messages 1000 bytes_each 200
+two_reads_per_message_calls 2000
+buffered_calls 4 buffer 65536

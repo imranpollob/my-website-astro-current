@@ -1,0 +1,9 @@
+# trips.c, one run, 2026-12-23: AMD Ryzen 5 3600, Linux 7.0.0-56-generic, gcc -O2, machine shared with other work.
+function_call_ns 1.22
+system_call_ns 143.44
+read_1_calls 1048576
+read_1_us 552025.0
+read_4096_calls 256
+read_4096_us 228.9
+read_65536_calls 16
+read_65536_us 111.2

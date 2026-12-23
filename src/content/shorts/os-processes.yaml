@@ -1,0 +1,126 @@
+title: What happens when you run a program?
+summary: Processes, threads and system calls, shown by starting a blockchain node, and why one request to the kernel costs far more than a function call.
+draft: false
+music: space-star-sequencer
+date: 2027-01-03T18:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 1 }
+cover:
+  figure: os-processes/cover
+  intro: You type one command and a blockchain node comes alive. Here is what the operating system does for it.
+  size: 36
+sources:
+  - { title: "OSTEP: the process", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" }
+  - { title: "OSTEP: system calls", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf" }
+  - { title: "OSTEP: fork and exec", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf" }
+  - { title: "OSTEP: threads", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" }
+  - { title: "syscalls(2)", url: "https://man7.org/linux/man-pages/man2/syscalls.2.html" }
+  - { title: "fork(2)", url: "https://man7.org/linux/man-pages/man2/fork.2.html" }
+  - { title: "execve(2)", url: "https://man7.org/linux/man-pages/man2/execve.2.html" }
+  - { title: "pthreads(7)", url: "https://man7.org/linux/man-pages/man7/pthreads.7.html" }
+  - { title: "sched(7)", url: "https://man7.org/linux/man-pages/man7/sched.7.html" }
+  - { title: "read(2)", url: "https://man7.org/linux/man-pages/man2/read.2.html" }
+  - { title: "signal(7)", url: "https://man7.org/linux/man-pages/man7/signal.7.html" }
+  - { title: "vdso(7)", url: "https://man7.org/linux/man-pages/man7/vdso.7.html" }
+  - { title: "Blockchain: what a node does", url: "https://imranpollob.com/shorts/bc-nodes/" }
+
+cards:
+  - label: The puzzle
+    title: Same file, very different wait.
+    text: Two programs read the same one megabyte file, already in memory. On one machine we measured, the first took about half a second. The second took less than a thousandth of that. Same bytes, same machine. Why?
+    figure: os-processes/two-stopwatches
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What could make the first program so much slower?
+        options: [It asks one byte at a time, Its disk is slower]
+        answer: 0
+        why: Every request costs a trip to the kernel.
+      - q: Can a normal program read the disk by itself?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It has to ask the kernel.
+
+  - label: The idea
+    title: A running program is a process.
+    text: A program is a file on a shelf, just instructions waiting. When you run it, the kernel gives it memory on the desk and loads it in. Now it is alive. That running program is called a process.
+    figure: os-processes/shelf-to-desk
+
+  - label: The clerk
+    title: To touch hardware, you ask.
+    text: Think of the kernel as a clerk behind a counter. Your program runs in user mode, where it cannot touch the disk or the network itself. So it asks. That request is called a system call. The processor switches to kernel mode, the kernel does the work, and then it switches back.
+    figure: os-processes/counter-trip
+
+  - label: The cost
+    title: A trip costs more than a step.
+    text: A function call just jumps to other code inside your own program. A system call has to cross into the kernel and back. On one machine we measured, even a very simple one took about a hundred times as long.
+    figure: os-processes/call-bars
+
+  - label: The node
+    title: One command starts it.
+    text: Now start a node, N1. Your shell is a program too. It makes a copy of itself, with a call named fork. Then the copy swaps itself for the node program, with another call, named exec. A real Ethereum node is two such programs, as the Blockchain short on what a node does shows.
+    figure: os-processes/fork-exec
+
+  - label: Inside
+    title: One process, many threads.
+    text: N1 is one process with several threads. One talks to peers, one imports blocks, one answers wallets, and one runs the database. A thread is one line of work. They all share the same memory and open files, but each keeps its own stack of private notes.
+    figure: os-processes/node-threads
+
+  - label: The cores
+    title: The kernel hands out the cores.
+    text: There are more threads than cores, so they take turns, and the kernel decides who runs next. Say the peer thread asks to read, and nothing has arrived. The kernel puts it to sleep, and it uses no core. When the bytes arrive, it gets a turn again.
+    figure: os-processes/cores
+
+  - label: Outside world
+    title: Peers, disk and wallets.
+    text: A peer sends a block, and N1 reads it from the network. In our example, it reads a balance from disk with a read call. It answers a wallet by writing to the network. Each of these is a system call, one trip to the clerk.
+    figure: os-processes/three-doors
+
+  - label: Fewer trips
+    title: Carry more on each trip.
+    text: A peer sends N1 one thousand small messages. In our toy model, reading each message's header, then its body, takes two thousand system calls. Reading sixty four kilobytes at a time into a buffer takes just four. Then ordinary function calls split the messages apart.
+    figure: os-processes/batching
+
+  - label: The walk
+    title: Alice asks for her balance.
+    text: Alice's wallet sends a request. The wallet thread wakes and reads it, with one system call. Her balance is not in memory, so a second call reads it from disk. A third writes the answer back. In this simple picture, that is three trips for one question.
+    figure: os-processes/walk
+
+  - label: Watch out
+    title: One read may return only part.
+    text: N1 asks for up to two hundred bytes. Only one hundred and twenty have arrived, so the read returns one hundred and twenty. That is not an error. A node that treats it as the whole message will misread everything after it. Read again until the message is complete.
+    figure: os-processes/short-read
+
+  - label: Watch out
+    title: One bad thread sinks them all.
+    text: Threads share one process. By default, if the wallet thread touches memory it should not, the kernel ends the whole process. Block import and peers stop with it. Work that must not take the node down belongs in a separate process.
+    figure: os-processes/crash
+
+  - label: Watch out
+    title: Not every answer is a trip.
+    text: Asking the time looks like a system call. On Linux, the kernel usually puts the answer where your program can read it directly. So it can be an ordinary function call, with no trip at all. Measure before you blame system calls.
+    figure: os-processes/clock
+
+  - quiz:
+      - q: A service reads a file one byte at a time. What do you try first?
+        options: [Read in big chunks, Add more threads]
+        answer: 0
+        why: Fewer system calls move the same bytes.
+      - q: What does each thread of a process have to itself?
+        options: [Its open files, Its stack]
+        answer: 1
+        why: Memory and open files are shared by all threads.
+      - q: A two hundred byte message, and one read returns one hundred twenty. What now?
+        options: [Report it broken, Read the rest]
+        answer: 1
+        why: A short read is normal, not an error.
+
+  - recap:
+      points:
+        - title: A process is alive.
+          text: Memory, open files and threads.
+        - title: Hardware means asking.
+          text: A system call is a kernel trip.
+        - title: Batch your trips.
+          text: Move more bytes per call.
+      tagline: Programs ask. The kernel does.

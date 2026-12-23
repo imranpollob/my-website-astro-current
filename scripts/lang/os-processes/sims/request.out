@@ -1,0 +1,6 @@
+system_calls 3
+balance 42
+call read request from the network
+call read state from disk
+call write answer to the network
+second_time_calls 2
