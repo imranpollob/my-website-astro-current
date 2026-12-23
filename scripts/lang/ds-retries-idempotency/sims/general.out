@@ -1,0 +1,5 @@
+each add is 5 points
+add five, sent twice, points 10
+set to five, sent twice, points 5
+add five with one key, sent twice, points 5 both replies 5
+a fresh key on the retry, points 10

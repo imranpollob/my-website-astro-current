@@ -1,0 +1,135 @@
+title: Why can a retry charge you twice?
+summary: A lost reply tempts you to try again. Idempotency makes that safe, seen through an exchange's withdrawal, and backoff with jitter stops a retry storm.
+draft: false
+music: deep-house
+date: 2026-12-24T18:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 3 }
+cover:
+  figure: ds-retries-idempotency/cover
+  intro: A request gets no reply, so it is sent again. Sometimes that pays twice. Here is how to make trying again safe.
+  size: 36
+sources:
+  - { title: "AWS: retries", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" }
+  - { title: "AWS: safe retries", url: "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/" }
+  - { title: "AWS: jitter", url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" }
+  - { title: "AWS: jitter code", url: "https://github.com/aws-samples/aws-arch-backoff-simulator/blob/master/src/backoff_simulator.py" }
+  - { title: "Stripe: retry keys", url: "https://docs.stripe.com/api/idempotent_requests" }
+  - { title: "RFC 9110", url: "https://www.rfc-editor.org/rfc/rfc9110" }
+  - { title: "Accounts and nonces", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Geth pool errors", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/errors.go" }
+  - { title: "Geth errors", url: "https://github.com/ethereum/go-ethereum/blob/master/core/error.go" }
+  - { title: "Bitcoin block chain", url: "https://developer.bitcoin.org/devguide/block_chain.html" }
+  - { title: "Design: API design", url: "https://imranpollob.com/shorts/sd-api-design/" }
+  - { title: "Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+  - { title: "Design: ledger", url: "https://imranpollob.com/shorts/sd-ledger/" }
+  - { title: "Design: reliability", url: "https://imranpollob.com/shorts/sd-reliability/" }
+  - { title: "Send to final", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Go: reorg-safe code", url: "https://imranpollob.com/shorts/go-reorg-safe/" }
+
+cards:
+  - label: The puzzle
+    title: The reply never came.
+    text: Alice asks an exchange to send Bob one ether. The exchange sends it and waits for a reply. None comes. Part two showed that a timeout is not an answer. The payment may have gone out, or not. The natural move is to try again.
+    figure: ds-retries-idempotency/no-reply
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The first try worked, but its reply was lost. What can a plain retry do?
+        options: [Pay a second time, "Nothing, it is a copy"]
+        answer: 0
+        why: A server cannot know it is a repeat unless something tells it.
+      - q: So should you never retry?
+        options: [Never retry, Retry if a repeat is safe]
+        answer: 1
+        why: Many failures pass quickly, so retries help. The work is making them safe.
+
+  - label: The general idea
+    title: A retry can do the work twice.
+    text: Server one asks server two to add five points. Server two does it, but the reply is lost. Server one asks again, and server two adds five again. Alice has ten points, not five. Nothing was broken except one reply.
+    figure: ds-retries-idempotency/twice-done
+
+  - label: The word
+    title: Twice has the effect of once.
+    text: An operation is idempotent if doing it twice has the same effect as doing it once. Think of a lift button. Press it again, and you still get one lift. Setting Alice's points to five is idempotent. Adding five is not.
+    figure: ds-retries-idempotency/twice-once
+
+  - label: The key
+    title: Give each request one key.
+    text: For an add, the client picks a unique key before the first try. The server saves the result under it. A repeat with the same key gets the saved result, and nothing runs again. Stripe's version one API works this way, at the time of writing. The System Design shorts on API design and ledgers use this.
+    figure: ds-retries-idempotency/one-key
+
+  - label: The blockchain case
+    title: A new nonce is a new payment.
+    text: Every Ethereum account counts its transactions with a number called the nonce. The Blockchain short on the life of a transaction shows it being checked. The exchange sends one ether with nonce seven, and the reply is lost. So it builds a new transaction with nonce eight. The chain sees two valid payments. Bob gets two ether.
+    figure: ds-retries-idempotency/new-nonce
+
+  - label: The fix
+    title: Same nonce, same payment.
+    text: The fix is to sign once, save the signed bytes, and send those again. Only one transaction with a given nonce can ever run for an account. So the chain itself gives you the key. Ten copies still pay once. The System Design short on withdrawals builds this in full.
+    figure: ds-retries-idempotency/same-nonce
+
+  - label: The walk
+    title: What the node says back.
+    text: The exchange signs nonce seven and sends it. The reply is lost, so the same bytes go again. Geth, a common client, answers already known while it waits. Once it is in a block, a copy gets nonce too low. Then look the transaction up by its hash. Either way, Bob has one ether.
+    figure: ds-retries-idempotency/node-answers
+
+  - label: Count it
+    title: A thousand withdrawals, two rules.
+    text: In our toy model, one reply in ten is lost, across a thousand one ether withdrawals. Fresh nonces pay out one thousand one hundred ether. Resending the same bytes pays exactly one thousand. The only difference is what the retry sends.
+    figure: ds-retries-idempotency/thousand-runs
+
+  - label: Another chain
+    title: Bitcoin spends each coin once.
+    text: Bitcoin has no account nonce. A payment spends coins, which are outputs of earlier payments, and each one can be spent only once. So a retry using the same coin can only pay once. But a retry that picks a different coin is a new payment.
+    figure: ds-retries-idempotency/coin-once
+
+  - label: Watch out
+    title: Keys do not live forever.
+    text: A server cannot keep every key for good. At the time of writing, Stripe's version one API removes keys once they are at least a day old. A retry sent after that can be treated as new. So retry soon, or first check whether it already happened.
+    figure: ds-retries-idempotency/key-expires
+
+  - label: The crowd
+    title: Retries can keep a server down.
+    text: Now picture an RPC provider, a wallet's way to reach the chain. It goes down for ten seconds. A thousand wallets retry every second, all together. In our toy model, it falls over above two hundred requests a second. So it serves nobody, even after it is back. This is a retry storm.
+    figure: ds-retries-idempotency/retry-storm
+
+  - label: Back off
+    title: Wait longer after each failure.
+    text: Exponential backoff doubles the wait each time, up to a limit. One second, two, four, eight, and so on. That means fewer calls. But these wallets failed together, so they return together. In our toy model, a thousand arrive in each wave, and nobody is served. The Go short on reorg-safe code backs off too.
+    figure: ds-retries-idempotency/backoff-waves
+
+  - label: Jitter
+    title: Jitter spreads them out.
+    text: Jitter adds randomness. With full jitter, each wallet waits a random time, from zero up to the backoff. The crowd thins out. In our toy model, everyone is served by second forty four. Once the server is back, no second brings more than one hundred seventy calls, under the two hundred limit.
+    figure: ds-retries-idempotency/jitter-spread
+
+  - label: Give up
+    title: Cap the tries, too.
+    text: Give every client a limit on tries. With ten tries, one second apart, our storm sends ten thousand requests instead of one hundred twenty thousand in two minutes. But nobody is served. So a cap limits the damage, and jitter gets people through. The System Design short on reliability adds more.
+    figure: ds-retries-idempotency/cap-tries
+
+  - quiz:
+      - q: Which operation is safe to repeat without a key?
+        options: [Add five to the balance, Set the status to sent]
+        answer: 1
+        why: Setting it twice leaves the same state.
+      - q: A withdrawal times out. What should the sender send again?
+        options: ["A new one, next nonce", The same signed bytes]
+        answer: 1
+        why: One nonce can run only once, so a copy cannot pay twice.
+      - q: Why add jitter to backoff?
+        options: [To spread retries over time, To make each retry faster]
+        answer: 0
+        why: Clients that fail together would otherwise return together.
+
+  - recap:
+      points:
+        - title: It may have worked.
+          text: A lost reply hides success.
+        - title: Make repeats safe.
+          text: One key for each intent.
+        - title: Retry politely.
+          text: Back off, add jitter, stop.
+      tagline: Retry only what is safe to repeat.

@@ -1,0 +1,9 @@
+wallets 1000 capacity 100 breaks above 200 outage seconds 10 watched seconds 120 cap 32
+fixed served 0 requests 120000 peak after recovery 1000 last served at None
+fixed load 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000
+backoff served 0 requests 8000 peak after recovery 1000 last served at None
+backoff load 1000 1000 0 1000 0 0 0 1000 0 0 0 0 0 0 0 1000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1000 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+jitter served 1000 requests 5756 peak after recovery 170 last served at 44
+jitter load 1000 1000 493 630 279 313 307 241 158 151 145 170 159 110 78 56 34 46 45 37 51 32 32 32 29 22 12 4 6 6 2 6 5 5 7 10 7 9 6 3 5 3 4 4 2 0
+fixed with 10 tries: requests 10000 served 0 gave up 1000
+jitter with 10 tries: requests 5756 served 1000 gave up 0

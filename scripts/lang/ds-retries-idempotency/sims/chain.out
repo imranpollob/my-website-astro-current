@@ -1,0 +1,9 @@
+story nonces 7 8 amount 1
+fresh nonce on retry, Bob gets 2
+same bytes while waiting: already known
+same bytes after mined: nonce too low
+same bytes on retry, Bob gets 1
+ten copies, Bob gets 1
+withdrawals 1000 replies lost 1 in 10
+fresh nonce paid 1100 lost 100
+same bytes paid 1000 lost 100
