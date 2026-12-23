@@ -1,0 +1,10 @@
+start 100 50
+after_both_debits 90 45
+after_abort 90 50
+after_first_commit 90 60
+end 95 55 total 150
+ordered_end 95 55 loops 0
+source_first some_orders_loop yes; ordered_orders_loop 0
+ring members 3
+ring_holds T1 3 T2 8 T3 12
+ring_ordered_loops 0

@@ -1,0 +1,6 @@
+rounds 10000 accounts 5 at_once 4
+account_ids 3 8 12 21 34
+source_first 2206 4741 9943
+lower_first 0 0 9943
+one_odd_job 2312 4963 9949
+all_at_once 0 0 9971

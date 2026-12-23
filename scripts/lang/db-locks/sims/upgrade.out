@@ -1,0 +1,2 @@
+shared_then_write loop on_one_row yes
+write_lock_at_read loops 0

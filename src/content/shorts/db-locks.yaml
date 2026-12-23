@@ -1,0 +1,122 @@
+title: Why can two transactions wait on each other forever?
+summary: How row locks can leave two transfers waiting on each other, how the database breaks the loop, and why one lock order prevents it.
+draft: false
+music: deep-house
+date: 2027-01-02T12:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 11 }
+cover:
+  figure: db-locks/cover
+  intro: An exchange moves coins both ways between two accounts at once. Both transfers stop, and neither one is slow. Why?
+  size: 32
+sources:
+  - { title: "Postgres: locks and deadlocks", url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+  - { title: "Postgres: deadlock check", url: "https://www.postgresql.org/docs/current/runtime-config-locks.html" }
+  - { title: "Postgres: retries", url: "https://www.postgresql.org/docs/current/mvcc-serialization-failure-handling.html" }
+  - { title: "Gray and others", url: "https://web.stanford.edu/class/cs245/readings/granularity-of-locks.pdf" }
+  - { title: "OSTEP: deadlock", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf" }
+  - { title: "Agave: account locks", url: "https://github.com/anza-xyz/agave/blob/v3.1.8/accounts-db/src/account_locks.rs" }
+  - { title: "Distributed Systems: transactions", url: "https://imranpollob.com/shorts/ds-transactions/" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+  - { title: "Go: storing data", url: "https://imranpollob.com/shorts/go-postgres/" }
+
+cards:
+  - label: The puzzle
+    title: Two transfers freeze.
+    text: An exchange has two of its own accounts, number three and number eight. At the same moment, ten coins go from three to eight, and five go from eight to three. Each transfer takes its money out. Then both just stop. Nothing has crashed.
+    figure: db-locks/two-transfers
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A row is being changed, and a second writer arrives. What should it do?
+        options: [Wait its turn, Write anyway]
+        answer: 0
+        why: Writing over an unfinished change would mix the two.
+      - q: Will waiting longer free these two transfers?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Each needs something only the other can give up.
+
+  - label: The general idea
+    title: A writer locks the row.
+    text: Part ten showed that readers need not wait for writers. Two writers of one row are different. The first one to change Alice's row locks it, like taking the only key to a room. The second waits at the door. The key comes back when the first one commits or rolls back.
+    figure: db-locks/row-lock
+
+  - label: The general idea
+    title: Each holds what the other needs.
+    text: Now one transaction holds Alice's key, and another holds Bob's. The first asks for Bob's row. The second asks for Alice's. Neither gives a key back until it finishes, and neither can finish. This circle is called a deadlock.
+    figure: db-locks/each-holds-one
+
+  - label: On the exchange
+    title: Each locks its source first.
+    text: Back to the exchange. The first transfer takes ten from account three, so it locks three. The second takes five from eight, so it locks eight. Then the first reaches for eight, and the second for three. It needs unlucky timing, so it can slip past testing.
+    figure: db-locks/source-first
+
+  - label: The walk
+    title: The database looks for a circle.
+    text: The database can draw an arrow from each waiting transaction to the one it waits for. A loop of arrows means nobody in it can move. It can hold two transactions, or three, or more. Postgres waits before it checks, one second by default at the time of writing, because checking costs work.
+    figure: db-locks/waits-for
+
+  - label: The walk
+    title: It cancels one, and undoes it.
+    text: The database picks one of the two and cancels it. Its lock is released, and its half done work is undone, so account eight is back to fifty. The first transfer gets the row, and commits. Do not count on which one loses. That is hard to predict.
+    figure: db-locks/cancel-one
+
+  - label: The walk
+    title: Retry the whole transfer.
+    text: Your code gets an error for the cancelled transfer. Run all of it again, from the first step, as the Distributed Systems short on transactions showed. This time nothing is in the way. Account three ends at ninety five, and account eight at fifty five. Together, they still hold one hundred and fifty.
+    figure: db-locks/retry-whole
+
+  - label: The fix
+    title: Always lock the lower number first.
+    text: Better still, stop the loop from forming. Both transfers lock account three before eight, whichever way the money goes. The second one now waits at three, holding nothing. The first finishes, then the second runs. Everyone waits for a higher number than any they hold, so no wait can circle back.
+    figure: db-locks/lower-first
+
+  - label: Count it
+    title: Ten thousand busy moments.
+    text: In our toy model, four transfers ran at once between five accounts, ten thousand times over. Locking the source first, a deadlock formed in about twenty two hundred of those rounds. Locking the lower number first, in none. Transfers still waited in line, but the line never became a loop.
+    figure: db-locks/count-rounds
+
+  - label: Watch out
+    title: One odd path brings it back.
+    text: Now let one of the four lock the higher number first, like a refund job written later. Deadlocks return, in about twenty three hundred rounds. The order only works if every piece of code that locks these rows follows it.
+    figure: db-locks/odd-path
+
+  - label: Watch out
+    title: Going to write? Lock for writing.
+    text: Even one row can deadlock. Two transfers read account three with a shared lock, which lets readers in together. Then both try to write, and each waits for the other to let go. So take the write lock as you read. Postgres calls this select for update.
+    figure: db-locks/late-upgrade
+
+  - label: Another way
+    title: Or take every lock at once.
+    text: A Solana transaction names its accounts before it runs. At the time of writing, the Agave validator client locks all of them together, or none. So nothing holds one account while waiting for another. The Blockchain short on Solana goes further.
+    figure: db-locks/all-or-none
+
+  - label: Watch out
+    title: A held lock makes a queue.
+    text: A lock lasts until the transaction ends. Hold account three while you wait on a slow node, and every transfer that needs it lines up behind you. There is no loop, so the deadlock check will not step in. Finish the slow work before you lock, as the Go short on storing data advises.
+    figure: db-locks/long-hold
+
+  - quiz:
+      - q: Two transfers run in opposite directions. Which rule prevents a deadlock?
+        options: [Lower number first, Source first]
+        answer: 0
+        why: Both ask for the same row first, so one simply waits.
+      - q: The database cancels your transaction for a deadlock. What do you run again?
+        options: [Only the last step, The whole transaction]
+        answer: 1
+        why: Its work was undone, and the data may have changed.
+      - q: One transaction holds a row during a slow call. Others queue. Is that a deadlock?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Nobody waits in a circle. It is just a long line.
+
+  - recap:
+      points:
+        - title: Writers take turns.
+          text: A row lock lasts to the end.
+        - title: Loops get cut.
+          text: Retry the whole transaction.
+        - title: Lock in one order.
+          text: Then no loop can form.
+      tagline: Same order, no circle.
