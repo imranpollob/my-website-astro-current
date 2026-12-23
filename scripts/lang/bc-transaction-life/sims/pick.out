@@ -1,0 +1,6 @@
+base fee 10 gwei, room for 2
+Alice: max 15, tip 2, earns the proposer 2
+Bob: max 11, tip 4, earns the proposer 1
+Carol: max 30, tip 3, earns the proposer 3
+Mallory: max 9, tip 5, earns the proposer not allowed
+picked: Carol, Alice

@@ -1,0 +1,8 @@
+transfer: status 1, gas used 21000, fee 0.000252 ether
+  Alice: 3.999748 ether, nonce 1
+  Bob: 3 ether, nonce 0
+  Tickets: 0 ether, nonce 1
+ticket: status 0, gas used 30000, fee 0.00036 ether
+  Alice: 4.99964 ether, nonce 1
+  Bob: 2 ether, nonce 0
+  Tickets: 0 ether, nonce 1

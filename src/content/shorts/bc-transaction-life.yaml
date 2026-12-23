@@ -1,0 +1,135 @@
+title: What happens between send and final?
+summary: The path of one Ethereum payment, from signing to the mempool, a block, a receipt and finality, with fees and stuck transactions along the way.
+draft: false
+music: focus
+date: 2026-12-05T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 12 }
+cover:
+  figure: bc-transaction-life/cover
+  intro: Alice presses send. Follow her payment from her wallet until it can no longer be undone.
+  size: 36
+sources:
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Gas and fees", url: "https://ethereum.org/developers/docs/gas/" }
+  - { title: "EIP-1559", url: "https://eips.ethereum.org/EIPS/eip-1559" }
+  - { title: "Yellow paper", url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: "Block proposal", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/block-proposal/" }
+  - { title: "Proof of stake", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Gasper", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/gasper/" }
+  - { title: "Single slot finality", url: "https://ethereum.org/roadmap/single-slot-finality/" }
+  - { title: "JSON-RPC", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "EIP-658", url: "https://eips.ethereum.org/EIPS/eip-658" }
+  - { title: "Geth pool rule", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/legacypool/list.go" }
+  - { title: "Geth pool default", url: "https://github.com/ethereum/go-ethereum/blob/master/core/txpool/legacypool/legacypool.go" }
+  - { title: "Etherscan: cancel", url: "https://info.etherscan.com/how-to-cancel-ethereum-pending-transactions/" }
+  - { title: "Glamsterdam", url: "https://ethereum.org/roadmap/glamsterdam/" }
+  - { title: "Go: How does Go talk to an Ethereum node?", url: "https://imranpollob.com/shorts/go-json-rpc/" }
+  - { title: "Solidity: Who sees your transaction first?", url: "https://imranpollob.com/shorts/solidity-mev/" }
+  - { title: "Solidity: What does gas pay for?", url: "https://imranpollob.com/shorts/solidity-gas/" }
+
+cards:
+  - label: The puzzle
+    title: Alice pressed send. Is Bob paid?
+    text: Alice sends Bob one ether. Her wallet answers at once with a long code, called a transaction hash. Bob checks his account, and nothing has arrived. Is Bob paid yet?
+    figure: bc-transaction-life/sent-not-paid
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The wallet shows a transaction hash. Is the payment done?
+        options: [Not yet, "Yes"]
+        answer: 0
+        why: A hash only names it. It may not have run yet.
+      - q: A payment lands in a block, but fails. Is a fee paid?
+        options: ["No", "Yes"]
+        answer: 1
+        why: The work was done, so the fee is taken.
+
+  - label: Sign
+    title: First, Alice signs it.
+    text: Alice's wallet fills in a form. Who receives it, how much, how much work it may use, and the most she will pay. It adds the nonce from part nine. Then her private key, from part four, signs it. Change one digit, and the signature no longer matches her.
+    figure: bc-transaction-life/signed-form
+
+  - label: Send
+    title: A node takes it and spreads it.
+    text: The wallet hands the signed transaction to a node. The node checks the signature and the balance, then passes it to its peers. The hash it returns is only a name for tracking. The Go short on talking to a node shows this call.
+    figure: bc-transaction-life/node-spreads
+
+  - label: Wait
+    title: It waits in the mempool.
+    text: Now it sits in the mempool, the waiting room from part eleven. There is no receipt yet. Nothing has moved. And other people can read it while it waits. The Solidity short on who sees your transaction first shows what they can do.
+    figure: bc-transaction-life/waiting-room
+
+  - label: The fee
+    title: Two prices ride on it.
+    text: Each unit of work, called gas, has a price in two parts. The base fee is set by the network and burned. The tip goes to whoever produces the block. Alice's maximum fee is a ceiling. She never pays more than that per unit. The Solidity short on gas shows how units add up.
+    figure: bc-transaction-life/two-prices
+
+  - label: Pick
+    title: The block producer picks.
+    text: At the time of writing, every twelve seconds one validator is chosen to propose a block. Bob, Carol and Mallory are waiting too, and room is limited, so bigger tips usually go first. Bob offers four, but his ceiling squeezes that down to one. Mallory offers the most, but a maximum fee below the base fee cannot get in at all.
+    figure: bc-transaction-life/picked-by-tip
+
+  - label: The base fee
+    title: Full blocks push the price up.
+    text: The network aims for blocks that are half full. After a fuller block, the base fee rises. After an emptier one, it falls. A completely full or empty block moves it by one eighth, the most allowed. So a rush gets expensive fast, and a lull brings it down.
+    figure: bc-transaction-life/base-fee
+
+  - label: Run
+    title: Then full nodes run it.
+    text: Alice's transaction makes the block, and every full node runs it. It checks her nonce and counts it up by one. It takes the fee, then moves one ether to Bob. Then it writes a receipt, recording whether it worked, the gas used and any logs.
+    figure: bc-transaction-life/run-it
+
+  - label: Watch out
+    title: In a block can still mean failed.
+    text: Alice pays a ticket contract, but the tickets are gone. The contract reverts, undoing everything it did. Alice's ether comes back. The fee is still paid, and her nonce is still used up. So check the receipt status. One means success, zero means failure.
+    figure: bc-transaction-life/failed-inside
+
+  - label: Confirm
+    title: Blocks pile on top.
+    text: Each new block built on top is one more confirmation. But a reorg, from part eight, can still drop her block. Then her payment can return to the mempool. So a deeper payment is safer, but not yet final.
+    figure: bc-transaction-life/piling-blocks
+
+  - label: Final
+    title: Finality makes it stick.
+    text: Each epoch of thirty two slots starts with a checkpoint that validators vote on. With two thirds of the staked ether behind it, it is justified. When the next checkpoint is justified on top, it is finalized. At the time of writing, that takes about fifteen minutes. Undoing it would burn at least a third of all staked ether.
+    figure: bc-transaction-life/finalized-vote
+
+  - label: The walk
+    title: Follow one envelope.
+    text: Here is the whole trip. Signed in the wallet. Sent to a node. Waiting in the mempool. Picked for a block. Run, with a receipt. Confirmed by blocks on top. Finalized by validators. An app decides how long to wait, by asking for the latest block or the finalized one.
+    figure: bc-transaction-life/whole-trip
+
+  - label: Watch out
+    title: A low ceiling leaves you stuck.
+    text: Alice set her maximum fee just above the base fee. Then a rush of full blocks lifted the base fee past it. Her transaction cannot be included until the base fee drops. And her next ones wait behind it, because nonces run in order.
+    figure: bc-transaction-life/stuck-below
+
+  - label: The fix
+    title: Replace it, same nonce.
+    text: Sign a new transaction with the same nonce and higher fees. Only one of the two can ever be included. Geth, a common client, asks for both fees to rise by at least ten percent. To cancel, send nothing to yourself, but the old one may still win the race.
+    figure: bc-transaction-life/replace-same-nonce
+
+  - quiz:
+      - q: Your maximum fee is below the base fee. What happens?
+        options: [It fails, It waits]
+        answer: 1
+        why: A block cannot include it at that price.
+      - q: How do you speed up a pending transaction?
+        options: ["Same nonce, higher fee", "New nonce, same fee"]
+        answer: 0
+        why: Only one transaction per nonce can ever run.
+      - q: A payment has one confirmation. Can it still vanish?
+        options: ["No, never", "Yes, it can"]
+        answer: 1
+        why: A reorg can drop it until it is finalized.
+
+  - recap:
+      points:
+        - title: Sent is not done.
+          text: In the mempool, nothing moves.
+        - title: Included can fail.
+          text: Read the receipt status.
+        - title: Final comes later.
+          text: Confirmations first, then finality.
+      tagline: Send is only the start.

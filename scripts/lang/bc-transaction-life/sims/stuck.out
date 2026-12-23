@@ -1,0 +1,4 @@
+base fee: 10, 11.25, 12.6562, 14.2383 gwei
+old: max 11, tip 2
+geth minimum replacement: max 12.1, tip 2.2
+new: max 20, tip 3

@@ -1,0 +1,9 @@
+block with base fee 10 gwei is 100% of the limit
+block with base fee 11.25 gwei is 100% of the limit
+block with base fee 12.6562 gwei is 100% of the limit
+block with base fee 14.2383 gwei is 50% of the limit
+block with base fee 14.2383 gwei is 0% of the limit
+block with base fee 12.4585 gwei is 0% of the limit
+block with base fee 10.9012 gwei is 0% of the limit
+next base fee 9.5385 gwei
+full then empty from 10 gwei: 9.8438 gwei

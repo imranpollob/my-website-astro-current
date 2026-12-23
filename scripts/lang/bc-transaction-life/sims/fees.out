@@ -1,0 +1,3 @@
+base 10 gwei + tip 2 gwei, max 15 gwei, 21000 gas
+paid 252000 gwei = 0.000252 ether
+burned 210000 gwei, tip 42000 gwei
