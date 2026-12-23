@@ -1,0 +1,10 @@
+offline in a leak  1 days: lost 0.2% of 32
+offline in a leak  7 days: lost 7.1% of 32
+offline in a leak 14 days: lost 25.4% of 32
+offline in a leak 21 days: lost 48.2% of 32
+40% offline: two thirds again after 2948 epochs of leak = 13.1 days
+offline lost 22.7%, effective 32 to 24, online share 60% to 66.7%
+day  0: offline counts 32 ETH each, online share 60.0%
+day  5: offline counts 31 ETH each, online share 60.8%
+day  9: offline counts 28 ETH each, online share 63.2%
+day 12: offline counts 26 ETH each, online share 64.9%

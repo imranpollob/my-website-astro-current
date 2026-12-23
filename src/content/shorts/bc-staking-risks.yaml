@@ -1,0 +1,124 @@
+title: What can go wrong with staking?
+summary: How a staker can lose ether or get stuck, from a backup that signs twice to leaks, pooled tokens, restaking and the exit queue.
+draft: false
+music: acoustic
+date: 2026-12-12T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 33 }
+cover:
+  figure: bc-staking-risks/cover
+  intro: A deposit helps secure Ethereum. It can also be cut, drained or stuck, even for an honest staker.
+  size: 36
+sources:
+  - { title: "Phase 0", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Validator", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/validator.md" }
+  - { title: "Altair", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/altair/beacon-chain.md" }
+  - { title: "Bellatrix", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/bellatrix/beacon-chain.md" }
+  - { title: "Electra", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/electra/beacon-chain.md" }
+  - { title: "Penalties", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/" }
+  - { title: "Attacks", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attack-and-defense/" }
+  - { title: "Lighthouse", url: "https://lighthouse-book.sigmaprime.io/validator_slashing_protection.html" }
+  - { title: "SSV", url: "https://ssv.network/blog/slashing-post-mortem-september-2025" }
+  - { title: "Pools", url: "https://ethereum.org/staking/pools/" }
+  - { title: "Liquid staking risks", url: "https://notes.ethereum.org/@djrtwo/risks-of-lsd" }
+  - { title: "Restaking", url: "https://ethereum.org/restaking/" }
+  - { title: "ELIP-002", url: "https://github.com/eigenfoundation/ELIPs/blob/main/ELIPs/ELIP-002.md" }
+  - { title: "Withdrawals", url: "https://ethereum.org/staking/withdrawals/" }
+
+cards:
+  - label: The puzzle
+    title: The backup that got Alice slashed.
+    text: Alice runs a validator called V1. Afraid the machine might fail, Alice copies its signing key to a spare machine, and runs both. Some days later, V1 is slashed and forced out. Nobody broke in. So what went wrong?
+    figure: bc-staking-risks/the-backup
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Nobody broke in. What could get V1 slashed?
+        options: [Two votes that disagree, Two machines online]
+        answer: 0
+        why: The network never sees the machines. It sees signatures, and two that clash are proof.
+      - q: Which one short mistake costs more?
+        options: [Being offline for an hour, Signing two clashing votes]
+        answer: 1
+        why: A short outage costs a little. Signing clashing votes gets you slashed.
+
+  - label: The walk
+    title: Two machines, two votes.
+    text: Part nineteen gave the rule. Never sign two different votes for one epoch. Now two machines hold V1's key. Machine one has seen the newest block, Y. Machine two hears of it late, and still sees X. Each signs a vote. Anyone who collects both has proof, and V1 is slashed.
+    figure: bc-staking-risks/two-votes
+
+  - title: Each machine keeps its own diary.
+    text: Validator software keeps a diary of everything it signed, and refuses anything that clashes. That protects one machine. A second machine has its own diary, or none. It cannot see the first one. So a spare that signs at the same time is not a backup. It is the danger.
+    figure: bc-staking-risks/own-diary
+
+  - label: Watch out
+    title: It happened to a whole cluster.
+    text: SSV Network reports that on the tenth of September twenty twenty five, a cluster of thirty nine validators was slashed. Their keys were active in two sets of infrastructure during maintenance. A spare should stay switched off until the first has surely stopped, and take the diary with it. When in doubt, stay offline.
+    figure: bc-staking-risks/thirty-nine
+
+  - label: Slashing
+    title: The cut comes in two parts.
+    text: Part fifteen showed slashing in brief. Here is the timeline for thirty two ether. At once, V1 loses under one hundredth of an ether, and is forced to exit. Its balance slowly drains while it waits. About eighteen days later comes a second cut. After about thirty six days, what is left can be withdrawn.
+    figure: bc-staking-risks/two-cuts
+
+  - title: The second cut counts the crowd.
+    text: It looks at all the stake slashed within about eighteen days either side. You lose three times that share of your deposit. Alone, that is almost nothing. With one in a hundred slashed together, you lose about one of your thirty two ether. With one in ten, about nine and a half. With a third, all of it.
+    figure: bc-staking-risks/counted-together
+
+  - title: Shared setups fail together.
+    text: That rule bites shared failures. Say your provider runs a tenth of all stake the same way, and one mistake makes them all sign twice. Then your validator goes down in that crowd, and loses three tenths. The same slip on a small setup of your own would cost almost nothing. Shared software and shared servers mean shared risk.
+    figure: bc-staking-risks/shared-setup
+
+  - label: Inactivity leak
+    title: Offline during a stall costs far more.
+    text: On a normal day, being offline costs a little. But when finality stalls for more than four epochs, the inactivity leak from Part sixteen starts, and each missed epoch costs more than the last. In our toy, one week offline takes about seven percent of your deposit. Two weeks takes about a quarter.
+    figure: bc-staking-risks/leak-cost
+
+  - label: The walk
+    title: The leak ends at two thirds.
+    text: Why so harsh? Say four in ten of the stake is offline. Six in ten still vote, short of two thirds. The leak drains only the silent ones. Their weight shrinks, so the voters' share creeps up. After about thirteen days, it crosses two thirds, and finality returns. The silent ones have lost nearly a quarter.
+    figure: bc-staking-risks/two-thirds
+
+  - label: Liquid staking
+    title: A token adds new risks.
+    text: Many people do not run a validator. They give ether to a pool, and get back a token, a receipt for their share. Think of a coat check ticket that you can trade. But you still carry the pool's slashing and downtime. On top come bugs in its contracts, changes by its governance, and a token that can trade below the ether behind it.
+    figure: bc-staking-risks/receipt-token
+
+  - label: Concentration
+    title: A huge pool is everyone's problem.
+    text: At the time of writing, liquid staking pools together hold about a third of all staked ether. Now picture one pool alone growing. Past a third, it can stall finality just by going quiet. Past half, it can censor blocks. At two thirds, it can finalize blocks on its own. So where stake gathers matters to everyone.
+    figure: bc-staking-risks/big-pool
+
+  - label: Restaking
+    title: The same ether, under more rules.
+    text: Restaking lets staked ether also secure other services. Each service brings its own slashing rules, on top of Ethereum's. On EigenLayer, an operator sets a share aside for each service, and only that service can cut it. The losses still add up. In our toy, two services take thirty two ether down to sixteen.
+    figure: bc-staking-risks/extra-rules
+
+  - label: Leaving
+    title: You cannot leave at once.
+    text: Want out? Exits wait in a queue, because only a limited budget of ether may leave in each epoch. When many ask at once, the line grows. After your exit, at least two hundred and fifty six epochs, over a day, pass before the ether can move. A slashed validator waits about thirty six days. Restaked ether can wait longer still.
+    figure: bc-staking-risks/exit-queue
+
+  - quiz:
+      - q: Why is a running spare dangerous?
+        options: [It has its own diary, It needs a deposit]
+        answer: 0
+        why: Neither diary sees the other, so both can sign clashing votes.
+      - q: Why does a big provider's slip cost more?
+        options: [It charges fees, More get slashed together]
+        answer: 1
+        why: The second cut is three times the share of stake slashed around the same time.
+      - q: Offline while finality stalls. Then what?
+        options: [A growing leak, An instant slash]
+        answer: 0
+        why: Being offline is not slashable. But each missed epoch of the leak costs more.
+
+  - recap:
+      points:
+        - title: One key, one signer.
+          text: A live spare can sign twice.
+        - title: Crowds cut deeper.
+          text: Shared setups and big pools raise the risk.
+        - title: Stake can get stuck.
+          text: Leaks, extra rules and queues apply.
+      tagline: Know who can cut it, and when you can leave.

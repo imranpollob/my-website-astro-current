@@ -1,0 +1,4 @@
+share 25%: none of these alone
+share 34%: stall finality
+share 51%: stall finality, censor blocks
+share 67%: stall finality, censor blocks, finalize alone
