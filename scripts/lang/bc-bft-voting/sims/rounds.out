@@ -1,0 +1,9 @@
+validators 4 quorum 3
+proposer by round V1 V2 V3 V4
+happy path decisions {'V1': 'A', 'V2': 'A', 'V3': 'A', 'V4': 'A'}
+puzzle: V3 locked on A | prevotes for B: 2 of 3 needed | all honest end on A
+one vote, no lock: {'V1': 'A', 'V3': 'B', 'V4': 'B'}
+newer polka: {'V1': 'B', 'V3': 'B', 'V4': 'B'}
+one liar, splits tried: 8 | never two polkas | card split: A 3 B 2
+silent V1: {'V2': 'B', 'V3': 'B', 'V4': 'B'} in round 1
+two liars: {'V1': 'A', 'V3': 'B'}

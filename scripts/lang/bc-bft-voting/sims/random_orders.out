@@ -1,0 +1,2 @@
+with the lock: runs 6000 | some commit 5390 | all honest commit 4586 | commit after round 0 1748 | a locked validator said no 1677 | splits 0
+lock switched off: runs 6000 | some commit 5931 | all honest commit 5118 | commit after round 0 2292 | a locked validator said no 0 | splits 3

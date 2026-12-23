@@ -1,0 +1,125 @@
+title: How do validators vote a block final?
+summary: How a proposer, a prevote and a precommit make a block final, why validators lock their vote, and what a liar or a silent proposer can do.
+draft: false
+music: chillhop
+date: 2026-12-07T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 18 }
+cover:
+  figure: bc-bft-voting/cover
+  intro: Four validators must agree on one block, even if one of them lies. They do it by voting twice.
+  size: 36
+sources:
+  - { title: "Buchman et al.: Latest gossip on BFT consensus", url: "https://arxiv.org/abs/1807.04938" }
+  - { title: "CometBFT: introduction", url: "https://github.com/cometbft/cometbft/blob/v0.38.x/docs/introduction/README.md" }
+  - { title: "CometBFT spec: consensus", url: "https://github.com/cometbft/cometbft/blob/main/spec/consensus/consensus.md" }
+  - { title: "CometBFT spec: signing votes", url: "https://github.com/cometbft/cometbft/blob/main/spec/consensus/signing.md" }
+  - { title: "CometBFT spec: proposer selection", url: "https://github.com/cometbft/cometbft/blob/main/spec/consensus/proposer-selection.md" }
+  - { title: "Castro, Liskov: Practical BFT", url: "https://css.csail.mit.edu/6.824/2014/papers/castro-practicalbft.pdf" }
+  - { title: "Yin et al.: HotStuff", url: "https://arxiv.org/abs/1803.05069" }
+
+cards:
+  - label: The puzzle
+    title: Final for one. What about the rest?
+    text: V1 proposes block A, and four validators vote. V1 hears enough yes votes and calls A final. V3 and V4 have not heard enough, so their time runs out. Then Mallory, who runs V2, proposes block B. Can B become final too?
+    figure: bc-bft-voting/final-for-one
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Validators vote once and remember nothing. Can two blocks both win?
+        options: ["Yes, in different tries", "No, never"]
+        answer: 0
+        why: Three can say yes to A, and later three can say yes to B.
+      - q: What would stop block B?
+        options: [A faster network, Validators remembering their vote]
+        answer: 1
+        why: Nobody can promise a fast network. A validator can keep a memory.
+
+  - label: The players
+    title: One proposer at a time.
+    text: Tendermint, the algorithm inside CometBFT, decides a block in rounds. It builds on an older design called PBFT. Each round, one proposer suggests a block. The turn passes on, and more voting power means more turns.
+    figure: bc-bft-voting/turn-passes
+
+  - label: Step one
+    title: First, someone proposes.
+    text: Here it is V1's turn. It sends block A to everyone. This is only a suggestion. Each validator checks the block for itself before saying anything.
+    figure: bc-bft-voting/block-offered
+
+  - label: Step two
+    title: Then everyone prevotes.
+    text: Each validator tells all the others what it thinks. This first vote is called a prevote. A polka is prevotes for one block from more than two thirds of the voting power. Here that means three, the quorum from Part seventeen.
+    figure: bc-bft-voting/prevote-polka
+
+  - label: Step three
+    title: See a polka, then precommit.
+    text: A validator that sees a polka for A sends a second vote, called a precommit. It also locks on A. The prevote said, this block looks good. The precommit says, I saw that enough of us agree.
+    figure: bc-bft-voting/precommit-lock
+
+  - label: Step four
+    title: Three precommits make it final.
+    text: A validator that collects three precommits for A commits the block. Committed means final. Nobody waits for more blocks on top. Part sixteen called this instant finality.
+    figure: bc-bft-voting/commit-final
+
+  - label: Why twice
+    title: With one vote, B can win.
+    text: Back to the puzzle. Suppose there were only one vote, and no memory. V1 hears three yes votes for A. In the next round, V2, V3 and V4 vote for B. Two blocks are final, and safety is gone.
+    figure: bc-bft-voting/one-vote
+
+  - label: The lock
+    title: A precommit is a promise.
+    text: With two votes, V1 needed three precommits. One came from V3, so V3 is locked on A. Mallory offers B, and V3 says no. B gets only two prevotes, from V2 and V4. That is one short.
+    figure: bc-bft-voting/promise-lock
+
+  - label: The walk
+    title: The late vote arrives.
+    text: V3 and V4 saw only two precommits, because Mallory sent its own to V1 alone. Honest validators pass signed votes along. Soon the third one reaches them, and they commit A too.
+    figure: bc-bft-voting/late-vote
+
+  - label: Watch out
+    title: A polka is not final.
+    text: Say only V1 sees a polka for A, and nothing is committed. Next round, three others prevote B. That newer polka moves V1's lock to B. So wait for the precommits before you call anything final.
+    figure: bc-bft-voting/newer-polka
+
+  - label: The liar
+    title: One liar cannot make two polkas.
+    text: Mallory can tell validators different things. V2 offers A to V1 and V3, but B to V4, and votes both ways. A reaches three prevotes. B stops at two. Honest validators prevote once a round, so only one block can get three.
+    figure: bc-bft-voting/liar-split
+
+  - label: Silent proposer
+    title: A timer skips the silent one.
+    text: If the proposer goes quiet, nobody waits forever. A timer runs out, the others vote for nothing, called nil, and the next validator takes its turn. Each new round waits a little longer, so slow messages can catch up.
+    figure: bc-bft-voting/silent-turn
+
+  - label: Watch out
+    title: Two votes cannot stop two liars.
+    text: Part seventeen showed two liars out of four breaking safety. A second vote and locks do not help. V1 gets three precommits for A, and V3 gets three for B. Both blocks are final. The liars signed both, and that is proof against them.
+    figure: bc-bft-voting/two-liars
+
+  - label: The price
+    title: Messages grow with the square.
+    text: Suppose every validator sends its vote straight to all the others. Ten validators make ninety messages in each vote step. A hundred make nine thousand nine hundred, so big validator sets get costly. HotStuff sends votes through a leader instead, so messages grow in a straight line.
+    figure: bc-bft-voting/square-cost
+
+  - quiz:
+      - q: A validator sees three prevotes for A. Is A final?
+        options: ["Yes, that is a polka", "No, it needs precommits"]
+        answer: 1
+        why: A polka lets it precommit. A newer polka can still move its lock.
+      - q: Why does a validator lock after precommitting?
+        options: [So no rival can commit, So it can skip rounds]
+        answer: 0
+        why: A commit leaves two honest validators locked, so a rival stops one short.
+      - q: The proposer goes offline. What happens?
+        options: [The chain forks, The turn moves on]
+        answer: 1
+        why: A timer runs out, validators vote nil, and the next proposer takes over.
+
+  - recap:
+      points:
+        - title: Vote twice.
+          text: Prevote, precommit, then commit.
+        - title: Keep your lock.
+          text: A rival stops one vote short.
+        - title: Timers move turns.
+          text: A silent proposer is skipped.
+      tagline: See it, promise it, then commit it.

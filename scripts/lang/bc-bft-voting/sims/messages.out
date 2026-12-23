@@ -1,0 +1,3 @@
+4 validators: one vote step 12 | two vote steps 24 | one leader round trip 6
+10 validators: one vote step 90 | two vote steps 180 | one leader round trip 18
+100 validators: one vote step 9900 | two vote steps 19800 | one leader round trip 198
