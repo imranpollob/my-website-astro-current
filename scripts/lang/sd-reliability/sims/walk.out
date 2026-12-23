@@ -1,0 +1,4 @@
+earlier failures 4
+alice waits 1 s, failures 5, breaker open
+page: price saved and marked delayed, balance live
+trial after 10 s succeeds, breaker closed

@@ -1,0 +1,3 @@
+down 30 s: without breaker 30 calls, with breaker 7
+sent at 0 1 2 3 4 14 24
+closed again at 34

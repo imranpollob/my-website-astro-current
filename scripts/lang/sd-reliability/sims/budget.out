@@ -1,0 +1,7 @@
+slo 99 budget minutes 432
+slo 99.9 budget minutes 43.2
+slo 99.99 budget minutes 4.32
+incident 20 left 23.2 name bad launch
+incident 8 left 15.2 name database switch
+incident 15 left 0.2 name bad setting
+sli good 999 total 1000

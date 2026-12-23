@@ -1,0 +1,3 @@
+no limit: all 30 stuck after 3 s, balance ok 29 of 600
+limit 1 s: price holds at most 10, balance ok 600 of 600
+bulkheads: price holds at most 10, price ok 0, balance ok 600, history ok 600 of 600

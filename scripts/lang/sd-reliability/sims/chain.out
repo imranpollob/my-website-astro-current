@@ -1,0 +1,12 @@
+chain 1 percent 99.900 down 43.2
+chain 2 percent 99.800 down 86.4
+chain 3 percent 99.700 down 129.5
+chain 4 percent 99.601 down 172.5
+chain 5 percent 99.501 down 215.6
+chain 6 percent 99.401 down 258.6
+chain 7 percent 99.302 down 301.5
+chain 8 percent 99.203 down 344.4
+chain 9 percent 99.104 down 387.2
+chain 10 percent 99.004 down 430.1
+pair independent 99.9999
+pair shared 99.8999

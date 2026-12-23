@@ -1,0 +1,129 @@
+title: How do you keep a service up when parts fail?
+summary: How to set a reliability target, and how timeouts, retry budgets, circuit breakers, bulkheads and fallbacks stop one broken part from taking down the rest.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-15T18:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 9 }
+cover:
+  figure: sd-reliability/cover
+  intro: Servers crash, networks stall and other services go quiet. A reliable service expects that, and keeps doing what matters most.
+  size: 34
+sources:
+  - { title: "SRE: SLOs", url: "https://sre.google/sre-book/service-level-objectives/" }
+  - { title: "SRE: risk", url: "https://sre.google/sre-book/embracing-risk/" }
+  - { title: "SRE: using SLOs", url: "https://sre.google/workbook/implementing-slos/" }
+  - { title: "SRE: nines table", url: "https://sre.google/sre-book/availability-table/" }
+  - { title: "AWS: availability", url: "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html" }
+  - { title: "AWS: zones", url: "https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones" }
+  - { title: "AWS: retries", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" }
+  - { title: "SRE: overload", url: "https://sre.google/sre-book/handling-overload/" }
+  - { title: "SRE: cascades", url: "https://sre.google/sre-book/addressing-cascading-failures/" }
+  - { title: "Fowler: breaker", url: "https://martinfowler.com/bliki/CircuitBreaker.html" }
+  - { title: "Azure: bulkheads", url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead" }
+
+cards:
+  - label: The puzzle
+    title: One quiet service, a frozen app.
+    text: Alice's wallet app shows prices, her balance and her history. At noon the price service stops answering. It does not refuse. It just never replies. Soon Alice cannot even see her balance. Why would a broken price take the balance with it?
+    figure: sd-reliability/frozen-app
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Every price request waits, with no time limit. What runs out first?
+        options: [Free workers, Database rows]
+        answer: 0
+        why: Each waiting request holds a worker, until none is left for anyone.
+      - q: Should a team aim for one hundred percent uptime?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It cannot be reached, and users would not notice the last fraction anyway.
+
+  - label: The target
+    title: First, say what up means.
+    text: Pick a measure, such as the share of requests that succeed fast enough. That is a service level indicator, or SLI. Then pick a target, such as ninety nine point nine percent over thirty days, often called three nines. That is the service level objective, or SLO.
+    figure: sd-reliability/measure-target
+
+  - label: The budget
+    title: What you may fail is a budget.
+    text: Take the target away from one hundred. What is left is the error budget. At three nines, that is about forty three minutes of full outage in thirty days. In our toy month, a bad launch takes twenty, a database switch eight, and a bad setting fifteen. The budget is spent, so new launches wait.
+    figure: sd-reliability/error-budget
+
+  - label: The nines
+    title: Each nine is ten times tighter.
+    text: At two nines, the budget is about seven hours in thirty days. At three nines, forty three minutes. At four nines, just over four minutes. Each extra nine costs more to build, while users notice it less.
+    figure: sd-reliability/nines-ladder
+
+  - label: Chains
+    title: Dependencies multiply.
+    text: Think of old party lights wired in a row, where one dead bulb darkens them all. A request that needs five services works only if all five do. If each is up ninety nine point nine percent, and they fail independently, the chain manages about ninety nine point five. That is about five times the downtime.
+    figure: sd-reliability/chain
+
+  - label: Spares
+    title: Keep the spare already running.
+    text: Run copies in separate zones, parts of a cloud region with their own power. Part three's balancer moves traffic off a dead one. But the others need room now. With three zones, run each at two thirds of its tested load. Lose one, and the other two can just carry it all. Amazon calls this static stability.
+    figure: sd-reliability/three-zones
+
+  - label: Timeouts
+    title: Never wait forever.
+    text: Give every call to another service a time limit. In our toy model, thirty workers get ten price requests a second. With no limit, all of them are stuck within three seconds. With a one second limit, only ten wait at once, and balance requests get through.
+    figure: sd-reliability/time-limit
+
+  - label: Retries
+    title: Retries can pile on.
+    text: A retry can rescue a request hit by a passing blip. But on an overloaded service, retries add load. Say three layers each try four times. One tap from Alice can become sixty four tries on a struggling database.
+    figure: sd-reliability/retry-tree
+
+  - label: Retry budget
+    title: Wait, spread out, and give up.
+    text: Wait longer after each failure, with a random delay called jitter, so clients do not return together. Allow about one retry for every ten requests. In our toy model of a dead service, this cuts three times the traffic to one point one. Only retry what is safe, using Part eight's idempotency keys.
+    figure: sd-reliability/retry-budget
+
+  - label: Circuit breaker
+    title: Stop calling what is broken.
+    text: A circuit breaker works like the fuse box at home. After five failed calls in a row, it opens, and calls fail at once. Later it lets one trial through, and closes if that works. In our toy run, with one call a second and a thirty second outage, only seven calls reach the broken service. Amazon's engineers warn this extra mode is hard to test.
+    figure: sd-reliability/breaker
+
+  - label: Bulkheads
+    title: Give each dependency its own pool.
+    text: A ship is split into sealed sections, so one hole floods only one. Give price, balance and history calls ten workers each. A hanging price service can fill its own ten, and no more. In our toy model, only price requests fail. The cost is that some workers may sit idle.
+    figure: sd-reliability/bulkheads
+
+  - label: Degrade
+    title: Show something, not nothing.
+    text: When prices fail, show the last saved price, marked as delayed. The balance still loads. This is graceful degradation. But never approve a withdrawal from a saved number, as Part four warned. And run this fallback now and then, because code that never runs often breaks.
+    figure: sd-reliability/delayed-page
+
+  - label: The walk
+    title: One outage, step by step.
+    text: The price service has just hung, and four calls have timed out. Alice opens the app. Her price call waits one second, then gives up. That fifth failure opens the breaker. Her page shows the saved price, marked delayed, and her live balance. Ten seconds later, the price service is back. One trial call succeeds, and the breaker closes.
+    figure: sd-reliability/outage-walk
+
+  - label: Watch out
+    title: Two copies may fail as one.
+    text: On paper, two independent copies at three nines give six nines. But copies often share a database, a setting or a release. Two alarm clocks in one socket both die in one power cut. In our toy sum, a shared database at three nines puts the pair below three nines.
+    figure: sd-reliability/shared-fate
+
+  - quiz:
+      - q: Your month's error budget is spent. What changes?
+        options: [Pause risky launches, Raise the target]
+        answer: 0
+        why: The budget tells the team when to slow down and fix reliability.
+      - q: Five services in a row, each at three nines. Can the whole path promise three nines?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Their failures add up, so the path is nearer ninety nine point five.
+      - q: A dependency is overloaded and timing out. What should callers do?
+        options: [Retry at once, Back off and limit retries]
+        answer: 1
+        why: Extra tries add load and slow the recovery.
+
+  - recap:
+      points:
+        - title: Set a budget.
+          text: Measure, target, then spend.
+        - title: Contain failure.
+          text: Time limits, breakers, pools.
+        - title: Keep serving.
+          text: Spares ready, and a fallback.
+      tagline: Parts fail. Keep serving.
