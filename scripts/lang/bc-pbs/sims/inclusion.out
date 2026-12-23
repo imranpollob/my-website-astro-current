@@ -1,0 +1,4 @@
+skip with room: refused
+included: accepted
+block full: accepted
+invalid transaction: accepted

@@ -1,0 +1,129 @@
+title: Who builds the block?
+summary: How specialist builders bid to fill a validator's block, why the proposer signs before seeing it, and what that trade still leaves open.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-12T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 32 }
+cover:
+  figure: bc-pbs/cover
+  intro: One validator gets to add the next block. Very often, someone else decides what goes inside it.
+  size: 40
+sources:
+  - { title: "ethereum.org: MEV", url: "https://ethereum.org/developers/docs/mev/" }
+  - { title: "ethereum.org: PBS", url: "https://ethereum.org/roadmap/pbs/" }
+  - { title: "Flashbots: MEV-Boost", url: "https://docs.flashbots.net/flashbots-mev-boost/introduction" }
+  - { title: "Flashbots: MEV-Boost risks", url: "https://docs.flashbots.net/flashbots-mev-boost/architecture-overview/risks" }
+  - { title: "Builder spec: validators", url: "https://github.com/ethereum/builder-specs/blob/main/specs/bellatrix/validator.md" }
+  - { title: "Flashbots: April 2023 report", url: "https://collective.flashbots.net/t/post-mortem-april-3rd-2023-mev-boost-relay-incident-and-related-timing-issue/1540" }
+  - { title: "EIP-7732: Enshrined PBS", url: "https://eips.ethereum.org/EIPS/eip-7732" }
+  - { title: "EIP-7805: Inclusion lists", url: "https://eips.ethereum.org/EIPS/eip-7805" }
+  - { title: "ethereum.org: Glamsterdam", url: "https://ethereum.org/roadmap/glamsterdam/" }
+  - { title: "ethereum.org: Hegotá", url: "https://ethereum.org/roadmap/hegota/" }
+  - { title: "Solidity: Who sees your transaction first?", url: "https://imranpollob.com/shorts/solidity-mev/" }
+
+cards:
+  - label: The puzzle
+    title: A richer block from a stranger.
+    text: Validator V2 has the next slot. It can fill the block itself and earn three ether. A stranger offers more for a block they filled. But if V2 sees inside, it can copy the trades. How can they do business?
+    figure: bc-pbs/richer-block
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Why would the stranger hide their block from V2?
+        options: [So V2 cannot copy it, So the block stays small]
+        answer: 0
+        why: The clever ordering is what the stranger is selling.
+      - q: Who may propose the block for this slot?
+        options: [Whoever builds the best one, Only V2]
+        answer: 1
+        why: Part fifteen showed that each slot draws one proposer.
+
+  - label: Why order matters
+    title: Whoever orders the block can profit.
+    text: Three transactions wait. Alice buys coins from a pool, and Mallory buys and sells. With Alice first, Mallory makes nothing. Put Alice between, and Mallory makes thirty six ether. The money that ordering can make is called maximal extractable value. The Solidity short on front-running showed the trick.
+    figure: bc-pbs/order-pays
+
+  - label: Builders
+    title: Finding the best block is a job.
+    text: Searchers look for profitable trades and bundle their transactions. Builders collect bundles and ordinary transactions, and pack the most valuable block they can. A validator at home need not do any of this.
+    figure: bc-pbs/builders
+
+  - label: The auction
+    title: Builders bid for the slot.
+    text: Each builder offers the proposer a payment for using its block, and keeps whatever is left. The proposer takes the highest offer. V2 would earn three ether alone, but the best bid is nine. Splitting the job like this is called proposer builder separation.
+    figure: bc-pbs/auction
+
+  - label: The trap
+    title: Show the block and it gets copied.
+    text: Suppose V2 could open the winning block first. It copies the trades into a block of its own, and signs that one. V2 collects all twelve ether, and the builder gets nothing. No builder would send a good block again.
+    figure: bc-pbs/copied
+
+  - label: The envelope
+    title: So the proposer signs blind.
+    text: V2 sees only a header. It holds a fingerprint of the block's contents, plus the bid. The transactions stay sealed. V2 signs that header first. Change even one transaction, and the fingerprint would not match.
+    figure: bc-pbs/envelope
+
+  - label: The middleman
+    title: A relay holds the sealed block.
+    text: Who keeps the envelope? A relay. It checks each builder's block, then passes only the header and bid to the proposer. Builders trust it not to leak. The proposer trusts that the block is real and pays. This setup runs as software called MEV-Boost. A dishonest relay could even overstate a bid.
+    figure: bc-pbs/relay
+
+  - label: The walk
+    title: One slot, message by message.
+    text: Builders send blocks and bids to relays. In V2's slot, MEV-Boost asks every relay and picks the highest offer. V2 signs that header and sends it back. The relay checks the signature, and then publishes the full block to the network. If no offer arrives, V2 builds its own.
+    figure: bc-pbs/one-slot
+
+  - label: Watch out
+    title: A signature cannot be taken back.
+    text: Before signing, V2 may drop the relay and build its own block. After signing, it must not. Part fifteen showed what a second block for one slot means. V2 can be slashed. So stealing now means signing twice, and racing the relay's block.
+    figure: bc-pbs/no-second
+
+  - label: Real incident
+    title: April 2023, the envelope opened.
+    text: One relay handed over a block's transactions once a header was signed, without checking that the header was valid. A cheating proposer signed a broken one, got the transactions, and built its own block. About twenty million dollars was taken from sandwich bots. Relays were patched.
+    figure: bc-pbs/april-leak
+
+  - label: The risk
+    title: A few builders can leave you out.
+    text: If a few builders make most blocks, they decide which transactions wait. Say the big ones all skip Carol's payment. Splitting the jobs does not stop this censorship by itself. Carol has to wait for a block from someone willing.
+    figure: bc-pbs/left-out
+
+  - label: A proposed answer
+    title: Inclusion lists force the door.
+    text: A small committee of validators would each publish a list of waiting transactions. The block must include them, unless it is full or they are invalid. Validators would refuse a block that breaks the rule. At the time of writing, it is only a proposal. It was declined for the upgrade it was planned for.
+    figure: bc-pbs/inclusion
+
+  - label: Into the protocol
+    title: The chain can hold the envelope.
+    text: Enshrined proposer builder separation moves the trade into Ethereum's own rules. Builders lock a deposit. The proposer puts a signed bid in the block, and the builder reveals later. A committee checks that it arrived on time. No relay is needed for the basic trade. At the time of writing, it is not yet on mainnet.
+    figure: bc-pbs/chain-holds
+
+  - label: Watch out
+    title: The builder can still stay silent.
+    text: In that design, a builder may decide not to reveal. Then the slot's block has no transactions. If that block arrived in time and drew enough votes, the proposer is still paid from the deposit. The proposer is protected, but users still wait.
+    figure: bc-pbs/silent-builder
+
+  - quiz:
+      - q: Why does the proposer sign only a header?
+        options: [So it cannot copy the trades first, Because headers travel faster]
+        answer: 0
+        why: It commits before it sees what is inside, so the builder is safe.
+      - q: V2 signed a relay's header, and nothing seems to arrive. Build its own block?
+        options: ["Yes, to save the slot", "No, that risks slashing"]
+        answer: 1
+        why: A second signed block for one slot is a slashable offence.
+      - q: Does separating builders from proposers stop censorship?
+        options: ["No, not by itself", "Yes, it always does"]
+        answer: 0
+        why: Builders still choose what goes in. Inclusion lists are one proposed answer.
+
+  - recap:
+      points:
+        - title: Builders compete.
+          text: The proposer takes the best bid.
+        - title: Sign before you see.
+          text: A relay keeps the body sealed.
+        - title: Power still gathers.
+          text: A few players hold much of it.
+      tagline: One signs. Another builds.

@@ -1,0 +1,4 @@
+B1: value 10 bid 8 keeps 2
+B2: value 9 bid 7 keeps 2
+B3: value 12 bid 9 keeps 3
+winner B3: V2 gets 9, builder keeps 3, own block would earn 3
