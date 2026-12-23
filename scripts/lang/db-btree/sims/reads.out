@@ -1,0 +1,5 @@
+levels for a billion keys: full 4 half full 5 two-way 30
+reach by level: [300, 90000, 27000000, 8100000000]
+scan: 25000000 table pages; tree: 4 index pages + 1 table page = 5
+eight billion keys: 4 levels
+busy address: 4 pages down, 33 more leaves, 9997 table pages

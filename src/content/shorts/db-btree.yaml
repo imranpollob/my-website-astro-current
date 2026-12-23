@@ -1,0 +1,121 @@
+title: How does a B-tree find one row in a billion?
+summary: How sorted pages with signposts turn a search through millions of pages into a handful of reads, how pages split, and why random hashes scatter writes.
+draft: false
+music: chillhop
+date: 2026-12-30T12:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 2 }
+cover:
+  figure: db-btree/cover
+  intro: An explorer gets one transaction hash and has a billion transfers to search. It answers at once. Here is the structure behind that.
+  size: 40
+sources:
+  - { title: "Bayer, McCreight: Ordered Indices", url: "https://infolab.usc.edu/csci585/Spring2010/den_ar/indexing.pdf" }
+  - { title: "Comer: The Ubiquitous B-Tree", url: "https://carlosproal.com/ir/papers/p121-comer.pdf" }
+  - { title: "PostgreSQL B-Tree indexes", url: "https://www.postgresql.org/docs/current/btree.html" }
+  - { title: "PostgreSQL page layout", url: "https://www.postgresql.org/docs/current/storage-page-layout.html" }
+  - { title: "PostgreSQL CREATE INDEX", url: "https://www.postgresql.org/docs/current/sql-createindex.html" }
+  - { title: "PostgreSQL unique indexes", url: "https://www.postgresql.org/docs/current/indexes-unique.html" }
+  - { title: "Index, Luke: tree", url: "https://use-the-index-luke.com/sql/anatomy/the-tree" }
+  - { title: "Index, Luke: leaf nodes", url: "https://use-the-index-luke.com/sql/anatomy/the-leaf-nodes" }
+  - { title: "Index, Luke: slow indexes", url: "https://use-the-index-luke.com/sql/anatomy/slow-indexes" }
+  - { title: "Ethereum JSON-RPC", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "System Design: databases", url: "https://imranpollob.com/shorts/sd-databases/" }
+  - { title: "Go: Postgres", url: "https://imranpollob.com/shorts/go-postgres/" }
+
+cards:
+  - label: The puzzle
+    title: One hash, a billion rows.
+    text: Alice paid Bob and wants to check, and pastes the transaction hash into an explorer. Behind it, an indexer holds a billion transfers, on millions of pages. Part one showed that finding one row with no help means reading them all. Yet the answer appears at once.
+    figure: db-btree/billion-rows
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The indexer keeps the hashes sorted in pages, hundreds to a page, with signpost pages on top. About how many pages does one lookup read?
+        options: [About thirty, About five]
+        answer: 1
+        why: Each signpost page rules out all but one of hundreds of branches.
+
+  - label: The idea
+    title: Keep keys sorted, with signposts.
+    text: The System Design short on choosing a database showed that an index turns a scan into a jump. Here is the jump. Keep account numbers sorted in pages. Above them sits a page of signposts. To find Alice's account, fifty seven, follow the signpost for that range, and look in that one page. This is a B-tree.
+    figure: db-btree/sorted-pages
+
+  - label: Fan-out
+    title: One step, hundreds of choices.
+    text: Why not ask a simple two way question? Each step only halves the search, so a billion keys take thirty steps. With one key to a page, that is thirty page reads. But one page holds hundreds of keys. So each step picks one branch among hundreds. That number is called the fan out.
+    figure: db-btree/fan-out
+
+  - label: Reach
+    title: Each level multiplies the reach.
+    text: Say a page holds three hundred keys, as in our toy model. One level reaches three hundred keys. Two reach ninety thousand. Three reach twenty seven million. Four reach over eight billion. So a billion keys need four levels, or five if pages are only half full.
+    figure: db-btree/reach-levels
+
+  - label: Leaves
+    title: Leaves hold entries, linked sideways.
+    text: Databases often use a variant, the B plus tree. Every entry sits in a bottom page, called a leaf. The signposts above only point the way. And the leaves are chained. So for accounts thirty through eighty, walk down once, then step sideways, leaf to leaf.
+    figure: db-btree/linked-leaves
+
+  - label: Blockchain case
+    title: Index the transaction hash.
+    text: Our indexer adds an index on the transaction hash, thirty two bytes long. Each leaf entry holds one hash, and where its row lives, meaning which table page and which slot. The table itself stays unsorted. The Go short on Postgres leans on an index like this to stop duplicate rows.
+    figure: db-btree/hash-index
+
+  - label: The walk
+    title: Walking down to Alice's payment.
+    text: Alice's hash begins seven f, three a, and the root says, take the middle branch. The next page narrows it again. The leaf holds the entry, and it says table page seven, slot three. Read that page, and the row is found.
+    figure: db-btree/walk-down
+
+  - label: The count
+    title: Five reads, not millions.
+    text: Now count. In our toy, forty rows fit on a table page. A billion transfers fill twenty five million pages, and a scan may read them all. The tree reads four index pages, then one table page. With full pages, eight times the rows is still five reads.
+    figure: db-btree/reads-count
+
+  - label: Inserting
+    title: A new hash slips into its leaf.
+    text: A new block arrives. For each transaction, the indexer walks down the same way, to find where the hash belongs. If that leaf has room, the entry slides in, in order. Only that one index page changes.
+    figure: db-btree/leaf-room
+
+  - label: Splitting
+    title: A full leaf splits in two.
+    text: But the next hash lands in Alice's leaf, and it is full. So the leaf splits. Half the entries move to a new page. A copy of one key goes up to the parent, as a new signpost. Both halves now have room to grow.
+    figure: db-btree/leaf-split
+
+  - label: Growing
+    title: The tree grows from the top.
+    text: Later hashes split another leaf, and its signpost overfills the parent. So the parent splits, and its middle key moves up. The root was full too, so it splits, and a new root appears above. Only a root split makes the tree taller, so every leaf stays equally deep.
+    figure: db-btree/root-split
+
+  - label: Watch out
+    title: Random hashes land all over.
+    text: Hashes look random, so each new one belongs somewhere else. In our toy tree, two hundred new hashes touched one hundred eighty three leaf pages. Two hundred numbers counting up landed on five. A later part asks which store a node should use, and this is one reason.
+    figure: db-btree/hash-scatter
+
+  - label: Watch out
+    title: A short walk can fetch a lot.
+    text: The walk down is always short. What follows may not be. Say a busy exchange address has ten thousand transfers, and we index addresses too. In our toy model, four pages reach the first one. Then come thirty three more leaf pages, and nearly ten thousand table pages. An index finds rows. It does not make them free.
+    figure: db-btree/busy-address
+
+  - quiz:
+      - q: A leaf page is full, and one more key arrives for it. What happens?
+        options: [The page splits, The tree is rebuilt]
+        answer: 0
+        why: Half the entries move to a new page, and a signpost goes up to the parent.
+      - q: What makes a B-tree one level taller?
+        options: [A split at the root, Any leaf split]
+        answer: 0
+        why: Only a new root adds a level, so every leaf stays equally deep.
+      - q: An indexed query for a busy address is still slow. What is the likely cause?
+        options: [The tree is very tall, It fetches many rows]
+        answer: 1
+        why: The walk down is short. Following leaves and fetching table pages is not.
+
+  - recap:
+      points:
+        - title: Signposts, not scans.
+          text: Each step picks one of hundreds.
+        - title: Splits keep it level.
+          text: Only a root split adds height.
+        - title: Short walk, not free.
+          text: Many rows still cost many pages.
+      tagline: A few pages out of millions.

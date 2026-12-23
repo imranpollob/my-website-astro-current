@@ -1,0 +1,4 @@
+100 hashes: height 1, leaf pages 1
+10000 hashes: height 3, leaf pages 136
+200000 hashes: height 3, leaf pages 2884
+average leaf fill after random inserts: 0.69

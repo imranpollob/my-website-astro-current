@@ -1,0 +1,10 @@
+accounts: path to 57 -> [[25, 50, 75], [50, 57, 68]]
+accounts 30 to 80: [31, 44, 50, 57, 68, 75] from 3 linked leaves
+table place of 7f3a -> (7, 3)
+walk to 7f3a -> [['3000', '5000', 'a000', 'c800'], ['6400', '7c00', '8800'], ['7c00', '7d91', '7f3a', '8421']]
+split_ev leaf 7f3a ['7c00', '7d91'] ['7f3a', '80b6', '8421']
+root_ev leaf 71c8 ['6a2f', '6f05'] ['71c8', '7700', '7a13']
+root_ev inner 7c00 ['6400', '71c8'] ['7f3a', '8800']
+root_ev inner 7c00 ['3000', '5000'] ['a000', 'c800']
+root_ev new-root 7c00 ['7c00'] []
+height before 3 after 4
