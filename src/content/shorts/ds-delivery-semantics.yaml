@@ -1,0 +1,134 @@
+title: Is exactly-once delivery possible?
+summary: Why a message can be lost or repeated, and how at least once delivery plus a saved key credits each deposit once, through an exchange's deposit queue.
+draft: false
+music: focus
+date: 2026-12-25T06:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 4 }
+cover:
+  figure: ds-delivery-semantics/cover
+  intro: A service credits a deposit, then crashes before it can say so. Will Alice's coins count once, twice, or never?
+  size: 34
+sources:
+  - { title: "Kafka: delivery", url: "https://kafka.apache.org/43/design/design/" }
+  - { title: "No exactly once", url: "https://bravenewgeek.com/you-cannot-have-exactly-once-delivery/" }
+  - { title: "RabbitMQ: acks", url: "https://www.rabbitmq.com/docs/confirms" }
+  - { title: "Postgres: transactions", url: "https://www.postgresql.org/docs/current/tutorial-transactions.html" }
+  - { title: "Postgres: unique", url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }
+  - { title: "Pulsar: dedup", url: "https://pulsar.apache.org/docs/concepts-messaging/" }
+  - { title: "Ethereum: logs", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "eth_getLogs", url: "https://ethereum.github.io/execution-apis/api/methods/eth_getLogs/" }
+  - { title: "Exchange deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+  - { title: "Design: queues", url: "https://imranpollob.com/shorts/sd-queues/" }
+  - { title: "Design: chain streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+
+cards:
+  - label: The puzzle
+    title: Five coins, counted twice.
+    text: Alice sends an exchange five coins. A watcher sees the transfer on the chain and puts it in a queue. The credit service takes it and adds five to her balance. Then it crashes. Back up again, it gets the same deposit once more, and Alice shows ten coins.
+    figure: ds-delivery-semantics/paid-twice
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The service added the coins, then crashed before saying done. What does the queue do?
+        options: [Hands it out again, Throws it away]
+        answer: 0
+        why: The queue never heard that the work was done.
+      - q: Can the queue tell that the credit already happened?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It only knows that no done message came.
+
+  - label: Three promises
+    title: Lose it, repeat it, or neither.
+    text: Messages between services come with one of three promises. At most once means a message may be lost, but never repeats. At least once means it is sent until confirmed, so it may repeat. Exactly once means each one arrives one time.
+    figure: ds-delivery-semantics/three-promises
+
+  - label: The general idea
+    title: The sender cannot tell which.
+    text: Server one sends a message and waits for a reply that says got it. Nothing comes. Was the message lost, or only the reply? Part two showed that silence cannot say. Send again, and it may arrive twice. Stop, and it may never arrive. So exactly once delivery is impossible in general.
+    figure: ds-delivery-semantics/cannot-tell
+
+  - label: The blockchain case
+    title: The queue waits to hear done.
+    text: Back to the exchange. The queue keeps each transfer until the credit service says done. That reply is called an acknowledgement. If the service dies first, the queue hands the transfer out again. A message broker called RabbitMQ works this way, when consumers confirm each message.
+    figure: ds-delivery-semantics/ack-queue
+
+  - label: One order
+    title: Say done first, and lose coins.
+    text: Suppose the service says done before it saves anything. The queue forgets the transfer. Then the service crashes. Nobody will send it again. Alice's five coins are on the chain, but not in her balance. That is at most once.
+    figure: ds-delivery-semantics/done-first
+
+  - label: The other order
+    title: Save first, and pay twice.
+    text: So save the credit first, and say done after. Now a crash lands between the two. The coins are saved, but the queue never heard. It sends the transfer again, and Alice gets five more. That is at least once.
+    figure: ds-delivery-semantics/save-first
+
+  - label: The fix
+    title: Stamp each deposit as paid.
+    text: Think of a ticket clerk who stamps every ticket used. Show it again, and you do not get in. The credit service keeps a list of stamps. If a deposit already has one, it adds nothing, and just says done. The System Design short on streaming chain data skips repeats too.
+    figure: ds-delivery-semantics/stamp-book
+
+  - label: The key
+    title: The chain names each transfer.
+    text: A token transfer appears on Ethereum as a log, a small record made by a transaction. Each transaction has a hash, and its receipt lists its logs in order. So hash plus a log's place in that list names one transfer, however often it arrives.
+    figure: ds-delivery-semantics/log-name
+
+  - label: The rule
+    title: Save stamp and coins together.
+    text: Write the stamp and the new balance in one database transaction. A database transaction is all or nothing. Either both are saved, or neither is. And let the database allow each stamp only once.
+    figure: ds-delivery-semantics/one-transaction
+
+  - label: The walk
+    title: A crash before saving.
+    text: Alice's five coins arrive. The service opens a database transaction, writes the stamp, and adds five. It crashes before committing. The database drops both. The queue sends the transfer again. There is no stamp, so it is credited, once.
+    figure: ds-delivery-semantics/crash-early
+
+  - label: The walk
+    title: A crash before saying done.
+    text: Now the worst moment. Stamp and coins are committed, and then the service crashes. The queue never heard, so the transfer comes back. The service finds the stamp, adds nothing, and says done. Part three called that idempotent. The System Design short on queues does this with a job ID.
+    figure: ds-delivery-semantics/crash-late
+
+  - label: The name for it
+    title: This is effectively once.
+    text: At least once delivery plus this check is often called effectively once processing. In our toy model, a thousand one coin deposits meet random crashes. Done first loses one hundred and four. Save first pays sixty one extra. Save together, and it is exact.
+    figure: ds-delivery-semantics/thousand-runs
+
+  - label: Watch out
+    title: A stamp saved apart fails.
+    text: Save the stamp on its own before the coins, and a crash loses the deposit. The retry sees the stamp and skips it. Save the stamp after the coins, and a crash pays twice. It is the same gap as before.
+    figure: ds-delivery-semantics/stamp-apart
+
+  - label: Watch out
+    title: A reorg can rename a deposit.
+    text: The tempting key is transaction hash plus log index. But the log index counts across the whole block. A reorg can move the transaction, and change that number. In our toy model, the old stamp misses, and Alice is paid twice. See the Blockchain short on exchange deposits.
+    figure: ds-delivery-semantics/moved-key
+
+  - label: Watch out
+    title: Read the fine print.
+    text: Kafka can offer exactly once when the results go back into Kafka. It saves the reader's place and the output in one Kafka transaction. Your database is outside that. Kafka's own docs say to keep the place beside the output. Or use a key, as we did.
+    figure: ds-delivery-semantics/fine-print
+
+  - quiz:
+      - q: A service says done, then crashes before saving the credit. What happens?
+        options: [It is lost, It counts twice]
+        answer: 0
+        why: The queue forgot it, so nobody sends it again.
+      - q: How does the exchange credit each deposit exactly once?
+        options: [An exactly once queue, "Retries and a saved key"]
+        answer: 1
+        why: Let repeats happen, and make them do nothing.
+      - q: Where must the key be saved?
+        options: [With the credit, In a later step]
+        answer: 0
+        why: Otherwise a crash can split the two.
+
+  - recap:
+      points:
+        - title: Choose at least once.
+          text: A repeat can be caught.
+        - title: Name every message.
+          text: A key that stays the same.
+        - title: Save key with effect.
+          text: Both or neither.
+      tagline: Deliver again, count once.

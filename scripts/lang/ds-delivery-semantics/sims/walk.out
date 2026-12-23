@@ -1,0 +1,11 @@
+done first: crash before credit: balance 0 stamps 0 queued 0; then not sent again: balance 0 deliveries 1
+save first: crash before ack: balance 5 stamps 0 queued 1; then done: balance 10 deliveries 2
+together: crash before commit: balance 0 stamps 0 queued 1; then done: balance 5 deliveries 2
+together: crash before ack: balance 5 stamps 1 queued 1; then skipped: balance 5 deliveries 2
+stamp then credit: crash before credit: balance 0 stamps 1 queued 1; then skipped: balance 0 deliveries 2
+credit then stamp: crash before stamp: balance 5 stamps 0 queued 1; then done: balance 10 deliveries 2
+done first: balances after any one crash: [0, 5]
+save first: balances after any one crash: [5, 10]
+together: balances after any one crash: [5]
+stamp then credit: balances after any one crash: [0, 5]
+credit then stamp: balances after any one crash: [5, 10]

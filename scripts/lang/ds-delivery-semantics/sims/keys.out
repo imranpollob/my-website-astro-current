@@ -1,0 +1,8 @@
+two transfers in one transaction, hash only: balance 5 of 8
+two transfers in one transaction, hash and block index: balance 8 of 8
+two transfers in one transaction, hash and tx place: balance 8 of 8
+old block: block index 7 tx place 0
+new block: block index 2 tx place 0
+moved by a reorg, hash only: balance 5 of 5
+moved by a reorg, hash and block index: balance 10 of 5
+moved by a reorg, hash and tx place: balance 5 of 5
