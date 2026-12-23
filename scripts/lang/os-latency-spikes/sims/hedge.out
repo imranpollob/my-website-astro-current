@@ -1,0 +1,2 @@
+independent p99_ms 520 hedge_after_ms 26 hedged_p99_ms 46 extra_percent 5.0
+shared p99_ms 520 hedge_after_ms 26 hedged_p99_ms 520 extra_percent 5.0

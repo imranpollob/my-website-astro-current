@@ -1,0 +1,131 @@
+title: Where do latency spikes come from?
+summary: Why the slow request usually waited on something, how to find which wait owns the tail, and when asking a second server helps.
+draft: false
+music: acoustic
+date: 2027-01-07T06:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 11 }
+cover:
+  figure: os-latency-spikes/cover
+  intro: A node handles most blocks in a blink. Now and then one takes far longer, and its validator votes without it.
+  size: 36
+sources:
+  - { title: "The Tail at Scale", url: "https://www.barroso.org/publications/TheTailAtScale.pdf" }
+  - { title: "Spec: validator", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/validator.md" }
+  - { title: "Spec: slot timing", url: "https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml" }
+  - { title: "Spec: vote rewards", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/altair/beacon-chain.md" }
+  - { title: "Glamsterdam", url: "https://ethereum.org/roadmap/glamsterdam/" }
+  - { title: "Go GC guide", url: "https://go.dev/doc/gc-guide" }
+  - { title: "CPU bandwidth control", url: "https://docs.kernel.org/scheduler/sched-bwc.html" }
+  - { title: "Linux memory concepts", url: "https://docs.kernel.org/admin-guide/mm/concepts.html" }
+  - { title: "RFC 9293: TCP", url: "https://www.rfc-editor.org/rfc/rfc9293.html" }
+  - { title: "System Design: observability", url: "https://imranpollob.com/shorts/sd-observability/" }
+  - { title: "System Design: validator fleets", url: "https://imranpollob.com/shorts/sd-validator-fleet/" }
+  - { title: "Distributed Systems: backpressure", url: "https://imranpollob.com/shorts/ds-backpressure/" }
+  - { title: "Blockchain: proof of stake", url: "https://imranpollob.com/shorts/bc-proof-of-stake/" }
+
+cards:
+  - label: The puzzle
+    title: Usually quick. Sometimes awful.
+    text: Alice runs validator V1 on her own node. In our toy model, the node usually processes a new block in three tenths of a second. Now and then one takes two and a half seconds. Same program, same machine. What happened to that one?
+    figure: os-latency-spikes/spikes
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One block takes eight times longer than usual. Where did the time most likely go?
+        options: [Waiting on something, Running more code]
+        answer: 0
+        why: In our toy the blocks are alike. The slow one sat waiting.
+      - q: A request is stuck waiting on the disk. Will a faster processor fix it?
+        options: ["Yes", Barely]
+        answer: 1
+        why: The processor is not what it is waiting for.
+
+  - label: The idea
+    title: The slow ones mostly waited.
+    text: Think of ordering coffee. Making it takes two minutes. One morning you wait ten, because of a line, or a jammed machine. Programs are like that. The work is much the same each time. The waiting is what varies.
+    figure: os-latency-spikes/waiting
+
+  - label: The shape
+    title: A long tail hides the trouble.
+    text: Sort a hundred thousand toy blocks into buckets by time taken. Nearly all bunch at three tenths of a second. A few stretch far to the right. Only one block in a hundred takes longer than the p99, here two and a half seconds. The System Design short on observability explains percentiles.
+    figure: os-latency-spikes/tail
+
+  - label: The blockchain case
+    title: A validator has a deadline.
+    text: At the time of writing, Ethereum keeps time in slots of twelve seconds. Once every six minutes or so, V1 votes on the newest block it sees. It votes when its slot's block arrives and checks out, or, for now, four seconds in, whichever comes first. A planned upgrade moves that to three. The Blockchain short on proof of stake covers slots.
+    figure: os-latency-spikes/slot-deadline
+
+  - label: The miss
+    title: A slow block misses the vote.
+    text: In our toy, the block arrives two seconds in. At its usual speed it is ready well before the deadline, and V1 votes for it. The slow one is not ready at four seconds. V1 votes for the block before. If the new block stays in the chain, that vote earns no head reward.
+    figure: os-latency-spikes/slow-miss
+
+  - label: Cause one
+    title: It waits inside your program.
+    text: A garbage collector cleaning up memory can pause work, or take processor time from it. A thread can wait for a lock another thread holds. Or the block sits in a queue behind a burst of requests. The Distributed Systems short on backpressure shows how queues grow.
+    figure: os-latency-spikes/inside-program
+
+  - label: Cause two
+    title: A processor limit freezes it.
+    text: Part ten showed a container with a processor limit. A burst of work spends the whole allowance for one period, and the threads stop until the next one. Spare cores may sit idle beside it. Nothing in the code is slow.
+    figure: os-latency-spikes/frozen
+
+  - label: Cause three
+    title: The data is still on disk.
+    text: The node's state lives in files. If a page it needs is not in the page cache, the thread waits for the disk. For a mapped file, that wait is a page fault, as Parts two and three showed. One block that touches old, cold state can wait many times.
+    figure: os-latency-spikes/cold-page
+
+  - label: Cause four
+    title: Or the trouble is outside.
+    text: Another program on the same machine can hog the disk, the processor caches or the network. People call it a noisy neighbour. Or a packet carrying the block is lost, and must be sent again. Part nine showed that one lost packet holds up everything behind it on that connection.
+    figure: os-latency-spikes/outside
+
+  - label: The walk
+    title: Line the slow ones up.
+    text: Take one toy day, seven thousand two hundred blocks. Pick every block that took over twice the middle time, one hundred and eighty two of them. Put each beside what the machine recorded just then. Pauses, throttling, disk reads, resent packets. Disk reads show up in one hundred and twenty nine.
+    figure: os-latency-spikes/lineup
+
+  - label: The walk
+    title: Remove the right cause.
+    text: Now take away one cause at a time, and run the same blocks again. Without collector pauses, the p99 stays near two and a half seconds. Without throttling, the same. Without the disk waits, it drops to about a third of a second. So keep that state in memory.
+    figure: os-latency-spikes/remove-one
+
+  - label: Random stalls
+    title: Ask a second copy after a pause.
+    text: Some stalls are random, and hard to remove. Alice's app reads a balance from node N1. If no answer comes after a short wait, it also asks N2, and takes whichever answers first. This is a hedged request. In our toy, the p99 fell from half a second to under a twentieth, for five extra requests in a hundred.
+    figure: os-latency-spikes/hedged-read
+
+  - label: Watch out
+    title: A shared cause beats hedging.
+    text: Hedging works when the two nodes are slow at different times. Say one thing stalls both, such as a heavy block they are both processing. Then the second request is as slow as the first. In our toy, the p99 did not improve at all, and we only added load.
+    figure: os-latency-spikes/both-stuck
+
+  - label: Watch out
+    title: Never hedge a signature.
+    text: Reading a balance twice is harmless. Signing is not. If V1 runs on two machines, and each signs a different vote for the same turn, V1 can be slashed. The System Design short on validator fleets shows the fix. Hedge reads, not actions that change things.
+    figure: os-latency-spikes/two-signers
+
+  - quiz:
+      - q: One request in fifty is very slow. What do you study first?
+        options: [Why slow ones waited, The average request]
+        answer: 0
+        why: The tail has its own causes, and the average hides them.
+      - q: Most slow blocks waited on disk, and a few on the collector. Which fix moves the p99?
+        options: [Tune the collector, Cut the disk waits]
+        answer: 1
+        why: While disk waits alone pass one in a hundred, the p99 stays with them.
+      - q: When does a hedged request help?
+        options: [Both stall together, Each stalls alone]
+        answer: 1
+        why: A second copy only helps if it is likely to be quick.
+
+  - recap:
+      points:
+        - title: Slow ones waited.
+          text: Your code, a limit, disk or outside.
+        - title: Find the big cause.
+          text: Fix what owns the tail.
+        - title: Hedge random stalls.
+          text: Safe reads only.
+      tagline: Chase the wait, not the average.

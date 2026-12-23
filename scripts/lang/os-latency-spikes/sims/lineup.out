@@ -1,0 +1,19 @@
+day_blocks 7200 median_ms 300 slow_blocks 182
+cause gc_or_lock 22
+cause queue 4
+cause throttle 8
+cause disk 129
+cause neighbour 11
+cause lost_packet 9
+sample 746 neighbour
+sample 827 gc_or_lock
+sample 977 throttle
+sample 2319 disk
+sample 2664 disk
+sample 2567 disk
+sample 2455 disk
+sample 770 gc_or_lock
+sample 1371 lost_packet
+sample 2303 disk
+sample 2392 disk
+sample 2349 disk

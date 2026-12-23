@@ -1,0 +1,5 @@
+due_ms 4000 next_due_ms 3000 arrive_ms 2000
+slot_ms 12000
+typical_ms 301 typical_done_ms 2301
+slow_ms 2492 slow_done_ms 4492
+past_deadline_percent 1.6 of_those_disk_percent 100
