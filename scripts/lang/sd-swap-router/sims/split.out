@@ -1,0 +1,18 @@
+trade 100
+pool big 1000 1000 out 90.66
+pool middle 600 600 out 85.49
+pool small 400 400 out 79.81
+after 1100 909.34 product 1000273
+at the starting rate 99.7
+best split 50 30 20 out 94.97
+leg big 50 47.48
+leg middle 30 28.49
+leg small 20 18.99
+slices give the same split
+extra over the best single pool 4.30
+big pool, each 20 gold 19.55 18.80 18.09 17.42 16.79
+ten slices big middle small big middle big big small middle big
+after split big 1050 952.52
+after split middle 630 571.51
+after split small 420 381.01
+slice gold 10 and each bar gold 20

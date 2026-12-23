@@ -1,0 +1,9 @@
+quote 94.97
+after gas 93.47
+using 2 pools after gas 92.85
+using 1 pools after gas 90.16
+tolerance percent 0.5
+minimum 94.49
+leg big 50 out 47.48
+leg middle 30 out 28.49
+leg small 20 out 18.99

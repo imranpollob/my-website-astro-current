@@ -1,0 +1,7 @@
+quotes a second 500
+pools per quote 100
+node reads a second 50000
+slot seconds 12
+quotes between blocks 6000
+pools changed per block 2400
+updates a second from blocks 200

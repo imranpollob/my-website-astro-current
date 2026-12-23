@@ -1,0 +1,132 @@
+title: How does a swap find the best price across pools?
+summary: Why a big trade is split across pools, when gas makes a clever route a bad one, and how a floor on the result protects the user.
+draft: false
+music: lofi-house
+date: 2026-12-22T18:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 30 }
+cover:
+  figure: sd-swap-router/cover
+  intro: Several pools will trade your coins, and each pays a different amount. A router finds the way that pays you the most.
+  size: 34
+sources:
+  - { title: "Uniswap: v2 whitepaper", url: "https://app.uniswap.org/whitepaper.pdf" }
+  - { title: "Uniswap: swap formula", url: "https://github.com/Uniswap/v2-periphery/blob/ed24991304291297c3b4a52818d02f46a17aa9a2/contracts/libraries/UniswapV2Library.sol" }
+  - { title: "Uniswap: router checks", url: "https://github.com/Uniswap/v2-periphery/blob/ed24991304291297c3b4a52818d02f46a17aa9a2/contracts/UniswapV2Router02.sol" }
+  - { title: "Uniswap: pair events", url: "https://github.com/Uniswap/v2-core/blob/6a9e7c97860676e0992f22a49665760444c1cdf5/contracts/UniswapV2Pair.sol" }
+  - { title: "Uniswap: swaps", url: "https://developers.uniswap.org/docs/get-started/concepts/traders/swaps" }
+  - { title: "Uniswap: fees", url: "https://developers.uniswap.org/docs/get-started/concepts/fees" }
+  - { title: "Uniswap: quote FAQ", url: "https://developers.uniswap.org/docs/trading/swapping-api/faqs" }
+  - { title: "Uniswap: pricing", url: "https://developers.uniswap.org/docs/protocols/v2/concepts/pricing" }
+  - { title: "1inch: Pathfinder", url: "https://1inch.com/blog/post/new-pathfinder-algorithm-better-swap-rates" }
+  - { title: "Jupiter: swap API", url: "https://developers.jup.ag/docs/swap" }
+  - { title: "ethereum.org: blocks", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "ethereum.org: gas", url: "https://ethereum.org/developers/docs/gas/" }
+  - { title: "Flashbots Protect", url: "https://docs.flashbots.net/flashbots-protect/overview" }
+  - { title: "Solidity: MEV", url: "https://imranpollob.com/shorts/solidity-mev/" }
+
+cards:
+  - label: The problem
+    title: One trade, three pools.
+    text: Alice has one hundred gold and wants silver. Both coins are made up. Three pools trade this pair, one big, one middle and one small. Different exchanges and fee levels give one pair many pools. Each starts at about one silver for one gold. Which pool should she use?
+    figure: sd-swap-router/three-pools
+
+  - label: Requirements
+    title: The quote has three jobs.
+    text: A quote says what a swap should pay out. It must arrive in well under a second, and still be true when the swap runs. Most important is a floor, the worst result Alice accepts, because prices move. After that, the most silver wins, after every cost.
+    figure: sd-swap-router/quote-needs
+
+  - label: How big
+    title: Thousands of lookups a second.
+    text: These numbers are made up for the example. Say five hundred quotes a second, each looking at a hundred pools. That is fifty thousand pool lookups a second. Yet Ethereum adds at most one block every twelve seconds, and pools change only inside blocks. Six thousand quotes in between read the same numbers.
+    figure: sd-swap-router/lookup-load
+
+  - label: First design
+    title: Ask the node, pick one pool.
+    text: Start simple. The app asks a router for a quote. The router asks a node how much each pool holds, then works out what each one would pay. It sends the whole trade to the best one. Part fifteen built the gateway to those nodes.
+    figure: sd-swap-router/ask-node
+
+  - label: What breaks
+    title: One big trade tips the pool.
+    text: A pool keeps the product of its two amounts from falling, as the Solidity short on who sees your transaction first showed. Each gold that goes in buys a little less silver than the one before. That is price impact. At the starting rate, a hundred gold would fetch ninety nine point seven silver. The big pool pays only ninety point seven.
+    figure: sd-swap-router/pool-tips
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Three pools hold this pair. Is sending all the gold to the biggest one the best she can do?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Each pool's price moves less when they share the trade.
+      - q: A detour through a third coin pays more silver. Is it the better route?
+        options: [Always, Check gas first]
+        answer: 1
+        why: Every extra pool in a route costs more gas.
+
+  - label: Change one
+    title: Keep the pools in memory.
+    text: Do not ask the node for every quote. An indexer, like the one in part sixteen, reads each new block. A Uniswap version two pool announces its new amounts in an event after every change. The router keeps those in memory. In our toy, two thousand four hundred pools change per block, about two hundred updates a second. If a block is replaced, the indexer undoes it.
+    figure: sd-swap-router/pool-memory
+
+  - label: Change two
+    title: Split the trade into slices.
+    text: Now cut the trade into a hundred slices of one gold. Give each slice to whichever pool would pay the most for it right now. As a pool fills, its price gets worse, and the next slice goes elsewhere. The split lands on fifty, thirty and twenty, so Alice gets about ninety five silver. 1inch and Jupiter say their routers split trades too.
+    figure: sd-swap-router/trade-slices
+
+  - label: Change three
+    title: Try a detour, then count gas.
+    text: Some routes go through a third coin. One pool buys copper with gold, and another buys silver with that copper. For five gold, this pays almost exactly five silver, against four point nine six directly. But each pool a swap touches costs gas. In our toy, half a silver each. So the detour keeps four silver, and the direct pool keeps about four and a half.
+    figure: sd-swap-router/copper-detour
+
+  - label: Change four
+    title: Small trades should stay simple.
+    text: Splitting has a price too, because every extra pool adds gas. For five gold, one pool wins. For fifty, two pools. For a hundred, all three, and the copper detour adds less than it costs. So the router tries several sets of routes, and keeps the most silver after gas. Uniswap's quote service also counts transaction costs.
+    figure: sd-swap-router/pool-count
+
+  - label: The floor
+    title: Never accept less than this.
+    text: Prices move while a swap waits. So the swap carries two limits. A minimum amount out, here ninety four point four nine, half a percent under the quote. Check it against an outside price too, like part twenty nine's feed. And a deadline, after which it cannot run. One router contract runs all three legs in one transaction. If the total falls short, everything is undone.
+    figure: sd-swap-router/quote-floor
+
+  - label: The walk
+    title: One swap, start to finish.
+    text: Alice asks for a quote. The router reads its table, tries the routes, and answers ninety four point nine seven silver, split fifty, thirty and twenty. Her app shows that, and the floor. She signs. The contract swaps all three legs, adds them up, sees enough, and sends her the silver.
+    figure: sd-swap-router/swap-walk
+
+  - label: Watch out
+    title: A quote goes stale.
+    text: The quote was true when it was made. Then Bob's swap lands first. If Bob sold two gold into the big pool, Alice gets a little less, and it goes through. If Bob sold forty, she would get about ninety one and a half, under her floor, so it reverts. She still pays the gas. Uniswap advises a new quote after thirty seconds.
+    figure: sd-swap-router/stale-quote
+
+  - label: Watch out
+    title: A loose floor invites Mallory.
+    text: With a five percent floor, Mallory buys first with fifty five gold, Alice gets only about ninety silver, and Mallory sells back nearly five gold ahead. With half a percent, Mallory can only buy about five. Push harder, and Alice's swap reverts. A small sandwich still fits, as the Solidity short showed, but in our toy it earns less than its gas.
+    figure: sd-swap-router/loose-floor
+
+  - label: Trade-off
+    title: Every extra route has a cost.
+    text: Checking more routes can find more silver, but it takes longer, while the pools keep moving. More legs cost more gas. A private relay can hide the swap from sandwich bots. Flashbots says its service includes a swap only if it will not revert. But now you trust the relay.
+    figure: sd-swap-router/more-routes
+
+  - quiz:
+      - q: Why does a router split a large trade across pools?
+        options: [Less price impact, Smaller fees]
+        answer: 0
+        why: Every slice still pays the fee, but no one pool is pushed far.
+      - q: A detour pays more silver but touches two pools. What do you compare?
+        options: [Silver before gas, Silver after gas]
+        answer: 1
+        why: A price win can be smaller than the extra gas.
+      - q: A big trade lands just before yours. What protects you?
+        options: [A faster quote, The minimum out]
+        answer: 1
+        why: The whole swap reverts if the result falls below it, though gas is spent.
+
+  - recap:
+      points:
+        - title: Split to move less.
+          text: Big trades share the pools.
+        - title: Count the gas.
+          text: The best route is after costs.
+        - title: Set a floor.
+          text: Quotes age, and others watch.
+      tagline: Count what arrives.

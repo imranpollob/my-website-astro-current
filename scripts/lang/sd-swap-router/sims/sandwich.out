@@ -1,0 +1,10 @@
+tolerance 5.0 minimum 90.22 front 55 alice 90.26 mallory 4.84 after gas 3.84
+tolerance 5.0 push more front 57 alice 90.10 reverts
+tolerance 5.0 gas in silver 1.00 counted as gold at one for one
+tolerance 0.5 minimum 94.49 front 5 alice 94.51 mallory 0.47 after gas -0.53
+tolerance 0.5 push more front 7 alice 94.32 reverts
+tolerance 0.5 gas in silver 1.00 counted as gold at one for one
+tolerance 5.0 best choice of pools big after gas 3.88
+tolerance 5.0 largest gain before gas over all choices 4.90
+tolerance 0.5 best choice of pools big after gas -0.51
+tolerance 0.5 largest gain before gas over all choices 0.49

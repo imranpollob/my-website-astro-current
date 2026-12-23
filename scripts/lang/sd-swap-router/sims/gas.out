@@ -1,0 +1,8 @@
+gas per pool 0.50
+small trade 5
+small big out 4.96 hops 1 after gas 4.46
+small copper out 5.00 hops 2 after gas 4.00
+size 5 pools 1 shares 5 out 4.96 after gas 4.46
+size 50 pools 2 shares 31 19 out 48.34 after gas 47.34
+size 100 pools 3 shares 50 30 20 out 94.97 after gas 93.47
+copper left out of the big trade
