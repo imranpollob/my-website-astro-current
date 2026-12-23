@@ -1,0 +1,8 @@
+bot A tip 40 reverts
+bot B tip 90 lands
+bot C tip 25 reverts
+bot D tip 70 reverts
+bot E tip 55 reverts
+health after the first 1.09, so the other four revert
+public send: losers pay gas, 120 dollars in all
+private relay that drops reverting transactions: losers pay 0

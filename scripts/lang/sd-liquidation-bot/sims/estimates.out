@@ -1,0 +1,4 @@
+loans 100000 slot 12 reads per second 8333
+price 1900 unsafe 1552 of 100000
+price 1800 unsafe 5589 of 100000
+price 1600 unsafe 15014 of 100000

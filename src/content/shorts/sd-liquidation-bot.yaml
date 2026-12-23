@@ -1,0 +1,133 @@
+title: How does a lending market stay solvent when prices crash?
+summary: Why a lending contract needs outside bots to sell collateral, and how to design one that is early, right and worth running.
+draft: false
+music: marimba
+date: 2026-12-23T06:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 31 }
+cover:
+  figure: sd-liquidation-bot/cover
+  intro: Alice borrows against her ether, and the price falls. The lending contract cannot sell anything on its own, so it pays strangers to do it.
+  size: 34
+sources:
+  - { title: "Aave V4", url: "https://aave.com/docs/aave-v4" }
+  - { title: "Liquidations", url: "https://aave.com/docs/aave-v4/positions/liquidations" }
+  - { title: "Health factor", url: "https://aave.com/help/borrowing/liquidations" }
+  - { title: "Flash loans", url: "https://aave.com/docs/aave-v3/guides/flash-loans" }
+  - { title: "Compound III", url: "https://docs.compound.xyz/liquidation/" }
+  - { title: "Qin et al.", url: "https://arxiv.org/abs/2106.06389" }
+  - { title: "MEV", url: "https://ethereum.org/developers/docs/mev/" }
+  - { title: "Gas", url: "https://ethereum.org/developers/docs/gas/" }
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Blocks", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Oracles", url: "https://ethereum.org/developers/docs/oracles/" }
+  - { title: "JSON-RPC", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Flashbots Protect", url: "https://docs.flashbots.net/flashbots-protect/overview" }
+  - { title: "Blockchain: stablecoins", url: "https://imranpollob.com/shorts/bc-stablecoins/" }
+  - { title: "Solidity: front-running", url: "https://imranpollob.com/shorts/solidity-mev/" }
+
+cards:
+  - label: The problem
+    title: A loan with nobody to call.
+    text: Alice locks ten ether, worth twenty thousand dollars, and borrows twelve thousand. The market does not know her name. If ether falls far enough, her coins are worth less than the loan, and the lenders lose. The Blockchain short on stablecoins showed a vault facing this.
+    figure: sd-liquidation-bot/locked-ether
+
+  - label: One number
+    title: Health says how safe.
+    text: In our toy market, eighty percent of the coins' value counts. Divide that by the debt to get the health factor. Alice starts at one point three three. As ether falls, so does her health. At fifteen hundred dollars it hits one. Below one, her loan is unsafe.
+    figure: sd-liquidation-bot/health-bar
+
+  - label: Who acts
+    title: A contract cannot wake itself.
+    text: It runs only when someone sends a transaction. So the market offers anyone a deal. Repay part of an unsafe loan, and take the borrower's ether at a discount. Here, repay six thousand dollars, and receive ether worth six thousand three hundred. The extra is the liquidation bonus.
+    figure: sd-liquidation-bot/open-deal
+
+  - label: Requirements
+    title: Right, early, and worth it.
+    text: The market needs unsafe loans closed before the coins are worth too little. A bot needs three things. Be right, because a transaction that fails still pays its fee, called gas. Be early, because others watch the same loan. And earn more than it spends. Right comes first.
+    figure: sd-liquidation-bot/three-needs
+
+  - label: How big
+    title: Too many loans to keep asking.
+    text: These numbers are made up, except the block time. One hundred thousand loans are open, and a block comes every twelve seconds. Ask a node about each loan, every block, and that is over eight thousand questions a second. Yet a slip from two thousand dollars to nineteen hundred leaves only about fifteen hundred loans unsafe.
+    figure: sd-liquidation-bot/how-big
+
+  - label: First design
+    title: Ask, then pay from your own wallet.
+    text: Start simple. On each new block, the bot asks about every loan. When one is unsafe, it repays with its own money and collects the ether. It sends that transaction to the public waiting room, the mempool. With a handful of loans, this works.
+    figure: sd-liquidation-bot/first-design
+
+  - label: What breaks
+    title: Too slow, copied, and out of cash.
+    text: In a crash, thousands of loans turn unsafe at once. Asking one by one takes too long. The transaction waits in the open, where another bot can copy it and pay to go first. And once the wallet is empty, the next loan goes by.
+    figure: sd-liquidation-bot/three-breaks
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice's health drops below one. What happens next?
+        options: [The contract sells her ether, Nothing until someone sends]
+        answer: 1
+        why: A contract runs only when a transaction calls it.
+      - q: Five bots send a liquidation for Alice. What do the late four get?
+        options: [A share of the bonus, A reverted transaction]
+        answer: 1
+        why: The first one lifts her health above one again.
+
+  - label: Change one
+    title: Keep your own list, sorted.
+    text: Like part sixteen's indexer, the bot reads each block once and keeps a table of loans. With one kind of collateral and a dollar debt, you can work out the price that breaks each loan. Sort by that price. When the price falls, take the loans whose price it passed. Interest adds to each debt, so keep these prices fresh.
+    figure: sd-liquidation-bot/sorted-triggers
+
+  - label: Change two
+    title: Only the contract's price counts.
+    text: The market judges health on its own price feed. Say exchanges show fourteen fifty, but the contract still reads fifteen twenty. Alice's health there is just above one, so a liquidation sent now reverts. A feed like part twenty nine's only warns you early. Test the call on the latest state before you send it.
+    figure: sd-liquidation-bot/two-prices
+
+  - label: Change three
+    title: Borrow, repay and sell at once.
+    text: A flash loan lends with no collateral, if the money returns before the transaction ends. Borrow six thousand. Repay Alice's debt. Receive her ether. Sell it. Pay the loan back with its fee. Our toy keeps two hundred and seventy eight dollars, and gas takes thirty. If any step falls short, everything is undone.
+    figure: sd-liquidation-bot/flash-loan
+
+  - label: Change four
+    title: Send it where copiers cannot see.
+    text: In the mempool, a bot can copy your transaction and pay to run first, as the Solidity short on who sees your transaction first showed. So send it through a private relay. Some relays also leave out a transaction that would revert, so a lost race costs no gas. Now you trust the relay.
+    figure: sd-liquidation-bot/private-send
+
+  - label: The walk
+    title: One price drop, one winner.
+    text: The contract's price drops to fourteen fifty. The table hands back Alice's loan. The test call passes. Five bots send one for her. In our toy, part twenty's block builder puts the highest payer first, and it lands. Her health climbs to one point zero nine, so the other four revert.
+    figure: sd-liquidation-bot/one-winner
+
+  - label: Trade-off
+    title: The bonus is a dial.
+    text: At thirty dollars of gas, a five percent bonus only pays above about thirteen hundred dollars of debt, in our toy. A bigger bonus reaches smaller loans, but the borrower pays it. Ten times the gas, ten times the smallest loan. At the time of writing, Aave's fourth version grows the bonus as health falls. Compound's third takes over the loan itself.
+    figure: sd-liquidation-bot/bonus-dial
+
+  - label: Watch out
+    title: Too late, and the debt goes bad.
+    text: A liquidation helps only while the ether is worth more than the debt plus the bonus, here twelve hundred and sixty dollars. Below that, health gets worse. Jump straight to eleven hundred, and about fifteen hundred dollars has nothing behind it. That is bad debt. A study reports that in March two thousand twenty, a clogged chain delayed one lender's bots.
+    figure: sd-liquidation-bot/bad-debt
+
+  - quiz:
+      - q: Exchanges show a price that sinks a loan. The contract's feed does not yet. Send now?
+        options: ["Yes, beat the others", "No, it would revert"]
+        answer: 1
+        why: The contract judges health on its own price.
+      - q: Gas jumps ten times in a crash. Which loans do bots skip first?
+        options: [The small ones, The large ones]
+        answer: 0
+        why: Their bonus no longer covers the gas.
+      - q: A market raises its bonus a lot. Who pays?
+        options: [The borrower, The bot]
+        answer: 0
+        why: The bonus comes out of the borrower's collateral.
+
+  - recap:
+      points:
+        - title: Sort by trigger price.
+          text: Skip the loans still safe.
+        - title: Right before fast.
+          text: Test, then send privately.
+        - title: Tune the bonus.
+          text: Pay bots, spare borrowers.
+      tagline: Someone has to act.

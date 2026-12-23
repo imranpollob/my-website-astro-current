@@ -1,0 +1,6 @@
+borrow 6000 seized ether 4.345 worth 6300
+sold for 6281.10 paid back 6003 fee 3
+left in the contract 278.10 gas 30 profit 248.10
+health before 0.97 after 1.09
+alice has ether 5.655 debt 6000
+sale loses 6 percent: reverts, cannot repay the flash loan
