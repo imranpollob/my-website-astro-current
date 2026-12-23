@@ -1,0 +1,14 @@
+log order Bob Alice memtable order Alice Bob
+after a power cut the log rebuilds Alice=7 Bob=8
+file 1 Alice=7 Bob=8 Carol=4
+file 2 Alice=6 Dave=9 Erin=2
+file 3 Carol=3 Frank=1 Grace=5
+read Alice value 6 files checked 2 in file 2
+read Bob value 8 files checked 3 in file 1
+read Zed value None files checked 3 in nowhere
+delete with the only copy on disk: Bob reads None
+erase from memory only: Bob reads 8 from file 1
+tombstone: Bob reads None while file 1 still holds 8
+merge files 2 to 4 and drop the marker: Bob reads 8
+merge all four: Bob False Alice 6 entries 6 of 10
+cover memtable Alice=2 Dave=4 Erin=9

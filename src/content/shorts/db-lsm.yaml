@@ -1,0 +1,117 @@
+title: How does an LSM tree make writes fast?
+summary: How writes go to memory, a log and sorted files that never change, what reads pay for it, and why a delete writes a marker.
+draft: false
+music: marimba
+date: 2026-12-31T18:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 6 }
+cover:
+  figure: db-lsm/cover
+  intro: A blockchain node saves new balances with every block. How can it keep up without hunting down each old one?
+  size: 36
+sources:
+  - { title: "O'Neil et al: the LSM-tree", url: "https://www.cs.umb.edu/~poneil/lsmtree.pdf" }
+  - { title: "Google: Bigtable paper", url: "https://static.googleusercontent.com/media/research.google.com/en//archive/bigtable-osdi06.pdf" }
+  - { title: "RocksDB overview", url: "https://github.com/meta/rocksdb/wiki/RocksDB-Overview" }
+  - { title: "RocksDB: MemTable", url: "https://github.com/meta/rocksdb/wiki/MemTable" }
+  - { title: "Pebble and RocksDB", url: "https://github.com/cockroachdb/pebble/blob/master/docs/rocksdb.md" }
+  - { title: "Pebble", url: "https://pkg.go.dev/github.com/cockroachdb/pebble" }
+  - { title: "OSTEP: log structure", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/file-lfs.pdf" }
+  - { title: "System Design: node storage", url: "https://imranpollob.com/shorts/sd-node-storage/" }
+
+cards:
+  - label: The puzzle
+    title: A thousand changes, scattered.
+    text: In our toy node, every block changes a thousand accounts. Part two showed that random hashes land all over a B tree. So each block means hopping from page to page, rewriting old ones. A disk is much faster writing one straight run. Could the node save these changes without visiting a single old page?
+    figure: db-lsm/thousand-changes
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: To save Alice's new balance, must a store first find her old one on disk?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It can write a newer copy somewhere else, and let the newer one win.
+      - q: Suppose old values are never changed, only added to. What gets harder?
+        options: [Writing, Reading]
+        answer: 1
+        why: There are now several copies, and someone must find the newest.
+
+  - label: The general idea
+    title: Jot it down, in order.
+    text: Keep a notepad on the desk in memory, sorted by name. Bob's new balance is eight. Then Alice's is seven, and it slides in above Bob. No disk page is touched. This sorted table is called the memtable, and it is the top of a log structured merge tree, or LSM tree.
+    figure: db-lsm/sorted-pad
+
+  - title: A copy goes in a log.
+    text: Memory is lost when the power fails. So each change also goes onto the end of a log on disk, as part four showed. The log keeps arrival order. After a crash, replay it, and the notepad comes back.
+    figure: db-lsm/log-copy
+
+  - title: A full notepad becomes a file.
+    text: When the memtable fills up, the engine writes it out in one straight run, as a sorted file called an SSTable. Then the old log can go, because the file holds it all. A fresh, empty memtable takes new writes. In RocksDB, a memtable is sixty four megabytes by default, at the time of writing.
+    figure: db-lsm/full-file
+
+  - title: A written file is never changed.
+    text: Now Alice's balance drops to six. The engine does not open the old file. It writes the new value into the fresh memtable. File one still says seven. Newer beats older. The System Design short on node storage adds versions instead of overwriting too.
+    figure: db-lsm/never-changed
+
+  - label: The blockchain case
+    title: A block lands in memory.
+    text: Now a node. A block changes account after account, and their hashed keys come in no order. Here they slide into the memtable, sorted in memory, and onto the end of the log. Saving them rewrites no old page.
+    figure: db-lsm/block-lands
+
+  - title: Four blocks, one file.
+    text: In our toy node, four blocks make four thousand changes. Popular accounts change again and again. When the memtable is written out, older copies are dropped. The file holds only two thousand seven hundred and ninety nine entries, written in one pass.
+    figure: db-lsm/four-blocks
+
+  - label: The walk
+    title: Finding Alice's balance.
+    text: A read starts with the newest data. Check the memtable. Alice is not there. Check the newest file, file three. Not there either. Check file two. It says six, so the read stops. File one still says seven, but nobody looks.
+    figure: db-lsm/find-alice
+
+  - label: The bill
+    title: More files, more looking.
+    text: Each sorted file is quick to search, but every search costs something. In our toy model, one file means one check per read. Two files average one and a half. Four files, two point four. Eight files, three point nine. Files keep piling up. A later part shows how they get merged.
+    figure: db-lsm/files-pile
+
+  - label: Deleting
+    title: A delete is one more write.
+    text: Bob closes his account. The engine cannot reach into old files and cut him out. So it writes a marker that says Bob is deleted. This marker is called a tombstone. A read meets it first and stops. File one still holds Bob's eight, but nobody sees it.
+    figure: db-lsm/delete-marker
+
+  - label: Watch out
+    title: Erasing is not deleting.
+    text: Say Bob's balance just changed to three, still in the memtable. Then he closes the account. A shortcut erases that entry. The next read misses the memtable, walks down the files, and finds eight in file one. The old balance is back from the dead. Only a tombstone hides it.
+    figure: db-lsm/erase-wrong
+
+  - label: Watch out
+    title: A delete frees no space yet.
+    text: The marker takes space, and Bob's old eight is still on disk. Both can go only when a merge takes in every file that might hold Bob. Merge only the newer files, throw the marker away, and eight comes back. So the marker stays until then.
+    figure: db-lsm/no-space
+
+  - label: Watch out
+    title: A missing key is the slowest.
+    text: Now ask for Zed, who has no account. The memtable says no. File three says no. File two, and file one, say no. A read must check everything to be sure something is not there. With eight files, that is eight checks. A later part shows how to skip most of them.
+    figure: db-lsm/missing-key
+
+  - quiz:
+      - q: A key is in the memtable and in two older files. Which value does a read return?
+        options: [In memory, The oldest]
+        answer: 0
+        why: Reads check the newest data first, and stop at the first hit.
+      - q: Why does an LSM store write a tombstone instead of erasing the old value?
+        options: [Files are fixed, Log forbids]
+        answer: 0
+        why: The old value sits in a file that stays as written. A newer marker must hide it.
+      - q: Which read usually checks the most files?
+        options: [A new key, A missing key]
+        answer: 1
+        why: It can never stop early, so it looks everywhere.
+
+  - recap:
+      points:
+        - title: Only add, never change.
+          text: Memory and log first, then files.
+        - title: Newest wins.
+          text: A tombstone counts as an answer.
+        - title: Reads pay for writes.
+          text: More files, more places to look.
+      tagline: Write now, tidy up later.

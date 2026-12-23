@@ -1,0 +1,5 @@
+files 1 average checked 1.0 missing key checks 1
+files 2 average checked 1.5 missing key checks 2
+files 4 average checked 2.4 missing key checks 4
+files 8 average checked 3.9 missing key checks 8
+reads checked against a plain dict 26842 wrong 0
