@@ -1,0 +1,9 @@
+Linux 7.0.0-56-generic, one machine
+open fails: Too many open files; highest number 31 of limit 32
+closed 7, next open gets 7
+new client: connected
+accept fails: Too many open files
+old client: reply hi
+new client: silence
+one number freed, accept works
+after close: open numbers 32 -> 31; the connection is in state TIME_WAIT with inode 0

@@ -1,0 +1,128 @@
+title: Why does a server run out of files?
+summary: File descriptors and their limit, shown on a blockchain node. Why a new peer gets no answer while old ones keep talking, and how leaks fill the table.
+draft: false
+music: chillhop
+date: 2027-01-04T18:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 4 }
+cover:
+  figure: os-file-descriptors/cover
+  intro: A node stops letting new peers in. The old ones chat on. The error says too many open files.
+  size: 38
+sources:
+  - { title: "open(2)", url: "https://man7.org/linux/man-pages/man2/open.2.html" }
+  - { title: "close(2)", url: "https://man7.org/linux/man-pages/man2/close.2.html" }
+  - { title: "getrlimit(2)", url: "https://man7.org/linux/man-pages/man2/getrlimit.2.html" }
+  - { title: "accept(2)", url: "https://man7.org/linux/man-pages/man2/accept.2.html" }
+  - { title: "listen(2)", url: "https://man7.org/linux/man-pages/man2/listen.2.html" }
+  - { title: "stdin(3)", url: "https://man7.org/linux/man-pages/man3/stdin.3.html" }
+  - { title: "connect(2)", url: "https://man7.org/linux/man-pages/man2/connect.2.html" }
+  - { title: "Linux limits", url: "https://github.com/torvalds/linux/blob/v6.17/include/uapi/linux/fs.h" }
+  - { title: "Linux time wait", url: "https://github.com/torvalds/linux/blob/v6.17/include/net/tcp.h" }
+  - { title: "RFC 9293: TCP", url: "https://www.rfc-editor.org/rfc/rfc9293" }
+  - { title: "Geth 1.17.12", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/cmd/utils/flags.go" }
+  - { title: "Bitcoin Core 32.1", url: "https://github.com/bitcoin/bitcoin/blob/v32.1/src/init.cpp" }
+  - { title: "Anza: validator setup", url: "https://docs.anza.xyz/operations/setup-a-validator" }
+  - { title: "Go: io.Reader", url: "https://imranpollob.com/shorts/go-io/" }
+  - { title: "System Design: RPC gateway", url: "https://imranpollob.com/shorts/sd-rpc-gateway/" }
+
+cards:
+  - label: The puzzle
+    title: Old peers fine. New ones stuck.
+    text: N1, a chain node, has run for a week. Its old peers still send blocks. But a new peer cannot get in, and some wallet calls fail. The log says too many open files. Memory and disk look fine. What ran out?
+    figure: os-file-descriptors/two-faces
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What has N1 most likely run out of?
+        options: [Room for open things, Disk space]
+        answer: 0
+        why: The error is about things held open, not stored bytes.
+      - q: Why do the old peers keep working?
+        options: [They send less data, They already hold theirs]
+        answer: 1
+        why: Only a new opening needs a new number.
+
+  - label: The idea
+    title: Every open thing gets a number.
+    text: N1 asks the kernel to open a file. Part one showed that is a system call. The kernel hands back a small number, called a file descriptor. Think of a coat check ticket. Later N1 shows the ticket, not the coat. Files, sockets to peers and pipes all get one.
+    figure: os-file-descriptors/coat-tickets
+
+  - label: The table
+    title: The number is a row in a table.
+    text: The kernel keeps a table for each process, and the number is just the row. Rows zero, one and two are usually input, output and errors. A new open takes the lowest free row. Close row four, and the next open gets four again.
+    figure: os-file-descriptors/number-rows
+
+  - label: The limit
+    title: The table has a fixed size.
+    text: Each process has a limit. When every row is taken, opening fails. The Linux kernel starts with a soft limit of one thousand and twenty four, though your system may set another. A program may raise it, up to a hard limit. We draw a tiny table of thirty two, so you can count.
+    figure: os-file-descriptors/table-size
+
+  - label: The node
+    title: A node holds a lot open.
+    text: Fill N1's table. Three rows are input, output and errors. Two are listening sockets, where newcomers knock. Eight are database files. Six are peers. That leaves thirteen rows for wallets and apps. Each one holds its row until it is closed.
+    figure: os-file-descriptors/node-fill
+
+  - label: Traffic
+    title: Every wallet takes a row.
+    text: Wallets connect, one after another, and each takes a row. In the System Design short on RPC gateways, each app holds a WebSocket open. Each one is a row in the gateway's table. The thirteenth wallet takes the last one. Now N1 has nothing left to hand out.
+    figure: os-file-descriptors/wallets-arrive
+
+  - label: The walk
+    title: A new peer gets no answer.
+    text: Peer N2 arrives. The kernel finishes the network handshake by itself, and N2 waits in a queue. N1 calls accept to take it in, and accept fails with too many open files. N2 hears nothing. Meanwhile the six old peers keep sending blocks.
+    figure: os-file-descriptors/peer-waits
+
+  - label: Not only peers
+    title: Anything new can fail.
+    text: It is not only newcomers. The database wants to open a new file, and there is no row for it. That fails too. Whatever needs a new row fails, while everything already open carries on. That is why the failures look random.
+    figure: os-file-descriptors/anything-new
+
+  - label: Planning ahead
+    title: Good nodes plan the table.
+    text: Geth, an Ethereum client, raises its own limit at startup, and gives half to its database. The other half is left for networking and the rest. Bitcoin Core counts what it needs first. If there is not room for every peer, it takes fewer, and warns you. Both, at the time of writing.
+    figure: os-file-descriptors/share-out
+
+  - label: The leak
+    title: Forget to close, and rows pile up.
+    text: Now one app opens a fresh connection for every call, and never closes it. N1 cannot tell it is finished, so the row stays taken. In our toy, thirteen calls work. Call fourteen gets no answer, and so does every call after it. With closing, a thousand calls never need more than one row.
+    figure: os-file-descriptors/call-leak
+
+  - label: The fix
+    title: Close what you open.
+    text: Close on every path, errors included. The Go short on readers and writers shows the habit. But N1 cannot trust every app. So it also closes connections that sit idle too long. In our toy, closing after five quiet calls means the table never fills.
+    figure: os-file-descriptors/idle-close
+
+  - label: Watch out
+    title: A bigger table only buys time.
+    text: Raising the limit is right for real load. Anza's guide for Solana validators sets it to a million, at the time of writing. Against a leak, it only delays. In our toy, thirty two rows last thirteen calls, sixty four last forty five, and a thousand and twenty four last about a thousand. Watch how many are open.
+    figure: os-file-descriptors/buys-time
+
+  - label: Watch out
+    title: A closed connection can linger.
+    text: Close a connection, and its row is free at once. But the side that closed first keeps a small record in the kernel, called time wait, for sixty seconds on Linux. It takes no row. It does hold that pair of addresses and ports. Open and close nonstop, and a client can run out of ports.
+    figure: os-file-descriptors/time-wait
+
+  - quiz:
+      - q: New connections fail with too many open files. Old ones work. What do you check first?
+        options: [What is open and how many, Free disk space]
+        answer: 0
+        why: The error is about open rows, so count them and see what they are.
+      - q: You raise the limit tenfold. It fails again, only later. What is likely?
+        options: [Too little CPU, A leak]
+        answer: 1
+        why: A leak fills any table, given time.
+      - q: A closed connection sits in time wait. Does it still use a descriptor?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Close frees the number at once. The kernel keeps a small record.
+
+  - recap:
+      points:
+        - title: Open means a number.
+          text: Files, sockets, pipes.
+        - title: The table has a limit.
+          text: Full, only new opens fail.
+        - title: Close what you open.
+          text: More room only delays a leak.
+      tagline: Every open thing needs a close.

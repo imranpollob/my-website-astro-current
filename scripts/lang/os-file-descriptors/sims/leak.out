@@ -1,0 +1,4 @@
+leak: 13 calls served, call 14 fails, then all fail; app holds 16
+close: 1000 calls served, at most 1 slot in use
+leak lasts: limit 32 -> 13 calls, limit 64 -> 45 calls, limit 1024 -> 1005 calls
+idle close after 5: 1000 calls served, at most 5 wallet slots

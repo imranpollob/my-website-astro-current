@@ -1,0 +1,6 @@
+limit 32
+std 3 listen 2 database 8 peers 6
+room for wallets 13
+new peer, new database file, new wallet: all refused
+old peers still open 6
+one wallet leaves, the new peer gets its number
