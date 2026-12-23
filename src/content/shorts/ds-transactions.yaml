@@ -1,0 +1,133 @@
+title: What does a transaction really promise?
+summary: ACID, isolation levels, lost updates and write skew, shown by two withdrawals that race past one balance check.
+draft: false
+music: space-star-sequencer
+date: 2026-12-28T18:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 15 }
+cover:
+  figure: ds-transactions/cover
+  intro: Two withdrawals, each wrapped in a transaction, and both go through. A transaction promises a lot. It may not promise what you think.
+  size: 34
+sources:
+  - { title: Isolation, url: "https://www.postgresql.org/docs/current/transaction-iso.html" }
+  - { title: Locks, url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+  - { title: Constraints, url: "https://www.postgresql.org/docs/current/ddl-constraints.html" }
+  - { title: ACID, url: "https://www.postgresql.org/docs/current/glossary.html" }
+  - { title: Commit, url: "https://www.postgresql.org/docs/current/wal-async-commit.html" }
+  - { title: Berenson, url: "https://arxiv.org/abs/cs/0701157" }
+  - { title: Ports, url: "https://drkp.net/papers/ssi-vldb12.pdf" }
+  - { title: Solidity, url: "https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html" }
+  - { title: Reverts, url: "https://docs.soliditylang.org/en/latest/control-structures.html" }
+  - { title: Solana, url: "https://github.com/solana-foundation/developer-content/blob/main/docs/core/transactions.md" }
+  - { title: "Agave locks", url: "https://github.com/anza-xyz/agave/blob/v3.1.8/accounts-db/src/account_locks.rs" }
+  - { title: "Go: storing data", url: "https://imranpollob.com/shorts/go-postgres/" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+  - { title: "System Design: ledger", url: "https://imranpollob.com/shorts/sd-ledger/" }
+  - { title: "System Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+
+cards:
+  - label: The puzzle
+    title: Five ether, two withdrawals.
+    text: Alice has five ether at an exchange. Two requests to withdraw four arrive at once. Server one takes the first, and server two the second. Each opens a transaction and reads five. Each says yes. Eight ether goes out.
+    figure: ds-transactions/two-taps
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Each withdrawal runs inside its own transaction. Is that enough to stop this?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A transaction keeps its own steps together. It need not make others wait.
+      - q: Each withdrawal finished completely. So what went wrong?
+        options: [A step was half done, They ran side by side]
+        answer: 1
+        why: Both were whole. The trouble is what each could see of the other.
+
+  - label: The general idea
+    title: Four promises in one word.
+    text: A transaction is a group of steps the database treats as one. Its promises spell ACID. Atomic, consistent, isolated, and durable. Consistent here means your own rules still hold, such as no balance below zero. Part eight used that word for reads, which is a different meaning.
+    figure: ds-transactions/four-promises
+
+  - label: When things fail
+    title: All of it, and it stays.
+    text: A withdrawal makes two writes. Lower the balance, then note the payment to send. Crash in between, without a transaction, and the money is gone. With one, both writes are undone. That is atomic. Durable means a committed change survives a crash. Postgres normally writes its log to disk before it says committed.
+    figure: ds-transactions/all-or-nothing
+
+  - label: Isolated
+    title: Isolation comes in levels.
+    text: Isolation is about transactions running at the same time. Its strength is called a level. Higher levels stop more surprises, and cost more. At the time of writing, Postgres starts at read committed. It only promises that you read committed data. The strongest level is serializable.
+    figure: ds-transactions/three-levels
+
+  - label: A walk
+    title: Read committed loses an update.
+    text: Alice's balance is one row. Server one reads five. Server two reads five. Server one writes one, and commits. Then server two writes one, from its old read, and commits. The row says one ether, but eight went out. The first write was overwritten. That is a lost update.
+    figure: ds-transactions/lost-update
+
+  - label: One level up
+    title: Snapshot isolation catches it.
+    text: The next level up is repeatable read, which in Postgres is snapshot isolation. Each transaction sees the data as it was at its first read. Server two tries to change a row that has changed since then. The database aborts it. Server two starts over, reads one, and says no.
+    figure: ds-transactions/snapshot-catches
+
+  - label: But watch this
+    title: Keep entries, and both get through.
+    text: Many ledgers only add entries, and the balance is their sum. Server one adds minus four. Server two adds minus four. These are two new rows, so nothing clashes. Both commit, and Alice is at minus three. Each check was true when made. That is write skew. The System Design short on ledgers keeps money this way.
+    figure: ds-transactions/write-skew
+
+  - label: Fix one
+    title: "Serializable: as if one at a time."
+    text: Serializable promises the same result as running transactions one at a time, in some order. Postgres watches what each one read. Server two's check was built on data that then changed, so it is aborted. It retries, sees one, and refuses. The price is aborted work, retries and some overhead.
+    figure: ds-transactions/serializable-aborts
+
+  - label: Fix two
+    title: Or make them take turns.
+    text: This works even at read committed. Before checking, lock Alice's account row. Server two asks for the same lock, and waits. Server one checks, writes and commits. Then server two reads one, and refuses. But every withdrawal must take that lock. The System Design short on withdrawals holds money before it sends.
+    figure: ds-transactions/lock-row
+
+  - label: Count it
+    title: We tried every order.
+    text: In our toy model, we tried every order of the two transactions' steps. Read committed overspent in six of eight orders on a balance row. Snapshot never did there, but did in eighteen of twenty with entries. Serializable and the row lock never did.
+    figure: ds-transactions/count-orders
+
+  - label: On chain
+    title: A revert undoes the whole call.
+    text: Now an Ethereum contract holds Alice's five ether. Two calls ask for four each. The chain applies them one at a time, in block order. The first succeeds. The second finds only one, and reverts. Every change it made is undone, though the sender still pays for gas used. So each transaction is atomic, and runs as if alone.
+    figure: ds-transactions/one-by-one
+
+  - label: Back to parallel
+    title: Solana locks the listed accounts.
+    text: Solana can run many transactions at once. Each lists the accounts it will write. Both of Alice's withdrawals would write her account, so they take turns. Bob paying Carol writes other accounts, and runs beside them. The Blockchain short on Solana goes further.
+    figure: ds-transactions/solana-locks
+
+  - label: Watch out
+    title: A rule on a row can miss it.
+    text: You can tell the database that a balance may never go below zero. It refuses minus three. But in the lost update, the row says one, which passes the rule. And the rule checks one row, so it cannot add up entries. Keep it as a backstop, not as the whole fix.
+    figure: ds-transactions/rule-misses
+
+  - label: Watch out
+    title: Retry the whole transaction.
+    text: An aborted transaction must start again from the first read. Redo only the write, and you reuse the old five. Eight goes out again. And send no coins from inside it, because a rollback cannot call them back. A later part connects a database to a chain. The Go short on storing data safely shows transactions in code.
+    figure: ds-transactions/retry-all
+
+  - quiz:
+      - q: Both withdrawals add a new entry at snapshot isolation. Both checks passed. What happens?
+        options: [Both commit, One is aborted]
+        answer: 0
+        why: They write different rows, so nothing clashes. This is write skew.
+      - q: A balance row has a rule of zero or more. Does the rule stop a lost update?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The lost update stores a number that is perfectly valid.
+      - q: A serializable transaction is aborted. What do you run again?
+        options: [Only the write, The whole transaction]
+        answer: 1
+        why: The write was based on a read that is now out of date.
+
+  - recap:
+      points:
+        - title: Whole is not alone.
+          text: Atomic steps can still race.
+        - title: Know your level.
+          text: Weak ones let races through.
+        - title: Guard the check.
+          text: Serializable, or a lock.
+      tagline: Check and write as one.

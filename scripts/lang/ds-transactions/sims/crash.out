@@ -1,0 +1,9 @@
+no transaction     crash after step 0: balance=5 to_pay=0 ok
+no transaction     crash after step 1: balance=1 to_pay=0 MONEY LOST
+no transaction     crash after step 2: balance=1 to_pay=4 ok
+with a transaction crash after step 0: balance=5 to_pay=0 ok
+with a transaction crash after step 1: balance=5 to_pay=0 ok
+with a transaction crash after step 2: balance=5 to_pay=0 ok
+with a transaction crash after step 3: balance=1 to_pay=4 ok
+flush then reply, crash: (True, 1)
+reply then flush, crash: (True, 5)

@@ -1,0 +1,67 @@
+plain            read committed  row-abs  orders=  8 overdraw=  6 stored=[1] orders_with_abort=0
+plain            read committed  row-sub  orders=  8 overdraw=  6 stored=[-3] orders_with_abort=0
+plain            read committed  entries  orders= 20 overdraw= 18 stored=[-3] orders_with_abort=0
+plain            snapshot        row-abs  orders=  8 overdraw=  0 stored=[] orders_with_abort=6
+plain            snapshot        row-sub  orders=  8 overdraw=  0 stored=[] orders_with_abort=6
+plain            snapshot        entries  orders= 20 overdraw= 18 stored=[-3] orders_with_abort=0
+plain            serializable    row-abs  orders=  8 overdraw=  0 stored=[] orders_with_abort=6
+plain            serializable    row-sub  orders=  8 overdraw=  0 stored=[] orders_with_abort=6
+plain            serializable    entries  orders= 20 overdraw=  0 stored=[] orders_with_abort=18
+row lock         read committed  row-abs  orders=  2 overdraw=  0 stored=[] orders_with_abort=0
+row lock         read committed  row-sub  orders=  2 overdraw=  0 stored=[] orders_with_abort=0
+row lock         read committed  entries  orders=  2 overdraw=  0 stored=[] orders_with_abort=0
+rule             read committed  row-abs  orders=  8 overdraw=  6 stored=[1] orders_with_abort=0
+rule             read committed  row-sub  orders=  8 overdraw=  0 stored=[] orders_with_abort=0
+rule             read committed  entries  orders= 20 overdraw= 18 stored=[-3] orders_with_abort=0
+retry write only serializable    row-abs  orders=  8 overdraw=  6 stored=[1] orders_with_abort=6
+retry write only serializable    row-sub  orders=  8 overdraw=  6 stored=[-3] orders_with_abort=6
+retry write only serializable    entries  orders= 20 overdraw= 18 stored=[-3] orders_with_abort=18
+
+read committed, balance row: paid out 8, stored balance 1
+   S1 read 5
+   S2 read 5
+   S1 write 1
+   S1 commit 1
+   S2 write 1
+   S2 commit 1
+
+snapshot, balance row: paid out 4, stored balance 1
+   S1 read 5
+   S2 read 5
+   S1 write 1
+   S1 commit 1
+   S2 abort row changed since snapshot
+   S2 read 1
+   S2 refuse not enough
+
+snapshot, entries: paid out 8, stored balance -3
+   S1 read 5
+   S2 read 5
+   S1 write -4
+   S1 commit 1
+   S2 write -4
+   S2 commit -3
+
+serializable, entries: paid out 4, stored balance 1
+   S1 read 5
+   S2 read 5
+   S1 write -4
+   S1 commit 1
+   S2 write -4
+   S2 abort what it read has changed
+   S2 read 1
+   S2 refuse not enough
+
+row lock, balance row: paid out 4, stored balance 1
+   S1 read 5
+   S1 write 1
+   S1 commit 1
+   S2 read 1
+   S2 refuse not enough
+
+row lock, entries: paid out 4, stored balance 1
+   S1 read 5
+   S1 write -4
+   S1 commit 1
+   S2 read 1
+   S2 refuse not enough

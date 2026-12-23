@@ -1,0 +1,3 @@
+first success deposit 1 wallet 4
+second reverted deposit 1 wallet 4
+rounds: [['withdraw 1', 'Bob pays Carol'], ['withdraw 2']]
