@@ -1,0 +1,5 @@
+threads 1 one_at_a_time 1.00 batch 32 1.48
+threads 4 one_at_a_time 3.99 batch 32 5.82
+threads 8 one_at_a_time 1.05 batch 32 5.00
+threads 40 one_at_a_time 1.04 batch 32 4.91
+lock_visits 2400 batched 75

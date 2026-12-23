@@ -1,0 +1,7 @@
+# same machine and pinning
+threads 1 median_ms 1041.8 jobs 2000000
+threads 2 median_ms 571.6 jobs 2000000
+threads 4 median_ms 786.4 jobs 2000000
+threads 8 median_ms 773.1 jobs 2000000
+threads 40 median_ms 738.7 jobs 2000000
+threads 400 median_ms 736.3 jobs 2000000

@@ -1,0 +1,7 @@
+threads 1 speedup 1.0
+threads 4 speedup 4.0
+threads 8 speedup 7.9
+threads 40 speedup 39.1
+threads 100 speedup 94.7
+threads 200 speedup 101.0
+threads 400 speedup 98.1

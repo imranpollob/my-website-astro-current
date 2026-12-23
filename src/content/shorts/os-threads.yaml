@@ -1,0 +1,138 @@
+title: Why can more threads make a server slower?
+summary: Context switches, cold caches and a shared lock, shown by a blockchain node checking a block's signatures on four cores, and why waiting work is different.
+draft: false
+music: focus
+date: 2027-01-05T12:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 6 }
+cover:
+  figure: os-threads/cover
+  intro: More workers sounds like more speed. Here is why a node with ten times the threads can finish later.
+  size: 34
+sources:
+  - { title: "OSTEP: switching", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-mechanisms.pdf" }
+  - { title: "OSTEP: scheduling", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf" }
+  - { title: "OSTEP: why threads", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf" }
+  - { title: "OSTEP: locks", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf" }
+  - { title: "OSTEP: locked data", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks-usage.pdf" }
+  - { title: "Geth: sender recovery", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/core/sender_cacher.go" }
+  - { title: "Core: check queue", url: "https://github.com/bitcoin/bitcoin/blob/v32.1/src/checkqueue.h" }
+  - { title: "Core: batch size", url: "https://github.com/bitcoin/bitcoin/blob/v32.1/src/validation.cpp" }
+  - { title: "Tokio: blocking calls", url: "https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html" }
+  - { title: "Tokio: pool limits", url: "https://docs.rs/tokio/latest/tokio/runtime/struct.Builder.html" }
+  - { title: "Rayon: pool size", url: "https://docs.rs/rayon/latest/rayon/struct.ThreadPoolBuilder.html" }
+  - { title: "Go: GOMAXPROCS", url: "https://pkg.go.dev/runtime#GOMAXPROCS" }
+  - { title: "Go: worker pools", url: "https://imranpollob.com/shorts/go-worker-pool/" }
+  - { title: "Rust: threads", url: "https://imranpollob.com/shorts/rust-threads/" }
+  - { title: "Blockchain: BLS signatures", url: "https://imranpollob.com/shorts/bc-bls/" }
+
+cards:
+  - label: The puzzle
+    title: Ten times the threads, and slower.
+    text: N1, a blockchain node, checks the signatures in every new block. It has four cores and four checking threads. Someone raises that to forty, hoping for speed. In our toy model, the block now takes longer. Why?
+    figure: os-threads/puzzle
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Four cores and forty threads. How many threads run at the same instant?
+        options: [Four, Forty]
+        answer: 0
+        why: A core runs one thread at a time.
+      - q: What do the other threads do meanwhile?
+        options: [Wait for a turn, Run at a lower speed]
+        answer: 0
+        why: They queue, and the kernel swaps them in and out.
+
+  - label: The idea
+    title: A core does one thing at a time.
+    text: Part one showed the kernel handing out the cores. Here a core means one the kernel can run a thread on. Picture it as a worker with one small desk. Only one thread's work fits on it at once. With more threads than cores, the rest wait in line and take turns.
+    figure: os-threads/desks
+
+  - label: The switch
+    title: Taking turns is not free.
+    text: To change threads, the kernel saves the first one's registers, its working numbers and its place in the code. Then it loads the next one's. That is a context switch. A textbook puts it under a microsecond on modern processors. Small, but no work done.
+    figure: os-threads/switch
+
+  - label: The hidden cost
+    title: The new thread finds a messy desk.
+    text: A core keeps recently used data close, in fast memory called caches. A running thread fills them with its own data. The next thread pushes that out. When the first returns, it has to fetch it all again. A later part looks inside those caches.
+    figure: os-threads/cold-cache
+
+  - label: The blockchain case
+    title: Each signature stands alone.
+    text: A block carries many transactions, each with its own signature. Checking one does not depend on any other. So the work splits cleanly across cores. Geth, an Ethereum client, uses one goroutine per CPU to recover who sent each one. Validator votes can even share one check, as the Blockchain short on BLS signatures shows.
+    figure: os-threads/split
+
+  - label: The curve
+    title: Speed climbs, then stops.
+    text: In our toy model, two threads check the block twice as fast. Four threads, four times as fast. That is one thread per core. Add more, and there is no free core to run them. The line bends down, not up.
+    figure: os-threads/curve
+
+  - label: Forty threads
+    title: Jostling for four cores.
+    text: Watch the same four cores. With four threads, each core keeps one thread and works straight through. With forty, the kernel keeps swapping, and every swap costs time and a cold cache. In our toy model, the block takes about a sixth longer.
+    figure: os-threads/jostle
+
+  - label: Measured
+    title: On real hardware, nearly flat.
+    text: We ran real signature checks on four cores of one machine. One thread took about two point nine seconds. Four took about eight tenths of a second. Forty took about the same as four. Ten times the threads bought almost nothing.
+    figure: os-threads/measured
+
+  - label: The shared queue
+    title: Everyone waits at one door.
+    text: The threads take signatures from one shared queue, guarded by a lock. Only one thread can hold it at a time. When each job is tiny, that door becomes the bottleneck. On our machine with tiny jobs, four threads were slower than two.
+    figure: os-threads/lock-door
+
+  - label: Watch out
+    title: The lock holder loses its core.
+    text: A thread takes the lock, and then its turn ends. It still holds the lock, but it is not running. Every other thread that wants the queue must wait. In our toy model with tiny jobs, eight threads did barely more than one.
+    figure: os-threads/holder
+
+  - label: The fix
+    title: Take a batch on each visit.
+    text: Bitcoin Core does this when it checks a block's scripts, which include signatures. Each worker grabs up to a hundred and twenty eight checks under one lock, then does them without it. In our toy model, thirty two per visit brought eight threads back to about five times one.
+    figure: os-threads/batch
+
+  - label: The walk
+    title: One block through the pool.
+    text: Now N1, using the Bitcoin Core design, receives a block. Its main thread puts every check on the queue. Each worker locks, grabs a batch, unlocks and checks. Then the main thread joins in too. If one check fails, the whole block fails. The Go short on worker pools shows this shape in code.
+    figure: os-threads/walk
+
+  - label: Waiting is different
+    title: Waiting work can use many more.
+    text: A thread waiting on disk or the network needs no core. In our toy model, each job waits about fifty times as long as it computes. Then forty threads did about thirty nine times the work of one. Two hundred did about a hundred times.
+    figure: os-threads/waiting
+
+  - label: Watch out
+    title: Heavy math on a waiting pool.
+    text: Tokio, a Rust runtime, keeps one thread per core for async code. It has a second pool for blocking calls, with a very large limit. Put signature checks there and hundreds can run at once. Cap them, or use a pool built for computing, such as Rayon.
+    figure: os-threads/wrong-pool
+
+  - label: Watch out
+    title: Count the cores you may use.
+    text: Say a machine has sixty four cores, but the node may use only four, because of a CPU limit. A pool sized to the whole machine then fights itself. Recent Go versions look at that limit by default. Check what your own runtime counts.
+    figure: os-threads/cores-allowed
+
+  - quiz:
+      - q: A job that only computes, on eight cores. Where do you start the pool size?
+        options: [About eight threads, About eight hundred]
+        answer: 0
+        why: Past one per core, computing threads only take turns.
+      - q: Threads spend almost all their time waiting on disk. What can help?
+        options: [Many more threads, Fewer threads than cores]
+        answer: 0
+        why: A waiting thread needs no core.
+      - q: Many threads take tiny jobs from one locked queue, and it is slow. What do you try?
+        options: [Take jobs in batches, Add more threads]
+        answer: 0
+        why: Fewer visits to the lock means less waiting.
+
+  - recap:
+      points:
+        - title: One core, one thread.
+          text: Extra threads wait their turn.
+        - title: Extra threads cost.
+          text: Switches, cold caches and locks.
+        - title: Waiting is different.
+          text: Threads that wait need no core.
+      tagline: Size the pool by what it waits on.

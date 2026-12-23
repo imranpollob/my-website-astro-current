@@ -1,0 +1,8 @@
+threads 1 time 244801 speedup 1.00 switches 0 overhead 0
+threads 2 time 122402 speedup 2.00 switches 0 overhead 0
+threads 4 time 61206 speedup 4.00 switches 0 overhead 0
+threads 8 time 71103 speedup 3.44 switches 2463 overhead 39408
+threads 16 time 71218 speedup 3.44 switches 2484 overhead 39744
+threads 40 time 71286 speedup 3.43 switches 2486 overhead 39776
+threads 400 time 72522 speedup 3.38 switches 2802 overhead 44832
+forty_over_four 1.165

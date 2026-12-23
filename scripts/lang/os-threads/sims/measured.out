@@ -1,0 +1,12 @@
+signatures threads 1 ms 2898.5
+signatures threads 2 ms 1467.0
+signatures threads 4 ms 804.9
+signatures threads 8 ms 730.2
+signatures threads 40 ms 753.4
+signatures threads 400 ms 792.4
+tiny threads 1 ms 1041.8
+tiny threads 2 ms 571.6
+tiny threads 4 ms 786.4
+tiny threads 8 ms 773.1
+tiny threads 40 ms 738.7
+tiny threads 400 ms 736.3

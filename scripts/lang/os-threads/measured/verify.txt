@@ -1,0 +1,7 @@
+# AMD Ryzen 5 3600, taskset to four physical cores, 13.3.0 gcc, OpenSSL 3.0.13, 2026-12-23
+threads 1 median_ms 2898.5 signatures 8000
+threads 2 median_ms 1467.0 signatures 8000
+threads 4 median_ms 804.9 signatures 8000
+threads 8 median_ms 730.2 signatures 8000
+threads 40 median_ms 753.4 signatures 8000
+threads 400 median_ms 792.4 signatures 8000
