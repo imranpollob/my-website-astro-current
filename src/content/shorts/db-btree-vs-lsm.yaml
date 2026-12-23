@@ -1,0 +1,128 @@
+title: "B-tree or LSM tree: which should a node use?"
+summary: Why no store is best at reading, writing and saving disk at once, what random hashed keys cost each design, and what real Ethereum clients chose.
+draft: false
+music: acoustic
+date: 2027-01-01T18:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 9 }
+cover:
+  figure: db-btree-vs-lsm/cover
+  intro: Ethereum clients store their data in different structures. Each one gives something up. What, exactly?
+  size: 30
+sources:
+  - { title: "The RUM Conjecture", url: "https://openproceedings.org/2016/conf/edbt/paper-12.pdf" }
+  - { title: "Dong et al: space in RocksDB", url: "https://www.cidrdb.org/cidr2017/papers/p82-dong-cidr17.pdf" }
+  - { title: "libmdbx", url: "https://github.com/erthink/libmdbx" }
+  - { title: "LMDB: copy on write", url: "http://www.lmdb.tech/media/20141120-BuildStuff-Lightning.pdf" }
+  - { title: "RocksDB overview", url: "https://github.com/meta/rocksdb/wiki/RocksDB-Overview" }
+  - { title: "Pebble and RocksDB", url: "https://github.com/cockroachdb/pebble/blob/master/docs/rocksdb.md" }
+  - { title: "Geth: database default", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/node/database.go" }
+  - { title: "Geth: freezer", url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/core/rawdb/chain_freezer.go" }
+  - { title: "Erigon: database", url: "https://docs.erigon.tech/fundamentals/database" }
+  - { title: "reth: storage V2", url: "https://reth.rs/run/storage/" }
+  - { title: "reth: storage settings", url: "https://github.com/paradigmxyz/reth/blob/v2.12.1/crates/storage/db-api/src/models/metadata.rs" }
+  - { title: "reth: state writes", url: "https://github.com/paradigmxyz/reth/blob/v2.12.1/crates/storage/provider/src/providers/database/provider.rs" }
+  - { title: "Patricia trie", url: "https://ethereum.org/developers/docs/data-structures-and-encoding/patricia-merkle-trie/" }
+  - { title: "Blockchain: the state root", url: "https://imranpollob.com/shorts/bc-state-root/" }
+  - { title: "System Design: node storage", url: "https://imranpollob.com/shorts/sd-node-storage/" }
+
+cards:
+  - label: The puzzle
+    title: Two engineers, two answers.
+    text: A node saves a thousand changed balances with every block, and answers reads all day. One engineer wants the B tree of part two, which finds a row in a few reads. Another wants the LSM tree of part six, which writes in one straight run. Who is right?
+    figure: db-btree-vs-lsm/two-answers
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can one store be the best at reading, at writing and at saving disk, all at once?
+        options: ["Yes, if built well", "No, something gives"]
+        answer: 1
+        why: Pushing two of these costs down usually leaves the third paying.
+      - q: A block changes a thousand accounts, scattered over a large store. Which store rewrites more pages?
+        options: [The B tree, The LSM tree]
+        answer: 0
+        why: Each changed account usually sits on a page of its own.
+
+  - label: The general idea
+    title: Rewrite the page, or add a copy.
+    text: Take our accounts table, on a shelf of pages. Bob's balance changes. A classic B tree walks to Bob's page and rewrites it, so each row has one home. An LSM tree leaves old pages alone, and writes a newer copy elsewhere. A read may then have several places to check.
+    figure: db-btree-vs-lsm/update-or-copy
+
+  - label: The trade
+    title: Lower two bills, pay the third.
+    text: Every way of storing data pays three bills. Extra reading, extra writing and extra space. A research paper states the RUM conjecture. Push two bills down, and the third has a floor. It is a conjecture, not a proof. A B tree leans toward cheap reads. An LSM tree leans toward cheap writes.
+    figure: db-btree-vs-lsm/three-bills
+
+  - label: The blockchain case
+    title: Hashed keys land anywhere.
+    text: Ethereum's state tree files every account under a hash of its address, as the Blockchain short on the state root showed. So Alice and Bob, side by side in a list, land far apart. A block's changes arrive scattered across the whole store. Clients can keep a flat copy of state for reads, as the System Design short on node storage showed.
+    figure: db-btree-vs-lsm/hashed-keys
+
+  - title: The B tree rewrites many pages.
+    text: Our toy holds two hundred thousand accounts, a hundred to a page. One block changes a thousand of them. The B tree has to rewrite eight hundred and forty one leaf pages, most of them for a single change. And they sit all over the disk.
+    figure: db-btree-vs-lsm/page-rewrites
+
+  - title: The LSM tree writes far less.
+    text: The LSM tree puts the same changes in a log and in memory, then writes them out as a sorted file. Merging rewrites them again later, as part seven showed. Count it all, and our toy writes one hundred and eighteen pages a block, about a seventh as much. That holds when the store dwarfs a block.
+    figure: db-btree-vs-lsm/sorted-writes
+
+  - label: The walk
+    title: Finding Alice's balance.
+    text: Now read. Both stores keep their signposts in memory. The B tree follows them to one page, and reads it from disk. The LSM tree has four files that might hold Alice. With no help, it checks them newest first, and here reads all four. Our toy averages three point eight.
+    figure: db-btree-vs-lsm/find-alice
+
+  - label: The walk
+    title: Filters close most of the gap.
+    text: Part eight gave each file a Bloom filter. Ask the filter first. Three files say definitely not. The fourth says maybe, so only that one is opened. Our toy falls to about one page a lookup. But the filters live in memory. The read bill became a space bill.
+    figure: db-btree-vs-lsm/filter-walk
+
+  - title: A range still costs more.
+    text: A filter answers for one exact key, so it cannot help with a range. Ask for a hundred keys in a row. Our B tree walks two or three leaves, side by side. The LSM tree reads every file that overlaps the range and merges them, about five pages.
+    figure: db-btree-vs-lsm/range-read
+
+  - title: Part full pages waste space.
+    text: Random inserts split B tree pages, and leave ours about sixty nine percent full. So it takes one point four four bytes of disk for each byte of data. Our leveled LSM tree takes one point two two. Facebook engineers found B tree pages half to two thirds full. Other ways of merging keep more copies.
+    figure: db-btree-vs-lsm/space-waste
+
+  - label: Real clients
+    title: Clients chose differently.
+    text: At the time of writing, Geth uses Pebble, an LSM tree, by default. Erigon keeps its newest data in MDBX, a B plus tree with no background merging to slow requests. reth keeps state in MDBX, but by default sends history indexes and transaction hash lookups to RocksDB, an LSM tree.
+    figure: db-btree-vs-lsm/client-stores
+
+  - title: Old history gets its own files.
+    text: Look again, and each one splits its data. Geth moves old blocks into a freezer. Erigon keeps old history in files that never change. reth writes account changes to static files. History is written once and never updated, so it needs no tree built for updates.
+    figure: db-btree-vs-lsm/old-history
+
+  - label: Watch out
+    title: Not every B tree overwrites.
+    text: MDBX is copy on write. It leaves the old page as it is. It writes a new copy of the leaf, and of every page above it, up to the root. In our toy, one change copies three pages. A long running read still needs the old ones, so they cannot be reused, and the database grows.
+    figure: db-btree-vs-lsm/copy-path
+
+  - label: Watch out
+    title: Test with your real keys.
+    text: Now make the same thousand changes to neighbouring keys. Our B tree rewrites just fifteen leaf pages, not eight hundred and forty one. A test that counts keys in order flatters it. Hashed keys are the hard case.
+    figure: db-btree-vs-lsm/key-order
+
+  - quiz:
+      - q: A big store takes small updates at random keys. Which usually writes fewer pages?
+        options: [A B tree, An LSM tree]
+        answer: 1
+        why: It gathers changes and writes them in big sorted files.
+      - q: Bloom filters make single key lookups cheap in an LSM tree. What do they not help with?
+        options: [Range scans, Missing keys]
+        answer: 0
+        why: A filter answers for one exact key. A range must read every overlapping file.
+      - q: A copy on write B tree has a very long read open. Why does it keep growing?
+        options: [The filters are full, Old pages stay in use]
+        answer: 1
+        why: The reader still needs the old pages, so their space cannot be reused.
+
+  - recap:
+      points:
+        - title: No free lunch.
+          text: Lower two bills, pay the third.
+        - title: Scattered keys cost.
+          text: A B tree rewrites many pages.
+        - title: Match the workload.
+          text: Real clients mix stores.
+      tagline: Know which bill you are paying.

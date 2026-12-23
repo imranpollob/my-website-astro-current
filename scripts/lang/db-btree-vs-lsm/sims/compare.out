@@ -1,0 +1,23 @@
+accounts 200000
+changes per block 1000
+entries per page 100
+tree height 3
+leaf pages 2884
+btree leaf pages rewritten per block 841
+rewritten leaves holding one change percent 82
+copy on write pages per block 874
+one change copies pages 3
+lsm pages written per block 118
+lsm entries written per change 11.8
+btree pages per lookup 1
+lsm pages per lookup, no filters 3.8
+lsm pages per lookup, with filters 1.02
+lsm pages for an absent key, no filters 4.1
+lsm pages for an absent key, with filters 0.03
+files that could hold Alice 4
+range of 100 keys, btree pages 2.4
+range of 100 keys, lsm pages 5.2
+btree leaf pages full percent 69
+btree disk per byte of data 1.44
+lsm disk per byte of data 1.22
+neighbouring keys, leaf pages rewritten 15
