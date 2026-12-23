@@ -1,0 +1,12 @@
+rows 1000000
+row_bytes_each 200
+needed_bytes_each 60
+rows_per_page 40
+pages 25000
+row_scan_bytes 204800000
+column_scan_bytes 60000000
+columns_total 6
+columns_opened 3
+ask_for_all_columns_bytes 132000000
+fetch_one_row_block_reads rows 1 columns 6 block_size 8192
+insert_one_row_places rows 1 columns 6

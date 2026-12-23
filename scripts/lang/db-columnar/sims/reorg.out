@@ -1,0 +1,8 @@
+row0 101 Alice 5 1
+row1 101 Bob 2 1
+row2 102 Alice 7 1
+row3 102 Alice 7 -1
+dropped_block 102
+before 14
+after_cancel 7
+rows_before_merge 4 rows_after_merge 2

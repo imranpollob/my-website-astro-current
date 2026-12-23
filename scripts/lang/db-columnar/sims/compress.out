@@ -1,0 +1,15 @@
+sample_blocks 875580 875582 875585 875588
+sample_amount 326342773179 bytes 6
+sample_amount_value_bytes 5
+token_plain 20000000
+token_dictionary 1000060
+token_runs_in_arrival_order 540290
+token_rle_in_arrival_order 2701510
+token_rle_sorted 75
+block_plain 8000000
+block_delta 1009204
+amount_plain 32000000
+amount_trimmed 4784481
+three_columns_plain 60000000
+three_columns_encoded 5793760
+row_scan_over_encoded 35.3

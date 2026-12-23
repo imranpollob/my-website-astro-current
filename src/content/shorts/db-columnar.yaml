@@ -1,0 +1,132 @@
+title: Why do analytics databases store columns?
+summary: Why a sum over one field drags whole rows off the disk, how column stores read and pack less, and what they give up on writes.
+draft: false
+music: marimba
+date: 2027-01-03T12:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 14 }
+cover:
+  figure: db-columnar/cover
+  intro: An exchange wants a year of stablecoin volume, day by day. The answer needs three columns. Why does the database drag in the rest?
+  size: 35
+sources:
+  - { title: "C-Store", url: "https://www.vldb.org/archives/website/2005/program/paper/thu/p553-stonebraker.pdf" }
+  - { title: "ClickHouse", url: "https://clickhouse.com/docs/get-started/about/intro" }
+  - { title: "Batches", url: "https://clickhouse.com/docs/get-started/about/why-clickhouse-is-so-fast" }
+  - { title: "Updates", url: "https://clickhouse.com/docs/concepts/features/operations/update/overview" }
+  - { title: "DuckDB", url: "https://duckdb.org/why_duckdb" }
+  - { title: "Packing", url: "https://duckdb.org/2022/10/28/lightweight-compression" }
+  - { title: "Parquet", url: "https://parquet.apache.org/docs/file-format/" }
+  - { title: "ERC-20", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "RPC", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "AWS", url: "https://registry.opendata.aws/aws-public-blockchain/" }
+  - { title: "Dune", url: "https://dune.com/docs/query-engine/writing-efficient-queries" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+  - { title: "System Design: streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+  - { title: "Distributed Systems: logs", url: "https://imranpollob.com/shorts/ds-logs/" }
+
+cards:
+  - label: The puzzle
+    title: A simple sum drags everything along.
+    text: The finance team asks for stablecoin volume, day by day, for a year. The indexer's table from part one holds every transfer. The sum only needs the block, the token and the amount. Yet the database reads the hashes and senders too. Why?
+    figure: db-columnar/the-hook
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A sum needs one column. What does a row store read?
+        options: [Only that column, Whole rows]
+        answer: 1
+        why: A page holds whole rows, so the neighbours come along.
+      - q: Alice wants every field of one account. Which layout is handier?
+        options: [Rows kept together, Columns kept apart]
+        answer: 0
+        why: One row sits in one place.
+
+  - label: The general idea
+    title: A row store keeps a row together.
+    text: Take a table of accounts. Each row, its number, owner and balance, sits side by side in a page, as part one showed. Fetch Alice, and one page gives you everything. Add up every balance, and you still haul every number and owner.
+    figure: db-columnar/row-store
+
+  - label: The general idea
+    title: A column store keeps a column together.
+    text: Now turn the table. All the account numbers go in one file, all the owners in another, all the balances in a third. It is like one list of names, and another of prices. To add up balances, read one file and skip the rest.
+    figure: db-columnar/columns-apart
+
+  - label: The general idea
+    title: A row is one position in every file.
+    text: Nothing else ties the pieces together, so how do you get Alice back? By position. She is first in the owner file, so her balance is first too. Rebuilding one row means a visit to every file. That makes fetching single rows the weak spot.
+    figure: db-columnar/same-position
+
+  - label: The indexer
+    title: The sum needs sixty bytes in two hundred.
+    text: Our toy table holds a million transfers, two hundred bytes each. The sum wants every transfer of the year, so whatever part thirteen's planner picks, it visits them all. But it only needs the block, which gives the day, the token and the amount. That is sixty bytes of every two hundred.
+    figure: db-columnar/the-query
+
+  - label: The walk
+    title: A row store reads every page.
+    text: It brings page after page to the desk, forty rows on each. Hashes and senders come along. The engine picks out three fields, and adds. Twenty five thousand pages later, it has moved about two hundred megabytes, to use sixty.
+    figure: db-columnar/row-scan
+
+  - label: The walk
+    title: A column store opens three files.
+    text: A column store goes straight to the block, token and amount files. The hash, sender and receiver files are never opened. That is sixty megabytes instead of two hundred. The saving comes from what you leave out. Ask for every column, and nothing is left out.
+    figure: db-columnar/column-scan
+
+  - label: Packing
+    title: A column holds look-alike values.
+    text: Look at the token column. A million rows, but our toy has only three coins. So write each address once, in a small dictionary. Each row then stores a one byte code, instead of twenty bytes. The column shrinks about twenty times.
+    figure: db-columnar/dictionary
+
+  - label: Packing
+    title: Sort it, and repeats become runs.
+    text: In arrival order the coins keep switching, so counting repeats would not help. Now sort the rows by coin, then by block. The column reads coin A six hundred thousand times, then B, then C. Three short notes replace a million codes. Every other column must move into the same order.
+    figure: db-columnar/runs
+
+  - label: Packing
+    title: Numbers shrink too.
+    text: Within each coin, blocks climb in small steps, so store just the step from the one before. Amounts differ every time, so just drop the empty bytes. In our toy model, the three columns shrink to under six megabytes. That is about thirty five times less than the row store read.
+    figure: db-columnar/numbers
+
+  - label: Speed
+    title: One instruction, many values.
+    text: Reading less is half the win. A column is a long list of one kind of value. So the engine hands the processor a batch, not one row at a time. The processor can then add several values with a single instruction.
+    figure: db-columnar/batches
+
+  - label: Watch out
+    title: One new row, many files.
+    text: Writes pay for this. A new transfer must add to every column file, and changing old values can mean rewriting them. So column stores collect new rows first, then write big sorted batches, much like part six's memtable. They suit history that rarely changes.
+    figure: db-columnar/writes
+
+  - label: Watch out
+    title: A reorg breaks add-only history.
+    text: A chain can replace its newest blocks, as the System Design short on indexing showed. Deleting from packed columns is costly. So load only final blocks, or add a cancelling row that a later merge removes.
+    figure: db-columnar/reorg
+
+  - label: In practice
+    title: Run both, fed by one log.
+    text: Keep the live ledger in a row store, where balances change. Copy the same events through a log into a column store, for reports. The Distributed Systems short on logs, and the System Design short on streaming chain data, show how such a log works. AWS publishes Ethereum data as Parquet, a column format. Dune keeps its chain tables in columns too.
+    figure: db-columnar/one-log
+
+  - quiz:
+      - q: A report sums one column across a billion rows. Which store fits?
+        options: [A row store, A column store]
+        answer: 1
+        why: It reads only that column, and the column packs well.
+      - q: Why can a sorted column shrink so much?
+        options: [Equal values sit together, Sorting hides the values]
+        answer: 0
+        why: A run is just one value and a count.
+      - q: One balance changes thousands of times a second. Where should it live?
+        options: [A column store, A row store]
+        answer: 1
+        why: One row, one place. Columns would touch many files.
+
+  - recap:
+      points:
+        - title: Rows for whole records.
+          text: Fetch or change one thing.
+        - title: Columns for big sums.
+          text: Read only what you need.
+        - title: Alike values shrink.
+          text: Sorting turns them into runs.
+      tagline: Store data the way you read it.
