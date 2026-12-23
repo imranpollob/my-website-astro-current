@@ -1,0 +1,126 @@
+title: Why do so many systems run on a log?
+summary: An append-only list, readers with offsets, and replay. Why databases, Raft, Kafka and blockchains all lean on a log, and where it bites.
+draft: false
+music: acoustic
+date: 2026-12-29T12:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 17 }
+cover:
+  figure: ds-logs/cover
+  intro: A database, a group of servers and a blockchain all keep one. It is just a list you add to. Why does it keep showing up?
+  size: 33
+sources:
+  - { title: "Kreps: The Log", url: "https://web.archive.org/web/20250105192530/https://engineering.linkedin.com/distributed-systems/log-what-every-software-engineer-should-know-about-real-time-datas-unifying" }
+  - { title: "Kafka: introduction", url: "https://kafka.apache.org/intro/" }
+  - { title: "Kafka: design", url: "https://kafka.apache.org/43/design/design/" }
+  - { title: "Kafka: adding partitions", url: "https://kafka.apache.org/43/operations/basic-kafka-operations/" }
+  - { title: "Postgres: write-ahead log", url: "https://www.postgresql.org/docs/current/wal-intro.html" }
+  - { title: "Raft paper", url: "https://raft.github.io/raft.pdf" }
+  - { title: "Nodes and clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "Blocks and slots", url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Blockchain: forks", url: "https://imranpollob.com/shorts/bc-forks/" }
+  - { title: "Go: surviving a reorg", url: "https://imranpollob.com/shorts/go-reorg-safe/" }
+  - { title: "Go: a million blocks", url: "https://imranpollob.com/shorts/go-worker-pool/" }
+  - { title: "Design: queues", url: "https://imranpollob.com/shorts/sd-queues/" }
+  - { title: "Design: chain streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+  - { title: "Design: block indexer", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: A new service, years late.
+    text: An exchange builds a new service that shows every balance. The chain it reads has been running for years. The service starts today, with an empty table. Alice opens it and sees nothing. How can it learn what happened before it existed?
+    figure: ds-logs/join-late
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You only have today's balances. Can you tell how Alice got there?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A balance is the result. The steps are gone.
+      - q: You have every payment, in order. Can you rebuild the balances?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Start from nothing, and apply them one by one.
+
+  - label: The general idea
+    title: A log only grows at the end.
+    text: A log is a list of events in the order they happened. Writers add new entries at the end. Each one gets the next number, called its offset. Old entries stay as they are. It is like a ship's logbook. You add a line, and you never rub one out.
+    figure: ds-logs/only-append
+
+  - title: Each reader keeps its own place.
+    text: Reading removes nothing. Each reader remembers the offset it has reached, like a bookmark. A fast reader runs ahead. A slow one catches up later. One can even go back and read again. A queue is different. There, a finished job is deleted, as the System Design short on queues shows.
+    figure: ds-logs/own-place
+
+  - title: Replay it, and the state comes back.
+    text: State is what you get after applying the entries. Here it is balances. Start from nothing. Alice gets ten. She pays Bob three. Bob pays a taxi one, and so on. At the end Alice has two, Bob five, the cafe two and the taxi one. Same entries, same order, same result.
+    figure: ds-logs/replay-state
+
+  - title: The same list, again and again.
+    text: A database writes each change to its write-ahead log before its data files. After a crash, it replays that log. Part thirteen showed Raft keeping one log on several servers. Apache Kafka offers a log as a service. Different tools, one idea.
+    figure: ds-logs/same-list
+
+  - label: The blockchain case
+    title: A chain is a replicated log.
+    text: Blocks are the entries, and block height is the offset. Many nodes keep their own copy. On Ethereum, a full sync starts a new node at the first block, and executes every block to rebuild the state. A snap sync instead starts from a later trusted checkpoint, so there is less to replay.
+    figure: ds-logs/chain-log
+
+  - title: The indexer keeps a bookmark.
+    text: An indexer reads blocks and writes balances. Its offset is the last block it processed, saved with the rows in one transaction, as part four explained. Say it stops for an hour. Ethereum adds up to three hundred blocks in that time, at the time of writing. At ten a second, in our toy model, it catches up in thirty seconds.
+    figure: ds-logs/indexer-offset
+
+  - label: Watch out
+    title: The newest blocks can change.
+    text: In Raft, an unfinished entry can be overwritten, but nobody has acted on it. A chain shows you its newest blocks before they are final. A reorg swaps them for others, as the Blockchain short on forks showed. Same height, different block. So a block number alone is a risky bookmark.
+    figure: ds-logs/newest-blocks
+
+  - label: The walk
+    title: Step back, then replay.
+    text: Our indexer saves each block's hash, like a fingerprint. It has reached block five. Then the chain replaces four and five, and adds six. It steps back until a hash matches, at block three. It undoes five and four, then applies the new blocks. The Go short on reorgs and the System Design short on indexing show how.
+    figure: ds-logs/step-back
+
+  - label: Scaling the log
+    title: Split a busy log into shards.
+    text: The indexer now writes its own log for other services. One machine can take only so much. So split the log into shards, which Kafka calls partitions. A hash of the address picks the shard. A payment becomes two changes, minus three for Alice and plus three for Bob. Each goes to its owner's shard.
+    figure: ds-logs/split-shards
+
+  - title: Order holds only inside a shard.
+    text: All of Alice's changes land in one shard, so they stay in order. Across shards, there is no order. Each shard is read at its own speed. In our toy run, a reader sees Bob get three coins before it sees Alice lose them. So pick the key whose order matters.
+    figure: ds-logs/shard-order
+
+  - title: A group of readers shares the shards.
+    text: Readers that share the work form a consumer group. Each shard goes to exactly one reader in the group. Two balance readers take two shards each. If one dies, the other takes over from the saved offsets. An alerts group reads everything again, with offsets of its own. The System Design short on streaming chain data reads like this.
+    figure: ds-logs/reader-group
+
+  - label: Watch out
+    title: More shards can break the order.
+    text: Say the shard is the hash of the address, mod the number of shards. Grow from four shards to five, and most addresses move. In our toy model, about eight in ten do. Bob's old changes wait in one shard, and his new ones go to another. A reader may get the new ones first.
+    figure: ds-logs/more-shards
+
+  - label: Watch out
+    title: Trimming the log can lose money.
+    text: A log cannot grow forever. Retention deletes old entries, so replay from the start no longer works. Compaction keeps the latest entry for each key. That is safe if an entry says Alice has two. But if entries say plus ten, then minus three, and so on, only minus four survives. Keep totals, or a snapshot.
+    figure: ds-logs/trim-history
+
+  - quiz:
+      - q: A bug saved wrong rows all day. The log still has the entries. What now?
+        options: ["Ask the writers to resend", "Rewind and rebuild"]
+        answer: 1
+        why: Reading removed nothing, so replay the entries with fixed code.
+      - q: What picks the shard, to keep each account in order?
+        options: ["The account", "A random event ID"]
+        answer: 0
+        why: One key, one shard, one order.
+      - q: You saved only a block number. What can a reorg do?
+        options: ["Nothing, numbers never repeat", "Leave dropped rows behind"]
+        answer: 1
+        why: A new block can reuse the number. Check the hash.
+
+  - recap:
+      points:
+        - title: Add only at the end.
+          text: Every entry has an offset.
+        - title: Replay rebuilds state.
+          text: Each reader keeps its place.
+        - title: Order is per shard.
+          text: Pick the key that matters.
+      tagline: Keep the history, rebuild the rest.

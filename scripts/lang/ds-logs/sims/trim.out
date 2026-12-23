@@ -1,0 +1,5 @@
+Alice changes +10 -3 -2 +1 -4
+Alice balances 10 7 5 6 2
+compacted changes give -4
+compacted balances give 2
+tail only is wrong; snapshot plus tail matches

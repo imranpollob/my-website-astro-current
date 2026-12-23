@@ -1,0 +1,9 @@
+offset 0 Alice=10 Bob=0 cafe=0 taxi=0
+offset 1 Alice=7 Bob=3 cafe=0 taxi=0
+offset 2 Alice=7 Bob=2 cafe=0 taxi=1
+offset 3 Alice=5 Bob=2 cafe=2 taxi=1
+offset 4 Alice=6 Bob=1 cafe=2 taxi=1
+offset 5 Alice=2 Bob=5 cafe=2 taxi=1
+reverse order: rejected
+readers wallet=6 alerts=4 audit=1, alerts rewinds to 2
+final Alice=2 Bob=5 cafe=2 taxi=1
