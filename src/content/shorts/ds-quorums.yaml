@@ -1,0 +1,133 @@
+title: How do quorums keep copies honest?
+summary: Write to several copies, read from several, and why W plus R must beat N. Newest versions, sloppy quorums, and asking three chain nodes about Alice's payment.
+draft: false
+music: chillhop
+date: 2026-12-27T06:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 10 }
+cover:
+  figure: ds-quorums/cover
+  intro: Copies of your data drift apart. Ask just one, and you get its version of the story. So how many should you ask?
+  size: 34
+sources:
+  - { title: "Amazon: Dynamo paper", url: "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf" }
+  - { title: "Gifford: weighted voting", url: "https://www.cs.cornell.edu/courses/cs614/2004sp/papers/Gif79.pdf" }
+  - { title: "Cassandra: read repair", url: "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/read_repair.html" }
+  - { title: "Riak: sloppy quorums", url: "https://docs.riak.com/riak/kv/latest/developing/app-guide/replication-properties/index.html" }
+  - { title: "Kleppmann: CP or AP", url: "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html" }
+  - { title: "Receipt call", url: "https://github.com/ethereum/execution-apis/blob/main/src/eth/transaction.yaml" }
+  - { title: "Receipt fields", url: "https://github.com/ethereum/execution-apis/blob/main/src/schemas/receipt.yaml" }
+  - { title: "Balance call", url: "https://github.com/ethereum/execution-apis/blob/main/src/eth/state.yaml" }
+  - { title: "EIP-1898", url: "https://eips.ethereum.org/EIPS/eip-1898" }
+  - { title: "Client diversity", url: "https://ethereum.org/developers/docs/nodes-and-clients/client-diversity/" }
+  - { title: "Design: RPC gateway", url: "https://imranpollob.com/shorts/sd-rpc-gateway/" }
+  - { title: "Design: sequencers", url: "https://imranpollob.com/shorts/sd-rollup-sequencer/" }
+  - { title: "Blockchain: nodes", url: "https://imranpollob.com/shorts/bc-nodes/" }
+  - { title: "Blockchain: deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+  - { title: "Blockchain: BFT quorums", url: "https://imranpollob.com/shorts/bc-bft-quorums/" }
+
+cards:
+  - label: The puzzle
+    title: Two nodes, two answers.
+    text: A deposit service asks a node about Alice's payment. The node says not found. It asks a second node, which says success. Neither one crashed. Which one should it believe?
+    figure: ds-quorums/two-answers
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A node says it cannot find a payment. Did the payment fail?
+        options: ["Not proven", "Yes, it failed"]
+        answer: 0
+        why: That node may simply be behind.
+      - q: A write reached three of five copies. You read just one. Must it be fresh?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Two copies never got the write.
+
+  - label: The general idea
+    title: No leader, many copies.
+    text: Part seven had one leader taking every write. Some stores have none. This is leaderless replication. Say there are N copies of your data. A write goes to all of them, and counts as done once W of them say yes. With N five and W three, two copies can be down.
+    figure: ds-quorums/no-leader
+
+  - label: Reading
+    title: A read asks several.
+    text: A read asks copies and waits until R answers arrive. Let R be three. S3, S4 and S5 answer. The write reached S1, S2 and S3. So S3 is in both groups, and the new value is in your hands. Three plus three is six, more than five, so two such groups must share a copy.
+    figure: ds-quorums/read-overlap
+
+  - label: Too few
+    title: Small groups can miss.
+    text: Now write to two copies, S1 and S2, and read two. Your read asks S4 and S5, and hears only the old value. Two plus two is four, not more than five. Of the ten ways to read two copies, three miss this write.
+    figure: ds-quorums/too-few
+
+  - label: The rule
+    title: W plus R must beat N.
+    text: If W plus R is greater than N, every read group meets every write group. We checked every choice for three and five copies. Dynamo's paper says several services keep three copies, write two, read two. Raise W or R, and that side waits longer. The System Design short on rollup sequencers uses majorities too.
+    figure: ds-quorums/overlap-rule
+
+  - label: Which is newest
+    title: The newest wins, not the majority.
+    text: Overlap only puts a fresh copy in your hands. You still have to spot it. So every value carries a version number. Your three answers say version two, one and one. Take version two, though it is outvoted. Then write it back to the stale copies. That is read repair. For writes that collide, Dynamo uses the vector clocks of Part six.
+    figure: ds-quorums/newest-wins
+
+  - label: The blockchain case
+    title: Don't trust just one node.
+    text: A deposit service that asks one node takes on its lag, its bugs and its provider's outages. So ask three, from three different providers, and act when two agree. Chain nodes get blocks by gossip, not from your write, as the Blockchain short on nodes shows. So this borrows only the read side of a quorum.
+    figure: ds-quorums/three-providers
+
+  - label: Ask fairly
+    title: Compare the same block.
+    text: Nodes stand at different heights, so their latest answers can differ without anyone being wrong. For a balance, name one block by its hash. A node without it should answer with an error. A receipt call takes no block, so compare the block hash inside each receipt. The System Design short on RPC gateways tracks node heights.
+    figure: ds-quorums/same-block
+
+  - label: The walk
+    title: Two say success.
+    text: The checker asks for Alice's receipt. N1 returns success in block one thousand. N2 returns success with the same block hash. N3 has only reached block nine hundred and ninety nine, so it returns nothing. Two of three agree. Crediting her still waits for finality, as the Blockchain short on exchange deposits shows.
+    figure: ds-quorums/walk-receipt
+
+  - label: Watch out
+    title: Silence is not a no.
+    text: Two nodes are behind. One says success, two say nothing. A plain vote says not found. So silence counts only from a node that has reached the receipt's block. Neither has, so the checker waits. In our toy model, a plain vote was wrong sixteen times in a hundred. This rule, never.
+    figure: ds-quorums/silent-pair
+
+  - label: Count it
+    title: Three beat one, even with a bug.
+    text: In another toy run, the checker asks for Alice's balance at one block. N3 has a bug, and one of its answers in twenty is wrong. One node gives a wrong answer about once in a hundred, and no answer twenty five times. Two of three give no wrong answers, and no answer seventeen times.
+    figure: ds-quorums/count-answers
+
+  - label: Watch out
+    title: Sloppy quorums can miss.
+    text: Sometimes a home copy cannot be reached. Dynamo then writes to a stand-in, with a note to pass it on later. That is a sloppy quorum, and it keeps writes flowing. With three copies, write two and read two. Here S1 and S2 are cut off, so the write lands on S3 and a stand-in. The cut heals, you read S1 and S2, and miss it.
+    figure: ds-quorums/stand-in
+
+  - label: Watch out
+    title: A failed write can still show.
+    text: Overlap alone does not promise the linearizability of Part eight. Say a write reaches only S1, so it is reported as failed. Nothing undoes it. One read asks S1 and S2, and sees it. The next asks S2 and S3, and does not. At the time of writing, Cassandra by default repairs before it answers, to stop this.
+    figure: ds-quorums/half-write
+
+  - label: Watch out
+    title: Copies can share a bug.
+    text: Two out of three helps only if the nodes fail apart. Providers running the same node software share one bug, and can agree on the wrong answer. Ethereum's docs want a mix of clients for this reason. A node that lies is worse still. The Blockchain short on BFT quorums shows the bigger quorums it needs.
+    figure: ds-quorums/shared-bug
+
+  - quiz:
+      - q: Five copies, and writes wait for three. What is the smallest read that always overlaps?
+        options: [Two copies, Three copies]
+        answer: 1
+        why: Three plus three is more than five. Three plus two is not.
+      - q: A write used a stand-in copy. Must a normal read of two home copies see it?
+        options: ["Yes, always", "No, it can miss"]
+        answer: 1
+        why: Both copies read may have been cut off during the write.
+      - q: One node shows a receipt. Two nodes below that block show none. What now?
+        options: [Wait and ask again, Call it failed]
+        answer: 0
+        why: A node below the block has no say yet.
+
+  - recap:
+      points:
+        - title: Make groups overlap.
+          text: W plus R beats N.
+        - title: Take the newest.
+          text: By version, then repair.
+        - title: Know the gaps.
+          text: Sloppy, failed, shared bugs.
+      tagline: Ask enough, about the same thing.

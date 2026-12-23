@@ -1,0 +1,5 @@
+read answers: S3=v2 S4=v1 S5=v1 -> newest v2
+write 2 read 2 of five: read sees v1
+failed write, no repair: first read v2, next read v1
+failed write, repair first: first read v2, next read v2
+sloppy quorum: read before handoff v1, after v2

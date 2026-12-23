@@ -1,0 +1,10 @@
+N 3 W 1: n n Y
+N 3 W 2: n Y Y
+N 3 W 3: Y Y Y
+N 5 W 1: n n n n Y
+N 5 W 2: n n n Y Y
+N 5 W 3: n n Y Y Y
+N 5 W 4: n Y Y Y Y
+N 5 W 5: Y Y Y Y Y
+five copies, write 2 read 2: disjoint 3/10
+five copies, write 3 read 3: disjoint 0

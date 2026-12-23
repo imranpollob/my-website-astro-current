@@ -1,0 +1,4 @@
+trust one node: false not-found per 100: 25
+plain two of three: false not-found per 100: 16
+height rule: false not-found per 100: 0
+height rule: wait and ask again per 100: 16
