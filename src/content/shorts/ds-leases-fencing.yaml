@@ -1,0 +1,123 @@
+title: Why can two servers both think they lead?
+summary: A lease can run out while its holder is frozen. How fencing tokens stop the old holder, and why a backup validator with the same key can sign twice.
+draft: false
+music: focus
+date: 2026-12-27T18:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 12 }
+cover:
+  figure: ds-leases-fencing/cover
+  intro: One server gets the job. It freezes, a second takes over, and then the first wakes up. Now both are sure they are in charge.
+  size: 33
+sources:
+  - { title: "Kleppmann: locking", url: "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html" }
+  - { title: "Google: Chubby paper", url: "https://static.googleusercontent.com/media/research.google.com/en//archive/chubby-osdi06.pdf" }
+  - { title: "Spec: what clashes", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Spec: validator", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/validator.md" }
+  - { title: "Web3Signer", url: "https://docs.web3signer.consensys.com/concepts/slashing-protection" }
+  - { title: "Lighthouse record", url: "https://lighthouse-book.sigmaprime.io/validator_slashing_protection.html" }
+  - { title: "Doppelganger", url: "https://lighthouse-book.sigmaprime.io/validator_doppelganger.html" }
+  - { title: "Design: validators", url: "https://imranpollob.com/shorts/sd-validator-fleet/" }
+  - { title: "Blockchain: staking risks", url: "https://imranpollob.com/shorts/bc-staking-risks/" }
+  - { title: "Blockchain: proof of stake", url: "https://imranpollob.com/shorts/bc-proof-of-stake/" }
+
+cards:
+  - label: The puzzle
+    title: The deposit that vanished.
+    text: Alice's balance sits in storage, and only one server may update it at a time. S1 has that job. Then S2 takes over, adds Alice's deposit of three coins, and saves. A moment later, the deposit is gone. Nobody broke in, and no code had a bug.
+    figure: ds-leases-fencing/two-bosses
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: S1 stops answering. Is it dead?
+        options: ["Yes, it is dead", "Not for sure"]
+        answer: 1
+        why: It may only be frozen, and can wake up later.
+      - q: A lock never expires, and its holder crashes. Then what?
+        options: [Others just wait, Another takes over]
+        answer: 0
+        why: Nothing ever gives the lock back.
+
+  - label: The general idea
+    title: A lease is a lock that expires.
+    text: A lock lets one server work at a time. But a crashed holder would keep it for good. So the lock is only lent, for a limited time. That is a lease. Like a parking meter, you keep paying or lose the spot. While S1 is alive, it renews. If it dies, the time runs out, and S2 may take it.
+    figure: ds-leases-fencing/lease-meter
+
+  - label: The general idea
+    title: A frozen server cannot feel it.
+    text: Now S1 does not crash. It only freezes. A long memory cleanup, a slow disk or a busy machine can stall a program. Meanwhile the lease runs out, and S2 gets it. Then S1 wakes, in the middle of its work, and carries on. It still believes it is in charge. So does S2.
+    figure: ds-leases-fencing/frozen-pause
+
+  - label: The walk
+    title: The old holder writes last.
+    text: Storage holds five coins. S1 takes the lease, reads five, and plans to add one. Then it freezes. The lease ends. S2 reads five, adds Alice's three coins, and writes eight. S1 wakes and writes six. The three coins are gone, and both servers report success.
+    figure: ds-leases-fencing/lost-write
+
+  - label: Watch out
+    title: Checking first is not enough.
+    text: So let S1 check its lease right before writing. It reads its own clock, and Part five showed how clocks disagree. Worse, a freeze can hit just after the check. Or the write can crawl through the network, and land late. In our toy, a thousand rounds with random freezes, the lease alone lost five hundred and thirty updates. Checking first still lost three hundred and thirty nine.
+    figure: ds-leases-fencing/check-too-early
+
+  - label: The fix
+    title: Give every lease a number.
+    text: Each time the lock service lends the lease, it hands out a number, bigger than the one before. This is a fencing token. S1 got thirty three. S2 gets thirty four. Every read and write carries its holder's token. Think of queue tickets. Google's lock service, Chubby, calls its version a sequencer.
+    figure: ds-leases-fencing/tokens
+
+  - label: The walk
+    title: Storage turns the old one away.
+    text: S2 reads with token thirty four, so storage remembers thirty four. Then it writes eight. S1 wakes, and sends six with token thirty three. That is older, so storage refuses, and S1 learns it lost the job. In our toy, no update is lost. Check reads too. Otherwise a late old write can slip in, then get overwritten.
+    figure: ds-leases-fencing/refused
+
+  - label: Trade-off
+    title: First ask what a double costs.
+    text: If two servers doing one job only wastes work, like sending an email twice, a plain lease is fine. If it can corrupt data or lose money, have the target check the token. A lease picks who should act. The fence decides who can.
+    figure: ds-leases-fencing/what-it-costs
+
+  - label: The blockchain case
+    title: One key, two machines.
+    text: A validator called V1 signs votes with one key, and only one machine should use it. A backup holding the same key is a second leader in waiting. And no storage stands in between to refuse the old holder. Once both votes are signed, anyone holding both has proof, and V1 is slashed, as the Blockchain short on staking risks showed.
+    figure: ds-leases-fencing/one-key
+
+  - label: The walk
+    title: The main machine wakes late.
+    text: Machine one is about to vote in epoch one hundred and four, and freezes. The backup sees no vote, takes over, and signs. Then machine one wakes and finishes its own vote. It was built on an older view, so it differs. Two different votes in one epoch. That is slashable.
+    figure: ds-leases-fencing/late-wake
+
+  - label: The fix
+    title: Let the signer be the fence.
+    text: Have both machines ask one signer, which holds the key and records every vote. The backup's vote goes in. Machine one's different vote is refused. It is fencing in spirit, because the protected thing says no. But the record favours whoever asks first, not the newest holder. The System Design short on validator fleets builds such a signer.
+    figure: ds-leases-fencing/one-signer
+
+  - label: Watch out
+    title: A private record guards one machine.
+    text: A validator client keeps its own record, but a second machine cannot see it. In our toy, after a thousand freezes, seven hundred and seventeen machines woke again. With a record on each, every one ended in a double vote. With one shared record, none did. And if a signer cannot reach its record, it should refuse.
+    figure: ds-leases-fencing/own-records
+
+  - label: Another defence
+    title: Listen before you sign.
+    text: Lighthouse has doppelganger protection. At the time of writing, a starting client stays silent for two to three epochs, listening for its key. Chubby likewise holds a failed holder's lock back a while. In our toy, listening still left three hundred and fifty double votes, after longer freezes. Never run two copies.
+    figure: ds-leases-fencing/listen-first
+
+  - quiz:
+      - q: S1 checks its lease, then writes. Why is that not safe?
+        options: [The check is too slow, A freeze can follow]
+        answer: 1
+        why: The write itself can also arrive late.
+      - q: Where must the fencing token be checked?
+        options: [In the storage, In the lease holder]
+        answer: 0
+        why: The holder may not know it is out of date.
+      - q: Two machines share a key, each with its own record. Safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Neither sees what the other signed.
+
+  - recap:
+      points:
+        - title: Leases end unseen.
+          text: A frozen holder wakes and acts.
+        - title: Let the target refuse.
+          text: Storage rejects an older token.
+        - title: Waiting only helps.
+          text: It lowers the risk, not to zero.
+      tagline: Expire the lock. Fence the write.

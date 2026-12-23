@@ -1,0 +1,4 @@
+lost updates per 1000: lease only 530
+lost updates per 1000: check the lease before writing 339
+lost updates per 1000: fence on writes only 74
+lost updates per 1000: fence on reads and writes 0

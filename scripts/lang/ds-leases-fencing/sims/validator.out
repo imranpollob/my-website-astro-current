@@ -1,0 +1,5 @@
+per 1000 freezes: 717 machines wake up again
+double signed with no record: 717
+double signed with a record on each machine: 717
+double signed with a record on each machine, backup listens 2 epochs first: 350
+double signed with one shared record: 0, takeovers where it refused: 717

@@ -1,0 +1,7 @@
+lease 10 s, tokens 33 then 34
+no fence: S1 reads 5, S2 reads 5 and writes 8, S1 wakes and writes 6: balance 6, +3 lost
+fence on writes: S1's write with token 33 is refused: balance 8
+fence on all: S1's write with token 33 is refused: balance 8
+two records: epoch 104 signed twice (block Y and block X)
+one record: backup's block Y signed, machine one's block X refused
+listening: backup hears nothing in epochs [105, 106], signs from 107; machine one wakes in 108 and both sign it
