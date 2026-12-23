@@ -1,0 +1,8 @@
+batch 2 ready after 150 posted after 150 ready at 270 posted at 270
+batch 3 ready after 390 posted after 390 ready at 570 posted at 570
+batch 4 ready after 150 posted after 330 ready at 390 posted at 570
+batch 5 ready after 150 posted after 270 ready at 450 posted at 570
+batch 6 ready after 150 posted after 210 ready at 510 posted at 570
+batch 7 ready after 150 posted after 150 ready at 570 posted at 570
+held behind batch 3: 4 5 6
+with retry batch 3 posted after 180

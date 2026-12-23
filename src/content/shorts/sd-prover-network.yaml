@@ -1,0 +1,133 @@
+title: How do you run a proving service for a rollup?
+summary: Splitting a batch into small proof jobs, folding the proofs into one, and keeping up with deadlines when workers crawl or traffic doubles.
+draft: false
+music: chillhop
+date: 2026-12-19T06:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 19 }
+cover:
+  figure: sd-prover-network/cover
+  intro: A zero knowledge rollup needs a proof for every batch, and proving is slow, heavy work. How do you keep up?
+  size: 32
+sources:
+  - { title: "ethereum.org: ZK rollups", url: "https://ethereum.org/developers/docs/scaling/zk-rollups/" }
+  - { title: "Airbender deep dive", url: "https://docs.zksync.io/zk-stack/components/zksync-airbender/deepdive" }
+  - { title: "Airbender overview", url: "https://docs.zksync.io/zk-stack/components/zksync-airbender" }
+  - { title: "ZKsync job settings", url: "https://github.com/matter-labs/zksync-os-server/blob/a7bc54798ac4eafcfb062a5071d59a04ca836eb2/node/bin/src/config/mod.rs" }
+  - { title: "ZKsync job manager", url: "https://github.com/matter-labs/zksync-os-server/blob/a7bc54798ac4eafcfb062a5071d59a04ca836eb2/node/bin/src/prover_api/fri_job_manager.rs" }
+  - { title: The Tail at Scale, url: "https://www.barroso.org/publications/TheTailAtScale.pdf" }
+  - { title: "Succinct: network", url: "https://docs.succinct.xyz/docs/protocol/spn/architecture" }
+  - { title: "Succinct: provers", url: "https://docs.succinct.xyz/docs/provers/how-it-works/overview" }
+  - { title: "Blockchain: rollup proofs", url: "https://imranpollob.com/shorts/bc-rollup-proofs/" }
+  - { title: "Blockchain: zero knowledge", url: "https://imranpollob.com/shorts/bc-zero-knowledge/" }
+
+cards:
+  - label: The problem
+    title: Every batch needs a proof.
+    text: Part eighteen's sequencer sends the main chain one batch after another. The Blockchain short on rollup proofs showed the zero knowledge kind. There, the main chain accepts a new state only after a proof checks out. So Alice's withdrawal waits. Someone must prove every batch, day and night.
+    figure: sd-prover-network/problem
+
+  - label: Requirements
+    title: Keep up, and be on time.
+    text: Our proving service has three jobs. Keep up, so unproven batches never pile up. Meet a deadline, here five minutes after a batch is sealed. And keep the bill low, because proving runs on graphics cards, called GPUs. A wrong proof is the lesser worry, since the chain rejects it.
+    figure: sd-prover-network/needs
+
+  - label: How big
+    title: Count the work.
+    text: These numbers are made up for the example. A batch is sealed every minute. Proving one batch is twenty seven minutes of work for one GPU. So on average, twenty seven GPUs must be busy, all the time, just to stay level.
+    figure: sd-prover-network/sizes
+
+  - label: First design
+    title: One queue, one GPU.
+    text: Start simple. Each sealed batch goes into a queue, as in part six. A GPU takes the oldest one, proves it from start to finish, and sends the proof to the main chain. There is nothing to coordinate, and proofs come out in order.
+    figure: sd-prover-network/first-design
+
+  - label: What breaks
+    title: The line only grows.
+    text: But a batch arrives every minute, and one proof takes twenty seven. After an hour, in our toy run, two batches are proven and fifty eight are waiting. Alice's withdrawal sits far back in that line.
+    figure: sd-prover-network/falls-behind
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You buy twenty seven GPUs, each proving a whole batch. How long does one proof take now?
+        options: [Just as long, Far shorter]
+        answer: 0
+        why: More GPUs finish more batches. None finishes any sooner.
+      - q: What would make one proof arrive sooner?
+        options: [A longer queue, Sharing one batch]
+        answer: 1
+        why: The work inside one batch has to be shared.
+
+  - label: Split
+    title: Cut the batch into small jobs.
+    text: Twenty seven GPUs would keep up, yet each proof would still take twenty seven minutes. So share one batch. ZKsync's prover, Airbender, cuts a long run into chunks of about four million processor steps, and proves each chunk separately. Our design cuts a batch into forty small jobs, thirty seconds each. Thirty two GPU workers pull them from the queue.
+    figure: sd-prover-network/cut-batch
+
+  - label: Combine
+    title: Fold the proofs into one.
+    text: The chain wants one proof, not forty. A proof can check other proofs, so a worker folds two into one. Forty become twenty, then ten, five, three, two, and one. That is thirty nine more jobs, and a pair can fold as soon as both proofs exist. This is called recursive aggregation.
+    figure: sd-prover-network/fold-proofs
+
+  - label: The walk
+    title: One batch, start to finish.
+    text: Follow one batch with every worker free. After thirty seconds, thirty two small proofs are done. At one minute, all forty. At one hundred seconds, one proof is left. Wrapping it into a small proof the chain can check takes thirty more. It is ready in two minutes ten, well inside five. The chain accepts it, and Alice can withdraw.
+    figure: sd-prover-network/walk-batch
+
+  - label: Stragglers
+    title: One slow job holds the batch.
+    text: Real machines are uneven. One may be busy with something else, or running hot and slowing itself down. In our toy, one job in a hundred takes ten times longer. With the folds and the wrap, a batch has eighty jobs. So about one batch in two gets a slow one. With no help, more than half the proofs are late.
+    figure: sd-prover-network/slow-job
+
+  - label: Order
+    title: One stuck batch holds the rest.
+    text: The chain takes proofs in order, because each starts from the state before it. Say one job in batch three crawls. Batches four, five and six finish their proofs, but must wait behind it. Batch four was done in time, yet arrives late. So a free worker always takes the oldest batch first.
+    figure: sd-prover-network/held-back
+
+  - label: Retry
+    title: Send a second copy.
+    text: If a job is not back after sixty seconds, give a copy to another worker. The first answer wins, and the other is stopped. In our toy run, late proofs fell from more than half to none, for one percent more job starts. This is a hedged request. At the time of writing, ZKsync's sequencer also moves a first stage job to another prover after sixty seconds, by default.
+    figure: sd-prover-network/second-copy
+
+  - label: Watch out
+    title: Too eager wastes, too patient misses.
+    text: The waiting time matters. Set it at twenty seconds, under a healthy job's thirty, and healthy jobs get copied. Our toy run started half as many jobs again. Set it at two minutes, and forty one proofs in a thousand were late. So wait somewhat longer than a healthy job takes.
+    figure: sd-prover-network/wait-time
+
+  - label: Scaling
+    title: Scale on the backlog.
+    text: Now batches double in size for ten minutes. With thirty two GPUs, the worst proof takes over nine minutes. So watch the age of the oldest unproven batch, as in part six, and add GPUs. Our pool grows to sixty four. In our toy run, late proofs fall from thirty three to eight. Not to none, since new machines take two minutes to start.
+    figure: sd-prover-network/grow-pool
+
+  - label: Open network
+    title: Strangers can run the GPUs.
+    text: You can also buy proofs from outside operators. Succinct's prover network, for one, auctions each request, and the lowest bid wins. The winner has locked up a stake, and can lose some of it by missing the deadline. The chain checks every proof, so a stranger cannot fake one. They can only be late, or wrong and rejected.
+    figure: sd-prover-network/open-bids
+
+  - label: Trade-off
+    title: Spare GPUs buy safety.
+    text: Idle GPUs cost money, but a pool needs room to spare. With slow jobs and retries, our batches need about twenty eight GPUs of work. With twenty eight, the pool falls behind for good. Thirty two had no late proofs. Sixty four only cuts the typical wait from three minutes to two minutes forty, for twice the machines. If you cannot add GPUs, slow the sequencer.
+    figure: sd-prover-network/pool-size
+
+  - quiz:
+      - q: One job of an old batch is stuck. What happens to newer proofs that are ready?
+        options: [Post first, Wait in line]
+        answer: 1
+        why: Each proof starts from the state before it.
+      - q: You copy any job not back in twenty seconds. A healthy one takes thirty. What happens?
+        options: [Jobs get copied, Proofs turn false]
+        answer: 0
+        why: The copies waste GPUs that new batches need.
+      - q: Slightly more work arrives each minute than the pool can do. What happens over a day?
+        options: [It evens out, The backlog grows]
+        answer: 1
+        why: The pool never gets a spare minute to catch up.
+
+  - recap:
+      points:
+        - title: Split, then fold.
+          text: Many GPUs share one batch.
+        - title: Retry the slow ones.
+          text: First answer wins.
+        - title: Keep spare capacity.
+          text: Watch the oldest batch.
+      tagline: Prove faster than batches arrive.

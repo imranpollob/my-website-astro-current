@@ -1,0 +1,5 @@
+batches 1000 pool 32 slow chance 0.01 factor 10
+batches with a slow job 534
+late without retry 579 median 330 worst 670
+late with retry at 60 0 median 180 worst 270
+extra job starts percent 1.0

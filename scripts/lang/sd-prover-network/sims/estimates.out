@@ -1,0 +1,9 @@
+batch every 60
+pieces 40 of 30 seconds
+combine 10 wrap 30 deadline 300
+levels 40 20 10 5 3 2 1
+combines 39 rounds 6
+jobs per batch 80
+gpu seconds per batch 1620
+gpus busy on average 27
+fastest proof seconds 120

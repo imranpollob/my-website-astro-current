@@ -1,0 +1,3 @@
+wait 20 extra starts percent 52 late 0 gpu seconds per batch 1844
+wait 60 extra starts percent 1 late 0 gpu seconds per batch 1683
+wait 120 extra starts percent 1 late 41 gpu seconds per batch 1715

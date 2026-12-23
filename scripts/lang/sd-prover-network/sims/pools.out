@@ -1,0 +1,6 @@
+pool 28 typical 260 late 217 gpus of work 28.1
+pool 32 typical 180 late 0 gpus of work 28.1
+pool 64 typical 160 late 0 gpus of work 28.1
+pool 28 over 3000 batches late 2162
+pool 24 batches unproven each hour 12 21 30 37
+pool 32 batches unproven each hour 3 4 3 2
