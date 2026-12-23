@@ -1,0 +1,3 @@
+account_waits_without=125000 account_waits_with=1954
+hash_waits_without=996340 hash_waits_with=996126 hash_fetched_with=1976557
+first32_waits=1

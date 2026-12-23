@@ -1,0 +1,14 @@
+accounts=1000000 balances_per_line=8 lines=125000 cache_lines=512
+account_order_fetches=125000 hash_order_fetches=996340 ratio=7.97
+used_per_fetch_account=8.00 used_per_fetch_hash=1.00
+first16_misses=2 first16_hits=14
+hash_step account=75210 line=9401 slot=2
+hash_step account=150508 line=18813 slot=4
+hash_step account=455302 line=56912 slot=6
+hash_step account=740628 line=92578 slot=4
+hash_step account=711031 line=88878 slot=7
+hash_step account=854809 line=106851 slot=1
+hash_step account=604849 line=75606 slot=1
+hash_step account=126501 line=15812 slot=5
+small_account_first_pass=250 second_pass=0
+small_hash_first_pass=250 second_pass=0

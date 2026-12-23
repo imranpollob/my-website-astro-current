@@ -1,0 +1,119 @@
+title: Why does the same work run faster in a different order?
+summary: How cache lines and prefetching make memory order matter, why a node scanning accounts by hash crawls, and how two counters can slow each other.
+draft: false
+music: lofi-house
+date: 2027-01-05T18:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 7 }
+cover:
+  figure: os-cpu-caches/cover
+  intro: A node adds up the same balances twice, in two orders. The work is identical. The time is not.
+  size: 30
+sources:
+  - { title: "Drepper: What Every Programmer Should Know About Memory", url: "https://www.akkadia.org/drepper/cpumemory.pdf" }
+  - { title: "Linux: CPU cache attributes", url: "https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-devices-system-cpu" }
+  - { title: "Linux: false sharing", url: "https://docs.kernel.org/kernel-hacking/false-sharing.html" }
+  - { title: "Ethereum: the state trie", url: "https://ethereum.org/developers/docs/data-structures-and-encoding/patricia-merkle-trie/" }
+  - { title: "Databases: B-tree or LSM tree", url: "https://imranpollob.com/shorts/db-btree-vs-lsm/" }
+  - { title: "Go: performance", url: "https://imranpollob.com/shorts/go-performance/" }
+
+cards:
+  - label: The puzzle
+    title: Same sum, very different time.
+    text: N1 holds sixteen million balances in memory, and adds them all up. First account by account. Then in the order of a hash of each account. Same loop, same total. On one machine, the second pass took about nine times as long.
+    figure: os-cpu-caches/same-sum
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A program reads one eight byte balance from memory. What does the processor usually bring in?
+        options: [Just those eight bytes, A block around them]
+        answer: 1
+        why: Memory moves to the cache in fixed blocks, not one value at a time.
+      - q: Two loops do the same additions on the same numbers. Must they take the same time?
+        options: ["Yes, same work", "No, order can matter"]
+        answer: 1
+        why: Where the numbers sit, and in what order you ask, decides the waiting.
+
+  - label: The idea
+    title: Memory is far, so keep a copy close.
+    text: Part six said switching threads cools the caches. Picture a core as a worker, and memory as a desk across the room. The worker keeps a small tray close by, the cache. Ulrich Drepper quotes Intel on one older chip. About three clock cycles to the nearest cache, and about two hundred and forty to memory.
+    figure: os-cpu-caches/near-far
+
+  - label: Cache lines
+    title: Memory moves in lines.
+    text: The worker never carries one number. The whole block around it comes along. That block is a cache line, commonly sixty four bytes. So asking for one balance, eight bytes in our toy, brings eight balances side by side.
+    figure: os-cpu-caches/whole-line
+
+  - label: In order
+    title: One trip pays for eight.
+    text: Add balances in account order. The first one misses, so its line comes to the tray. The next seven are already there. Those are hits. The ninth misses, and brings the next line.
+    figure: os-cpu-caches/in-order
+
+  - label: Prefetching
+    title: The processor guesses ahead.
+    text: The processor watches your misses. When a few march forward, it starts fetching the next lines before you ask. This is hardware prefetching. On the chips Drepper studied, it stops at the edge of a memory page. It cannot guess a random walk.
+    figure: os-cpu-caches/guess-ahead
+
+  - label: The blockchain case
+    title: Hash order jumps all over memory.
+    text: N1 keeps balances by account number. But its list of accounts is sorted by a hash of each address, the path Ethereum's state tree gives it. A hash scatters neighbours. So each step lands somewhere unrelated. The Databases short on B trees and LSM trees showed what that costs on disk.
+    figure: os-cpu-caches/scattered-list
+
+  - label: The walk
+    title: Eight arrive, one is used.
+    text: Follow the hashed list. The first account sits in one line, far down. The next is in another, and the next in another. Each trip brings eight balances, and N1 uses just one. Soon the tray is full, and old lines are thrown out, seven eighths unused.
+    figure: os-cpu-caches/hash-walk
+
+  - label: Counted
+    title: Eight times the trips.
+    text: Our toy has a million balances, and a tray of five hundred and twelve lines. In account order, it makes one hundred and twenty five thousand trips. In hash order, nearly a million, about one for every balance. That is eight times the trips for the same sum.
+    figure: os-cpu-caches/trips-count
+
+  - label: Measured
+    title: It bites when data outgrows the cache.
+    text: We timed a small C program on one machine. With sixteen million balances, account order took about fifteen milliseconds. Hash order took about a hundred and thirty. With two thousand balances, which fit in the cache, both orders took about the same time.
+    figure: os-cpu-caches/fits-or-not
+
+  - label: Layout
+    title: Same order, better layout.
+    text: N1 stores more than a balance for each account. Say our toy keeps each one as a sixty four byte record, the balance and other fields together. Summing balances then drags every other field along. Keep the balances in their own packed array, and each line holds eight. On one machine, that ran about six times faster.
+    figure: os-cpu-caches/packed-column
+
+  - label: Watch out
+    title: Two cores can fight over one line.
+    text: Two workers each count something, in their own variable. If both variables sit in one line, they clash. A core must have the line to itself to write it. So the line bounces between their trays, though they share no data. This is called false sharing.
+    figure: os-cpu-caches/false-sharing
+
+  - label: The fix
+    title: Give each busy counter its own line.
+    text: Padding puts each counter on a separate line. In our toy, where the cores take turns, two thousand writes move a shared line two thousand times, and separate lines only twice. On one machine, separate lines ran about two and a half times faster. Padding costs memory, so save it for busy data.
+    figure: os-cpu-caches/own-line
+
+  - label: Watch out
+    title: Counting steps misses the cache.
+    text: Both passes do one step for each balance, so on paper they look equal. A test with a small set fits in the cache and shows no difference. Only data as big as the real thing shows the gap. The Go short on performance says measure first.
+    figure: os-cpu-caches/small-test
+
+  - quiz:
+      - q: N1 sums an array of balances in order. Why is it so fast?
+        options: [Every fetched line gets used, It needs fewer additions]
+        answer: 0
+        why: Each trip brings eight balances, and all eight are used.
+      - q: Two threads update two different counters and slow each other down. What is a likely cause?
+        options: [Addition is slow, They share a cache line]
+        answer: 1
+        why: A write needs the whole line, so neighbouring counters take turns.
+      - q: A test with a thousand accounts shows no gap between the two orders. What next?
+        options: [Test at the real size, Decide order never matters]
+        answer: 0
+        why: A small set fits in the cache, which hides the cost.
+
+  - recap:
+      points:
+        - title: Lines, not bytes.
+          text: Use all of each line.
+        - title: Order matters.
+          text: In order and packed wins.
+        - title: Split busy writers.
+          text: Shared lines bounce.
+      tagline: Same work, different trips.

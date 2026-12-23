@@ -1,0 +1,8 @@
+cpu=AMD Ryzen 5 3600 6-Core Processor
+line_bytes=64 l1d_bytes=32768 l2_bytes=524288 l3_bytes=16777216
+cpu0_siblings=0,6
+cpu1_siblings=1,7
+large balances=16000000 account_order_ns=0.919 hash_order_ns=8.396 ratio=9.14 account_order_ms=14.7 hash_order_ms=134.3
+small balances=2000 account_order_ns=0.354 hash_order_ns=0.363 ratio=1.02 account_order_ms=0.0 hash_order_ms=0.0
+layout balances=8000000 record_bytes=64 record_ms=39.1 column_ms=6.6 ratio=5.96
+sharing adds_each=200000000 same_line_ms=1029 separate_lines_ms=400 ratio=2.57
