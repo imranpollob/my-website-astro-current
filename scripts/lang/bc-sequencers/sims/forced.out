@@ -1,0 +1,5 @@
+op_window_blocks 3600 hours 12
+arb_delay_blocks 7200 hours_at_most 24
+honest Alice:0:sequencer Carol:0:sequencer
+censor Alice:0:sequencer Carol:3:forced
+offline Alice:3:forced Carol:3:forced

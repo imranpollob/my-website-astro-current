@@ -1,0 +1,119 @@
+title: Who orders a rollup's transactions?
+summary: What a rollup's sequencer does, how it can delay, reorder or ignore you, and when a side road through layer one gets you in.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-09T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 24 }
+cover:
+  figure: bc-sequencers/cover
+  intro: A rollup packs many payments into one batch. Somebody decides who goes first. What can that somebody do to you?
+  size: 36
+sources:
+  - { title: "Optimism: Sequencer outages", url: "https://docs.optimism.io/op-stack/protocol/outages" }
+  - { title: "Optimism: Chain settings", url: "https://specs.optimism.io/protocol/configurability.html" }
+  - { title: "Arbitrum: The Sequencer", url: "https://docs.arbitrum.io/how-arbitrum-works/deep-dives/sequencer" }
+  - { title: "Arbitrum: Inside Nitro", url: "https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro" }
+  - { title: "ETHBEAT (L2BEAT): Risk framework", url: "https://forum.l2beat.com/t/the-risk-rosette-framework/292" }
+  - { title: "Drake: Based rollups, 2023", url: "https://ethresear.ch/t/based-rollups-superpowers-from-l1-sequencing/15016" }
+  - { title: "SoK: Decentralized sequencers", url: "https://arxiv.org/abs/2310.03616" }
+  - { title: "ethereum.org: MEV", url: "https://ethereum.org/developers/docs/mev/" }
+  - { title: "Solidity: Who sees your transaction first?", url: "https://imranpollob.com/shorts/solidity-mev/" }
+
+cards:
+  - label: The puzzle
+    title: Confirmed, then ignored.
+    text: Alice pays on a rollup. In under a second, one computer answers that her payment is in. The main chain has not seen it yet. Later, that computer starts ignoring her completely. Is she locked out?
+    figure: bc-sequencers/confirmed-ignored
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice got a reply in under a second. Is her payment final?
+        options: ["Yes", "No, not yet"]
+        answer: 1
+        why: A quick reply is only a promise until the main chain records it.
+      - q: The computer ignores Alice. Is there another road into the rollup?
+        options: ["No, only that computer", "Yes, through layer one"]
+        answer: 1
+        why: Many rollups let you queue a transaction on layer one.
+
+  - title: One computer forms the line.
+    text: Part twenty two showed a rollup posting batches to layer one. Someone must pick what goes in, and in what order. That is the sequencer. Think of one officer at a junction. At the time of writing, each chain built with Optimism's toolkit has one, and one company runs Arbitrum One's.
+    figure: bc-sequencers/one-line
+
+  - title: The order decides who wins.
+    text: Our toy has one ticket left. Alice asks first, but Bob pays a bigger tip. If the rule is first come, Alice gets it. If the rule is highest tip, Bob gets it. Arbitrum's software offers rules like these, and the sequencer applies them.
+    figure: bc-sequencers/order-winner
+
+  - title: A fast reply is a promise.
+    text: The sequencer places Alice's payment and replies in under a second. That reply is a soft confirmation. Later the batch lands on layer one. Once layer one finalizes it, as in part sixteen, the order is settled. If the sequencer posts too late, what Alice saw can still change.
+    figure: bc-sequencers/soft-promise
+
+  - label: Watch out
+    title: Proofs do not save your place.
+    text: Part twenty three showed how a rollup catches a false state root. That stops wrong sums. It does not make the sequencer take your transaction, or put it where you wanted. Ordering is a separate power.
+    figure: bc-sequencers/proofs-place
+
+  - title: The order is worth money.
+    text: Say Mallory runs the sequencer. Alice is buying at ten ether. Mallory slips a buy in front, so Alice pays eleven. Then Mallory sells at eleven. This is maximal extractable value. The Solidity short on who sees your transaction first shows the full trick.
+    figure: bc-sequencers/order-money
+
+  - title: It can go silent.
+    text: A sequencer is a computer, and computers fail. If it stops, requests sent to it go nowhere, and the rollup looks stuck. Layer one keeps making blocks as usual.
+    figure: bc-sequencers/goes-silent
+
+  - title: A side road through layer one.
+    text: So many rollups build a second road. Alice sends her transaction to a contract on layer one, which queues it. Optimism calls that contract the portal. Arbitrum calls its queue the delayed inbox. Getting in this way is called forced inclusion.
+    figure: bc-sequencers/side-road
+
+  - label: The walk
+    title: "Arbitrum: wait, then force."
+    text: A well behaved sequencer picks up the queue in about ten minutes. Suppose this one ignores Alice. At the time of writing, on Arbitrum One, after at most one day, anyone can force her message into the main line. The sequencer can delay it, but not block it.
+    figure: bc-sequencers/arbitrum-force
+
+  - label: The walk
+    title: "Optimism: the rules pull it in."
+    text: On Optimism's toolkit, portal transactions must land within a window, twelve hours by default. Suppose the sequencer stays silent. Then every node adds them itself, in the order they arrived. Nobody has to press a button.
+    figure: bc-sequencers/optimism-pull
+
+  - label: Watch out
+    title: The side road is slow.
+    text: A forced transaction can wait hours, and you pay layer one fees to send it. Meanwhile, the price you wanted can move. A post on rollup design warned that a sequencer can profit from exactly that wait.
+    figure: bc-sequencers/slow-road
+
+  - label: Watch out
+    title: Not every queue can force.
+    text: A risk tracker for rollups sorts this into three. Best, you can force your way in, or make blocks yourself. Middle, you can queue, but the sequencer can stall the whole queue. Worst, there is no road at all. Ask which one you have.
+    figure: bc-sequencers/three-roads
+
+  - title: Spread the job, or share it.
+    text: One path is a committee of sequencers that take turns or vote, so one bully matters less. Another is a shared sequencer, one ordering network for many rollups. It could place your steps on two rollups together. But each rollup now leans on a group it does not run.
+    figure: bc-sequencers/spread-share
+
+  - title: Or let layer one order.
+    text: A based rollup has no sequencer of its own. Layer one's next block proposer can slip in the rollup's next block. So it stays live while layer one is live. It has costs too. Fast replies are harder, and ordering profit goes to layer one.
+    figure: bc-sequencers/based-order
+
+  - quiz:
+      - q: A rollup proves its state. Can its sequencer still leave you out?
+        options: ["No", "Yes"]
+        answer: 1
+        why: Proofs check results, not who got in.
+      - q: The sequencer censors you. What gets you in?
+        options: [A bigger tip, A forced queue]
+        answer: 1
+        why: Layer one does not need its permission.
+      - q: Who orders a based rollup's transactions?
+        options: [Layer one, Its own server]
+        answer: 0
+        why: So it stays live while layer one is live.
+
+  - recap:
+      points:
+        - title: One picks the order.
+          text: That is the sequencer.
+        - title: A reply is a promise.
+          text: Layer one settles it.
+        - title: Keep a way in.
+          text: Through layer one.
+      tagline: Fast lane, slow side road.

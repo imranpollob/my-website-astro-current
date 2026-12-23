@@ -1,0 +1,5 @@
+rule first_come line Alice Bob ticket Alice
+rule highest_tip line Bob Alice ticket Bob
+tips Alice 1 Bob 3
+fair Alice 10
+sandwich Mallory_pays 10 Alice_pays 11 Mallory_gets 11 profit 1
