@@ -1,0 +1,102 @@
+title: How big does the system need to be?
+summary: A few easy sums, on a napkin, tell you whether one database is enough or the design must grow. Seconds, peaks, bytes and the speed of each part.
+draft: false
+music: acoustic
+date: 2026-12-13T15:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 2 }
+cover:
+  figure: sd-estimates/cover
+  intro: Before you draw any boxes, you work out the size. A few easy sums say whether one database is enough.
+  size: 34
+sources:
+  - { title: "Google SRE Workbook, chapter 12", url: "https://sre.google/workbook/non-abstract-design/" }
+  - { title: "Latency numbers (Dean, Norvig)", url: "https://gist.github.com/jboner/2841832" }
+  - { title: "Norvig: Ten Years", url: "https://norvig.com/21-days.html" }
+
+cards:
+  - label: The puzzle
+    title: One database or fifty?
+    text: Alice's team builds a payment app for ten million people. Estimates come right after the requirements. Guess too small, and the app falls over at noon. Guess too big, and you pay for fifty databases. So how do you decide?
+    figure: sd-estimates/size-question
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Ten million users make twenty actions a day each. About how many actions a second?
+        options: [About two thousand, About two hundred thousand]
+        answer: 0
+        why: Two hundred million a day, divided by eighty six thousand four hundred seconds.
+      - q: One estimate says two thousand a second. Another says three thousand. Do they need different designs?
+        options: [Probably not, "Yes"]
+        answer: 0
+        why: Both are a few thousand a second. The design cares about thousands versus millions.
+
+  - label: Seconds
+    title: Turn a day into seconds.
+    text: Ten million users make twenty actions each. That is two hundred million actions a day. A day has eighty six thousand four hundred seconds. Divide, and the average is about two thousand three hundred a second.
+    figure: sd-estimates/day-to-seconds
+
+  - label: Peak
+    title: Plan for the busy hour.
+    text: Traffic is not flat, like a road at rush hour. In our toy day, the busiest hour is three times the average. That is made up. Three times two thousand three hundred is about seven thousand a second. Size for the average, and the line never clears. By evening the wait is about six hours.
+    figure: sd-estimates/busy-hour
+
+  - label: Shortcut
+    title: Round to powers of ten.
+    text: Nobody divides by eighty six thousand four hundred in their head. So call a day one hundred thousand seconds. Two hundred million over one hundred thousand is two thousand. The exact answer was two thousand three hundred. Both lead to the same design. Being a thousand times off would not.
+    figure: sd-estimates/round-ten
+
+  - label: Storage
+    title: Count the bytes too.
+    text: Say a payment row takes two hundred bytes, and each user makes one payment a day. That is ten million rows, or two gigabytes, a day. Over a year it adds up to about seven hundred thirty gigabytes. Five years still fit on one four terabyte disk. All of these numbers are made up.
+    figure: sd-estimates/byte-count
+
+  - label: Speed
+    title: Speed depends on where the data lives.
+    text: Stretch time, so that one memory read takes one second. A read from a solid state drive then takes twenty five minutes. A round trip inside the datacenter takes about an hour and twenty minutes. A round trip across an ocean takes about seventeen days. These figures are roughly from twenty twelve, so treat them as rough.
+    figure: sd-estimates/latency-ladder
+
+  - label: One machine
+    title: Then compare with one machine.
+    text: Our example machine comes from Google's SRE Workbook. It has sixty four gigabytes of memory, a one gigabit network, and disks that do about two hundred operations a second. At our peak, the network is eleven percent used. Writes need two disks. But if every read hit a disk, we would need thirty five. So reads are what break one machine.
+    figure: sd-estimates/one-machine
+
+  - label: The walk
+    title: Add up one request's time.
+    text: Say Alice taps Pay from across an ocean. Her request crosses the ocean and back, about one hundred fifty milliseconds. Then three database calls run in a row. Each takes under one millisecond. The total is about one hundred fifty two. Data in memory would save under half a millisecond. The ocean decides the time.
+    figure: sd-estimates/request-walk
+
+  - label: Watch out
+    title: Bits are not bytes.
+    text: One gigabit a second is only one hundred twenty five megabytes a second. Say each reply is one hundred kilobytes. Seven thousand a second is about six hundred ninety megabytes. That looks smaller than one thousand. But in bits it is five point six gigabits, over five times the link. The workbook uses scientific notation to catch slips like this.
+    figure: sd-estimates/unit-slips
+
+  - label: Watch out
+    title: Do not chase exact digits.
+    text: Two thousand three hundred fourteen point eight is false precision. Every input was a guess. Change twenty actions a day to ten, and the answer halves. Change it to forty, and it doubles. The workbook says sound reasoning matters more than the final value. So write down your assumptions, and round.
+    figure: sd-estimates/false-digits
+
+  - prompt: Tap your answer.
+    quiz:
+      - q: Average traffic is two thousand three hundred a second. What do you size for?
+        options: [The daily average, The busiest hour]
+        answer: 1
+        why: Sized for the average, it falls behind at the peak.
+      - q: Ten million rows a day, two hundred bytes each. How much storage in a year?
+        options: [Seven hundred gigabytes, Seven terabytes]
+        answer: 0
+        why: Two gigabytes a day, times three hundred sixty five.
+      - q: How much slower is a solid state drive read than a memory read?
+        options: [Fifteen times, Fifteen hundred]
+        answer: 1
+        why: One hundred nanoseconds against one hundred fifty thousand.
+
+  - recap:
+      points:
+        - title: Seconds, then peak.
+          text: Actions a day over seconds, then times the peak.
+        - title: Bytes, then machine.
+          text: Rows times bytes times days, then check one machine.
+        - title: Round, show inputs.
+          text: Powers of ten are enough. Mind bits and bytes.
+      tagline: Estimate first, then draw the boxes.

@@ -1,0 +1,9 @@
+rows per day 10000000 bytes per row 200
+bytes per day 2000000000
+gigabytes per year 730
+year 1 terabytes 0.73
+year 2 terabytes 1.46
+year 3 terabytes 2.19
+year 4 terabytes 2.92
+year 5 terabytes 3.65
+write average per second 115.7 peak 347.2

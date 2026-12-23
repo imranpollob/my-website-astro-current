@@ -1,0 +1,6 @@
+Phone to the datacenter and back: 150 ms
+Database call 1: 0.65 ms
+Database call 2: 0.65 ms
+Database call 3: 0.65 ms
+total 151.95 ms; ocean share 98.7 percent; all database data in memory 151.5003 ms
+saved by memory 0.4497 ms

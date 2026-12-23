@@ -1,0 +1,7 @@
+source sha256 ok
+L1 cache: 0.5 ns, ratio to memory 0.005, memory read as one second -> 0.005 s
+Memory: 100 ns, ratio to memory 1, memory read as one second -> 1 s
+SSD read: 150000 ns, ratio to memory 1500, memory read as one second -> 1500 s
+Same-datacenter round trip: 500000 ns, ratio to memory 5000, memory read as one second -> 5000 s
+Ocean round trip: 1.5e+08 ns, ratio to memory 1.5e+06, memory read as one second -> 1.5e+06 s
+SSD over datacenter round trip 0.300, ocean over SSD 1000, datacenter over SSD 3.33

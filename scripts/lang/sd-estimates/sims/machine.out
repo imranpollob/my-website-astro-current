@@ -1,0 +1,4 @@
+reads peak 6944 per second, disks of 200 operations a second: 34.72 -> 35
+writes peak 347 per second -> 1.74 -> 2
+network 13.9 megabytes = 111 megabits a second = 11.1 percent of 1 gigabit
+a year of rows 730 gigabytes over 64 gigabytes of memory -> 12 machines
