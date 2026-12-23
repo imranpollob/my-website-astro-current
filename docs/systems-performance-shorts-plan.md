@@ -37,7 +37,7 @@ These are the same as the Distributed Systems plan (`docs/distributed-systems-sh
 | Part | Slug | Title | Blockchain worked example | Date (UTC) | Music |
 |---|---|---|---|---|---|
 | 1 | os-processes | What happens when you run a program? | Starting a node: process, threads, system calls | 01-03 18:00 | space-star-sequencer |
-| 2 | os-virtual-memory | Why does every program think it owns all the memory? | A node whose memory use looks like a terabyte | 01-04 06:00 | zen-lullaby-gears |
+| 2 | os-virtual-memory | Why does every program think it owns all the memory? | A node whose memory use looks like eight terabytes | 01-04 06:00 | zen-lullaby-gears |
 | 3 | os-page-cache | Why is the second read so much faster? | A node restart, and "free" memory that is really cache | 01-04 12:00 | acoustic |
 | 4 | os-file-descriptors | Why does a server run out of files? | A node with thousands of peers and RPC clients | 01-04 18:00 | chillhop |
 | 5 | os-event-loops | How does one thread serve ten thousand connections? | An RPC gateway holding ten thousand subscriptions | 01-05 06:00 | deep-house |
@@ -67,7 +67,7 @@ These are the same as the Distributed Systems plan (`docs/distributed-systems-sh
 
 **Teach.** Each process sees its own **virtual address space**; the kernel maps virtual pages to physical memory with page tables. A page is mapped to real memory only when it is first touched, which is a **page fault**. Virtual size can therefore be huge while resident size (RSS) is small. `mmap` maps a file into memory: reading the memory reads the file, and the kernel loads pages on demand.
 
-**Blockchain case.** A node built on MDBX maps its whole multi-terabyte database file into memory (the Databases short comparing B-trees and LSM trees). Its virtual size looks like a terabyte, and new operators panic. The number that matters is resident memory, plus how much of the file the page cache holds (Part 3).
+**Blockchain case.** reth keeps its state in MDBX (the Databases short comparing B-trees and LSM trees); at the time of writing its source sets an 8 TB size limit and MDBX maps that whole range at once. (Erigon's MDBX file stays near 25 GB, so it is not the example.) Its virtual size reads over eight terabytes, and new operators panic. The number that matters is resident memory, plus how much of the file the page cache holds (Part 3).
 
 **Animate.** Two processes, each with its own tidy address space, mapped onto one scattered physical memory. A touch on an unmapped page triggering a fault and a page being filled in. A one-terabyte mapped file with only a few pages lit as resident; a "VIRT 1 TB, RES 8 GB" readout.
 
