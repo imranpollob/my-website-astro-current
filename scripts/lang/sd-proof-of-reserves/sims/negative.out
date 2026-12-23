@@ -1,0 +1,8 @@
+level 0 30 20 45 15 40 35 -50 15
+level 1 50 60 75 -35
+level 2 110 40
+level 3 150
+root says 150 true 200 held 160
+catch Erin Frank Heidi
+pass Alice Bob Carol Dan
+alice siblings 20 60 40

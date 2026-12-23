@@ -1,0 +1,125 @@
+title: How does an exchange prove it holds your money?
+summary: A sum tree for what an exchange owes, signed wallets for what it holds, and the gaps that a proof of reserves leaves open.
+draft: false
+music: space-star-sequencer
+date: 2026-12-20T18:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 24 }
+cover:
+  figure: sd-proof-of-reserves/cover
+  intro: Your balance on an exchange is a number in its database. Here is how it can show coins behind that number, and where the proof stops.
+  size: 33
+sources:
+  - { title: "Vitalik: solvency", url: "https://vitalik.eth.limo/general/2022/11/19/proof_of_solvency.html" }
+  - { title: "Broken proofs", url: "https://www.yji.me/publication/pol-attacks/pol-attacks.pdf" }
+  - { title: "Kraken: reserves", url: "https://www.kraken.com/proof-of-reserves" }
+  - { title: "OKX: proofs", url: "https://www.okx.com/en-us/help/zero-knowledge-proofs-what-are-zk-starks-and-how-do-they-work-v2" }
+  - { title: "OKX: tools", url: "https://github.com/okx/proof-of-reserves" }
+  - { title: "Blockchain: Merkle trees", url: "https://imranpollob.com/shorts/bc-merkle-trees/" }
+  - { title: "Blockchain: zero knowledge", url: "https://imranpollob.com/shorts/bc-zero-knowledge/" }
+
+cards:
+  - label: The problem
+    title: Your balance is only a row.
+    text: Alice's app says thirty coins. That number is a row in the exchange's ledger, from part twelve. The coins sit in wallets that the exchange controls. Alice cannot see whether they are enough. Each time a big exchange collapses, customers ask for proof.
+    figure: sd-proof-of-reserves/balance-row
+
+  - label: Requirements
+    title: Show that held covers owed.
+    text: Two things need proof. Liabilities, which is everything the exchange owes its customers. And assets, the coins it controls. The assets must be at least as large. Alice must be able to check she was counted, without seeing the whole list of customers.
+    figure: sd-proof-of-reserves/owed-held
+
+  - label: How big
+    title: Ten million balances to prove.
+    text: These numbers are made up for the example. Say ten million customers, and forty eight bytes for each published line. The full list is then about four hundred eighty megabytes. Yet each customer should be able to check their own balance on a phone.
+    figure: sd-proof-of-reserves/size-estimate
+
+  - label: First design
+    title: Publish every balance.
+    text: Start simple. Publish a list of every balance, each under a coded name. Anyone can add the lines, and each customer finds their own. For assets, publish the wallet addresses, whose balances are on the chain. Then compare the two totals.
+    figure: sd-proof-of-reserves/full-list
+
+  - label: What breaks
+    title: The list tells everyone's secrets.
+    text: Mallory downloads the list. Every balance is there to read. The coded names stay the same, so Mallory compares it with a later list, and sees one line grow by seventy coins. Codes hide names, not money. And nobody has shown that the exchange controls those wallets.
+    figure: sd-proof-of-reserves/leaky-list
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice finds her balance in the list. Does that show the coins exist?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The list only shows what is owed.
+      - q: A wallet on the chain holds a thousand coins. Does that prove it belongs to the exchange?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Anyone can point at any address.
+
+  - label: Better design
+    title: Put the balances in a tree of sums.
+    text: The Blockchain short on Merkle trees folded a list into one hash. Here, each box also carries a sum. A leaf holds one balance and a hashed name. A parent adds its two children, and hashes both amounts with both hashes. The root is one hash and one number, the total owed, two hundred coins.
+    figure: sd-proof-of-reserves/sum-tree
+
+  - label: The walk
+    title: Alice checks her own line.
+    text: Alice gets her leaf and three boxes beside her path. She adds Bob's twenty to her thirty. Then sixty, then ninety, hashing at each step. She reaches two hundred, and the same hash as the published root. Those boxes show a few amounts, but no names. Ten million customers would need only twenty four boxes.
+    figure: sd-proof-of-reserves/alice-check
+
+  - label: The other half
+    title: Sign to prove a wallet is yours.
+    text: Now the assets. For each wallet, the signer from part twenty two signs a short message with that wallet's private key. Anyone can check the signature, which shows the exchange can use that key. Then they read the balance on the chain, at one chosen block. Our toy exchange has two hundred and ten coins in three wallets.
+    figure: sd-proof-of-reserves/signed-wallets
+
+  - label: Compare
+    title: Held must cover owed, coin by coin.
+    text: Now put the two on a scale. Owed is two hundred, from the tree's root. Held is two hundred and ten, from the signed wallets. Take both at the same moment, and weigh each kind of coin on its own, so bitcoin owed meets bitcoin held. Kraken says an outside accountant does this comparison.
+    figure: sd-proof-of-reserves/held-covers
+
+  - label: Watch out
+    title: A negative balance shrinks the debt.
+    text: Now suppose the exchange really holds only one hundred sixty coins. That is forty short. So it slips a fake account into the tree, holding minus fifty. The root now says one hundred fifty owed. On paper, everything looks fine.
+    figure: sd-proof-of-reserves/fake-negative
+
+  - label: The range check
+    title: Refuse any box below zero.
+    text: So every check refuses an amount under zero, at every step. Erin, Frank and Heidi have proofs that touch the fake side. Each sees a box below zero, and raises the alarm. Alice's proof passes, because all of her boxes are positive. If those three never check, the lie survives.
+    figure: sd-proof-of-reserves/catch-negative
+
+  - label: Watch out
+    title: Hash both amounts.
+    text: A twenty twenty two paper found proofs in real use that hashed only a parent's total. So an exchange can claim a total of thirty for Alice's thirty and Bob's twenty. It tells Alice that Bob holds nothing, and tells Bob that Alice holds ten. Both checks pass. Hash each child's amount, and one root cannot fit both stories.
+    figure: sd-proof-of-reserves/hash-both
+
+  - label: Stronger
+    title: Prove the whole tree at once.
+    text: Relying on customers to check is weak. Instead, one zero knowledge proof can show that no account is below zero and that the sum is right, without revealing the balances. The Blockchain short on zero knowledge shows the idea. OKX says it publishes proofs like this. Alice still checks that her own line is in the tree.
+    figure: sd-proof-of-reserves/whole-proof
+
+  - label: Trade-off
+    title: It is a photo, not a film.
+    text: The proof shows one moment. Borrow fifty coins the day before, take the photo, and return them after. It also cannot see debts kept outside the tree, or a stolen copy of a key. So reviews repeat, with an outside checker, and even that is no guarantee.
+    figure: sd-proof-of-reserves/photo-film
+
+  - quiz:
+      - q: Alice's proof checks out. What has Alice learned?
+        options: [Her balance was counted, The exchange is safe]
+        answer: 0
+        why: It says nothing about the assets or hidden debts.
+      - q: A fake account holds minus fifty. In a plain sum tree, who can catch it?
+        options: [Every customer, Only proofs that meet it]
+        answer: 1
+        why: A customer sees only the boxes in their own proof.
+      - q: Two exchanges could lend each other coins before each review. What helps?
+        options: [Review both at one moment, A deeper tree]
+        answer: 0
+        why: The same coins cannot sit in both at once.
+
+  - recap:
+      points:
+        - title: Prove both halves.
+          text: What is owed, and what is held.
+        - title: Sums climb the tree.
+          text: Each customer checks one path.
+        - title: Know the limits.
+          text: A snapshot misses hidden debts.
+      tagline: Show what you owe, not only what you own.

@@ -1,0 +1,5 @@
+wallets 120 60 30
+held 210
+owed 200
+snapshot block 900
+short case held 160 short by 40
