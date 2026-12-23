@@ -1,0 +1,2 @@
+workers 8 cpu_ms_each 200 logical_cpus 12 kernel 7.0.0
+no_limit_ms 208 two_cpus_ms 794 throttled_periods 8

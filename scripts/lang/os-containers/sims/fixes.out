@@ -1,0 +1,9 @@
+threads 2 limit 2 ms 800
+threads 2 limit 8 ms 800
+threads 2 limit none ms 800
+threads 8 limit 2 ms 725
+threads 8 limit 8 ms 200
+threads 8 limit none ms 200
+threads 32 limit 2 ms 725
+threads 32 limit 8 ms 200
+threads 32 limit none ms 200

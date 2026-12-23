@@ -1,0 +1,4 @@
+# workers 8 cpu_seconds_each 0.2 logical_cpus 12 kernel 7.0.0-56-generic
+# load_average_before 3.0
+no_limit cpu_max max period_us 100000 median_ms 208 throttled_periods 0 throttled_ms 0
+two_cpus cpu_max 200000 period_us 100000 median_ms 794 throttled_periods 8 throttled_ms 4131

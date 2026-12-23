@@ -1,0 +1,132 @@
+title: What is a container, really?
+summary: An ordinary process with walls and a budget, and why a CPU limit can freeze a validator's burst while the machine's cores sit idle.
+draft: false
+music: zen-lullaby-gears
+date: 2027-01-06T18:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 10 }
+cover:
+  figure: os-containers/cover
+  intro: A validator in a container votes late, while cores sit idle. Here is what a container really is.
+  size: 36
+sources:
+  - { title: "namespaces(7)", url: "https://man7.org/linux/man-pages/man7/namespaces.7.html" }
+  - { title: "pid_namespaces(7)", url: "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" }
+  - { title: "cgroups(7)", url: "https://man7.org/linux/man-pages/man7/cgroups.7.html" }
+  - { title: "cgroup v2", url: "https://docs.kernel.org/admin-guide/cgroup-v2.html" }
+  - { title: "CPU bandwidth", url: "https://docs.kernel.org/scheduler/sched-bwc.html" }
+  - { title: "overlayfs", url: "https://docs.kernel.org/filesystems/overlayfs.html" }
+  - { title: Docker, url: "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/" }
+  - { title: storage, url: "https://docs.docker.com/engine/storage/drivers/" }
+  - { title: "Kubernetes limits", url: "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" }
+  - { title: "kubelet config", url: "https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/" }
+  - { title: volumes, url: "https://kubernetes.io/docs/concepts/storage/volumes/" }
+  - { title: attesting, url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/validator.md" }
+  - { title: slot time, url: "https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml" }
+  - { title: "System Design: validator fleets", url: "https://imranpollob.com/shorts/sd-validator-fleet/" }
+
+cards:
+  - label: The puzzle
+    title: Idle cores, late votes.
+    text: V1, a validator, runs in a container. It has a processor limit of two, on a machine with eight cores. Most of the time it uses a sliver of that. Yet now and then its vote on a new block goes out late, while cores sit idle. Why?
+    figure: os-containers/idle-cores
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What is a container?
+        options: [A virtual machine, A limited process]
+        answer: 1
+        why: It is a process that shares the machine's kernel.
+      - q: V1 is far below its limit on average. Can it still be made to wait?
+        options: ["Yes", "No"]
+        answer: 0
+        why: The limit is checked in every short period, not on average.
+
+  - label: The idea
+    title: A process with walls and a budget.
+    text: Part one showed a process, a program alive on the desk. A container is that same ordinary process, with two kernel features around it. Walls limit what it can see. A budget limits what it can use. That is the heart of it.
+    figure: os-containers/walls-budget
+
+  - label: Not a virtual machine
+    title: It shares the one clerk.
+    text: A virtual machine acts as a whole computer, and boots its own kernel. A container does not. Every container on a Linux machine asks the same kernel clerk. There is no operating system to boot, so a container starts quickly, and one machine can run many.
+    figure: os-containers/one-clerk
+
+  - label: The walls
+    title: Namespaces limit what it sees.
+    text: Linux calls the walls namespaces. Each gives the program its own view of something. Its own process list, so its first program is process number one. Its own network, so two containers can both use port nine thousand. Its own file tree. The machine outside can still see the processes.
+    figure: os-containers/see-walls
+
+  - label: The budget
+    title: Control groups limit what it uses.
+    text: The budget is a control group. The kernel counts what the group uses, and enforces a limit. Part eight showed the memory limit, where the kernel may kill a process. The processor limit is different. Use it up, and nothing dies. The process just waits.
+    figure: os-containers/use-budget
+
+  - label: The files
+    title: An image is a stack of layers.
+    text: Where do its files come from? From an image, a stack of layers, each a set of file changes. Starting a container adds a thin writable layer on top. Change a file, and it is copied up there first. Delete one, and a marker on top hides it. The layers below never change, so containers share them.
+    figure: os-containers/layer-stack
+
+  - label: Kubernetes
+    title: It places V1 and sets the budget.
+    text: Kubernetes runs containers across many machines. For V1, you name a request and a limit. The request helps it pick a machine with enough room. There, the limit becomes the control group's ceiling, and the kernel enforces it. Here the request is one processor, and the limit two.
+    figure: os-containers/place-budget
+
+  - label: The rule
+    title: The budget refills every period.
+    text: A processor limit is not a slower processor. It is an allowance of processor time. By default a period is one tenth of a second. A limit of two allows two tenths of a second of processor time in each period, added up across all threads. Spend it all, and every thread waits.
+    figure: os-containers/period-refill
+
+  - label: The walk
+    title: Run a quarter, freeze the rest.
+    text: A block arrives. In our toy it needs one point six seconds of processor time, on eight threads. Together they spend the whole allowance in twenty five milliseconds, then freeze for seventy five. That repeats, and the block finishes at seven hundred and twenty five milliseconds. With no limit, at two hundred. While frozen, all eight cores sit idle.
+    figure: os-containers/burst-freeze
+
+  - label: The deadline
+    title: The freeze eats the slot.
+    text: Ethereum gives each block a twelve second slot. At the time of writing, a validator's vote is due about four seconds in. Say a block arrives late, at three and a half. Unlimited, V1 is done at three point seven. Throttled, at about four point two. The vote goes without that block, or goes late. A planned upgrade moves the due time earlier.
+    figure: os-containers/slot-late
+
+  - label: Measured on one machine
+    title: We watched it freeze.
+    text: We started eight busy processes, each needing two tenths of a second of processor time. With no limit, they finished in about two tenths of a second. Under a limit of two processors, about eight tenths. The kernel counted eight throttled periods.
+    figure: os-containers/measured-freeze
+
+  - label: Watch out
+    title: The average hides it.
+    text: In our toy, that block is the only work in a twelve second slot. Averaged over the slot, V1 uses about seven percent of its limit. A usage graph looks calm, while the burst keeps freezing. So read the kernel's count of throttled periods too.
+    figure: os-containers/average-hides
+
+  - label: The fix
+    title: Give bursts room.
+    text: More threads do not help. In our toy, thirty two finish no sooner than eight. Raise the limit to eight, or remove it, and the burst takes two hundred milliseconds. Keep the request. On a crowded machine, it helps set your share. The price is that a runaway container can take spare cores.
+    figure: os-containers/room-burst
+
+  - label: Watch out
+    title: A new container forgets.
+    text: Files written inside a container live in its top layer. Start a fresh container, and they are gone. For a validator, that can mean losing the record of what it has signed. Keep that record on a persistent volume, outside the container. The System Design short on validator fleets shows why it matters.
+    figure: os-containers/lost-record
+
+  - quiz:
+      - q: A program sees only its own processes and ports. Which kernel feature does that?
+        options: [Namespaces, Control groups]
+        answer: 0
+        why: Namespaces limit what it sees. Control groups limit what it uses.
+      - q: A service averages ten percent of its processor limit, but stalls in bursts. What do you check?
+        options: [Free disk space, Throttled periods]
+        answer: 1
+        why: One burst can spend the whole allowance of a period.
+      - q: Why can two containers share one image?
+        options: [Layers never change, Each gets a copy]
+        answer: 0
+        why: Changes go into each container's own top layer.
+
+  - recap:
+      points:
+        - title: Just a process.
+          text: Walls to see, budgets to use.
+        - title: Files are layers.
+          text: Changes go on top.
+        - title: A limit can freeze.
+          text: Watch throttles, not averages.
+      tagline: One kernel, many walled processes.

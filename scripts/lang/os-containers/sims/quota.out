@@ -1,0 +1,20 @@
+limit_cpus 2 threads 8 cores 8 period_ms 100 quota_ms 200
+work_cpu_ms 1600 no_limit_ms 200 limit_ms 725
+run_ms 25 frozen_ms 75 throttled_periods 7 total_frozen_ms 525
+arrive_ms 3500 due_ms 4000 done_no_limit_ms 3700 done_limit_ms 4225
+average_share_of_limit_percent 6.7
+segment 0 25 8
+segment 25 100 0
+segment 100 125 8
+segment 125 200 0
+segment 200 225 8
+segment 225 300 0
+segment 300 325 8
+segment 325 400 0
+segment 400 425 8
+segment 425 500 0
+segment 500 525 8
+segment 525 600 0
+segment 600 625 8
+segment 625 700 0
+segment 700 725 8
