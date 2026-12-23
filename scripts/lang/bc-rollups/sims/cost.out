@@ -1,0 +1,6 @@
+fixed 100 per_payment_data 2
+batch 1 each 102 fixed_share 100
+batch 10 each 12 fixed_share 10
+batch 100 each 3 fixed_share 1
+batch 1000 each 2.1 fixed_share 0.1
+squeezed data 1 batch 1000 each 1.1

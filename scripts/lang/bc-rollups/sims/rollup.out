@@ -1,0 +1,11 @@
+deposits Alice 4 Bob 3 Carol 2 Mallory 1
+held 10
+step 1 Alice pays Bob 2 then Alice 2 Bob 5 Carol 2 Mallory 1
+step 2 Bob pays Carol 4 then Alice 2 Bob 1 Carol 6 Mallory 1
+step 3 Carol pays Alice 1 then Alice 3 Bob 1 Carol 5 Mallory 1
+old_root b4c6 new_root 2ffa
+stale_batch old b4c6 new 4837 held_root 2ffa refused yes
+rebuilt Alice 3 Bob 1 Carol 5 Mallory 1 root 2ffa match yes
+edited first_amount 1 root ab81 match no
+carol_path right:7576 left:4f34
+exit Carol 5 held 5

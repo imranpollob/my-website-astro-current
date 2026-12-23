@@ -1,0 +1,120 @@
+title: What is a rollup?
+summary: How a rollup runs payments off the main chain, posts them back with a new state root, and what users need to get their money out.
+draft: false
+music: marimba
+date: 2026-12-09T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 22 }
+cover:
+  figure: bc-rollups/cover
+  intro: The main chain is full. A rollup does the work somewhere else, yet still leans on the main chain. How can it do both?
+  size: 40
+sources:
+  - { title: "ethereum.org: Scaling", url: "https://ethereum.org/developers/docs/scaling/" }
+  - { title: "ethereum.org: Optimistic rollups", url: "https://ethereum.org/developers/docs/scaling/optimistic-rollups/" }
+  - { title: "ethereum.org: ZK rollups", url: "https://ethereum.org/developers/docs/scaling/zk-rollups/" }
+  - { title: "Buterin: Guide to rollups, 2021", url: "https://vitalik.eth.limo/general/2021/01/05/rollup.html" }
+  - { title: "ethereum.org: Sidechains", url: "https://ethereum.org/developers/docs/scaling/sidechains/" }
+  - { title: "ETHBEAT (L2BEAT): Stages", url: "https://forum.l2beat.com/t/the-stages-framework/291" }
+  - { title: "ETHBEAT: Risk framework", url: "https://forum.l2beat.com/t/the-risk-rosette-framework/292" }
+  - { title: "ETHBEAT: Rollup risks", url: "https://l2beat.com/scaling/risk" }
+  - { title: "ETHBEAT: Glossary", url: "https://l2beat.com/glossary" }
+
+cards:
+  - label: The puzzle
+    title: Let someone else do the work.
+    text: Part twenty one showed why the main chain cannot simply grow. So Bob has an idea. One fast computer runs everyone's payments, and reports the new balances. Alice asks, why would I trust it?
+    figure: bc-rollups/someone-else
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: What should the main chain get, so Alice need not trust that computer?
+        options: [Only new balances, The payments too]
+        answer: 1
+        why: With the payments, anyone can redo the sums and check.
+      - q: Must the main chain then run every payment itself?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It can record the data and check the result another way.
+
+  - title: Many riders, one trip.
+    text: That idea is a rollup. An operator runs the transactions off the main chain, which we call layer one. The rollup itself is layer two. It packs many transactions into one batch. Like a bus, many riders share one trip.
+    figure: bc-rollups/one-trip
+
+  - title: Two things go to layer one.
+    text: Each batch carries data about its transactions, squeezed small. It also carries a new state root. Part ten showed that a state root is one hash of every account. Layer one records the data and keeps the root. It does not run each payment.
+    figure: bc-rollups/two-things
+
+  - title: A contract holds the money.
+    text: On layer one, a rollup contract acts as a bridge. Alice locks four ether in it, and the rollup credits four on layer two. Bob, Carol and Mallory deposit too. The contract now holds ten ether, exactly what the rollup's balances add up to.
+    figure: bc-rollups/bridge-deposit
+
+  - label: The walk
+    title: Follow one batch.
+    text: The operator takes three payments. Alice sends Bob two ether. Bob sends Carol four. Carol sends Alice one. It works out the new balances, then hashes them into a new root. Layer one receives the payments, the old root and the new root.
+    figure: bc-rollups/one-batch
+
+  - label: The walk
+    title: The old root must match.
+    text: The contract checks that the old root in the batch is the one it holds now. If so, it swaps in the new root. A batch built on an outdated root is refused. The money in the contract stays at ten ether.
+    figure: bc-rollups/old-root
+
+  - title: One fee, shared by many.
+    text: Posting a batch has a fixed cost, whatever is inside. Each payment also adds its own data. In our toy, the fixed part is a hundred units and each payment adds two. One payment costs a hundred and two. A hundred payments cost three each.
+    figure: bc-rollups/shared-fee
+
+  - label: Watch out
+    title: Sharing never makes it free.
+    text: Pack a thousand payments, and each costs two point one units. It can never drop below its own two units of data. So rollups squeeze the data. A twenty twenty one guide put a simple payment at about twelve bytes, down from about one hundred and ten. Layer one's data space still caps the total.
+    figure: bc-rollups/data-floor
+
+  - title: Anyone can rebuild the books.
+    text: Start from the deposits. Replay every posted payment in order, and you get the same root. Change one amount, and the root no longer matches. Layer one need not serve this data forever, so someone must save a copy.
+    figure: bc-rollups/rebuild-books
+
+  - label: The walk
+    title: The operator vanishes.
+    text: Say the operator disappears. Carol rebuilds the balances from the data. Our toy contract has an escape hatch. Carol shows it a Merkle proof, as in part three, of owning five ether. It matches the stored root, so the contract pays out five. Five ether stay for the others.
+    figure: bc-rollups/operator-gone
+
+  - label: Watch out
+    title: Data alone is not an exit.
+    text: The data shows what you own. The contract must still let you act without the operator. Some rollups let anyone take over posting new roots. Others, at the time of writing, allow only approved parties. If those stop, withdrawals freeze.
+    figure: bc-rollups/frozen-exit
+
+  - label: Watch out
+    title: Ask who holds the keys.
+    text: Many rollup contracts can be upgraded. Whoever holds that key could change the rules, even the rules for withdrawing. So ask who can upgrade it, and how much warning users get to leave first.
+    figure: bc-rollups/upgrade-key
+
+  - title: But is the new root true?
+    text: The contract never ran those payments. So how does it stop a false root? Optimistic rollups accept it, but leave time for someone to prove it wrong. Zero knowledge rollups attach a proof that it is right. A later part opens both.
+    figure: bc-rollups/root-true
+
+  - title: A sidechain stands alone.
+    text: A sidechain is a separate chain with its own validators, joined by a bridge. It does not post its data back. If its validators cheat, layer one cannot help. A rollup posts its data and roots to layer one, and leans on its security.
+    figure: bc-rollups/side-chain
+
+  - quiz:
+      - q: Data is posted, but only the operator may post new roots. Are withdrawals safe?
+        options: ["Yes, data is enough", "No, they can freeze"]
+        answer: 1
+        why: The contract must also offer a way out that skips the operator.
+      - q: A batch grows from ten payments to a thousand. What happens to the cost of each?
+        options: [It falls to zero, It hits a floor]
+        answer: 1
+        why: The fixed cost is shared, but each payment's data stays.
+      - q: What mainly separates a rollup from a sidechain?
+        options: [Whose security it uses, How fast it runs]
+        answer: 0
+        why: A rollup leans on layer one. A sidechain relies on its own validators.
+
+  - recap:
+      points:
+        - title: Post it all back.
+          text: Data and root go to layer one.
+        - title: Share the fixed cost.
+          text: Each payment still pays for data.
+        - title: Check the way out.
+          text: The contract must let you leave.
+      tagline: Work off chain, record on chain.
