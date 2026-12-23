@@ -1,0 +1,131 @@
+title: How do you design a wallet's signing service?
+summary: Keys no server holds whole, a signer that judges every request for itself, people for the large ones, and only a little money online.
+draft: false
+music: lofi-house
+date: 2026-12-20T06:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 22 }
+cover:
+  figure: sd-signing-service/cover
+  intro: One service can move an exchange's money. Here is how to build it so that one break-in does not empty the wallet.
+  size: 33
+sources:
+  - { title: "NIST: key management", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf" }
+  - { title: "NIST: threshold", url: "https://nvlpubs.nist.gov/nistpubs/ir/2019/NIST.IR.8214.pdf" }
+  - { title: "RFC 9591: FROST", url: "https://www.rfc-editor.org/rfc/rfc9591.txt" }
+  - { title: "AWS CloudHSM", url: "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html" }
+  - { title: "AWS KMS", url: "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html" }
+  - { title: "Fireblocks rules", url: "https://developers.fireblocks.com/reference/configure-transaction-authorization-policy" }
+  - { title: "Fireblocks quorums", url: "https://developers.fireblocks.com/docs/define-approval-quorums" }
+  - { title: "Fireblocks wallets", url: "https://developers.fireblocks.com/docs/capabilities" }
+  - { title: "Coinbase policies", url: "https://docs.cdp.coinbase.com/wallets/security-and-policies/policy-engine/overview" }
+  - { title: "Blockchain: key custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "Blockchain: HD wallets", url: "https://imranpollob.com/shorts/bc-hd-wallets/" }
+  - { title: "Least privilege", url: "https://imranpollob.com/shorts/least-privilege/" }
+  - { title: "Secrets management", url: "https://imranpollob.com/shorts/secrets-management/" }
+
+cards:
+  - label: The problem
+    title: Whoever makes it sign has the money.
+    text: Alice taps Withdraw. The exchange checks her ledger and holds the coins. Then one service signs the payment with the exchange's key. Part twenty one walked that whole line. Today we open the signer. If Mallory can make it sign, Mallory can take the money.
+    figure: sd-signing-service/the-problem
+
+  - label: Requirements
+    title: Safety first, speed second.
+    text: What must it do? Never sign what it should not. Never let one break-in move all the money. Write down every request, yes or no. Small payments should leave in seconds, large ones may wait for people. And when in doubt, do not sign.
+    figure: sd-signing-service/safety-needs
+
+  - label: How big
+    title: Few signatures, lots of money.
+    text: These numbers are made up for the example. Customers keep one hundred thousand coins with us. Twenty thousand withdrawals a day is less than one a second. Together they move about eleven hundred coins. So signing fast is easy. Signing only the right things is hard.
+    figure: sd-signing-service/the-sizes
+
+  - label: First design
+    title: A signer that signs what it gets.
+    text: Start simple. A small signer holds the keys, perhaps grown from one seed, as the Blockchain short on HD wallets showed. The withdrawal service runs the checks, builds a transaction, and sends it over. The signer signs it. Few parts, quick, and easy to test.
+    figure: sd-signing-service/first-design
+
+  - label: What breaks
+    title: One break-in empties the wallet.
+    text: Mallory gets into the withdrawal service. The checks lived there, so Mallory skips them. They write a payment to their own address and ask the signer. It signs. In our toy run, one signature takes all two thousand coins of the hot wallet, the one kept online.
+    figure: sd-signing-service/break-in
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: We move the key into secure hardware. Mallory still controls the withdrawal service. Is the money safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The hardware keeps the key in. It still signs what it is asked to sign.
+      - q: Who should build the transaction that gets signed?
+        options: [The caller, "The signer, from a few fields"]
+        answer: 1
+        why: Then the signer knows exactly what it signs. Nothing hides inside.
+
+  - label: Change one
+    title: No server holds the whole key.
+    text: The Identity short on secrets kept keys in a vault. Go further, and take the key off the ordinary server. A hardware security module stores keys and signs inside itself. Amazon says keys in its key service never leave it unencrypted. Or split the key into three shares, so any two can sign without joining them. The Blockchain short on key custody showed both.
+    figure: sd-signing-service/locked-key
+
+  - label: Change two
+    title: Give the signer one narrow door.
+    text: Next, only the withdrawal service can reach the signer. The Identity short on least privilege had this idea. No raw transactions get in. Only a signed request with an id, a customer, an amount and an address. The signer builds the transaction itself, and signs each id only once.
+    figure: sd-signing-service/narrow-door
+
+  - label: Change three
+    title: The signer checks the rules itself.
+    text: Mallory, inside the withdrawal service, can sign requests as that service. So the signer has its own policy engine. Is the address on the customer's saved list? If not, refuse. Is it over ten coins? Hold it for people. A refusal beats a hold, and a hold beats a yes.
+    figure: sd-signing-service/own-rules
+
+  - label: Change four
+    title: Small requests add up.
+    text: Mallory saved their own address weeks ago, like any customer. Two hundred payments of ten coins stay within the limit, and empty the hot wallet. A cap per address fails too, with a hundred accounts. So cap everyone's total together. In our toy, one hundred fifty coins an hour, and fifteen hundred a day.
+    figure: sd-signing-service/small-sums
+
+  - label: Change five
+    title: Large payments need two people.
+    text: Alice asks for forty coins, so it is held. There are three approvers, and any two are enough. Each signs exactly that request. Change the amount, and their yes no longer counts. The one who asked cannot approve it. Fireblocks, for one, offers rules that require approvals.
+    figure: sd-signing-service/two-approvers
+
+  - label: Change six
+    title: Keep only a little online.
+    text: The hot wallet signs by itself, so it holds little. Ours holds two thousand coins, less than two days of payments. A warm wallet needs a person to approve each move. A cold one stays offline. When hot runs low, a person approves a refill from warm. Cold refills warm, rarely.
+    figure: sd-signing-service/three-tiers
+
+  - label: The walk
+    title: Alice withdraws forty coins.
+    text: The withdrawal service signs a request. The signer checks who sent it, then Alice's saved list. Forty is over ten, so it waits. Two approvers check and agree. Then the key signs inside the module, and the payment goes out. Every step, yes or no, goes into a log that only grows.
+    figure: sd-signing-service/walk-through
+
+  - label: Trade-off
+    title: Tighter limits, more people waiting.
+    text: A lower limit means a stolen request takes less. It also means more honest payments wait. On our toy day, a limit of one coin holds a hundred and forty nine. Ten coins holds nine. A hundred holds none, but then one request could take a hundred.
+    figure: sd-signing-service/tighter-limits
+
+  - label: Watch out
+    title: Guard the rules like the key.
+    text: If the caller can add addresses, Mallory just adds theirs. If it can raise the limit, there is no limit. So the caller cannot write the rules. Changes need their own approvals, and a new address waits a day. Fireblocks asks its admins to approve new listed addresses and policy changes.
+    figure: sd-signing-service/guard-rules
+
+  - quiz:
+      - q: Mallory sends many requests, each under the limit. What stops the drain?
+        options: [A cap on the total, Better secure hardware]
+        answer: 0
+        why: Each request looks fine alone. Only the sum shows the drain.
+      - q: Two approvers agree, then the address is changed. Should it be signed?
+        options: ["No", "Yes"]
+        answer: 0
+        why: An approval covers that exact request, and no other.
+      - q: The policy engine is down. What should the signer do?
+        options: [Sign anyway, Refuse and wait]
+        answer: 1
+        why: A late payment can be retried. A stolen one may be gone for good.
+
+  - recap:
+      points:
+        - title: Guard the key.
+          text: In a module, or in shares.
+        - title: Judge every request.
+          text: Saved address, limit, totals.
+        - title: Keep little online.
+          text: People approve the big moves.
+      tagline: A safe key still needs safe rules.

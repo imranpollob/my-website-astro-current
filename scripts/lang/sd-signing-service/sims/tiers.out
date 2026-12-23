@@ -1,0 +1,3 @@
+start hot 2000 warm 8000 cold 90000
+hot refilled below 1000, lowest seen 888
+warm refills 50 cold refills 12 waited 0

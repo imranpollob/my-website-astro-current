@@ -1,0 +1,7 @@
+door: forged refused, repeat signed once, reused id refused
+rules: 3 saved signed, 40 saved held, 40 unsaved refused, fresh address refused
+approvals: asker and repeat do not count, changed request does not match, two of three signs
+log: refusals are written too
+limit 1: 149 held, one stolen request up to 1
+limit 10: 9 held, one stolen request up to 10
+limit 100: 0 held, one stolen request up to 100
