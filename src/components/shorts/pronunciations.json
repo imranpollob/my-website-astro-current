@@ -136,6 +136,7 @@
   { "match": "^MVCC\\b", "flags": "", "say": "M V C C" },
   { "match": "^CockroachDB\\b", "flags": "", "say": "Cockroach D B" },
   { "match": "^CME\\b", "flags": "", "say": "C M E" },
+  { "match": "^epoll", "flags": "i", "say": "e poll" },
   { "match": "^HSMs\\b", "flags": "", "say": "H S Ms" },
   { "match": "^HSM\\b", "flags": "", "say": "H S M" },
   { "match": "^PBS\\b", "flags": "", "say": "P B S" },

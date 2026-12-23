@@ -1,0 +1,6 @@
+# one run of idle_threads.c on one 12-core x86-64 machine, Linux 7.0.0-56-generic, 2026-12-23; kernel_stack is system-wide, so rough
+threads 10000
+default_stack_kib 8192
+virtual_added_kib 81962772
+resident_added_kib 83204
+kernel_stack_added_kib 160276

@@ -1,0 +1,6 @@
+watched 10000 talking 3 returned 3
+quiet_nonblocking_read would_block
+level_triggered tells_again yes
+edge_triggered tells_again no left_bytes 1024
+full_socket_write partial_then_would_block
+regular_file refused EPERM

@@ -1,0 +1,6 @@
+threads 10000
+virtual_gb 84
+resident_mb 85
+kernel_stack_mb 164
+real_mb 249
+watch_list_mb 1.6

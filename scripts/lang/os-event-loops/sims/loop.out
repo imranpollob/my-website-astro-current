@@ -1,0 +1,7 @@
+connections 10000
+messages 500 seconds 10
+loop_threads 1 thread_per_connection_threads 10000
+asleep_percent 99.50
+connections_touched 500 of 10000 wakes 500
+one_round_asks 10000 found 3
+ready_list_returns 3

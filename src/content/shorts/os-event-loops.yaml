@@ -1,0 +1,131 @@
+title: How does one thread serve ten thousand connections?
+summary: Non-blocking sockets, the epoll ready list and the event loop, shown with a gateway holding ten thousand subscriptions, plus what Go and tokio hide and three classic traps.
+draft: false
+music: deep-house
+date: 2027-01-05T06:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 5 }
+cover:
+  figure: os-event-loops/cover
+  intro: A gateway holds ten thousand open connections, and almost all are silent. Here is how a few threads can serve them all.
+  size: 31
+sources:
+  - { title: "epoll(7)", url: "https://man7.org/linux/man-pages/man7/epoll.7.html" }
+  - { title: "epoll_ctl(2)", url: "https://man7.org/linux/man-pages/man2/epoll_ctl.2.html" }
+  - { title: "select(2)", url: "https://man7.org/linux/man-pages/man2/select.2.html" }
+  - { title: "socket(7)", url: "https://man7.org/linux/man-pages/man7/socket.7.html" }
+  - { title: "send(2)", url: "https://man7.org/linux/man-pages/man2/send.2.html" }
+  - { title: "open(2)", url: "https://man7.org/linux/man-pages/man2/open.2.html" }
+  - { title: "OSTEP: event-based concurrency", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-events.pdf" }
+  - { title: "Go: netpoll for epoll", url: "https://go.dev/src/runtime/netpoll_epoll.go" }
+  - { title: "Go: how a read waits", url: "https://github.com/golang/go/blob/master/src/internal/poll/fd_unix.go" }
+  - { title: "tokio: README", url: "https://github.com/tokio-rs/tokio/blob/master/README.md" }
+  - { title: "System Design: chain streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+  - { title: "Go: goroutines and channels", url: "https://imranpollob.com/shorts/go-goroutines-channels/" }
+  - { title: "Rust: async", url: "https://imranpollob.com/shorts/rust-async/" }
+  - { title: "Rust: tokio tasks", url: "https://imranpollob.com/shorts/rust-tokio/" }
+
+cards:
+  - label: The puzzle
+    title: Ten thousand lines, nearly all silent.
+    text: An RPC gateway holds ten thousand open connections. Each is a wallet or a bot, waiting to hear about new blocks. Right now, only three have anything to say. Who does the listening?
+    figure: os-event-loops/quiet-lines
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A thread reads a connection with nothing to say. What happens?
+        options: [It sleeps there, It returns at once]
+        answer: 0
+        why: By default, a read waits until bytes arrive.
+      - q: Ten thousand threads, all waiting. Is that free?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Each sleeping thread still holds memory.
+
+  - label: The idea
+    title: A plain read makes a thread wait.
+    text: Think of a waiter standing beside one silent phone. Until it rings, that waiter can do nothing else. A plain read works like that. The thread sleeps until bytes arrive. As part one showed, it uses no core. But it is still there.
+    figure: os-event-loops/waiting-call
+
+  - label: The simple design
+    title: One thread for every connection.
+    text: The easy code gives each connection its own thread. Read, answer, read again, in a straight line. It is simple to follow. But our gateway would need ten thousand waiters, nearly all standing still.
+    figure: os-event-loops/one-each
+
+  - label: The cost
+    title: Waiting threads still cost memory.
+    text: On one machine we measured, ten thousand idle threads reserved about eighty gigabytes of addresses. Part two showed that reserved is not used. The real cost was about a quarter of a gigabyte, just to wait. A later part looks at switching between them.
+    figure: os-event-loops/thread-cost
+
+  - label: Do not wait
+    title: Or ask, and get an answer at once.
+    text: Set a connection to non blocking. Now reading a silent one returns at once and says, nothing yet. But going round all ten thousand, again and again, burns a core. In our toy model, one round is ten thousand asks, to find three messages.
+    figure: os-event-loops/ask-around
+
+  - label: The board
+    title: Let the kernel keep the list.
+    text: Linux has a tool for this, called epoll. You tell the kernel once which connections to watch. As part four showed, each one is just a number, a file descriptor. The kernel keeps that list, and a second, short list of the ready ones.
+    figure: os-event-loops/two-lists
+
+  - title: Ask once who is ready.
+    text: Then one call, epoll wait, asks for the ready list. If it is empty, the thread sleeps. When bytes arrive, the kernel wakes it with only those connections. An older call, select, makes you hand over the whole list every time.
+    figure: os-event-loops/who-ready
+
+  - label: The loop
+    title: Wait, handle, repeat.
+    text: That is an event loop. Wait until something is ready. Do a little work for each ready one. Then wait again. In our toy run, one thread handled five hundred messages from ten thousand connections, and slept ninety nine percent of the time.
+    figure: os-event-loops/event-loop
+
+  - label: The walk
+    title: A new block reaches everyone.
+    text: The gateway's link to its node is just one more connection on the list. A block arrives there, and the loop wakes. It reads the block once, then writes it to every subscriber, Alice and Bob among them. The System Design short on chain streaming builds the whole service.
+    figure: os-event-loops/new-block
+
+  - label: Sending
+    title: Writing must not wait either.
+    text: Bob's phone is on a weak network, so the kernel's send buffer for him is nearly full. A non blocking write takes only part. The loop keeps the rest, asks to hear when there is room, and moves on to the others.
+    figure: os-event-loops/full-buffer
+
+  - label: In your language
+    title: Go and tokio run the loop for you.
+    text: In Go, a goroutine reads as if it simply waits. Underneath, the socket is non blocking. With nothing to read, Go parks the goroutine. Epoll says when bytes arrive, and the goroutine carries on. Tokio does the same for its tasks. The Go and Rust shorts show the code.
+    figure: os-event-loops/parked-tasks
+
+  - label: Watch out
+    title: One slow job stops everyone.
+    text: Our loop has one pair of hands. Say one request needs two hundred milliseconds of work. Nothing else is read until it ends. In our toy run, about two hundred messages waited behind it. Hand slow work to another thread, as the Rust short on async showed.
+    figure: os-event-loops/slow-job
+
+  - label: Watch out
+    title: Disk files are not on the list.
+    text: Epoll takes sockets, but it refuses ordinary files. So a disk read has no ready signal. If the data is not in the page cache from part three, the thread just stops. A page fault stops it too. Disk work also goes to other threads.
+    figure: os-event-loops/disk-stall
+
+  - label: Watch out
+    title: Read until there is nothing left.
+    text: By default, epoll keeps reminding you while bytes remain. Its edge triggered mode speaks only when new bytes arrive. Two kilobytes land and you read one. The next wait may never mention the rest. So in that mode, read until the kernel says nothing yet.
+    figure: os-event-loops/edge-trap
+
+  - quiz:
+      - q: Why does epoll scale better than asking every connection in turn?
+        options: [It returns only ready ones, It reads bytes faster]
+        answer: 0
+        why: You spend time on connections with news, not on the silent ones.
+      - q: An event loop reads a large file that is not cached. What happens?
+        options: [Others carry on, Others wait]
+        answer: 1
+        why: A disk read stops the loop's thread.
+      - q: Edge triggered. Two kilobytes arrive, you read one, then wait. What can happen?
+        options: [It may never wake, It wakes at once]
+        answer: 0
+        why: It speaks only when something new arrives.
+
+  - recap:
+      points:
+        - title: Waiting is not work.
+          text: Idle threads just sleep.
+        - title: Ask who is ready.
+          text: Let the kernel list them.
+        - title: Never block the loop.
+          text: Move slow work away.
+      tagline: One waiter, many phones.
