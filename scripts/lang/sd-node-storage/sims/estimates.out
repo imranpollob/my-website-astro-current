@@ -1,0 +1,11 @@
+accounts 100000000
+account_bytes 200
+block_kb 500
+blocks_per_second 1
+index_bytes_per_account 100
+state_gb 20
+changed_per_block 5000
+new_versions_mb_per_block 1
+history_tb_per_year 16
+index_gb 10
+full_copy_vs_versions 20000

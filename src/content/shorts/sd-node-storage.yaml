@@ -1,0 +1,137 @@
+title: How does a node store state that can fork?
+summary: How a node keeps balances while the chain has competing branches, from versioned accounts and rooting to tries, snapshots and pruning.
+draft: false
+music: focus
+date: 2026-12-17T06:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 13 }
+cover:
+  figure: sd-node-storage/cover
+  intro: A node keeps every account's balance. But for a while, the chain can hold two versions of the truth. Where do both of them go?
+  size: 32
+sources:
+  - { title: "Agave: accounts index", url: "https://github.com/anza-xyz/agave/blob/v4.5.2/accounts-db/src/accounts_index.rs" }
+  - { title: "Agave: cleanup", url: "https://github.com/anza-xyz/agave/blob/v4.5.2/accounts-db/src/accounts_db.rs" }
+  - { title: "Agave: account storage", url: "https://docs.anza.xyz/implemented-proposals/persistent-account-storage" }
+  - { title: "Agave: snapshot checks", url: "https://docs.anza.xyz/implemented-proposals/snapshot-verification" }
+  - { title: "Agave: validator care", url: "https://docs.anza.xyz/operations/best-practices/general" }
+  - { title: "Patricia trie", url: "https://ethereum.org/developers/docs/data-structures-and-encoding/patricia-merkle-trie/" }
+  - { title: "Archive nodes", url: "https://ethereum.org/developers/docs/nodes-and-clients/archive-nodes/" }
+  - { title: "Geth 1.10 snapshots", url: "https://blog.ethereum.org/2021/03/03/geth-v1-10-0" }
+  - { title: "Geth databases", url: "https://geth.ethereum.org/docs/fundamentals/databases" }
+  - { title: "RocksDB overview", url: "https://github.com/meta/rocksdb/wiki/RocksDB-Overview" }
+  - { title: "Blockchain: the state root", url: "https://imranpollob.com/shorts/bc-state-root/" }
+  - { title: "Blockchain: forks", url: "https://imranpollob.com/shorts/bc-forks/" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+  - { title: "Blockchain: nodes", url: "https://imranpollob.com/shorts/bc-nodes/" }
+
+cards:
+  - label: The problem
+    title: Alice has two balances.
+    text: Alice has ten coins. Two new blocks arrive, in slots one hundred one and one hundred two. Both build on the block in slot one hundred. In one, Alice pays Bob three coins. In the other, Alice pays a shop five. Until the chain picks a branch, what is Alice's balance?
+    figure: sd-node-storage/two-balances
+
+  - label: Requirements
+    title: A node keeps two kinds of data.
+    text: History is every block and receipt. It only grows, and old entries are rarely read. State is every account's current balance and storage. It is read and written all the time, and it must be right on every competing branch. Right comes first, then fast.
+    figure: sd-node-storage/two-shelves
+
+  - label: Estimates
+    title: State is small, but busy.
+    text: These numbers are made up. A hundred million accounts at two hundred bytes each is twenty gigabytes of state. One block changes only five thousand accounts, about one megabyte. History, at half a megabyte a second, grows by about sixteen terabytes a year.
+    figure: sd-node-storage/size-sums
+
+  - label: First design
+    title: One table, overwritten in place.
+    text: Start simple. Keep one table with a row per account. Run each new block, and overwrite the balances it changes. An index, as in part five, finds each row fast, and nothing piles up. On a chain that never forks, this is enough.
+    figure: sd-node-storage/one-table
+
+  - label: What breaks
+    title: The old balance is gone.
+    text: Block one hundred one arrives first, and Alice's ten becomes seven. Then block one hundred two arrives. It also builds on block one hundred, so it needs Alice's balance as it was, ten. The table only says seven. Run it anyway, and Alice ends with two, not five.
+    figure: sd-node-storage/lost-balance
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The node must run block one hundred two, but the table already changed. What does it need?
+        options: [The old values, The newest values]
+        answer: 0
+        why: Block one hundred two builds on the state before block one hundred one.
+      - q: Suppose you keep a full copy of the state for every branch. What is the trouble?
+        options: [Wrong answers, Far too big]
+        answer: 1
+        why: Each copy is twenty gigabytes, for a block that changes one megabyte.
+
+  - label: Change one
+    title: Add a version. Never overwrite.
+    text: Instead of replacing a balance, write a new row tagged with the block's slot. Alice's ten stays. Block one hundred one adds seven, and block one hundred two adds five. Only changed accounts get new rows. Storage engines such as RocksDB also append first and tidy up later.
+    figure: sd-node-storage/add-version
+
+  - label: Change two
+    title: Read along your own branch.
+    text: An index in memory lists each account's versions. To read, follow the block's own parents back. Take the newest version written on that path. On block one hundred one's branch, Alice has seven. On the other, five.
+    figure: sd-node-storage/read-branch
+
+  - label: Watch out
+    title: The highest slot can lie.
+    text: The shop was paid only in block one hundred two. A reader on block one hundred one must never see that money. Taking the highest slot would credit the shop with five coins that this branch never sent. The right answer is the older zero.
+    figure: sd-node-storage/highest-slot
+
+  - label: The walk
+    title: A root lets the node sweep.
+    text: Block one hundred three builds on one hundred one, and Alice pays Bob one more coin. Later, block one hundred three is rooted. It can never be undone. Block one hundred two lost, so its versions go. Older versions behind the root go too. Each account keeps one.
+    figure: sd-node-storage/root-sweep
+
+  - label: Old versions
+    title: Prune them, or keep them all.
+    text: Throwing old versions away is called pruning. A full node prunes, and keeps only recent states. An archive node keeps every past state. Ask for Alice's balance long ago, and the archive just looks it up. A full node must rebuild it. The Blockchain short on nodes compared them.
+    figure: sd-node-storage/full-archive
+
+  - label: Another design
+    title: A trie gives every block a root.
+    text: Ethereum keeps its state in a Merkle trie, so each block commits to one state root. The Blockchain short on the state root shows how. The price is reading. One balance means walking down node after node, and each step can be a database lookup.
+    figure: sd-node-storage/trie-walk
+
+  - label: The fix
+    title: A flat copy beside the trie.
+    text: So clients keep a second, flat table, from account straight to value. Reads use the flat table, and the trie still makes the root. Geth calls this a snapshot. We say flat copy, because snapshot means something else next. In twenty twenty one, Geth's team said it saved about eight lookups per account read. It costs extra disk.
+    figure: sd-node-storage/flat-copy
+
+  - label: Restart
+    title: Start from a snapshot.
+    text: A node restarts. Replaying every block from block zero would take about twelve days, in our toy. A snapshot is a saved copy of the state at one block. Load it, replay only the blocks since, and the node catches up in about three minutes.
+    figure: sd-node-storage/restart-bars
+
+  - label: Watch out
+    title: A snapshot can lie.
+    text: A snapshot from a stranger could hold a fake balance. Mallory adds a thousand coins to Mallory's own account. So the node hashes what it loaded, and compares it with a hash the network agreed on. No match, and it does not start.
+    figure: sd-node-storage/snapshot-lie
+
+  - label: The trade-off
+    title: Two designs, two bills.
+    text: Versioned accounts give quick reads and cheap forks, but in our design there is nothing to prove one balance against. A trie gives every block a root, but pays in lookups, and a flat copy pays in disk. Also, the index lives in memory. At a hundred bytes an account, ours needs ten gigabytes.
+    figure: sd-node-storage/two-bills
+
+  - quiz:
+      - q: A read on one branch finds several versions of an account. Which one counts?
+        options: [Newest on its own chain, Highest slot anywhere]
+        answer: 0
+        why: A higher slot may belong to a branch this block never built on.
+      - q: The trie already holds the state. Why keep a flat copy too?
+        options: [To compute the root, To read in fewer lookups]
+        answer: 1
+        why: The trie still makes the root. The flat copy only speeds up reads.
+      - q: A node loads a snapshot. What must it still do to catch up?
+        options: [Replay the blocks since, Replay from block zero]
+        answer: 0
+        why: The snapshot already holds the state at its block.
+
+  - recap:
+      points:
+        - title: Never overwrite.
+          text: Each branch reads its own line.
+        - title: Root, then sweep.
+          text: Dead and old versions go.
+        - title: Restart from a copy.
+          text: Load a snapshot and check it.
+      tagline: Keep every story until one wins.

@@ -1,0 +1,17 @@
+pay 101 Alice Bob 3
+pay 102 Alice Shop 5
+pay 103 Alice Bob 1
+slot 100 reads Alice=10 Bob=0 Shop=0
+slot 101 reads Alice=7 Bob=3 Shop=0
+slot 102 reads Alice=5 Bob=0 Shop=5
+slot 103 reads Alice=6 Bob=4 Shop=0
+inplace after101 alice 7 after102 2 right 5
+highest-slot shop 5 right 0
+highest-slot alice 5 right 7
+versions Alice 100:10 101:7 102:5 103:6
+versions Bob 100:0 101:3 103:4
+versions Shop 100:0 102:5
+kept Alice 103:6
+kept Bob 103:4
+kept Shop 100:0
+rows 9 -> 3

@@ -1,0 +1,4 @@
+full_replay_days 12
+load_seconds 100
+replay_since_seconds 76
+snapshot_total_minutes 3
