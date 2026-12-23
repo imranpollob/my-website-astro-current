@@ -1,0 +1,10 @@
+avg 50 25.5
+avg 80 10.8
+avg 90 5.9
+avg 95 3.45
+avg 99 1.49
+misses per 1000 at 90 100 at 95 50 at 99 10
+faster 90 to 99 3.96
+faster none to 99 34
+random runs agree
+database load 99 to 95 x5

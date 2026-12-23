@@ -1,0 +1,5 @@
+A cache says 10 database says 5
+B after delete (5, 'miss') (5, 'hit')
+C write-through read (5, 'hit')
+ttl 30 worst stale seconds 29
+database reads in 120 s: ttl 10 12 ttl 30 4 ttl 60 2

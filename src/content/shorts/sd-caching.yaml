@@ -1,0 +1,113 @@
+title: Where should the cache go, and when does it lie?
+summary: How a cache makes a service fast, where to put it, why it can show old data, and the herd that hits the database when a popular key expires.
+draft: false
+music: deep-house
+date: 2026-12-14T06:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 4 }
+cover:
+  figure: sd-caching/cover
+  intro: A cache keeps answers close, so the slow database is asked less. It is fast, but a cache can also show Alice a balance that is no longer true.
+  size: 34
+sources:
+  - { title: "Memcache at Facebook", url: "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala" }
+  - { title: "AWS: Caching challenges", url: "https://builder.aws.com/content/3K9TeXp6strMiJ4vhakpRD7BQWO/caching-challenges-and-strategies" }
+  - { title: "AWS: Caching strategies", url: "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html" }
+  - { title: "MDN: HTTP caching", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" }
+  - { title: "Upstash: TTL jitter", url: "https://upstash.com/kb/redis-ttl-jitter" }
+
+cards:
+  - label: The puzzle
+    title: Alice's balance goes back in time.
+    text: Alice has ten coins and sends five to Bob. She refreshes the app, and it still says ten. She thinks the send failed, and sends again. The first send had worked. Where did the old ten come from?
+    figure: sd-caching/stale-balance
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A cache answers in one millisecond, the database in fifty. The hit rate goes from ninety to ninety nine percent. What happens to the average wait?
+        options: [A little, Almost four times]
+        answer: 1
+        why: Misses fall from one in ten to one in a hundred, and misses cost the most.
+      - q: Alice's balance is cached. She sends coins. What does the cache say until the copy expires?
+        options: [The old balance, The new balance]
+        answer: 0
+        why: Nobody told the cache about the write.
+
+  - label: The idea
+    title: A cache keeps answers close.
+    text: Part three put many copies of a service behind a load balancer. They all ask one slow database. A cache is a note on your desk, so you skip the walk to the archive. A hit answers at once. A miss goes to the database, and leaves a copy for next time.
+    figure: sd-caching/hit-miss
+
+  - label: Hit rate
+    title: The hit rate decides the gain.
+    text: Average wait is the hit share times the cache time, plus the miss share times the database time. In our toy model, with made up numbers, the cache takes one millisecond and the database fifty. At ninety percent hits, the average is five point nine. At ninety nine, one point four nine. Misses fell tenfold, so the wait fell almost four times.
+    figure: sd-caching/hit-rate
+
+  - label: Where
+    title: A cache can sit in four places.
+    text: Alice's phone can keep a copy. So can a CDN near her. A shared cache can sit in front of the database. And each service can keep copies in its own memory. The closer to Alice, the faster the answer, and the more copies that can grow old.
+    figure: sd-caching/four-places
+
+  - label: When it lies
+    title: A cache does not know it is wrong.
+    text: Alice sends five coins. The database now says five. The cache still holds ten, and nobody told it. The next read is fast, and wrong. Stale means old, but still served. That is the price of speed.
+    figure: sd-caching/can-lie
+
+  - label: Fix one
+    title: Expiry limits how long it lies.
+    text: Give every copy a time to live, or TTL. When it runs out, the copy is dropped, and the next read fetches a fresh one. A write can come at any moment, so the lie lasts at most the TTL. A short TTL is fresher, but sends more reads to the database.
+    figure: sd-caching/expiry
+
+  - label: Fix two
+    title: Or fix the cache when you write.
+    text: One way deletes the key right after the database write, and the next read refills it. Facebook's Memcache paper deletes, because a delete is safe to repeat. The other way is write through. It updates the database and the cache together.
+    figure: sd-caching/on-write
+
+  - label: Watch out
+    title: A popular key expires, and everyone asks.
+    text: Say a hot key is asked for a thousand times a second, and the database needs one hundred milliseconds to answer. The key expires. Every request in that time sees a miss and goes to the database. In our toy model that is one hundred and thirteen queries for one answer. This is a thundering herd.
+    figure: sd-caching/herd
+
+  - label: Herd fix one
+    title: Let one ask, and the rest wait.
+    text: Coalescing lets one request ask the database while the rest wait for its answer. Our toy model drops from one hundred and thirteen queries to one. Facebook's Memcache paper uses a lease, one token per key every ten seconds. For keys prone to herds, its peak fell from seventeen thousand queries a second to thirteen hundred.
+    figure: sd-caching/coalescing
+
+  - label: Herd fix two
+    title: Spread the expiry times.
+    text: Many keys filled together with the same TTL expire together too. So add a little random jitter to each TTL. In our toy model, one thousand keys with ten percent jitter missed at most about one hundred a second, instead of all at once. One hot key still needs coalescing.
+    figure: sd-caching/jitter
+
+  - label: The walk
+    title: Alice's balance, step by step.
+    text: Alice opens the app. The cache is empty, so the read goes to the database, and a copy of ten is kept. A second read is a hit. Alice sends five coins. The database says five, and the cache key is deleted. The next read misses, fetches five, and is right again.
+    figure: sd-caching/walk
+
+  - label: Watch out
+    title: Never approve money from a copy.
+    text: Alice has ten coins, and her balance is cached. She asks to withdraw ten, twice. Each check reads the cached ten and says yes. Twenty coins leave, and the database ends at minus ten. A decision that must be exact checks and subtracts at the source.
+    figure: sd-caching/trust-copy
+
+  - quiz:
+      - q: The hit rate drops from ninety nine to ninety five percent. What happens to the database?
+        options: [Five times the queries, A few percent more]
+        answer: 0
+        why: Misses go from one in a hundred to five in a hundred.
+      - q: A hot key expires and the database falls over. What helps most?
+        options: [One request refills it while the rest wait, A bigger cache]
+        answer: 0
+        why: Coalescing turns a flood of identical queries into one.
+      - q: Where should a withdrawal check read the balance?
+        options: [From the cache, From the source]
+        answer: 1
+        why: A stale copy can approve the same coins twice.
+
+  - recap:
+      points:
+        - title: Hit rate sets speed.
+          text: Fewer misses, faster average.
+        - title: Caches can be wrong.
+          text: Expire copies, fix on write.
+        - title: Guard hot keys.
+          text: One refill, spread expiry.
+      tagline: Cache what can be a little old.

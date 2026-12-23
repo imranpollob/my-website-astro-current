@@ -1,0 +1,7 @@
+requests in the fetch window 113
+database fetches without coalescing 113
+database fetches with coalescing 1
+longest wait 100 ms
+same ttl: peak misses a second 1000 over 1 seconds
+ten percent jitter: peak misses a second 101 over 13 seconds
+twenty five percent jitter: peak misses a second 44 over 31 seconds
