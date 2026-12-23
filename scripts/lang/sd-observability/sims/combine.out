@@ -1,0 +1,5 @@
+quiet copy: 1000 requests, p99 28 ms
+busy copy: 9000 requests, p99 2000 ms
+average of the two p99s: 1014 ms
+p99 of all 10000 requests: 2000 ms
+buckets <=10:0 <=30:9820 <=100:0 <=300:0 <=1000:0 <=3000:180

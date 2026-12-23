@@ -1,0 +1,2 @@
+100 requests: 98 take 20 ms, 2 take 2000 ms
+average 59.6 ms, p50 20 ms, p99 2000 ms

@@ -1,0 +1,13 @@
+minute 1: average 20 ms, p99 28 ms
+minute 2: average 20 ms, p99 28 ms
+minute 3: average 20 ms, p99 28 ms
+minute 4: average 20 ms, p99 28 ms
+minute 5: average 20 ms, p99 28 ms
+minute 6: average 20 ms, p99 28 ms
+minute 7: average 60 ms, p99 2000 ms
+minute 8: average 60 ms, p99 2000 ms
+minute 9: average 60 ms, p99 2000 ms
+minute 10: average 20 ms, p99 28 ms
+minute 11: average 20 ms, p99 28 ms
+minute 12: average 20 ms, p99 28 ms
+calm: average 20 ms, p99 28 ms; bad: average 60 ms, p99 2000 ms

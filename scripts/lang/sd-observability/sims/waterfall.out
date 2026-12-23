@@ -1,0 +1,5 @@
+trace 7f3a span 'api: pay' parent None: 0 to 2005 ms (2005 ms)
+trace 7f3a span 'check login' parent api: pay: 5 to 10 ms (5 ms)
+trace 7f3a span 'ledger query' parent api: pay: 15 to 1975 ms (1960 ms)
+trace 7f3a span 'save job' parent api: pay: 1980 to 1995 ms (15 ms)
+log line: trace 7f3a, waited 1950 ms for a free database connection

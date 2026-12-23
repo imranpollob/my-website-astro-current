@@ -1,0 +1,8 @@
+minute 0: chain at block 0, indexer at 0, 0 behind
+minute 10: chain at block 50, indexer at 40, 10 behind
+minute 20: chain at block 100, indexer at 80, 20 behind
+minute 30: chain at block 150, indexer at 120, 30 behind
+minute 40: chain at block 200, indexer at 160, 40 behind
+minute 50: chain at block 250, indexer at 200, 50 behind
+minute 60: chain at block 300, indexer at 240, 60 behind
+after one hour: 60 blocks, about 12 minutes

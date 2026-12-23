@@ -1,0 +1,127 @@
+title: How do you know what your system is doing?
+summary: Metrics, logs and traces, the four golden signals, why averages hide slow users, and what should wake someone at night.
+draft: false
+music: acoustic
+date: 2026-12-16T06:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 10 }
+cover:
+  figure: sd-observability/cover
+  intro: Every server light is green, and Alice is still waiting. Watching a system well means knowing which numbers, records and paths to look at.
+  size: 34
+sources:
+  - { title: SRE book, url: "https://sre.google/sre-book/monitoring-distributed-systems/" }
+  - { title: The Tail at Scale, url: "https://www.barroso.org/publications/TheTailAtScale.pdf" }
+  - { title: SLO alerting, url: "https://sre.google/workbook/alerting-on-slos/" }
+  - { title: Signals, url: "https://opentelemetry.io/docs/concepts/signals/" }
+  - { title: Traces, url: "https://opentelemetry.io/docs/concepts/signals/traces/" }
+  - { title: Logs, url: "https://opentelemetry.io/docs/concepts/signals/logs/" }
+  - { title: Histograms, url: "https://prometheus.io/docs/practices/histograms/" }
+  - { title: Blocks, url: "https://ethereum.org/developers/docs/blocks/" }
+  - { title: "Go: seeing inside a service", url: "https://imranpollob.com/shorts/go-observability/" }
+
+cards:
+  - label: The puzzle
+    title: Every light is green. Alice still waits.
+    text: Alice taps Pay, and the app spins for two seconds. The engineer on call opens the dashboard. Every server is up. The average response time is about sixty milliseconds. So who is right, Alice or the dashboard?
+    figure: sd-observability/green-lights
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Ninety eight requests take twenty milliseconds. Two take two seconds. What is the average?
+        options: [About sixty milliseconds, About one second]
+        answer: 0
+        why: Two slow requests barely move it, yet two people waited two seconds.
+      - q: Every server is up. Does that mean users are fine?
+        options: ["Yes", Not always]
+        answer: 1
+        why: A server can be up, and still be slow or failing.
+
+  - label: Signal one
+    title: Metrics are numbers over time.
+    text: Think of a car's dashboard, with speed and fuel. A metric is a measurement taken while the service runs, such as requests each second, or memory in use. Plot it over time and you see the shape. It shows that something changed, not which request.
+    figure: sd-observability/number-line
+
+  - label: Signal two
+    title: Logs record what happened.
+    text: A log is a timestamped record of one event. It can carry the user, the amount and the error. In our toy model, two thousand requests a second write over a hundred and seventy million lines a day. So write named fields, and search them.
+    figure: sd-observability/log-lines
+
+  - label: Signal three
+    title: A trace follows one request.
+    text: A trace is the path of one request through your services. Each step is a span, with a start, an end and a parent. Every span carries the same trace id, passed along from service to service, so the pieces join up.
+    figure: sd-observability/request-path
+
+  - label: What to watch
+    title: Start with four golden signals.
+    text: Google's reliability book names them. Traffic, how much is asked of you. Saturation, how full your tightest resource is. Latency, how long a request takes. And errors, how many fail. In our toy model, traffic climbs. The service fills up and slows down. Then it starts refusing requests.
+    figure: sd-observability/golden-signals
+
+  - label: Percentiles
+    title: p99 marks the slow end.
+    text: Line up a hundred request times, fastest first. The p50 is halfway, here twenty milliseconds. The p99 is the ninety ninth, here two seconds. Only one request in a hundred comes after it. The average says sixty, a time nobody actually waited.
+    figure: sd-observability/sorted-hundred
+
+  - label: The trap
+    title: An average can look calm.
+    text: In our toy model, for three minutes, two requests in a hundred take two seconds. The average rises from twenty milliseconds to sixty. On a chart scaled to seconds, it barely lifts. The p99 leaps from twenty eight milliseconds to two seconds.
+    figure: sd-observability/tail-spike
+
+  - label: At scale
+    title: Fan out, and slow gets common.
+    text: One screen may ask a hundred servers, and wait for them all. Say each server is slow only once in a hundred times. With one server, one screen in a hundred is slow. With a hundred servers, sixty three in a hundred are slow. Google's paper on the tail works this out.
+    figure: sd-observability/fan-out
+
+  - label: The walk
+    title: From the alert to the slow step.
+    text: The p99 for Pay jumps, and an alert fires. Open one slow trace. The whole request took about two seconds. Checking the login was quick. Saving the job was quick. The ledger query took almost all of it.
+    figure: sd-observability/slow-span
+
+  - label: The walk
+    title: The logs say why.
+    text: Copy that trace id, and search the logs for it. One line says the query waited nearly two seconds for a free database connection. The metric said something was wrong. The trace said where. The log said why.
+    figure: sd-observability/log-search
+
+  - label: Alerting
+    title: Page on what users feel.
+    text: A busy processor on one machine is a cause. Failing payments are a symptom, so page on those. Part nine's error budget is the failures you can afford. Burn rate is how fast you spend it. At fourteen point four times the even pace, one hour eats two percent of a thirty day budget. Google's workbook suggests paging there.
+    figure: sd-observability/page-burn
+
+  - label: On a chain
+    title: Watch how far behind you are.
+    text: An indexer copies new blocks into your database. It can be up, and still fall behind. Ethereum makes a block about every twelve seconds. Say yours needs fifteen. After an hour it is sixty blocks behind, about twelve minutes. Alert on that gap. The Go short on seeing inside a Go service measures it.
+    figure: sd-observability/chain-lag
+
+  - label: Watch out
+    title: Never average two percentiles.
+    text: Two copies of a service each report a p99. A quiet one says twenty eight milliseconds. A busy one says two seconds. Average them and you get about one second, but the true p99 is two seconds. Add up the counts of fast and slow requests first, then find the p99.
+    figure: sd-observability/merged-tail
+
+  - label: Watch out
+    title: Fast errors look like speed.
+    text: The database goes down, and eight requests in ten fail in five milliseconds. The average drops from forty to twelve. The latency chart has never looked better. So chart errors beside latency, and time successes and failures apart.
+    figure: sd-observability/fast-failures
+
+  - quiz:
+      - q: Which signal shows where one slow request spent its time?
+        options: [A metric, A trace]
+        answer: 1
+        why: A trace lists each step of that one request, with its time.
+      - q: A screen waits on a hundred servers, each slow once in a hundred times. How often is the screen slow?
+        options: [About one in a hundred, Most of the time]
+        answer: 1
+        why: About sixty three times in a hundred, because it waits for the slowest.
+      - q: What should wake someone at night?
+        options: [Payments failing, One busy processor]
+        answer: 0
+        why: Page on symptoms that users feel. Causes help you debug.
+
+  - recap:
+      points:
+        - title: Three signals.
+          text: Metrics warn. Traces locate. Logs explain.
+        - title: Read the tail.
+          text: Averages hide slow users.
+        - title: Page on symptoms.
+          text: Burn rate, errors, lag.
+      tagline: See it before Alice does.
