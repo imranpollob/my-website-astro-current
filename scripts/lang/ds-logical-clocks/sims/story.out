@@ -1,0 +1,8 @@
+log stamps: approved 500 ms, sent 300 ms (true 500, 600)
+S3 report: lamport 1 vector (0, 0, 1)
+S1 request: lamport 1 vector (1, 0, 0)
+S1 approve: lamport 2 vector (2, 0, 0)
+S1 tell: lamport 3 vector (3, 0, 0)
+S2 hear: lamport 4 vector (3, 1, 0)
+S2 send: lamport 5 vector (3, 2, 0)
+one line: request report approve tell hear send

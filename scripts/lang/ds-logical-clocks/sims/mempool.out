@@ -1,0 +1,8 @@
+in 1000 of 1000 runs at least two nodes listed the three payments differently
+drawn run, seed 0:
+  N1: Alice Bob Carol   [0, 138, 157]
+  N2: Bob Alice Carol   [10, 40, 116]
+  N3: Carol Alice Bob   [20, 160, 164]
+  block 101 position 0: Bob
+  block 101 position 1: Alice
+  block 101 position 2: Carol

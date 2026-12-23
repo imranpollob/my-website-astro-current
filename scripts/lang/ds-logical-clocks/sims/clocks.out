@@ -1,0 +1,2 @@
+1000 runs, 66000 pairs: 35050 causal, 30950 concurrent
+concurrent pairs with different Lamport numbers: 24123

@@ -1,0 +1,6 @@
+pending [('S1', 1)]
+cancelled [('S1', 2)]
+approved [('S1', 1), ('S2', 1)]
+cancelled [('S1', 3), ('S2', 1)]
+vector clocks keep: cancelled and approved
+one number keeps only: approved

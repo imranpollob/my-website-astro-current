@@ -1,0 +1,128 @@
+title: How do you order events without a clock?
+summary: Order events by what could have caused what, with Lamport clocks, vector clocks and a chain's block positions.
+draft: false
+music: marimba
+date: 2026-12-25T18:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 6 }
+cover:
+  figure: ds-logical-clocks/cover
+  intro: Two servers, two clocks, and one log that lies. What can tell you which step came first?
+  size: 34
+sources:
+  - { title: "Lamport, 1978", url: "https://lamport.azurewebsites.net/pubs/time-clocks.pdf" }
+  - { title: "Mattern: vector time", url: "https://vs.inf.ethz.ch/publ/papers/VirtTimeGlobStates.pdf" }
+  - { title: "Dynamo, 2007", url: "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf" }
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Node architecture", url: "https://ethereum.org/developers/docs/nodes-and-clients/node-architecture/" }
+  - { title: "JSON-RPC", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Blockchain: nodes", url: "https://imranpollob.com/shorts/bc-nodes/" }
+  - { title: "Send to final", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+  - { title: "Design: sequencer", url: "https://imranpollob.com/shorts/sd-rollup-sequencer/" }
+
+cards:
+  - label: The puzzle
+    title: Sent before it was approved?
+    text: Server one approves Alice's withdrawal, then tells server two to send it. Server two does. But server two's clock runs behind, as clocks can. Sort the log by time, and the money left before anyone approved it.
+    figure: ds-logical-clocks/sent-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The log says sent, then approved. What can you trust more than those times?
+        options: [The message between them, A longer log]
+        answer: 0
+        why: Server two sent because the message arrived. A cause comes first.
+      - q: Two servers never hear from each other. Can one's change have caused the other's?
+        options: ["No, it cannot", "Yes, if it was earlier"]
+        answer: 0
+        why: With no message between them, neither could affect the other.
+
+  - label: The general idea
+    title: Ask what could have caused what.
+    text: Forget the time. Ask what could have affected what. On one server, an earlier step comes first. A message is sent before it is received. And the links chain together. Leslie Lamport called this happens before.
+    figure: ds-logical-clocks/cause-order
+
+  - label: The general idea
+    title: No path either way means concurrent.
+    text: Now server three tidies its files. Follow the arrows forward from that step. They never reach server one taking its job. Go from there instead, and you never reach the tidying. Neither could affect the other. We call them concurrent, even if seconds apart.
+    figure: ds-logical-clocks/no-path
+
+  - label: The blockchain case
+    title: A chain is a clock everyone shares.
+    text: A chain gives every event the same address on every node. First the block height. Then the transaction's place inside the block. Then the log number, for each note a contract records. Compare height first, then place, then log. Part five ordered writes this way, with no clock.
+    figure: ds-logical-clocks/chain-clock
+
+  - label: Before the block
+    title: Waiting payments have no one order.
+    text: A waiting payment has no height or place. As the Blockchain short on nodes showed, each node keeps its own list, the mempool. Alice, Bob and Carol send to different nodes, unaware of each other. So their payments are concurrent. Gossip travels at different speeds, and each node lists them differently.
+    figure: ds-logical-clocks/own-lists
+
+  - label: A walk
+    title: The block picks one order.
+    text: Say node two proposes block one hundred and one, using its own list. Bob first, then Alice, then Carol. The block reaches the other nodes. Node one heard Alice first, but takes the block's order. Everyone stamps the same positions. The System Design short on rollup sequencers gives that job to one service.
+    figure: ds-logical-clocks/block-picks
+
+  - label: Watch out
+    title: Until final, a position can move.
+    text: A block that is not yet final can be replaced, in a reorg. Another block one hundred and one wins, with Alice ahead of Bob. Alice's payment moves from place one to place zero. So trust a position only once its block is final. The Blockchain shorts on finality and the life of a transaction show when.
+    figure: ds-logical-clocks/place-moves
+
+  - label: Off the chain
+    title: Give every effect a bigger number.
+    text: No block orders the withdrawal's steps, so use a Lamport clock. Each server keeps one number, adding one for every event. A message carries it, and the receiver jumps past it. Server one takes the request at one, approves at two, and messages at three. Server two jumps from zero to four, then sends at five.
+    figure: ds-logical-clocks/pass-number
+
+  - label: Watch out
+    title: A smaller number proves no cause.
+    text: Server three writes a report, numbered one. The send is five. But no message links them, so the report did not cause the send. Numbers alone cannot show that events were concurrent. Break ties by server name, and everyone gets one line. That order is a choice, not a fact.
+    figure: ds-logical-clocks/smaller-number
+
+  - label: Vector clocks
+    title: So keep a counter for each server.
+    text: Alice's withdrawal sits in a store, marked pending. A vector clock is a list of counters, one for each server that has changed the record. A server raises only its own. Server one created this one, so it reads server one, one. Amazon's Dynamo paper tracks versions this way.
+    figure: ds-logical-clocks/own-counter
+
+  - label: A walk
+    title: Two servers edit one version.
+    text: Alice taps cancel, and server one handles it. Its counter goes up to two. Meanwhile the risk check on server two read the old pending version. It marks it approved. Its list keeps server one at one, and adds server two at one.
+    figure: ds-logical-clocks/two-edits
+
+  - label: A walk
+    title: Compare them counter by counter.
+    text: One version is older if none of its counters is larger than the other's. Pending against cancelled passes, so pending can go. Now cancelled against approved. Cancelled is ahead on server one. Approved is ahead on server two. Neither came first. That is a conflict.
+    figure: ds-logical-clocks/compare-boxes
+
+  - label: Why two counters
+    title: One number loses a change quietly.
+    text: Suppose each version carried just one number. Both edits say two. A tie break by server name keeps approved. The cancel vanishes, and Alice's money goes out anyway. With vector clocks, the store keeps both versions, and hands both to the application to settle.
+    figure: ds-logical-clocks/one-number
+
+  - label: Watch out
+    title: The clock finds it. You fix it.
+    text: A vector clock only spots the conflict. Your code must merge. Here we let cancel win, since holding money is safer. In the Dynamo paper's shopping cart, merging can bring back a deleted item. And the list grows with more writers, so the paper trims old entries, which can blur history.
+    figure: ds-logical-clocks/you-merge
+
+  - quiz:
+      - q: One event has Lamport number three, another seven. What do you know for sure?
+        options: [Three caused seven, Seven did not cause three]
+        answer: 1
+        why: A cause always has the smaller number, but a smaller number can be chance.
+      - q: Two versions carry the counters two, zero and one, one. How are they related?
+        options: [Concurrent, The second is newer]
+        answer: 0
+        why: Each is ahead on one counter, so neither came from the other.
+      - q: Two nodes list the same waiting payments in different orders. Which is right?
+        options: [Neither one yet, The older node]
+        answer: 0
+        why: Each list is local until a block picks an order.
+
+  - recap:
+      points:
+        - title: Cause, not time.
+          text: Same server, or a message.
+        - title: One number hides conflicts.
+          text: Vector clocks reveal them.
+        - title: A shared log agrees.
+          text: One position for all.
+      tagline: Follow the causes, not the clock.
