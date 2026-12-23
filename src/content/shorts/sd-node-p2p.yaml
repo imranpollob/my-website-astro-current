@@ -1,0 +1,135 @@
+title: How does a node talk to its peers?
+summary: How a blockchain node finds peers, spreads news by gossip, catches up by asking, and protects itself from strangers who want to surround it.
+draft: false
+music: lofi-house
+date: 2026-12-17T12:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 14 }
+cover:
+  figure: sd-node-p2p/cover
+  intro: A node lives among strangers. It must hear news fast, catch up on what it missed, and not be fooled by any of them.
+  size: 36
+sources:
+  - { title: "Gossipsub 1.0", url: "https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.0.md" }
+  - { title: "Gossipsub 1.1: scoring", url: "https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.1.md" }
+  - { title: "Ethereum: mesh size", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/p2p-interface.md" }
+  - { title: "Ethereum: block limit", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/deneb/p2p-interface.md" }
+  - { title: "Consensus networking", url: "https://github.com/ethereum/network-specs/blob/master/consensus/beacon.md" }
+  - { title: "eth protocol", url: "https://github.com/ethereum/network-specs/blob/master/execution/eth.md" }
+  - { title: "snap protocol", url: "https://github.com/ethereum/network-specs/blob/master/execution/snap.md" }
+  - { title: "Discovery v5", url: "https://github.com/ethereum/network-specs/blob/master/discovery/discv5/discv5.md" }
+  - { title: "Sync modes", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "Eclipse attacks, 2015", url: "https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/heilman" }
+  - { title: "Bitcoin Core: net.cpp", url: "https://github.com/bitcoin/bitcoin/blob/master/src/net.cpp" }
+  - { title: "Blockchain: What does a node actually do?", url: "https://imranpollob.com/shorts/bc-nodes/" }
+
+cards:
+  - label: The problem
+    title: A new node knows nobody.
+    text: Alice starts a node on a fresh machine. It holds no blocks and knows no peers. Out there, strangers are passing blocks around, and one of them is Mallory. How does Alice's node join safely?
+    figure: sd-node-p2p/lonely-node
+
+  - label: Requirements
+    title: Fast news, full history, no blind trust.
+    text: The node must hear new blocks and transactions quickly. It must fetch what it missed. And it must survive liars. Safety comes first, because a fast node that hears only Mallory is worse than a slow one.
+    figure: sd-node-p2p/three-needs
+
+  - label: Estimates
+    title: One block, a thousand nodes.
+    text: These numbers are made up for the example. The network has a thousand nodes, each connected to fifty others. A new block weighs one hundred kilobytes. Every node needs it, and soon. How many copies should that take?
+    figure: sd-node-p2p/toy-network
+
+  - label: First design
+    title: Send everything to everyone.
+    text: Start simple. A node sends each new block to every peer, except the one it came from. Each peer does the same, once. It is easy to build and hard to stop. In our toy network, ninety nine in a hundred nodes have it within three hops.
+    figure: sd-node-p2p/send-everywhere
+
+  - label: What breaks it
+    title: The same block, forty nine times.
+    text: Watch Bob's node. Copy after copy arrives, all of one block. In our toy model, a node gets about forty nine, and sends forty nine. That is four point nine megabytes of upload for one block. Transactions would flood the same way.
+    figure: sd-node-p2p/copy-pile
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Every node sends each new block to every peer. What hurts first?
+        options: [Upload bandwidth, The block's signature]
+        answer: 0
+        why: The same block leaves every node dozens of times.
+      - q: A peer sends you old blocks, with one swapped. How do you notice?
+        options: [By its name, The hashes stop linking]
+        answer: 1
+        why: Each block names the one before it.
+
+  - label: Change one
+    title: Push to a few, who push on.
+    text: Keep the connections, but send full blocks down only a few. Ethereum's consensus layer aims for eight, called the mesh. Each peer passes a block on once. This is gossip, like news passing mouth to mouth. Our nodes now get seven copies each, and it takes five hops.
+    figure: sd-node-p2p/mesh-rings
+
+  - label: Change two
+    title: "Tell the rest: I have it."
+    text: A mesh can fail you. Say all eight of your mesh peers stay silent. So peers outside the mesh send a short note naming the block. Missing it? Ask them for it. For transactions, Ethereum's execution layer does the same, sending full copies to a few and only names to the rest.
+    figure: sd-node-p2p/short-note
+
+  - label: Change three
+    title: News is pushed. History is asked for.
+    text: Alice was offline and missed five hundred blocks. Nobody pushes old news, so she requests ranges. Ethereum's consensus layer caps one request at one hundred and twenty eight blocks. She needs four. Each block must name the one before, and pass the usual checks. Mallory's batch breaks that chain, so she asks another peer.
+    figure: sd-node-p2p/block-ranges
+
+  - label: Change four
+    title: Or fetch the state, with proofs.
+    text: Running every block since the start can take days or weeks. Part thirteen restarted from a snapshot, but a new node has none saved. So it fetches recent state in pieces. Each piece comes with a Merkle proof against a block header. A changed balance fails. The catch is that you trust that header.
+    figure: sd-node-p2p/proven-state
+
+  - label: Finding peers
+    title: Ask a few, learn many.
+    text: Where do Alice's peers come from? Her software knows a few starting addresses, called boot nodes. She asks them who else is out there, then asks those. Each address record is signed by its node. In our toy run, two rounds turn three addresses into hundreds. Joining is the weak spot.
+    figure: sd-node-p2p/boot-nodes
+
+  - label: Limits and scores
+    title: Every peer earns a score.
+    text: Cap what each peer may ask, with part seven's token bucket, one per peer and one overall. Here a node does not refuse. It answers more slowly. Also keep score. Useful news raises it, and junk sinks it. Below zero, a peer leaves the mesh. Far below, it is ignored, and someone new takes its place.
+    figure: sd-node-p2p/peer-scores
+
+  - label: The walk
+    title: Alice's node joins.
+    text: She asks the boot nodes and learns more addresses. She dials eight peers herself. She fetches the state of a recent block, checking each piece. Then she requests the sixty four blocks since. Now she joins the mesh. A new block arrives, she checks it, and passes it to seven others.
+    figure: sd-node-p2p/join-walk
+
+  - label: Surrounded
+    title: Open some doors yourself.
+    text: The Blockchain short on nodes showed an eclipse, where every peer is Mallory's. Anyone can open a connection to you, so open some yourself. In our toy, Mallory holds four in five addresses, from four neighbourhoods. Picking at random gives Mallory all eight about one try in six. Bitcoin Core dials one per neighbourhood, so Mallory gets four at most.
+    figure: sd-node-p2p/own-doors
+
+  - label: Watch out
+    title: A restart can be the trap.
+    text: Your picks are only as good as your address book. In twenty fifteen, researchers filled a Bitcoin node's book with attacker addresses and waited for a restart. They estimated that four thousand six hundred bots would win at least eighty five percent of the time. Today Bitcoin Core also reconnects to two saved peers.
+    figure: sd-node-p2p/restart-trap
+
+  - label: The trade-off
+    title: Every guard has a price.
+    text: A mesh saves traffic but adds hops, and in our toy three became five. More peers are harder to surround, but cost more to serve. Harsh scores stop liars, yet can push out an honest peer on a slow line. And a quick sync means trusting a header.
+    figure: sd-node-p2p/guard-prices
+
+  - quiz:
+      - q: Why keep some connections that your own node opened?
+        options: [Anyone can dial in, They carry bigger blocks]
+        answer: 0
+        why: Mallory can fill incoming places. You choose whom you call.
+      - q: A new node takes state from a stranger. Why is a lie caught?
+        options: [The stranger signed it, Its proof misses the root]
+        answer: 1
+        why: A changed balance gives a different root from the header's.
+      - q: An honest peer on a slow line keeps arriving late. What should happen?
+        options: ["Leave mesh, no ban", Ban it for good]
+        answer: 0
+        why: Slow is not lying. Keep it for later, and prefer a faster one now.
+
+  - recap:
+      points:
+        - title: Push news to a few.
+          text: Peers pass it on. Ask for the rest.
+        - title: Ask for history.
+          text: In ranges, and check each reply.
+        - title: Trust no single peer.
+          text: Limit, score, and pick your own.
+      tagline: Hear many. Check all.

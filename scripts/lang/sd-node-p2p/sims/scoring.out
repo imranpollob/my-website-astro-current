@@ -1,0 +1,5 @@
+honest 3.0 5.4 7.3 8.9
+slow -2.0 -3.6 -4.9 -5.9
+spammy -12.0 -21.6 -21.6 -21.6
+prune_below 0 ignore_below -15
+spammy_left_mesh_round 1 ignored_round 2

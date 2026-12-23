@@ -1,0 +1,14 @@
+flood copies 49.0 sends 49 upload_kb 4900 hops99 3
+flood hop 0 reached 1
+flood hop 1 reached 51
+flood hop 2 reached 927
+flood hop 3 reached 1000
+mesh copies 7.0 sends 7 upload_kb 700 hops99 5
+mesh hop 0 reached 1
+mesh hop 1 reached 9
+mesh hop 2 reached 64
+mesh hop 3 reached 356
+mesh hop 4 reached 959
+mesh hop 5 reached 1000
+victim silent_mesh_peers 8 heard_without_notes False notes_from 6
+toy nodes 1000 peers 50 block_kb 100

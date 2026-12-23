@@ -1,0 +1,6 @@
+missed 500 first 500 last 999 cap 128 good_requests 4
+range 500 627 honest fits
+range 628 755 mallory breaks
+range 628 755 honest fits
+range 756 883 honest fits
+range 884 999 honest fits
