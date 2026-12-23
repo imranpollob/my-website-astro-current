@@ -249,7 +249,7 @@ The outline notes in `~/Coding/blockchain-ecosystem/learning/` (modules m1 to m9
 
 ### Part 15: bc-proof-of-stake, "How does proof of stake replace mining?"
 
-**Teach.** Validators lock stake instead of burning energy. A proposer is picked at random, weighted by stake, for each slot; a committee attests to blocks. Rewards for doing the job; penalties for being offline; slashing (losing a large part of the stake) for provable cheating, such as signing two blocks for the same slot. The Sybil defence is the capital at stake. Ethereum switched in the Merge (September 2022). Nothing-at-stake and long-range attacks in one sentence each, and how slashing and weak subjectivity answer them.
+**Teach.** Validators lock stake instead of burning energy. A proposer is picked at random, weighted by stake, for each slot; a committee attests to blocks. Rewards for doing the job; penalties for being offline; slashing (a small cut up front for a lone offender, about 1/4096 of the stake in the current fork, then a correlation penalty that grows when many are slashed together; take the numbers from the spec) for provable cheating, such as signing two blocks for the same slot. The Sybil defence is the capital at stake. Ethereum switched in the Merge (September 2022). Nothing-at-stake and long-range attacks in one sentence each, and how slashing and weak subjectivity answer them.
 
 **Animate.** Mining rigs fading out, a vault of stake appearing; a slot clock with a random proposer lit each slot; attestations as ticks flowing in; a double-signing validator caught with two signed blocks and its stake shrinking.
 
@@ -469,7 +469,7 @@ The outline notes in `~/Coding/blockchain-ecosystem/learning/` (modules m1 to m9
 
 ### Part 33: bc-staking-risks, "What can go wrong with staking?"
 
-**Teach.** Slashing for double signing, often caused by running the same keys on two machines for "redundancy". The correlation penalty: slashing is worse when many validators are slashed together, which punishes shared infrastructure. Inactivity leak: if finality stops, offline validators lose stake until the online ones exceed two thirds again. Liquid staking tokens and concentration (one protocol holding a large share of stake). Restaking: reusing stake to secure other services multiplies slashing risk. Withdrawal and exit queues mean you cannot leave instantly (verify current rules).
+**Teach.** Slashing for double signing, often caused by running the same keys on two machines for "redundancy". A lone slashed validator loses only a small cut up front (about 1/4096 in the current fork; confirm in the spec); the big loss is the correlation penalty: slashing is worse when many validators are slashed together, which punishes shared infrastructure. Inactivity leak: if finality stops, offline validators lose stake until the online ones exceed two thirds again. Liquid staking tokens and concentration (one protocol holding a large share of stake). Restaking: reusing stake to secure other services multiplies slashing risk. Withdrawal and exit queues mean you cannot leave instantly (verify current rules).
 
 **Animate.** Two machines with the same key both signing, and the stake shrinking; many validators slashed together with a bigger cut; the inactivity leak draining offline stake until the online share crosses two thirds; one pile of stake reused by several services, each with its own slashing rule.
 
