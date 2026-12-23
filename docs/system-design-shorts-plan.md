@@ -4,13 +4,13 @@ A new playlist, **System Design** (id `system-design`), of 33 parts. Parts 1 to 
 
 The shorts are **conceptual explainers**, not a course in any tool or cloud. Each part teaches one idea or one design, the trade-off behind it, and the classic trap, with animated diagrams doing most of the teaching. Products (Nginx, Redis, Kafka, Kubernetes) appear only as named examples of an idea. Numbers come from small Python simulations that the checker runs.
 
-This playlist **applies** the Distributed Systems playlist (`docs/distributed-systems-shorts-plan.md`). Build that one first, so these parts can point back to it.
+This playlist is **built before** the Distributed Systems playlist (`docs/distributed-systems-shorts-plan.md`), which goes deeper into the ideas these designs use. That playlist does not exist yet, so each part here must stand on its own (see the rule below).
 
 ## Series rules
 
 - **One idea per part, built from earlier parts.** Each part names the earlier part it builds on in one sentence and never reteaches it. Later parts are not named, except as "a later part".
-- **Point back to the ideas instead of reteaching them.** Name another playlist's short by its topic, never by its part number ("the Distributed Systems short on idempotency"). The shorts this series leans on:
-  - Distributed Systems: `ds-retries-idempotency`, `ds-delivery-semantics`, `ds-replication`, `ds-consistency-models`, `ds-quorums`, `ds-leases-fencing`, `ds-sharding`, `ds-transactions`, `ds-distributed-transactions`, `ds-logs`, `ds-backpressure`.
+- **Distributed Systems shorts do not exist yet.** Where an entry below names "the Distributed Systems short on ...", that short is not built. Do not link it or name it. Instead, explain the idea the design needs in one card (an idempotency key, a fencing token, a quorum, a log with offsets), in plain words with a small picture, and move on. These are the ideas the entries lean on, for reference only: `ds-retries-idempotency`, `ds-delivery-semantics`, `ds-replication`, `ds-consistency-models`, `ds-quorums`, `ds-leases-fencing`, `ds-sharding`, `ds-transactions`, `ds-distributed-transactions`, `ds-logs`, `ds-backpressure`.
+- **Point to the other playlists' shorts instead of reteaching them.** Name another playlist's short by its topic, never by its part number ("the Blockchain short on finality"). These exist and can be linked:
   - Blockchain: `bc-merkle-trees` (proof of reserves), `bc-state-root` and `bc-solana` (node state), `bc-rollups`, `bc-rollup-proofs`, `bc-zero-knowledge` and `bc-data-availability` (rollups and proving), `bc-pbs` (block building), `bc-stablecoins` (issuers and liquidations), `bc-utxo-accounts` (tracing coins), `bc-bridges` and `bc-bridge-hacks` (cross-chain messages), `bc-proof-of-stake` and `bc-staking-risks` (validators and slashing), `bc-forks` (reorgs), `bc-finality`, `bc-nodes`, `bc-transaction-life` (nonces and fees), `bc-key-custody` (hot and cold keys, multisig, threshold signatures), `bc-exchange-deposits` (counting a deposit).
   - Solidity: `solidity-mev` (front-running and sandwiches), `solidity-vaults` (share pricing).
   - Go: `go-json-rpc` (talking to a node), `go-reorg-safe`, `go-worker-pool`, `go-observability`, `go-postgres`.
@@ -28,43 +28,45 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 
 ## Final order
 
-**Dates: to confirm.** The free week after the Blockchain playlist (12-13 to 12-19) goes to Distributed Systems. 12-20 to 12-22 are full of NeetCode shorts, and today is 12-22.
+Three parts a day from 2026-12-13 to 12-23, in hours no other short uses: 12-13 after the last Blockchain part (09:00, 15:00, 21:00), 12-14 to 12-19 at 06:00, 12:00 and 18:00, then around the NeetCode shorts on 12-20 (06:00, 09:00, 18:00), 12-21 (02:00, 19:00, 22:00) and 12-22 (10:00, 14:00, 18:00), and 12-23 at 06:00, 12:00 and 18:00.
 
-| Part | Slug | Title | Music |
-|---|---|---|---|
-| 1 | sd-approach | How do you answer a system design question? | zen-lullaby-gears |
-| 2 | sd-estimates | How big does the system need to be? | acoustic |
-| 3 | sd-load-balancing | How does a load balancer share the work? | chillhop |
-| 4 | sd-caching | Where should the cache go, and when does it lie? | deep-house |
-| 5 | sd-databases | How do you choose a database? | focus |
-| 6 | sd-queues | Why put a queue between two services? | lofi-house |
-| 7 | sd-rate-limiting | How does a rate limiter say no? | marimba |
-| 8 | sd-api-design | What makes an API hard to misuse? | space-star-sequencer |
-| 9 | sd-reliability | How do you keep a service up when parts fail? | zen-lullaby-gears |
-| 10 | sd-observability | How do you know what your system is doing? | acoustic |
-| 11 | sd-deployments | How do you ship without breaking production? | chillhop |
-| 12 | sd-ledger | How should a system store money? | deep-house |
-| 13 | sd-node-storage | How does a node store state that can fork? | focus |
-| 14 | sd-node-p2p | How does a node talk to its peers? | lofi-house |
-| 15 | sd-rpc-gateway | How do you serve millions of calls to blockchain nodes? | marimba |
-| 16 | sd-block-indexer | How do you index a chain that can rewrite itself? | space-star-sequencer |
-| 17 | sd-chain-streaming | How do you stream live chain data to 10,000 clients? | zen-lullaby-gears |
-| 18 | sd-rollup-sequencer | How do you design a rollup's sequencer? | acoustic |
-| 19 | sd-prover-network | How do you run a proving service for a rollup? | chillhop |
-| 20 | sd-block-builder | How do you build the most valuable block in time? | deep-house |
-| 21 | sd-withdrawals | How does an exchange send a withdrawal safely? | focus |
-| 22 | sd-signing-service | How do you design a wallet's signing service? | lofi-house |
-| 23 | sd-risk-screening | How does an exchange check whether coins are tainted? | marimba |
-| 24 | sd-proof-of-reserves | How does an exchange prove it holds your money? | space-star-sequencer |
-| 25 | sd-validator-fleet | How do you run thousands of validators without getting slashed? | zen-lullaby-gears |
-| 26 | sd-payment-flow | What happens after you tap Pay? | acoustic |
-| 27 | sd-token-issuer | How does a token issuer mint and redeem? | chillhop |
-| 28 | sd-cross-chain-relayer | How do you deliver a message from one chain to another? | deep-house |
-| 29 | sd-price-feed | How do you build a live price feed? | focus |
-| 30 | sd-swap-router | How does a swap find the best price across pools? | lofi-house |
-| 31 | sd-liquidation-bot | How does a lending market stay solvent when prices crash? | marimba |
-| 32 | sd-matching-engine | How does an exchange match buyers and sellers? | space-star-sequencer |
-| 33 | sd-wallet-backend | How does a wallet app show your balance on every chain? | zen-lullaby-gears |
+| Part | Slug | Title | Date (UTC) | Music |
+|---|---|---|---|---|
+| 1 | sd-approach | How do you answer a system design question? | 12-13 09:00 | zen-lullaby-gears |
+| 2 | sd-estimates | How big does the system need to be? | 12-13 15:00 | acoustic |
+| 3 | sd-load-balancing | How does a load balancer share the work? | 12-13 21:00 | chillhop |
+| 4 | sd-caching | Where should the cache go, and when does it lie? | 12-14 06:00 | deep-house |
+| 5 | sd-databases | How do you choose a database? | 12-14 12:00 | focus |
+| 6 | sd-queues | Why put a queue between two services? | 12-14 18:00 | lofi-house |
+| 7 | sd-rate-limiting | How does a rate limiter say no? | 12-15 06:00 | marimba |
+| 8 | sd-api-design | What makes an API hard to misuse? | 12-15 12:00 | space-star-sequencer |
+| 9 | sd-reliability | How do you keep a service up when parts fail? | 12-15 18:00 | zen-lullaby-gears |
+| 10 | sd-observability | How do you know what your system is doing? | 12-16 06:00 | acoustic |
+| 11 | sd-deployments | How do you ship without breaking production? | 12-16 12:00 | chillhop |
+| 12 | sd-ledger | How should a system store money? | 12-16 18:00 | deep-house |
+| 13 | sd-node-storage | How does a node store state that can fork? | 12-17 06:00 | focus |
+| 14 | sd-node-p2p | How does a node talk to its peers? | 12-17 12:00 | lofi-house |
+| 15 | sd-rpc-gateway | How do you serve millions of calls to blockchain nodes? | 12-17 18:00 | marimba |
+| 16 | sd-block-indexer | How do you index a chain that can rewrite itself? | 12-18 06:00 | space-star-sequencer |
+| 17 | sd-chain-streaming | How do you stream live chain data to 10,000 clients? | 12-18 12:00 | zen-lullaby-gears |
+| 18 | sd-rollup-sequencer | How do you design a rollup's sequencer? | 12-18 18:00 | acoustic |
+| 19 | sd-prover-network | How do you run a proving service for a rollup? | 12-19 06:00 | chillhop |
+| 20 | sd-block-builder | How do you build the most valuable block in time? | 12-19 12:00 | deep-house |
+| 21 | sd-withdrawals | How does an exchange send a withdrawal safely? | 12-19 18:00 | focus |
+| 22 | sd-signing-service | How do you design a wallet's signing service? | 12-20 06:00 | lofi-house |
+| 23 | sd-risk-screening | How does an exchange check whether coins are tainted? | 12-20 09:00 | marimba |
+| 24 | sd-proof-of-reserves | How does an exchange prove it holds your money? | 12-20 18:00 | space-star-sequencer |
+| 25 | sd-validator-fleet | How do you run thousands of validators without getting slashed? | 12-21 02:00 | zen-lullaby-gears |
+| 26 | sd-payment-flow | What happens after you tap Pay? | 12-21 19:00 | acoustic |
+| 27 | sd-token-issuer | How does a token issuer mint and redeem? | 12-21 22:00 | chillhop |
+| 28 | sd-cross-chain-relayer | How do you deliver a message from one chain to another? | 12-22 10:00 | deep-house |
+| 29 | sd-price-feed | How do you build a live price feed? | 12-22 14:00 | focus |
+| 30 | sd-swap-router | How does a swap find the best price across pools? | 12-22 18:00 | lofi-house |
+| 31 | sd-liquidation-bot | How does a lending market stay solvent when prices crash? | 12-23 06:00 | marimba |
+| 32 | sd-matching-engine | How does an exchange match buyers and sellers? | 12-23 12:00 | space-star-sequencer |
+| 33 | sd-wallet-backend | How does a wallet app show your balance on every chain? | 12-23 18:00 | zen-lullaby-gears |
+
+The date field is `2026-12-DDTHH:MM:00Z`.
 
 ---
 
@@ -318,7 +320,7 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 
 ### Part 21: sd-withdrawals, "How does an exchange send a withdrawal safely?"
 
-**Teach.** The reverse of a deposit, and where money actually leaves. The flow: request, then risk checks (limits, new address, account takeover signals), then a ledger hold (Part 12) so the funds can't be spent twice. Then build and sign the transaction (Part 22), broadcast it, watch it to finality, and finally settle or release the hold. **Nonce management** on account chains: one sender address sends in strict nonce order, so a stuck low-fee transaction blocks every later one. The fix is replacing it with a higher fee at the same nonce. Every step is idempotent and recorded, because a retry after a timeout must not send twice. Batch to save fees.
+**Teach.** The reverse of a deposit, and where money actually leaves. The flow: request, then risk checks (limits, new address, account takeover signals), then a ledger hold (Part 12) so the funds can't be spent twice. Then build and sign the transaction (a later part designs the signer), broadcast it, watch it to finality, and finally settle or release the hold. **Nonce management** on account chains: one sender address sends in strict nonce order, so a stuck low-fee transaction blocks every later one. The fix is replacing it with a higher fee at the same nonce. Every step is idempotent and recorded, because a retry after a timeout must not send twice. Batch to save fees.
 
 **Animate.** A withdrawal moving through stations: risk gate, ledger hold, signer, broadcast, confirmation counter, settled. A row of nonces 5, 6, 7 where 5 is stuck and 6 and 7 wait behind it; a replacement for 5 with a higher fee clearing the line. A timeout and retry finding the existing record instead of sending again.
 

@@ -27,6 +27,11 @@ export const PLAYLISTS = {
     seoTitle: "Blockchain Concepts Explained: From Hashes to Rollups",
     description: "How blockchains really work, from hashes and blocks to consensus, rollups and bridges, one idea at a time.",
   },
+  "system-design": {
+    title: "System Design",
+    seoTitle: "System Design for Blockchain and Payments Engineers",
+    description: "How to design real systems, from caches and queues to exchanges, wallets and rollups, one design at a time.",
+  },
   solidity: {
     title: "Solidity",
     seoTitle: "Learn Solidity for Smart Contracts and Security",

@@ -6,7 +6,7 @@ The shorts are **conceptual explainers**, not a course in any tool. Each part te
 
 **Every part is taught through blockchain infrastructure.** A blockchain is a replicated log kept by many nodes, and the services around it (RPC gateways, indexers, exchange ledgers, signers, validators) are classic distributed systems. Each part states the general idea first, in a card or two, then uses a blockchain case as its main worked example. This makes the playlist useful for blockchain interviews, not a generic course.
 
-This playlist teaches the ideas. The **System Design** playlist (`docs/system-design-shorts-plan.md`) puts them to work. Build this one first.
+This playlist teaches the ideas. The **System Design** playlist (`docs/system-design-shorts-plan.md`) puts them to work, and is built first. Where a part here shows an idea that a System Design part already used, point to that short by its topic ("the System Design short on withdrawals").
 
 ## Series rules
 
@@ -38,28 +38,28 @@ This playlist teaches the ideas. The **System Design** playlist (`docs/system-de
 
 ## Final order and dates
 
-**Proposed dates (to confirm):** three a day in the free slots after the Blockchain playlist. Parts 1 and 2 go on 2026-12-13 at 12:00 and 18:00 UTC. Parts 3 to 17 go on 2026-12-14 to 12-18 at 06:00, 12:00 and 18:00. Part 18 goes on 2026-12-19 at 06:00. No other shorts are dated 12-14 to 12-19.
+**Proposed dates (to confirm when building starts):** three a day after the System Design playlist, which ends 2026-12-23: 2026-12-24 to 12-29 at 06:00, 12:00 and 18:00 UTC.
 
 | Part | Slug | Title | Blockchain worked example | Date (UTC) | Music |
 |---|---|---|---|---|---|
-| 1 | ds-why-distributed | Why split a system across machines? | An exchange's deposit service, one server versus three; a chain as the extreme case | 12-13 12:00 | acoustic |
-| 2 | ds-partial-failure | Why is a timeout not an answer? | A transaction broadcast that times out | 12-13 18:00 | chillhop |
-| 3 | ds-retries-idempotency | Why can a retry charge you twice? | A withdrawal resent with a new nonce | 12-14 06:00 | deep-house |
-| 4 | ds-delivery-semantics | Is exactly-once delivery possible? | Crediting each deposit exactly once | 12-14 12:00 | focus |
-| 5 | ds-clocks | Why can't servers trust their clocks? | Block timestamps, and ordering by block not by time | 12-14 18:00 | lofi-house |
-| 6 | ds-logical-clocks | How do you order events without a clock? | Block height as a shared clock; mempools with no order | 12-15 06:00 | marimba |
-| 7 | ds-replication | How does a database keep its copies in sync? | Nodes behind the head; an exchange ledger's replicas | 12-15 12:00 | space-star-sequencer |
-| 8 | ds-consistency-models | What does consistent actually mean? | Load-balanced RPC nodes and block numbers going backwards | 12-15 18:00 | zen-lullaby-gears |
-| 9 | ds-cap | What does the CAP theorem really say? | Longest-chain chains fork, BFT chains halt, Ethereum does both | 12-16 06:00 | acoustic |
-| 10 | ds-quorums | How do quorums keep copies honest? | Asking several RPC nodes and taking the majority | 12-16 12:00 | chillhop |
-| 11 | ds-failure-detection | How do thousands of nodes know who is alive? | Gossip in a peer-to-peer network | 12-16 18:00 | deep-house |
-| 12 | ds-leases-fencing | Why can two servers both think they lead? | A backup validator that double signs | 12-17 06:00 | focus |
-| 13 | ds-raft | How does Raft agree on one log? | Keeping one active rollup sequencer; Raft versus Tendermint | 12-17 12:00 | lofi-house |
-| 14 | ds-sharding | How do you split data across machines? | An indexer's transfers table, and hot addresses | 12-17 18:00 | marimba |
-| 15 | ds-transactions | What does a transaction really promise? | Two withdrawals racing past one balance check | 12-18 06:00 | space-star-sequencer |
-| 16 | ds-distributed-transactions | How do you commit across two databases? | A ledger and a chain that can't share a commit | 12-18 12:00 | zen-lullaby-gears |
-| 17 | ds-logs | Why do so many systems run on a log? | The chain as a log; an indexer as its consumer | 12-18 18:00 | acoustic |
-| 18 | ds-backpressure | What happens when work arrives faster than you can do it? | The mempool and fees as backpressure | 12-19 06:00 | chillhop |
+| 1 | ds-why-distributed | Why split a system across machines? | An exchange's deposit service, one server versus three; a chain as the extreme case | 12-24 06:00 | acoustic |
+| 2 | ds-partial-failure | Why is a timeout not an answer? | A transaction broadcast that times out | 12-24 12:00 | chillhop |
+| 3 | ds-retries-idempotency | Why can a retry charge you twice? | A withdrawal resent with a new nonce | 12-24 18:00 | deep-house |
+| 4 | ds-delivery-semantics | Is exactly-once delivery possible? | Crediting each deposit exactly once | 12-25 06:00 | focus |
+| 5 | ds-clocks | Why can't servers trust their clocks? | Block timestamps, and ordering by block not by time | 12-25 12:00 | lofi-house |
+| 6 | ds-logical-clocks | How do you order events without a clock? | Block height as a shared clock; mempools with no order | 12-25 18:00 | marimba |
+| 7 | ds-replication | How does a database keep its copies in sync? | Nodes behind the head; an exchange ledger's replicas | 12-26 06:00 | space-star-sequencer |
+| 8 | ds-consistency-models | What does consistent actually mean? | Load-balanced RPC nodes and block numbers going backwards | 12-26 12:00 | zen-lullaby-gears |
+| 9 | ds-cap | What does the CAP theorem really say? | Longest-chain chains fork, BFT chains halt, Ethereum does both | 12-26 18:00 | acoustic |
+| 10 | ds-quorums | How do quorums keep copies honest? | Asking several RPC nodes and taking the majority | 12-27 06:00 | chillhop |
+| 11 | ds-failure-detection | How do thousands of nodes know who is alive? | Gossip in a peer-to-peer network | 12-27 12:00 | deep-house |
+| 12 | ds-leases-fencing | Why can two servers both think they lead? | A backup validator that double signs | 12-27 18:00 | focus |
+| 13 | ds-raft | How does Raft agree on one log? | Keeping one active rollup sequencer; Raft versus Tendermint | 12-28 06:00 | lofi-house |
+| 14 | ds-sharding | How do you split data across machines? | An indexer's transfers table, and hot addresses | 12-28 12:00 | marimba |
+| 15 | ds-transactions | What does a transaction really promise? | Two withdrawals racing past one balance check | 12-28 18:00 | space-star-sequencer |
+| 16 | ds-distributed-transactions | How do you commit across two databases? | A ledger and a chain that can't share a commit | 12-29 06:00 | zen-lullaby-gears |
+| 17 | ds-logs | Why do so many systems run on a log? | The chain as a log; an indexer as its consumer | 12-29 12:00 | acoustic |
+| 18 | ds-backpressure | What happens when work arrives faster than you can do it? | The mempool and fees as backpressure | 12-29 18:00 | chillhop |
 
 The date field is `2026-12-DDTHH:00:00Z`.
 
