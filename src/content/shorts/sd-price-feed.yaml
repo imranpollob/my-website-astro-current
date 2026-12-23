@@ -1,0 +1,135 @@
+title: How do you build a live price feed?
+summary: Many exchanges, one trustworthy number. Separate readers, a median, timeouts, a minimum number of sources, and publishing only what matters.
+draft: false
+music: focus
+date: 2026-12-22T14:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 29 }
+cover:
+  figure: sd-price-feed/cover
+  intro: Many exchanges trade the same coin, each at its own price. A feed turns them into one number, fast, and knows when not to trust it.
+  size: 36
+sources:
+  - { title: "Chainlink: data feeds", url: "https://docs.chain.link/architecture-overview/architecture-decentralized-model" }
+  - { title: "Chainlink: median", url: "https://docs.chain.link/architecture-overview/off-chain-reporting" }
+  - { title: "Chainlink: feed risks", url: "https://docs.chain.link/data-feeds/selecting-data-feeds" }
+  - { title: "Pyth: aggregation", url: "https://docs.pyth.network/pro/how-lazer-works" }
+  - { title: "Pyth: price data", url: "https://docs.pyth.network/pro/understanding-price-data" }
+  - { title: "Pyth: best practices", url: "https://docs.pyth.network/pro/best-practices" }
+  - { title: "Coinbase: channels", url: "https://docs.cdp.coinbase.com/exchange/websocket-feed/channels" }
+  - { title: "Coinbase: sequence numbers", url: "https://docs.cdp.coinbase.com/exchange/websocket-feed/overview" }
+  - { title: "CoinGecko: methodology", url: "https://assets.coingecko.com/methodology/CoinGecko-Price-Aggregation-Methodology.pdf" }
+  - { title: "Binance: streams", url: "https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md" }
+  - { title: "Kraken: ticker", url: "https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/ticker" }
+  - { title: "Synthetix: oracle incident", url: "https://blog.synthetix.io/response-to-oracle-incident/" }
+
+cards:
+  - label: The problem
+    title: One coin, five prices.
+    text: Alice's wallet wants to show what her coin is worth. But five exchanges trade it, and at the same moment their prices differ by a few cents. Thousands of apps want one answer, now. And a wrong one misleads all of them at once.
+    figure: sd-price-feed/five-prices
+
+  - label: Requirements
+    title: Right first, then fast.
+    text: Four things matter. One bad exchange must not move the price. An old price must be marked as old. News should arrive in under a second. And thousands of clients must get it. Trust comes before speed.
+    figure: sd-price-feed/four-needs
+
+  - label: How big
+    title: Careless means millions of messages.
+    text: These numbers are made up for the example. Two hundred coins, five exchanges each, ten updates a second from every one. That is ten thousand updates coming in. Ten thousand clients each watch five coins. Pass every update on, and that is two and a half million messages a second.
+    figure: sd-price-feed/how-big
+
+  - label: First design
+    title: Ask, average, answer.
+    text: Start simple. A service asks each exchange in turn for its price. It takes the average, and hands it to anyone who asks. It is easy to build, and on a calm day the average looks fine.
+    figure: sd-price-feed/first-design
+
+  - label: What breaks
+    title: One bad price moves everything.
+    text: Exchange D reports one hundred fifty dollars, while the other four say about one hundred. The average jumps to one hundred ten, a price nobody quoted. And because we ask in turn, one slow exchange makes all the others wait.
+    figure: sd-price-feed/bad-price
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One price of five is half again too high. Which barely moves?
+        options: [The median, The average]
+        answer: 0
+        why: The middle value ignores how far out the wild one is.
+      - q: An exchange goes silent. Its last price looks normal. Will an outlier filter catch it?
+        options: ["Yes", Not at first]
+        answer: 1
+        why: It stays close to the others until the market moves.
+
+  - label: Change one
+    title: Give each source its own lane.
+    text: Each exchange gets its own reader. It holds a live connection open, and writes the newest price into a small table. If one reader stalls, the others carry on. That is part six's lesson, that each side should fail alone. Coinbase numbers its messages, so a gap shows that one was lost.
+    figure: sd-price-feed/own-lane
+
+  - label: Change two
+    title: Turn every message into one shape.
+    text: Every exchange talks its own way. The same coin carries different names. One price may be in dollars, another in a dollar token, which is not quite a dollar. One clock counts milliseconds, another writes out a date. Turn each message into one shape, coin, dollars and time.
+    figure: sd-price-feed/one-shape
+
+  - label: Change three
+    title: Take the middle price.
+    text: Line the five prices up, lowest to highest, and take the one in the middle. The wild one sits at the end, and counts as just one vote. The median stays at one hundred. Pyth and Chainlink both use medians. Another way drops far off prices first, then weighs the rest by how much each traded.
+    figure: sd-price-feed/middle-price
+
+  - label: Change four
+    title: A dead source looks calm.
+    text: Exchange E's link hangs, but we still hold its last price, and it looks fine. Let three hang like that, and the median freezes while the real price climbs. So time each source on your own clock. Three silent seconds, and it drops out. Heartbeats keep a quiet market from looking dead. Coinbase sends one every second, at the time of writing.
+    figure: sd-price-feed/dead-source
+
+  - label: Change five
+    title: Two voices are not a median.
+    text: The middle of two prices is just their average. In twenty nineteen, one source for the Korean won began reporting a thousand times too high. Synthetix had a filter for that. But an earlier outage had left only two sources, and it averaged them. So require at least three. With fewer, publish nothing new, and say the price is old.
+    figure: sd-price-feed/two-voices
+
+  - label: Change six
+    title: Publish on a move, or a timer.
+    text: Most updates barely change the price. So publish only when it moves more than a tenth of a percent from the last one sent. If it has not, send anyway after ten seconds, so silence never means broken. Chainlink's data feeds use both triggers. In our toy hour, that is five hundred and ten messages for a coin, not a hundred and eighty thousand.
+    figure: sd-price-feed/publish-rule
+
+  - label: Change seven
+    title: Publish once, copy many times.
+    text: The service publishes each new price once, on a topic for that coin. Gateway servers subscribe, and push it to their clients, as in part seventeen. One difference. A new price replaces the old one, so a slow client can skip to the newest. Each message carries the time, and how many sources made it.
+    figure: sd-price-feed/fan-out
+
+  - label: The walk
+    title: One bad second, handled.
+    text: Exchange D jumps to one hundred fifty. Exchange E has been silent too long, so it drops out. Part ten's alerts tell someone. Four fresh sources remain. Their median is one hundred dollars and twenty cents. The last price sent was one hundred, so the move is big enough. Out it goes, marked four sources.
+    figure: sd-price-feed/one-second
+
+  - label: Trade-off
+    title: Every number is a trade.
+    text: A smaller threshold gives fresher prices and more messages. In our toy hour, halving it more than doubled them. A short timer drops healthy sources by mistake. A long one trusts dead ones for longer. Take a quiet coin, trading about once a second. Without heartbeats, a three second timer cut it off a hundred and seventy four times in an hour.
+    figure: sd-price-feed/trade-off
+
+  - label: Watch out
+    title: Five readers, one source.
+    text: A median only helps if the sources are independent. If three of your five copy one big market, and that market breaks, they are wrong together, and the median follows them. Chainlink's docs warn that one venue with most of the trading can become a single point of failure. So know where each number comes from.
+    figure: sd-price-feed/same-market
+
+  - quiz:
+      - q: Only two sources are fresh, and they disagree. What do you publish?
+        options: [Their average, "Nothing new, marked old"]
+        answer: 1
+        why: The middle of two is just their average.
+      - q: No trades for a minute, but heartbeats arrive. Is the source dead?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The link works. The market is just quiet.
+      - q: Your feed beats every ten seconds. The last price is a minute old. Use it?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Silence past the heartbeat means something broke.
+
+  - recap:
+      points:
+        - title: A lane per source.
+          text: Read apart, in one shape.
+        - title: Middle, not average.
+          text: Drop the silent. Need three.
+        - title: Say when it is old.
+          text: Send time and source count.
+      tagline: Know when not to trust it.

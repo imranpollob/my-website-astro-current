@@ -1,0 +1,3 @@
+timeout 1 s: false drops an hour without heartbeat 1336 with 0
+timeout 3 s: false drops an hour without heartbeat 174 with 0
+timeout 10 s: false drops an hour without heartbeat 0 with 0

@@ -1,0 +1,8 @@
+coins 200
+venues 5
+per source per second 10
+streams 1000
+ingest per second 10000
+clients 10000
+watching 5
+out per second 2500000

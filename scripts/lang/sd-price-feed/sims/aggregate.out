@@ -1,0 +1,15 @@
+snapshot A 99.98 B 100.03 C 100.00 D 150.00 E 99.99
+average 110.00
+median 100.00
+volume weighted 115.00
+filtered volume weighted 100.00
+worst error average 11.99
+worst error median 0.05
+worst error volume weighted 17.86
+worst error filtered volume weighted 0.05
+quoted 100.10 usdt at 0.999 is 100.00 dollars
+calm A 99.98 B 100.03 C 100.00 D 100.01 E 99.99
+calm average 100.00
+before 100.00
+skipped 100.05 100.11 newest at 10:00:05
+instant 2026-01-01T10:00:00Z is 1767261600000 ms

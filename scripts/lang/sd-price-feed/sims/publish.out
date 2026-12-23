@@ -1,0 +1,6 @@
+ticks 180000
+threshold 0.05 percent: published 1305 heartbeats 20
+threshold 0.10 percent: published 510 heartbeats 189
+threshold 0.50 percent: published 360 heartbeats 359
+clients per second every tick 2500000
+clients per second with the rule 7083

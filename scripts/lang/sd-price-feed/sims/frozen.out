@@ -1,0 +1,9 @@
+t 0 true 100.00 no-timeout median 100.00 fresh 5 with-timeout 100.00
+t 1 true 101.00 no-timeout median 101.00 fresh 5 with-timeout 101.00
+t 2 true 102.00 no-timeout median 102.00 fresh 5 with-timeout 102.00
+t 3 true 103.00 no-timeout median 103.00 fresh 5 with-timeout 103.00
+t 4 true 104.00 no-timeout median 103.00 fresh 4 with-timeout 103.50
+t 5 true 105.00 no-timeout median 103.00 fresh 3 with-timeout 105.00
+t 6 true 106.00 no-timeout median 103.00 fresh 2 with-timeout stale
+t 7 true 107.00 no-timeout median 103.00 fresh 2 with-timeout stale
+filter at t 7 keeps 2 of 5, none live
