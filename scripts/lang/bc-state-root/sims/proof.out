@@ -1,0 +1,3 @@
+proof nodes: 3 balance: 5 root: 9eda
+leaf the parent names: 0880 edited leaf: 9bf1 -> rejected at node 3
+fake balance: 900 fake root: 21f4 header root: 9eda -> rejected at node 1

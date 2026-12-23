@@ -1,0 +1,118 @@
+title: How does Ethereum fit its whole state into one hash?
+summary: How Ethereum's state tree turns every account into one state root, and how a short proof lets a phone check one balance.
+draft: false
+music: chillhop
+date: 2026-12-05T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 10 }
+cover:
+  figure: bc-state-root/cover
+  intro: Every balance, every contract and every stored value is summed up by one short hash. How does that work?
+  size: 32
+sources:
+  - { title: "ethereum.org: Patricia trie", url: "https://ethereum.org/developers/docs/data-structures-and-encoding/patricia-merkle-trie/" }
+  - { title: "Ethereum yellow paper", url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: "ethereum.org: Accounts", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "ethereum.org: Nodes and clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "EIP-1186: account proofs", url: "https://eips.ethereum.org/EIPS/eip-1186" }
+  - { title: "ethereum.org: Verkle trees", url: "https://ethereum.org/roadmap/verkle-trees/" }
+  - { title: "Solidity: Where does a contract keep its data?", url: "https://imranpollob.com/shorts/solidity-storage/" }
+
+cards:
+  - label: The puzzle
+    title: Alice asks a stranger.
+    text: Alice's phone keeps only block headers, not the accounts. It asks a stranger's node for Alice's balance. It says five ether. Can the phone check that, without trusting the stranger?
+    figure: bc-state-root/ask-stranger
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can the phone check it without storing every account?
+        options: ["Yes, with a proof", "No, it needs all"]
+        answer: 0
+        why: A short proof can link one account to one hash in the header.
+      - q: One hash covers all accounts. One balance changes. What happens to the hash?
+        options: ["It stays the same", "It changes too"]
+        answer: 1
+        why: The hash covers every account, so any change shows.
+
+  - title: The state is every account.
+    text: Ethereum keeps a record for every account. Part nine showed two of its fields, the balance and the nonce. The other two are a code hash and a storage root. All these records together are the state.
+    figure: bc-state-root/account-record
+
+  - title: A block holds only a fingerprint.
+    text: The state is not written into the blocks. Full nodes keep it in their own databases. The block header carries only one hash of it, thirty-two bytes long, called the state root. You cannot read a balance out of that hash.
+    figure: bc-state-root/only-fingerprint
+
+  - title: The address picks the path.
+    text: Ethereum files the accounts in a Merkle Patricia tree. First it hashes the address. Then each hex digit of that hash picks one of sixteen doors, level by level. Hashing spreads accounts out, so nobody can easily force one very deep branch.
+    figure: bc-state-root/address-path
+
+  - title: Branch only where paths differ.
+    text: A hashed address has sixty-four hex digits. One level for every digit would be very deep. So the tree branches only where two paths differ, and skips the shared stretches. Here Carol and Mallory share a second digit, and it is skipped.
+    figure: bc-state-root/skip-shared
+
+  - title: Hashes climb to one root.
+    text: Each node is named by the hash of what it holds. A parent stores its children's hashes, so its own hash covers everything below. The top hash is the state root. The same accounts give the same root, in any order.
+    figure: bc-state-root/hashes-climb
+
+  - label: The walk
+    title: Alice pays Bob one ether.
+    text: Alice's balance drops from five to four, and the nonce ticks up. Bob's balance rises from two to three. Both leaves change, so both get new hashes. This toy leaves out the fee.
+    figure: bc-state-root/alice-pays
+
+  - label: The walk
+    title: Only their path is rehashed.
+    text: The branch above them holds their hashes, so it changes. Then the root changes too. Four of the eight nodes are new. Carol, Mallory and the vault kept theirs.
+    figure: bc-state-root/only-path
+
+  - title: The old root still works.
+    text: Think of the old tree as never edited. The update adds fresh nodes along that path and reuses everything else. So the old root still describes the old state. Full nodes keep only recent states. Archive nodes keep them all.
+    figure: bc-state-root/old-root
+
+  - title: A contract has a tree of its own.
+    text: A contract stores values in numbered slots, covered in the Solidity short on storage. They sit in a second tree. Its top hash is the storage root inside the contract's account. Write one slot, and the storage root changes. So the account changes, and then the state root.
+    figure: bc-state-root/contract-tree
+
+  - label: The walk
+    title: The phone checks a proof.
+    text: The stranger sends the three nodes along Alice's path. Part three called this a Merkle proof. The phone hashes the top node and matches the header's state root. That node names the next one, and that one names Alice's leaf. It says five ether.
+    figure: bc-state-root/proof-walk
+
+  - label: The walk
+    title: An edited number breaks it.
+    text: Suppose the stranger edits the leaf to say nine ether. Then the leaf's hash changes. The node above still names the old hash. The check fails, and the phone rejects the answer.
+    figure: bc-state-root/broken-proof
+
+  - label: Watch out
+    title: Take the root from the chain.
+    text: Say the stranger is Mallory, who builds a whole fake state with nine hundred ether. Its proof fits its own root perfectly. So the phone takes the root from a header the network agreed on, never from the stranger.
+    figure: bc-state-root/fake-state
+
+  - label: Coming changes
+    title: Two-way trees shrink proofs.
+    text: A sixteen way node makes a proof carry neighbours at every level. In a toy run with sixty-five thousand accounts, that was about fifty-six hashes, against sixteen with two-way nodes. Small proofs would let nodes check blocks without storing the state. At the time of writing, a binary tree is only proposed, and an older Verkle plan is set aside.
+    figure: bc-state-root/slim-proofs
+
+  - quiz:
+      - q: Alice pays Bob. Which tree nodes get new hashes?
+        options: ["Those on their paths", "Every node in the tree"]
+        answer: 0
+        why: Only nodes above a changed value change. The rest are reused.
+      - q: A server sends a balance, a proof and a root. Is that enough?
+        options: ["Yes, the proof fits", "No, check the root"]
+        answer: 1
+        why: A fake state has its own root. Take the root from a trusted header.
+      - q: Why is an account's path the hash of its address?
+        options: ["To keep balances secret", "To keep branches shallow"]
+        answer: 1
+        why: Hashing spreads paths out, so nobody can easily force a deep branch.
+
+  - recap:
+      points:
+        - title: One root for all.
+          text: Any change moves the state root.
+        - title: One path changes.
+          text: Untouched branches are reused.
+        - title: Trust the header.
+          text: A proof needs its real root.
+      tagline: A small root for a big state.

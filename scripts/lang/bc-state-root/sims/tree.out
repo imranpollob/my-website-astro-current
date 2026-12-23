@@ -1,0 +1,16 @@
+Alice: address 0xa6a3a450..., path 6f01fb..., balance 5, nonce 0
+Bob: address 0x6cad4a26..., path 6dce1a..., balance 2, nonce 0
+Carol: address 0xf28c105d..., path 90d213..., balance 8, nonce 4
+Mallory: address 0x8c0d0033..., path 9087a3..., balance 1, nonce 1
+Vault: address 0xe1e437b7..., path 3c6596..., balance 3, nonce 1
+root: 9eda
+Vault: 8737
+branch-6: b288
+Bob: 0bfd
+Alice: 0880
+branch-90: e829 skips '0'
+Mallory: cb23
+Carol: e536
+nodes: 8
+digits in a path: 64, nodes on the longest toy path: 3
+state root: 9eda in any insertion order

@@ -1,0 +1,6 @@
+root: 9eda -> 1ea5
+branch-6: b288 -> 71f7
+Bob: 0bfd -> 1bcd
+Alice: 0880 -> 63da
+changed: 4 of 8, kept: 4
+old proof: ok against the old root, rejected by the new root
