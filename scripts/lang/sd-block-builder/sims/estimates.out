@@ -1,0 +1,3 @@
+bundles 400 pending 2000 sim_ms 1 slot_s 12
+one_pass_s 2.4 core
+sets_of 30 bundles 1073741824

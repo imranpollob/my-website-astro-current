@@ -1,0 +1,4 @@
+arrives bob block bob tx1 tx2 value 10 gas 7/10
+arrives alice block alice tx1 tx2 value 13 gas 9/10
+arrives carol block bob carol tx1 tx2 value 16 gas 10/10
+final 16 bid 15 keep 1

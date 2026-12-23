@@ -1,0 +1,131 @@
+title: How do you build the most valuable block in time?
+summary: How a block builder tests bundles, packs a block against a deadline, and bids for the slot without leaking anyone's trade.
+draft: false
+music: deep-house
+date: 2026-12-19T12:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 20 }
+cover:
+  figure: sd-block-builder/cover
+  intro: A block builder has a few seconds to choose what goes into the next block. Choose badly, or late, and someone else wins.
+  size: 34
+sources:
+  - { title: "Builder spec", url: "https://github.com/ethereum/builder-specs/blob/main/specs/bellatrix/builder.md" }
+  - { title: "Slot length", url: "https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml" }
+  - { title: "Flashbots: bundles", url: "https://docs.flashbots.net/flashbots-auction/advanced/understanding-bundles" }
+  - { title: "Flashbots: RPC", url: "https://docs.flashbots.net/flashbots-auction/advanced/rpc-endpoint" }
+  - { title: "Flashbots: block builders", url: "https://docs.flashbots.net/flashbots-mev-boost/block-builders" }
+  - { title: "Flashbots: auction", url: "https://docs.flashbots.net/flashbots-auction/overview" }
+  - { title: "Flashbots: MEV-Boost", url: "https://docs.flashbots.net/flashbots-mev-boost/introduction" }
+  - { title: "Flashbots: rbuilder", url: "https://github.com/flashbots/rbuilder" }
+  - { title: "Glamsterdam", url: "https://ethereum.org/roadmap/glamsterdam/" }
+  - { title: "Timing games paper", url: "https://arxiv.org/abs/2305.09032" }
+  - { title: "Blockchain: PBS", url: "https://imranpollob.com/shorts/bc-pbs/" }
+  - { title: "Blockchain: transactions", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Solidity: front-running", url: "https://imranpollob.com/shorts/solidity-mev/" }
+
+cards:
+  - label: The problem
+    title: Seconds to fill one block.
+    text: Alice and Bob are searchers, whose bots spot trades. Each sends your builder a bundle, transactions that must run together, in order. Ordinary payments wait too, spread by part fourteen's gossip, as the Blockchain short on a transaction's life showed. This slot's validator, the proposer, takes the highest bid, in the auction from the short on proposer builder separation.
+    figure: sd-block-builder/two-searchers
+
+  - label: Requirements
+    title: On time, all or nothing, and secret.
+    text: Your block must be in before the proposer chooses, or it earns nothing. A bundle runs whole and in order, or not at all. And no searcher may learn another's trade. Get those wrong, and searchers leave. After that, value wins. At the time of writing, an Ethereum slot lasts twelve seconds.
+    figure: sd-block-builder/three-musts
+
+  - label: Estimates
+    title: Too many choices to try them all.
+    text: These numbers are made up for the example. Four hundred bundles and two thousand transactions arrive in one slot. A test run, called a simulation, takes one millisecond. One pass is two point four seconds of one processor core. But picking among just thirty bundles gives over a billion possible sets.
+    figure: sd-block-builder/too-many
+
+  - label: First design
+    title: Test each one, then pack the best.
+    text: Start simple. Collect bundles and waiting transactions. Simulate each on the latest state, from your own node, not a shared gateway like part fifteen's. Sort by what each pays, and pack from the top while there is room and no clash. Send the block and bid to a relay, which shows the proposer your offer. An open source builder from Flashbots sorts much like this.
+    figure: sd-block-builder/first-pipe
+
+  - label: What breaks it
+    title: One big bundle blocks a better pair.
+    text: Alice's bundle pays ten and trades in two pools. Bob's pays seven, in the first pool. Carol's pays six, in the second. In our toy, two bundles in one pool clash. Taking the biggest first picks Alice, and then neither other fits. Together they paid thirteen. In a thousand toy slots, this greedy rule missed the best block three hundred and fifty one times.
+    figure: sd-block-builder/greedy-miss
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You take the highest paying bundle first. What can go wrong?
+        options: [It can block a richer pair, It can run out of signatures]
+        answer: 0
+        why: Two smaller bundles that do not clash can pay more together.
+      - q: A bundle passed its test alone. Another now runs before it, in the same pool. Is it still fine?
+        options: ["Yes, it was tested", "Maybe not, test again"]
+        answer: 1
+        why: The earlier trade changes the state the second one runs on.
+
+  - label: Change one
+    title: Test on top of what is packed.
+    text: A result depends on what ran before. Say Alice and Bob chase one price gap. Alone, each gains nine. Run Alice first, and the gap closes, so Bob's trade now loses and reverts. One revert throws out his whole bundle, unless he listed that transaction as allowed to fail. So test each candidate on top of the block so far.
+    figure: sd-block-builder/on-top
+
+  - label: Change two
+    title: Try several packings, keep the best.
+    text: No single rule always wins. So run packers side by side. One sorts by total pay. One by pay per unit of gas, the measure of work. One also counts the pools a bundle ties up. Keep the richest block. In our toy, the three together missed the best block two hundred and thirty eight times, down from three hundred and fifty one.
+    figure: sd-block-builder/three-rules
+
+  - label: Change three
+    title: Always hold a block you could send.
+    text: Bundles keep arriving, so do not build just once. Keep a complete best block, and replace it only when a new one pays more. Run out of time, and you still have an answer. In our toy, the first half of the slot found far more new value than the second. Each bundle names one block, so when the chain moves on, start again.
+    figure: sd-block-builder/always-ready
+
+  - label: Change four
+    title: Send it to several relays.
+    text: Each proposer chooses which relays to ask, so send your bid to several. Do not resend for every tiny gain. Flashbots relays allow an average of two submissions a second from one network address. At the time of writing, this auction runs through relays. An upgrade planned for early twenty twenty seven moves it into Ethereum itself.
+    figure: sd-block-builder/several-relays
+
+  - label: The walk
+    title: One slot, three bundles.
+    text: Watch the block. Bob's bundle arrives first, paying seven, beside two ordinary transactions. Then Alice's arrives, paying ten. They clash, so Bob's comes out. Then Carol's arrives. Bob and Carol together pay thirteen, so Alice's comes out. The block is worth sixteen. You bid fifteen to the proposer, paid by a transaction in the block, and keep one.
+    figure: sd-block-builder/block-walk
+
+  - label: The clock
+    title: A late block is worth nothing.
+    text: Say the proposer asks at second twelve. A bid that lands after that is ignored, however rich it is. Your block takes time to travel, and that time varies. Send later, and you hold a richer block, but you miss more often. In our toy, sending four tenths of a second early did best.
+    figure: sd-block-builder/late-block
+
+  - label: The trade-off
+    title: More value, or more safety.
+    text: Wait longer and the block grows, but a slow network can leave you with nothing. More packers find more, and cost more machines. Proposers gamble too. Researchers call it a timing game, when a proposer delays its block to collect more value.
+    figure: sd-block-builder/value-cliff
+
+  - label: Watch out
+    title: A leaked bundle is a stolen trade.
+    text: Searchers send bundles privately, not through the public mempool. A losing bundle should never show up anywhere. So keep each searcher's data away from other searchers, your logs and curious staff. Say Mallory reads Alice's bundle and copies it. Alice stops sending, and your blocks get poorer. The Solidity short on front-running showed that copy.
+    figure: sd-block-builder/leaked-bundle
+
+  - label: Watch out
+    title: Cancelling does not recall a bid.
+    text: Alice changes her mind and cancels. You leave her bundle out of new blocks. But the bid already at the relay is not actively lowered, and it can still win. Flashbots says so in its own documents. So never promise searchers that a cancel is instant.
+    figure: sd-block-builder/cancel-bid
+
+  - quiz:
+      - q: A richer block is ready, just as the proposer is about to ask. Do you send it?
+        options: [Only if it can arrive in time, "Yes, richer always wins"]
+        answer: 0
+        why: A bid that lands late is ignored, so keep the one already there.
+      - q: One transaction in a bundle now reverts, and it is not listed as allowed to. What goes in?
+        options: [The other transactions in it, Nothing from that bundle]
+        answer: 1
+        why: A bundle is all or nothing.
+      - q: The chain adds a new block. What about your test results?
+        options: [Keep them, Test again]
+        answer: 1
+        why: The state changed, so old results may be wrong.
+
+  - recap:
+      points:
+        - title: Test in order.
+          text: On top of the block so far.
+        - title: Hold a best block.
+          text: Improve it while you can.
+        - title: Late is worthless.
+          text: Leave room for travel.
+      tagline: Best block, on time.

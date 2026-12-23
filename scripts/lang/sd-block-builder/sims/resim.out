@@ -1,0 +1,2 @@
+alone alice 9.1 bob 9.1
+after_alice bob -7.5 reverts

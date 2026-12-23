@@ -1,0 +1,12 @@
+line_s 12 delay_ms 40+exp(60)
+best_margin_ms 411
+send 16 at_ms 10900 arrives_ms 11150 scores 16
+send 20 at_ms 11970 arrives_ms 12220 scores 0
+margin 0 in_time 0.000 found 158.6 expected 0.0
+margin 100 in_time 0.632 found 158.1 expected 99.9
+margin 200 in_time 0.931 found 157.5 expected 146.6
+margin 300 in_time 0.987 found 157.0 expected 154.9
+margin 411 in_time 0.998 found 156.4 expected 156.1
+margin 1000 in_time 1.000 found 153.2 expected 153.2
+margin 2000 in_time 1.000 found 147.5 expected 147.5
+margin 3000 in_time 1.000 found 140.5 expected 140.5

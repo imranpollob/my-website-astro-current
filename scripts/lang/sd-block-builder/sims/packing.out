@@ -1,0 +1,3 @@
+example greedy 10 best 13
+slots 1000 bundles 12 greedy_missed 351 rules_missed 238 rules 3
+greedy_lost_percent 3.8
