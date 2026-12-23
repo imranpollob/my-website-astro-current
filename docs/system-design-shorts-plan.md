@@ -1,6 +1,6 @@
 # System Design series: plan (2026-12-22)
 
-A new playlist, **System Design** (id `system-design`), of 20 parts. Parts 1 to 12 are the building blocks; parts 13 to 20 are design problems from the field the job tracker targets: blockchain infrastructure and payments. The large employers in the tracker (Coinbase, Robinhood, Stripe, Kraken, Jump) hire through coding rounds plus a system design round (`~/Coding/blockchain-ecosystem/docs/job-market-summary.md`, section 6). The roadmap's own checkpoint is "design an exchange's ETH deposit service on a whiteboard".
+A new playlist, **System Design** (id `system-design`), of 22 parts. Parts 1 to 12 are the building blocks; parts 13 to 22 are design problems from the field the job tracker targets: blockchain infrastructure and payments. The large employers in the tracker (Coinbase, Robinhood, Stripe, Kraken, Jump) hire through coding rounds plus a system design round (`~/Coding/blockchain-ecosystem/docs/job-market-summary.md`, section 6). The roadmap's own checkpoint is "design an exchange's ETH deposit service on a whiteboard".
 
 The shorts are **conceptual explainers**, not a course in any tool or cloud. Each part teaches one idea or one design, the trade-off behind it, and the classic trap, with animated diagrams doing most of the teaching. Products (Nginx, Redis, Kafka, Kubernetes) appear only as named examples of an idea. Numbers come from small Python simulations that the checker runs.
 
@@ -11,7 +11,7 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 - **One idea per part, built from earlier parts.** Each part names the earlier part it builds on in one sentence and never reteaches it. Later parts are not named, except as "a later part".
 - **Point back to the ideas instead of reteaching them.** Name another playlist's short by its topic, never by its part number ("the Distributed Systems short on idempotency"). The shorts this series leans on:
   - Distributed Systems: `ds-retries-idempotency`, `ds-delivery-semantics`, `ds-replication`, `ds-consistency-models`, `ds-quorums`, `ds-leases-fencing`, `ds-sharding`, `ds-transactions`, `ds-distributed-transactions`, `ds-logs`, `ds-backpressure`.
-  - Blockchain: `bc-forks` (reorgs), `bc-finality`, `bc-nodes`, `bc-transaction-life` (nonces and fees), `bc-key-custody` (hot and cold keys, multisig, threshold signatures), `bc-exchange-deposits` (counting a deposit).
+  - Blockchain: `bc-bridges` and `bc-bridge-hacks` (cross-chain messages), `bc-proof-of-stake` and `bc-staking-risks` (validators and slashing), `bc-forks` (reorgs), `bc-finality`, `bc-nodes`, `bc-transaction-life` (nonces and fees), `bc-key-custody` (hot and cold keys, multisig, threshold signatures), `bc-exchange-deposits` (counting a deposit).
   - Go: `go-json-rpc` (talking to a node), `go-reorg-safe`, `go-worker-pool`, `go-observability`, `go-postgres`.
   - Identity and Access: `secrets-management`, `least-privilege`, `jwt`. Web App Security: `tls`, `threat-modeling`.
   Links use `https://imranpollob.com/shorts/<slug>/`.
@@ -22,7 +22,7 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 - **Estimates are labelled as estimates.** Back-of-envelope numbers (users, requests per second, bytes per row) are made up for the example and say so on the card. Latency figures (memory versus disk versus network) need a cited source, or "roughly".
 - **Facts about chains that change with upgrades need a fetched primary source** (block times, finality times, fee rules), as in the Blockchain series.
 - **Interview focus without an interview line.** The quiz asks what an interviewer would ask (a follow-up, a failure case, a trade-off). The recap has no "in an interview, say" line.
-- Tags: `[system-design, interviews]`, plus `blockchain` on parts 13 to 16, 18 and 20, and `payments` on parts 12 and 17.
+- Tags: `[system-design, interviews]`, plus `blockchain` on parts 13 to 17 and 19 to 22, and `payments` on parts 12 and 18.
 - `draft: false`.
 
 ## Final order
@@ -47,10 +47,12 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 | 14 | sd-block-indexer | How do you index a chain that can rewrite itself? | lofi-house |
 | 15 | sd-withdrawals | How does an exchange send a withdrawal safely? | marimba |
 | 16 | sd-signing-service | How do you design a wallet's signing service? | space-star-sequencer |
-| 17 | sd-payment-flow | What happens after you tap Pay? | zen-lullaby-gears |
-| 18 | sd-price-feed | How do you build a live price feed? | acoustic |
-| 19 | sd-matching-engine | How does an exchange match buyers and sellers? | chillhop |
-| 20 | sd-wallet-backend | How does a wallet app show your balance on every chain? | deep-house |
+| 17 | sd-validator-fleet | How do you run thousands of validators without getting slashed? | zen-lullaby-gears |
+| 18 | sd-payment-flow | What happens after you tap Pay? | acoustic |
+| 19 | sd-price-feed | How do you build a live price feed? | chillhop |
+| 20 | sd-cross-chain-relayer | How do you deliver a message from one chain to another? | deep-house |
+| 21 | sd-matching-engine | How does an exchange match buyers and sellers? | focus |
+| 22 | sd-wallet-backend | How does a wallet app show your balance on every chain? | lofi-house |
 
 ---
 
@@ -248,7 +250,19 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 
 **Sources.** NIST SP 800-57 Part 1 (key management). AWS CloudHSM or Google Cloud HSM docs, as a named HSM example. RFC 9591 (FROST threshold signatures). Fireblocks or Coinbase public docs on MPC wallets and transaction policies, as named examples (what they say they offer, not their internals).
 
-### Part 17: sd-payment-flow, "What happens after you tap Pay?"
+### Part 17: sd-validator-fleet, "How do you run thousands of validators without getting slashed?"
+
+**Teach.** A staking company runs validators for customers, and two failures cost money in opposite directions. Being offline misses duties and loses a little reward. Signing twice gets a validator slashed, and many slashed together lose far more (the Blockchain short on staking risks). So never trade safety for uptime: a missed hour costs much less than one double signature. The design: execution and consensus clients on each machine. Validator keys kept in a **remote signer** with a slashing protection database, not on the client machines (the fencing idea from the Distributed Systems short on leases). Failover that is slow and fenced, with doppelganger checks. Client diversity across the fleet, so one client bug can't slash everyone at once. Monitoring of missed duties and of the fleet's share of any one client, data centre or cloud.
+
+**Animate.** A fleet map of machines across three data centres, each running a pair of clients. Keys inside a separate signer vault, every request checked against a signing record. A machine failing and a standby waiting, watching the network for the key, before it takes over. A pie of client software across the fleet, and a bug in one slice greying out only that slice. A scale weighing an hour offline against one double signature.
+
+**Sim.** A fleet of validators under random machine failures: compare fast unfenced failover with slow fenced failover, as rewards missed versus slashings (assert zero slashings when fenced). Correlation exposure: the penalty if one client's bug hits 10%, 30% or 60% of the fleet, using the spec's correlation rule (verify the constants from the spec).
+
+**Links.** Part 9. The Blockchain shorts on proof of stake and staking risks. The Distributed Systems short on leases and fencing.
+
+**Sources.** ethereum.org, staking and "Rewards and penalties". Ethereum consensus specs (slashing and the correlation penalty, current fork). EIP-3076 (slashing protection interchange). Web3Signer docs (remote signing and slashing protection). Lighthouse book, "Doppelganger Protection". clientdiversity.org.
+
+### Part 18: sd-payment-flow, "What happens after you tap Pay?"
 
 **Teach.** A card payment is a conversation between several parties: the shop, its payment processor, the card network, and Alice's bank. **Authorize** (the bank holds the funds), then **capture** (take them), and later **settle** (money actually moves between banks). Model each payment as a **state machine** with clear states and allowed moves, so a retry or a late callback can't push it backwards. Idempotency keys on every call (Part 8). The bank's answer may come later by webhook, so the system is asynchronous. Daily reconciliation against processor reports catches what fell through. A stablecoin payment replaces some of these steps with a chain transfer, and its own finality.
 
@@ -260,7 +274,7 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 
 **Sources.** Stripe docs: "How PaymentIntents work", "Place a hold on a payment method" (authorize and capture), "Webhooks". Federal Reserve or Visa public explainer on card authorization, clearing and settlement, as the industry source.
 
-### Part 18: sd-price-feed, "How do you build a live price feed?"
+### Part 19: sd-price-feed, "How do you build a live price feed?"
 
 **Teach.** A price feed gathers trades and quotes from many exchanges and publishes one trustworthy price per asset, fast. Ingest each source's stream separately, since one slow or broken source must not stall the rest. Normalise symbols and units. Aggregate with a method robust to outliers: a median, or a volume-weighted price with outlier filtering, not a plain average. Detect **staleness**: a source that stops updating must drop out, and the feed must say when it is old. Publish with pub/sub fan-out to many clients. Publish on change past a threshold, plus a heartbeat (the pattern Chainlink's on-chain feeds use).
 
@@ -272,7 +286,19 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 
 **Sources.** Chainlink docs, "Data Feeds" (aggregation, deviation threshold and heartbeat). Coinbase Exchange WebSocket feed docs (docs.cdp.coinbase.com), as a named source of market data. Pyth Network docs on price aggregation and confidence, as a second example.
 
-### Part 19: sd-matching-engine, "How does an exchange match buyers and sellers?"
+### Part 20: sd-cross-chain-relayer, "How do you deliver a message from one chain to another?"
+
+**Teach.** A relayer watches a source chain for messages (a token lock, a contract call) and delivers them to a destination chain, where a contract checks them before acting. Requirements: deliver every message exactly once, in order where order matters, only after the source block is final, and never deliver a fake one. The design: a watcher that waits for finality on the source (not just one confirmation). A proof the destination can check: signatures from a committee, a light client of the source chain, or a rollup's own bridge (the Blockchain short on bridges). Replay protection with a unique message id and nonce that the destination records. Retries with backoff, and gas funded on the destination. Rate limits on value moved per hour, plus a pause switch, because the worst case is a forged message minting unbacked tokens (the Blockchain short on bridge hacks).
+
+**Animate.** A message leaving chain A, a finality counter filling, a relayer carrying it with a proof stamp, and chain B's contract checking the stamp and its list of used ids. A replayed message rejected because its id is already used. A relayer that delivers before finality, a reorg on chain A, and an unbacked mint on chain B. A rate-limit bucket on chain B stopping a large forged transfer partway.
+
+**Sim.** A source chain with random reorgs and a relayer delivering after k confirmations versus after finality: count messages delivered whose source was reorged away (assert zero after finality). Replay attempts against a destination with and without a used-id set. A rate limiter capping the loss from one forged message.
+
+**Links.** Parts 6, 7 and 16. The Blockchain shorts on bridges, bridge hacks and finality. The Distributed Systems shorts on delivery semantics and distributed transactions.
+
+**Sources.** Chainlink CCIP docs: architecture, rate limits and risk management (docs.chain.link/ccip). Wormhole docs on guardians and verified action approvals (wormhole.com/docs). IBC specification and the Hermes relayer docs (ibc.cosmos.network, hermes.informal.systems). Each is named as an example of what the product says it does, not its internals.
+
+### Part 21: sd-matching-engine, "How does an exchange match buyers and sellers?"
 
 **Teach.** The order book holds buy orders (bids) and sell orders (asks), sorted by price, then by arrival time (**price-time priority**). A new order that crosses the best opposite price trades, and the rest rests on the book. The engine must be deterministic and fast, so a common design runs **one thread per market** over an in-memory book. Inputs come through a **sequencer** that gives every order a number, and outputs go to an event log. Replaying the log rebuilds the book exactly, which gives failover and audit (state machine replication). Around the engine: risk checks before orders reach it, and market data and the ledger fed from its event log.
 
@@ -284,14 +310,14 @@ This playlist **applies** the Distributed Systems playlist (`docs/distributed-sy
 
 **Sources.** Coinbase Exchange docs on matching (price-time priority) and order types (docs.cdp.coinbase.com). Martin Fowler, "The LMAX Architecture" (martinfowler.com). Nasdaq or CME public docs on matching algorithms, as an industry example.
 
-### Part 20: sd-wallet-backend, "How does a wallet app show your balance on every chain?"
+### Part 22: sd-wallet-backend, "How does a wallet app show your balance on every chain?"
 
-**Teach.** The capstone: put the earlier parts together. A wallet app shows balances, history and alerts across several chains for millions of users. Balances come from nodes through an RPC gateway (Part 13), cached per block. History comes from an indexer (Part 14), because nodes can't answer "all transfers to this address" quickly. Token prices come from a price feed (Part 18). Push notifications fire when the indexer sees a transfer to a user's address, at the user's chosen confidence (pending or final). Watch for the traps: fake tokens with real names, spam airdrops, and showing a pending transfer as final. The keys stay on the phone, so the backend only ever reads.
+**Teach.** The capstone: put the earlier parts together. A wallet app shows balances, history and alerts across several chains for millions of users. Balances come from nodes through an RPC gateway (Part 13), cached per block. History comes from an indexer (Part 14), because nodes can't answer "all transfers to this address" quickly. Token prices come from a price feed (Part 19). Push notifications fire when the indexer sees a transfer to a user's address, at the user's chosen confidence (pending or final). Watch for the traps: fake tokens with real names, spam airdrops, and showing a pending transfer as final. The keys stay on the phone, so the backend only ever reads.
 
 **Animate.** A phone screen with balances on three chains. Behind it, the services from earlier parts lighting up one by one: gateway, indexer, price feed, notifier. An incoming transfer showing "pending" then "final". A spam token with a famous name filtered out by its contract address.
 
 **Sim.** An end-to-end toy: a chain with a reorg, an indexer, a balance cache and a notifier. Assert the shown balance always matches the canonical chain at the chosen confidence, and that no notification fires for a transfer that a reorg removed.
 
-**Links.** Parts 4, 13, 14 and 18. The Blockchain shorts on exchange deposits and finality.
+**Links.** Parts 4, 13, 14 and 19. The Blockchain shorts on exchange deposits and finality.
 
 **Sources.** Ethereum JSON-RPC specification. ethereum.org on block tags (pending, safe, finalized). The token list standard (tokenlists.org) for known tokens. Firebase Cloud Messaging or Apple Push Notification service docs, as named push examples.

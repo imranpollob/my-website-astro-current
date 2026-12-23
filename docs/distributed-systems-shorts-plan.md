@@ -4,54 +4,62 @@ A new playlist, **Distributed Systems** (id `distributed-systems`), of 18 parts 
 
 The shorts are **conceptual explainers**, not a course in any tool. Each part teaches one idea, why it matters, and the classic trap, with animation doing most of the teaching. Kafka, Postgres, etcd and similar tools appear only as named examples of an idea, never as a walkthrough. Numbers come from small Python simulations that the checker runs.
 
+**Every part is taught through blockchain infrastructure.** A blockchain is a replicated log kept by many nodes, and the services around it (RPC gateways, indexers, exchange ledgers, signers, validators) are classic distributed systems. Each part states the general idea first, in a card or two, then uses a blockchain case as its main worked example. This makes the playlist useful for blockchain interviews, not a generic course.
+
 This playlist teaches the ideas. The **System Design** playlist (`docs/system-design-shorts-plan.md`) puts them to work. Build this one first.
 
 ## Series rules
 
 - **One idea per part, built from earlier parts.** Each part names the earlier part it builds on in one sentence ("Part three showed why a retry can run twice"), and never reteaches it. Later parts are not named, except as "a later part".
+- **General idea first, blockchain case second.** Open with the idea in plain terms (one or two cards, a generic picture), then switch to the blockchain worked example named in the entry below, which carries the walk and the simulation. The recap states the general idea, so it holds outside blockchain too.
 - **Cross-playlist pointers.** Point to a short in another playlist in one sentence and a source link; do not reteach it. **Name another playlist's short by its topic, never by its part number** ("the Blockchain short on BFT quorums"), because inserts renumber playlists. The shorts this series leans on:
   - `bc-consensus` (How do strangers agree without a boss?): safety, liveness, FLP.
-  - `bc-bft-quorums` (Why does BFT need two thirds of the votes?): quorums when nodes can lie.
-  - `bc-forks` (What happens when two blocks arrive at once?): a chain that rewrites its recent past.
-  - `bc-nodes` (What does a node actually do?): gossip between nodes.
-  - `go-context-select` (How do you stop Go code on time?): timeouts in code.
-  - `go-worker-pool` (How do you fetch a million blocks safely?): bounded concurrency.
-  - `go-postgres` (How does a Go service store data safely?): transactions from a service.
-  - `go-reorg-safe` (How does Go code survive a reorg?): idempotent writes in practice.
+  - `bc-forks` (What happens when two blocks arrive at once?): reorgs.
+  - `bc-nodes` (What does a node actually do?): gossip, full and archive nodes.
+  - `bc-transaction-life` (What happens between send and final?): nonces, mempool, fees.
+  - `bc-finality` (What does final really mean?): probabilistic and economic finality.
+  - `bc-bft-quorums` and `bc-bft-voting`: quorums and voting when nodes can lie.
+  - `bc-gasper` (How does Ethereum's consensus work?): fork choice plus finality.
+  - `bc-staking-risks` (What can go wrong with staking?): slashing for double signing.
+  - `bc-sequencers` (Who orders a rollup's transactions?): sequencers.
+  - `bc-solana` (How does Solana run transactions in parallel?): account locks.
+  - `bc-bridges` (How do bridges move tokens between chains?): cross-chain transfers.
+  - `bc-exchange-deposits` (How should an exchange count a deposit?): crediting deposits.
+  - `go-context-select`, `go-worker-pool`, `go-postgres`, `go-reorg-safe`, `go-json-rpc`: the same ideas in Go code.
   Links use `https://imranpollob.com/shorts/<slug>/`.
-- **Crash faults here, lying nodes in Blockchain.** Every part assumes nodes may crash, pause or lose messages, but do not lie. Say so where it matters (Raft, quorums), and point to the Blockchain BFT shorts for nodes that lie.
-- **Shared cast.** Clients are Alice and Bob. Servers are S1, S2, S3, and so on. A network fault is shown as a cut cable or a pause, never as a person. Mallory does not appear: this series is about faults, not attacks.
-- **Shared vocabulary.** Use these words the same way everywhere: node, replica, leader, follower, request, response, timeout, retry, idempotent, partition (network), shard (data), quorum, log, offset, commit, linearizable, eventually consistent, lease, term.
+- **Crash faults here, lying nodes in Blockchain.** Every part assumes machines may crash, pause or lose messages, but do not lie. Say so where it matters (Raft, quorums), and point to the Blockchain BFT shorts for nodes that lie.
+- **Shared cast.** Users are Alice and Bob. Servers are S1, S2, S3, and so on. Blockchain nodes are N1, N2, N3, and so on. Validators are V1, V2, as in the Blockchain series. A network fault is shown as a cut cable or a pause, never as a person. Mallory appears only where a part's example involves an attacker.
+- **Shared vocabulary.** Use these words the same way everywhere: node, replica, leader, follower, request, response, timeout, retry, idempotent, partition (network), shard (data), quorum, log, offset, commit, linearizable, eventually consistent, lease, term. Blockchain words keep the Blockchain series' meaning: block, block height, reorg, confirmation, finality, nonce, mempool.
 - **Two meanings of partition.** A network partition is a cut between nodes. Data partitioning is called **sharding** in this series, to keep the two apart.
-- **Claims about real systems need a fetched source.** For example, how Kafka orders messages, what Postgres's isolation levels allow, how Spanner's TrueTime works, or what DynamoDB promises. Use the system's own documentation or the original paper. Version-dependent defaults (Kafka's delivery settings, Postgres's default isolation level) need "at the time of writing" or no number.
+- **Claims about real systems need a fetched source.** For example, how Kafka orders messages, what Postgres's isolation levels allow, how Spanner's TrueTime works, Bitcoin's timestamp rules, Ethereum's slot timing, or how a client's slashing protection works. Use the system's own documentation, specification or the original paper. Version-dependent facts (Kafka's delivery settings, Postgres's default isolation level, Ethereum's slot length, mempool size limits) need "at the time of writing" or no number.
 - **Interview focus without an interview line.** The quiz asks the questions an interviewer would ask. The recap has no "in an interview, say" line.
-- Tags: `[distributed-systems, interviews]`.
+- Tags: `[distributed-systems, interviews, blockchain]`.
 - `draft: false`.
 
 ## Final order and dates
 
 **Proposed dates (to confirm):** three a day in the free slots after the Blockchain playlist. Parts 1 and 2 go on 2026-12-13 at 12:00 and 18:00 UTC. Parts 3 to 17 go on 2026-12-14 to 12-18 at 06:00, 12:00 and 18:00. Part 18 goes on 2026-12-19 at 06:00. No other shorts are dated 12-14 to 12-19.
 
-| Part | Slug | Title | Date (UTC) | Music |
-|---|---|---|---|---|
-| 1 | ds-why-distributed | Why split a system across machines? | 12-13 12:00 | acoustic |
-| 2 | ds-partial-failure | Why is a timeout not an answer? | 12-13 18:00 | chillhop |
-| 3 | ds-retries-idempotency | Why can a retry charge you twice? | 12-14 06:00 | deep-house |
-| 4 | ds-delivery-semantics | Is exactly-once delivery possible? | 12-14 12:00 | focus |
-| 5 | ds-clocks | Why can't servers trust their clocks? | 12-14 18:00 | lofi-house |
-| 6 | ds-logical-clocks | How do you order events without a clock? | 12-15 06:00 | marimba |
-| 7 | ds-replication | How does a database keep its copies in sync? | 12-15 12:00 | space-star-sequencer |
-| 8 | ds-consistency-models | What does consistent actually mean? | 12-15 18:00 | zen-lullaby-gears |
-| 9 | ds-cap | What does the CAP theorem really say? | 12-16 06:00 | acoustic |
-| 10 | ds-quorums | How do quorums keep copies honest? | 12-16 12:00 | chillhop |
-| 11 | ds-failure-detection | How do thousands of nodes know who is alive? | 12-16 18:00 | deep-house |
-| 12 | ds-leases-fencing | Why can two servers both think they lead? | 12-17 06:00 | focus |
-| 13 | ds-raft | How does Raft agree on one log? | 12-17 12:00 | lofi-house |
-| 14 | ds-sharding | How do you split data across machines? | 12-17 18:00 | marimba |
-| 15 | ds-transactions | What does a transaction really promise? | 12-18 06:00 | space-star-sequencer |
-| 16 | ds-distributed-transactions | How do you commit across two databases? | 12-18 12:00 | zen-lullaby-gears |
-| 17 | ds-logs | Why do so many systems run on a log? | 12-18 18:00 | acoustic |
-| 18 | ds-backpressure | What happens when work arrives faster than you can do it? | 12-19 06:00 | chillhop |
+| Part | Slug | Title | Blockchain worked example | Date (UTC) | Music |
+|---|---|---|---|---|---|
+| 1 | ds-why-distributed | Why split a system across machines? | An exchange's deposit service, one server versus three; a chain as the extreme case | 12-13 12:00 | acoustic |
+| 2 | ds-partial-failure | Why is a timeout not an answer? | A transaction broadcast that times out | 12-13 18:00 | chillhop |
+| 3 | ds-retries-idempotency | Why can a retry charge you twice? | A withdrawal resent with a new nonce | 12-14 06:00 | deep-house |
+| 4 | ds-delivery-semantics | Is exactly-once delivery possible? | Crediting each deposit exactly once | 12-14 12:00 | focus |
+| 5 | ds-clocks | Why can't servers trust their clocks? | Block timestamps, and ordering by block not by time | 12-14 18:00 | lofi-house |
+| 6 | ds-logical-clocks | How do you order events without a clock? | Block height as a shared clock; mempools with no order | 12-15 06:00 | marimba |
+| 7 | ds-replication | How does a database keep its copies in sync? | Nodes behind the head; an exchange ledger's replicas | 12-15 12:00 | space-star-sequencer |
+| 8 | ds-consistency-models | What does consistent actually mean? | Load-balanced RPC nodes and block numbers going backwards | 12-15 18:00 | zen-lullaby-gears |
+| 9 | ds-cap | What does the CAP theorem really say? | Longest-chain chains fork, BFT chains halt, Ethereum does both | 12-16 06:00 | acoustic |
+| 10 | ds-quorums | How do quorums keep copies honest? | Asking several RPC nodes and taking the majority | 12-16 12:00 | chillhop |
+| 11 | ds-failure-detection | How do thousands of nodes know who is alive? | Gossip in a peer-to-peer network | 12-16 18:00 | deep-house |
+| 12 | ds-leases-fencing | Why can two servers both think they lead? | A backup validator that double signs | 12-17 06:00 | focus |
+| 13 | ds-raft | How does Raft agree on one log? | Keeping one active rollup sequencer; Raft versus Tendermint | 12-17 12:00 | lofi-house |
+| 14 | ds-sharding | How do you split data across machines? | An indexer's transfers table, and hot addresses | 12-17 18:00 | marimba |
+| 15 | ds-transactions | What does a transaction really promise? | Two withdrawals racing past one balance check | 12-18 06:00 | space-star-sequencer |
+| 16 | ds-distributed-transactions | How do you commit across two databases? | A ledger and a chain that can't share a commit | 12-18 12:00 | zen-lullaby-gears |
+| 17 | ds-logs | Why do so many systems run on a log? | The chain as a log; an indexer as its consumer | 12-18 18:00 | acoustic |
+| 18 | ds-backpressure | What happens when work arrives faster than you can do it? | The mempool and fees as backpressure | 12-19 06:00 | chillhop |
 
 The date field is `2026-12-DDTHH:00:00Z`.
 
@@ -63,216 +71,256 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Teach.** One machine is simple: one clock, one memory, and it either works or it doesn't. Three reasons to use many: more load than one machine can take, staying up when a machine dies, and being near users far apart. The price is **partial failure**: some parts work while others don't, and you can't always tell which. The fallacies of distributed computing (the network is reliable, latency is zero, bandwidth is infinite, and so on). When one big machine plus a backup is the right answer.
 
-**Animate.** One server under rising load, its queue overflowing. Copies spreading the load. One copy going dark while the others carry on. A request crossing an ocean, timed against one in the same rack. The fallacies as a checklist, each struck through by a short failure.
+**Blockchain case.** An exchange's deposit service on one server goes down during a market rush and deposits stop being credited. Three servers behind a load balancer keep going when one dies, but now they must agree on who credits what. A blockchain is the extreme case: thousands of machines, no owner, and every fallacy in play.
 
-**Sim.** A toy capacity model: requests per second against one server versus three (with one failed), showing headroom. A latency table for same-rack versus cross-continent round trips. The numbers are illustrative: label them, or take them from a cited source.
+**Animate.** One server under rising load, its queue overflowing. Three copies sharing the load, one going dark while the others carry on. Zoom out to a world map of chain nodes, messages crossing oceans at different speeds. The fallacies as a checklist, each struck through by a short failure.
 
-**Sources.** Peter Deutsch and others, "Fallacies of Distributed Computing" (as summarised by Arnon Rotem-Gal-Oz's paper, or a reputable copy). AWS Builders' Library, "Challenges with distributed systems". Google SRE book, chapter on the production environment (sre.google).
+**Sim.** A toy capacity model: deposits per second against one server versus three (with one failed), showing headroom. A latency table for same-rack versus cross-continent round trips, labelled as illustrative or taken from a cited source.
+
+**Links.** The Blockchain short on why blockchains exist.
+
+**Sources.** Peter Deutsch and others, "Fallacies of Distributed Computing" (as summarised by Arnon Rotem-Gal-Oz's paper, or a reputable copy). AWS Builders' Library, "Challenges with distributed systems". ethereum.org, "Nodes and clients" (for the network of nodes).
 
 ### Part 2: ds-partial-failure, "Why is a timeout not an answer?"
 
-**Teach.** Alice's request to S1 gets no reply. Four possibilities: the request was lost, S1 is slow, S1 crashed before acting, or S1 acted and the reply was lost. From Alice's side they all look the same. A timeout is a guess, not a fact: too short and you give up on slow but healthy servers; too long and users wait. The two generals problem: no number of messages over a lossy link makes both sides certain. What you do instead: design so that not knowing is safe (Part 3).
+**Teach.** A request with no reply has four possible stories: lost on the way, the server is slow, the server crashed before acting, or it acted and the reply was lost. From the sender's side they all look the same. A timeout is a guess, not a fact: too short and you give up on healthy servers, too long and users wait. The two generals problem: no number of messages over a lossy link makes both sides certain. What you do instead: design so that not knowing is safe (Part 3), and find out the truth some other way.
 
-**Animate.** Four versions of the same request, side by side, each failing at a different point, all ending in the same silence on Alice's screen. A timeout dial sliding between "gives up on healthy servers" and "users wait forever". Two generals sending messengers back and forth, never both sure.
+**Blockchain case.** Alice's wallet sends a signed transaction to an RPC node, and the call times out. The four stories: the node never got it, the node is slow, the node got it and is gossiping it, or it's already in a block and only the reply was lost. Guessing is dangerous. The safe move is to ask the chain: look the transaction up by its hash, or check the sender's nonce.
 
-**Sim.** A toy network with random delay and loss. Measure how often a fixed timeout wrongly declares a healthy server dead, at three timeout values. Show the trade-off curve.
+**Animate.** Four copies of the same broadcast, each failing at a different point, all ending in the same spinner on Alice's screen. A timeout dial sliding between "gives up on healthy nodes" and "users wait forever". Two generals sending messengers back and forth. Alice's wallet asking a second node "is this hash in a block?" and getting a clear answer.
 
-**Links.** The Blockchain short on consensus (FLP and partial synchrony) for why a delay limit matters.
+**Sim.** A toy RPC with random delay and loss. Measure how often a fixed timeout wrongly declares a healthy node dead, at three timeout values. Show that looking up by hash afterwards finds the true outcome in every case.
 
-**Sources.** AWS Builders' Library, "Timeouts, retries, and backoff with jitter". Jim Gray's description of the two generals problem ("Notes on Data Base Operating Systems", 1978) or a reputable summary. Kleppmann and others, Cambridge "Concurrent and Distributed Systems" lecture notes (cl.cam.ac.uk), section on the two generals.
+**Links.** The Blockchain shorts on consensus (partial synchrony) and on the life of a transaction. The Go short on stopping code on time.
+
+**Sources.** AWS Builders' Library, "Timeouts, retries, and backoff with jitter". Jim Gray's description of the two generals problem ("Notes on Data Base Operating Systems", 1978) or a reputable summary. Ethereum JSON-RPC specification: `eth_sendRawTransaction`, `eth_getTransactionByHash`, `eth_getTransactionCount` (ethereum.github.io/execution-apis).
 
 ### Part 3: ds-retries-idempotency, "Why can a retry charge you twice?"
 
-**Teach.** After a timeout the natural move is to retry. But if S1 acted and only the reply was lost, the retry acts again: two charges, two emails, two withdrawals. An operation is **idempotent** if doing it twice has the same effect as once. Make unsafe operations idempotent with an **idempotency key**: the client picks a unique key, and the server stores the result under it and returns that result on a repeat. Retries also have a crowd problem: many clients retrying at once can knock over a recovering server (a retry storm). The fixes are exponential backoff, jitter, and a cap on retries.
+**Teach.** After a timeout the natural move is to retry. But if the first attempt worked and only the reply was lost, the retry acts again. An operation is **idempotent** if doing it twice has the same effect as once. Make unsafe operations idempotent with an **idempotency key**: the client picks a unique key, and the server stores the result under it and returns that result on a repeat. Retries also have a crowd problem: many clients retrying at once can knock over a recovering server (a retry storm). The fixes are exponential backoff, jitter, and a cap on retries.
 
-**Animate.** Alice pays, the reply is lost, she retries, and the balance drops twice. The same scene with a key: the second request finds the stored result and the balance drops once. A crowd of clients retrying in lockstep against a recovering server, then the same crowd with jittered backoff spreading out.
+**Blockchain case.** An exchange's withdrawal sender times out sending 1 ether to Bob. If the retry builds a new transaction with the next nonce, the chain sees two valid transactions and Bob gets 2 ether. If it resends the same signed transaction, the same nonce makes it idempotent: the chain accepts only one transaction per nonce from an account. The same holds on Bitcoin, where an input can only be spent once. Retry storm: after an RPC provider outage, thousands of wallets retrying in lockstep keep it down.
 
-**Sim.** A charge service with and without idempotency keys, under random reply loss; assert exactly one charge with keys. A retry-storm toy: load on a recovering server with fixed retries versus backoff with full jitter.
+**Animate.** Alice's balance on the exchange and Bob's wallet. A send, a lost reply, a retry with nonce 8 after nonce 7, and two payments landing. The same scene resending nonce 7: the second copy is rejected as already known. A crowd of wallets retrying against a recovering provider, then the same crowd with jittered backoff spreading out.
 
-**Links.** The Go short on reorg-safe code for idempotent writes in practice.
+**Sim.** A withdrawal sender under random reply loss: new-nonce retries over-send, same-nonce resends send exactly once (assert). A retry-storm toy: load on a recovering server with fixed retries versus backoff with full jitter.
 
-**Sources.** Stripe API docs, "Idempotent requests". Stripe blog, "Designing robust and predictable APIs with idempotency". AWS Builders' Library, "Making retries safe with idempotent APIs" and "Timeouts, retries, and backoff with jitter". AWS Architecture blog, "Exponential Backoff And Jitter".
+**Links.** The Blockchain short on the life of a transaction (nonces). The Go short on reorg-safe code.
+
+**Sources.** Stripe API docs, "Idempotent requests". AWS Builders' Library, "Making retries safe with idempotent APIs" and "Timeouts, retries, and backoff with jitter". AWS Architecture blog, "Exponential Backoff And Jitter". ethereum.org, "Transactions" (the nonce).
 
 ### Part 4: ds-delivery-semantics, "Is exactly-once delivery possible?"
 
-**Teach.** Three promises a messaging system can make: at most once (may lose), at least once (may duplicate), exactly once. Over an unreliable network, delivering a message exactly once is impossible in general. What systems actually offer is **effectively once processing**: at-least-once delivery plus idempotent or deduplicated handling, so duplicates cause no extra effect. Where the duplicate check lives matters: it has to be saved in the same transaction as the effect. The trap: acknowledging a message before the work is saved loses it on a crash, and acknowledging after can repeat it.
+**Teach.** Three promises a messaging system can make: at most once (may lose), at least once (may duplicate), exactly once. Over an unreliable network, delivering a message exactly once is impossible in general. What systems actually offer is **effectively once processing**: at-least-once delivery plus idempotent or deduplicated handling, so duplicates cause no extra effect. The duplicate check must be saved in the same transaction as the effect. The trap: acknowledging a message before the work is saved loses it on a crash, and acknowledging after can repeat it.
 
-**Animate.** A message on a conveyor between a producer and a consumer. Three lanes: one drops some messages, one delivers some twice, one delivers twice but the consumer's stamp book rejects the repeat. A crash at the worst moment: work done, acknowledgement not sent, message redelivered.
+**Blockchain case.** A deposit consumer reads new transfers from a queue and credits user balances. It crashes after crediting Alice's 5 coins but before acknowledging, so the transfer is delivered again. Credit it twice and the exchange loses money. Dedupe by the transfer's identity on the chain (transaction hash plus log index), and save that key in the same database transaction as the credit.
 
-**Sim.** A consumer with a crash at random points: ack-first loses messages, ack-after duplicates them, ack-after with a dedup table saved in the same transaction ends with each effect exactly once. Assert the counts.
+**Animate.** Transfers on a conveyor between the chain watcher and the credit service. Three lanes: one drops a deposit, one credits a deposit twice, and one has a stamp book of (hash, log index) keys that rejects the repeat. A crash at the worst moment: credit saved, acknowledgement not sent, transfer redelivered.
 
-**Links.** Part 3.
+**Sim.** A consumer with a crash at random points: ack-first loses deposits, ack-after credits some twice, ack-after with the dedup key in the same transaction credits each exactly once. Assert the totals.
 
-**Sources.** Apache Kafka documentation, design section on message delivery semantics (kafka.apache.org). Confluent blog, "Exactly-Once Semantics Are Possible: Here's How Kafka Does It" (as a named example, with "at the time of writing"). Tyler Treat, "You Cannot Have Exactly-Once Delivery" (bravenewgeek.com).
+**Links.** Part 3. The Blockchain short on exchange deposits.
+
+**Sources.** Apache Kafka documentation, design section on message delivery semantics (kafka.apache.org). Tyler Treat, "You Cannot Have Exactly-Once Delivery" (bravenewgeek.com). Ethereum JSON-RPC specification, `eth_getLogs` (logs carry a transaction hash and log index).
 
 ### Part 5: ds-clocks, "Why can't servers trust their clocks?"
 
-**Teach.** Each machine has its own clock, and they drift apart. NTP pulls them close, but not exactly together, and can even jump a clock backwards. Two kinds of clock: wall-clock time (for humans, can jump) and monotonic time (only moves forward, for measuring durations). The classic bug: **last write wins** by timestamp silently throws away a newer write from a server whose clock runs behind. Spanner's answer: TrueTime gives an uncertainty interval, and a commit waits out the uncertainty.
+**Teach.** Each machine has its own clock, and they drift apart. NTP pulls them close but not exactly together, and can jump a clock backwards. Two kinds of clock: wall-clock time (for humans, can jump) and monotonic time (only moves forward, for measuring durations). The classic bug: **last write wins** by timestamp silently throws away a newer write from a server whose clock runs behind. Spanner's answer: TrueTime gives an uncertainty interval, and a commit waits it out.
 
-**Animate.** Three clocks on three servers ticking at slightly different speeds. Two writes to the same key: the later one carries an earlier timestamp and loses. A wall clock jumping backwards while a monotonic counter keeps rising. A TrueTime interval as a shaded band, and a commit waiting until the band has passed.
+**Blockchain case.** Block timestamps are set by whoever makes the block, within loose rules. Bitcoin accepts a timestamp above the median of the previous 11 blocks and not too far in the future, so consecutive blocks can go backwards in time. Ethereum ties each block's timestamp to its slot. Either way, order events by block number and position in the block, never by timestamps or a server's clock. Two indexer servers resolving a conflict by their own clocks reproduce the last-write-wins bug.
 
-**Sim.** Two servers with clock skew writing the same key under last-write-wins; count how often the truly later write is lost, at three skew values. A duration measured with a wall clock that jumps (negative time) versus a monotonic clock.
+**Animate.** Three clocks on three servers ticking at slightly different speeds; a later write losing to an earlier one with a bigger timestamp. A row of Bitcoin blocks whose timestamps go 10:04, 10:01, 10:09, while their heights only go up. A wall clock jumping backwards beside a monotonic counter that keeps rising.
 
-**Sources.** RFC 5905 (NTPv4). Corbett and others, "Spanner: Google's Globally-Distributed Database" (OSDI 2012), TrueTime section. Go `time` package docs on monotonic clocks (pkg.go.dev/time), as a concrete example. Kleppmann's Cambridge lecture notes on physical clocks.
+**Sim.** Two servers with clock skew writing the same key under last-write-wins: how often the truly later write is lost, at three skew values. A toy chain whose timestamps follow a median-of-11 rule: assert some timestamps decrease while heights never do.
+
+**Links.** Part 4.
+
+**Sources.** RFC 5905 (NTPv4). Corbett and others, "Spanner: Google's Globally-Distributed Database" (OSDI 2012), TrueTime section. Bitcoin developer guide on block headers and timestamps, and BIP-113 (median time past) (developer.bitcoin.org, github.com/bitcoin/bips). Ethereum consensus specs, `compute_timestamp_at_slot` (github.com/ethereum/consensus-specs; slot length "at the time of writing"). Go `time` package docs on monotonic clocks.
 
 ### Part 6: ds-logical-clocks, "How do you order events without a clock?"
 
-**Teach.** What matters is often not when something happened but what could have caused what. Lamport's **happens-before**: A before B if they are on the same server in order, or A is a send and B the matching receive, or by chaining. A Lamport clock is a counter that respects happens-before, but two numbers can't tell you whether events were concurrent. A **vector clock** keeps one counter per server and can tell "before", "after" and "concurrent" apart. That's how a store knows two writes conflict rather than one replacing the other.
+**Teach.** What matters is often not when something happened but what could have caused what. Lamport's **happens-before**: A before B if they are on the same server in order, or A is a send and B the matching receive, or by chaining. A Lamport clock is a counter that respects happens-before, but two numbers can't tell you whether events were concurrent. A **vector clock** keeps one counter per server and tells "before", "after" and "concurrent" apart, so a store knows two writes conflict rather than one replacing the other.
 
-**Animate.** Three timelines with messages as arrows between them. Lamport counters ticking up and jumping on receive. Vector clocks as three small boxes per event, compared box by box. Two concurrent writes flagged as a conflict instead of one silently winning.
+**Blockchain case.** A chain is a logical clock everyone shares: (block height, transaction index, log index) puts every event in one agreed order, once the block is final. Before a transaction is in a block there is no such order. Each node's mempool sees transactions in a different order, and two transactions sent at once from different places are truly concurrent. Off-chain state (a withdrawal's status edited by two services) has no chain to order it, which is where vector clocks come in.
 
-**Sim.** Simulate three processes exchanging messages; compute Lamport and vector timestamps; assert that every happens-before pair has smaller Lamport numbers, and that vector clocks find exactly the concurrent pairs (checked against a brute-force graph search).
+**Animate.** Three timelines with message arrows; Lamport counters ticking and jumping on receive; vector clocks as small boxes compared box by box. Two nodes' mempools listing the same three transactions in different orders. Then a block fixing one order for everyone, each event stamped with height and index.
 
-**Links.** Part 5.
+**Sim.** Three processes exchanging messages: compute Lamport and vector timestamps. Assert every happens-before pair has smaller Lamport numbers, and that vector clocks find exactly the concurrent pairs (checked against a brute-force graph search). Two simulated mempools receiving gossip with random delay end up in different orders.
 
-**Sources.** Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System" (CACM 1978, lamport.azurewebsites.net). Colin Fidge (1988) and Friedemann Mattern (1989) on vector time. DeCandia and others, "Dynamo: Amazon's Highly Available Key-value Store" (SOSP 2007), section on vector clocks.
+**Links.** Part 5. The Blockchain shorts on nodes and on the life of a transaction.
+
+**Sources.** Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System" (CACM 1978). Colin Fidge (1988) and Friedemann Mattern (1989) on vector time. DeCandia and others, "Dynamo" (SOSP 2007), section on vector clocks. ethereum.org, "Transactions" (mempool).
 
 ## Replication and consistency
 
 ### Part 7: ds-replication, "How does a database keep its copies in sync?"
 
-**Teach.** Keep copies (replicas) so data survives a dead machine and reads can spread out. The common design: one **leader** takes writes and streams them to **followers**. Synchronous replication waits for a follower before saying "done" (safer, slower). Asynchronous doesn't wait (faster, but a leader crash can lose recent writes). Replication lag causes stale reads: Alice writes, then reads from a follower that hasn't caught up, and her write seems gone. Failover is the dangerous moment: promoting a follower that's behind loses writes, and an old leader that comes back can cause split brain.
+**Teach.** Keep copies (replicas) so data survives a dead machine and reads can spread out. The common design: one **leader** takes writes and streams them to **followers**. Synchronous replication waits for a follower before saying "done" (safer, slower). Asynchronous doesn't wait (faster, but a leader crash can lose recent writes). Replication lag causes stale reads. Failover is the dangerous moment: promoting a follower that's behind loses writes, and an old leader coming back can cause split brain.
 
-**Animate.** A leader with a log, writes streaming to two followers. A sync write waiting for a tick from a follower before the reply. An async write replying at once, then the leader crashing before the follower got it, and the write vanishing. Alice reading from a lagging follower and not seeing her own change.
+**Blockchain case.** Two kinds of replicas in one exchange. Its ledger database runs a leader and followers: promote a lagging follower after a crash and recent deposit credits vanish. And every chain node is a replica of the chain: a node that's a few blocks behind the head serves stale data. Alice sends a transaction, the app checks a lagging node, and it says "not found".
 
-**Sim.** Leader-follower toy with random replication delay: measure stale-read rate at different lags, and count lost writes on a leader crash under sync versus async.
+**Animate.** A ledger leader streaming writes to two followers; an async write lost when the leader crashes. A row of chain nodes at heights 1,000, 1,000 and 997; Alice's transaction in block 999 visible on two nodes and missing on the third.
 
-**Links.** The Go short on storing data safely from a service.
+**Sim.** Leader-follower toy with random replication delay: stale-read rate at different lags, and lost writes on a leader crash under sync versus async. Nodes with random lag behind the head: the share of lookups that miss a recent transaction.
 
-**Sources.** PostgreSQL docs, "High Availability, Load Balancing, and Replication" (streaming replication, synchronous_commit). MySQL docs on semisynchronous replication, as a second named example. Kleppmann's Cambridge lecture notes on replication.
+**Links.** The Blockchain short on nodes. The Go short on storing data safely.
+
+**Sources.** PostgreSQL docs, "High Availability, Load Balancing, and Replication" (streaming replication, synchronous_commit). ethereum.org, "Nodes and clients" (syncing). Ethereum JSON-RPC specification, `eth_blockNumber` and `eth_syncing`.
 
 ### Part 8: ds-consistency-models, "What does consistent actually mean?"
 
-**Teach.** "Consistent" means different promises in different systems. **Linearizable**: the system behaves as if there were one copy and every operation took effect at one instant, so once a write is seen, nobody sees older data. Weaker promises, each cheaper: sequential, causal (effects never appear before their causes), read-your-writes, monotonic reads, and eventual (replicas agree if writes stop). Each weaker model allows a specific anomaly; show one anomaly per model. Pick the weakest model your feature can tolerate.
+**Teach.** "Consistent" means different promises in different systems. **Linearizable**: the system behaves as if there were one copy and every operation took effect at one instant. Weaker promises, each cheaper: sequential, causal (effects never appear before their causes), read-your-writes, monotonic reads (no going back in time), and eventual (replicas agree if writes stop). Each weaker model allows a specific anomaly; show one anomaly per model. Pick the weakest model your feature can tolerate.
 
-**Animate.** A ladder of models from strongest to weakest. On each rung, a short scene of the anomaly it allows: Bob seeing a reply before the post it answers (no causal), Alice's own write disappearing (no read-your-writes), a value going backwards between refreshes (no monotonic reads).
+**Blockchain case.** An app reads from RPC nodes behind a load balancer. Call one hits a node at height 1,000 and call two hits a node at 997, so the block number goes backwards (no monotonic reads). Alice's just-sent transaction is missing on the next call (no read-your-writes). The fixes: route a user to the same node, or ask for data "at least at block N". Separately, Ethereum's "latest", "safe" and "finalized" tags are a ladder of a different promise: how likely the data is to be undone by a reorg.
 
-**Sim.** A small history checker: given a list of operations with start and end times, decide by brute force whether a linearizable order exists. Run it on three histories (one linearizable, one only sequential, one stale read) and assert the verdicts.
+**Animate.** A ladder of models, each rung with its anomaly. The load-balanced app's block counter ticking 1,000 then 997. Alice's transaction appearing, disappearing, reappearing. A second ladder for block tags, from latest (may change) to finalized (very hard to undo).
 
-**Links.** Part 7.
+**Sim.** A small history checker: given operations with start and end times, decide by brute force whether a linearizable order exists. Run it on three histories (linearizable, sequential only, stale read) and assert the verdicts. A load-balanced reader over lagging nodes: count backward block numbers with random routing versus sticky routing (assert zero with sticky).
 
-**Sources.** Jepsen, "Consistency Models" (jepsen.io/consistency), including its map of models. Herlihy and Wing, "Linearizability: A Correctness Condition for Concurrent Objects" (1990). Terry and others, "Session Guarantees for Weakly Consistent Replicated Data" (1994).
+**Links.** Part 7. The Blockchain short on finality.
+
+**Sources.** Jepsen, "Consistency Models" (jepsen.io/consistency). Herlihy and Wing, "Linearizability" (1990). Terry and others, "Session Guarantees for Weakly Consistent Replicated Data" (1994). ethereum.org on block tags (latest, safe, finalized). EIP-1898 (asking for state at a specific block).
 
 ### Part 9: ds-cap, "What does the CAP theorem really say?"
 
 **Teach.** The precise claim: when a network partition cuts replicas apart, a system must either refuse some requests (stay consistent) or answer them with possibly stale data (stay available). It is not "pick any two of three": partitions aren't optional. Its "consistency" means linearizability, and its "availability" means every working node answers. PACELC adds the everyday trade-off: even without a partition, stronger consistency costs latency. Common mislabels, such as calling a database "CA".
 
-**Animate.** Two data centres with a cable between them; the cable cut; a write arriving on one side. Two endings: the far side refuses reads (consistent), or it answers with old data (available). A second scene with the cable fine, where a strong read waits for the far side and a weak read answers at once.
+**Blockchain case.** Chains make this choice too. A longest-chain chain (Bitcoin) keeps making blocks on both sides of a partition, so it stays available, and one side's blocks are reorged away when the partition heals. A BFT chain (CometBFT) halts on any side without two thirds of the votes, so it stays consistent. Ethereum does both: blocks keep coming (available), while finality stops until two thirds are back (consistent), with the inactivity leak eventually restoring it.
 
-**Sim.** A two-replica toy under a partition: a CP mode that rejects requests on the minority side and an AP mode that answers with stale values. Count rejected requests versus stale answers over the partition.
+**Animate.** Two data centres with the cable cut and the two endings (refuse or answer stale). Then three chains split by the same cut: Bitcoin growing two branches and one being dropped on healing; a BFT chain freezing on both sides; Ethereum adding blocks while its finality line stops moving.
 
-**Links.** Part 8.
+**Sim.** A partition toy with two node groups (60/40): blocks produced per side and blocks reorged after healing under longest-chain rules, versus a BFT rule where neither side has two thirds and nothing is produced. Assert no conflicting final blocks under the BFT rule.
 
-**Sources.** Gilbert and Lynch, "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services" (2002). Eric Brewer, "CAP Twelve Years Later: How the Rules Have Changed" (IEEE Computer 2012). Daniel Abadi, "Consistency Tradeoffs in Modern Distributed Database System Design" (IEEE Computer 2012, PACELC). Kleppmann, "Please stop calling databases CP or AP" (martin.kleppmann.com, 2015).
+**Links.** Part 8. The Blockchain shorts on forks, BFT quorums and Gasper.
+
+**Sources.** Gilbert and Lynch, "Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services" (2002). Eric Brewer, "CAP Twelve Years Later" (IEEE Computer 2012). Daniel Abadi, PACELC (IEEE Computer 2012). Neu, Tas and Tse, "Ebb-and-Flow Protocols: A Resolution of the Availability-Finality Dilemma" (IEEE S&P 2021). CometBFT docs on consensus and liveness. ethereum.org, proof-of-stake finality and the inactivity leak.
 
 ### Part 10: ds-quorums, "How do quorums keep copies honest?"
 
-**Teach.** Leaderless replication: write to several replicas and read from several. With N copies, wait for W acknowledgements on a write and R answers on a read. If W + R > N, every read set overlaps every write set, so a read sees at least one copy of the latest write. Pick the newest by version. Read repair and anti-entropy fix stale copies in the background. Sloppy quorums (writing to stand-ins during an outage) keep things available but break the overlap guarantee. Majority quorums of crashed-but-honest nodes are the crash-fault version of the Blockchain short on BFT quorums.
+**Teach.** Leaderless replication: write to several replicas and read from several. With N copies, wait for W acknowledgements on a write and R answers on a read. If W + R > N, every read set overlaps every write set, so a read sees at least one copy of the latest write. Pick the newest by version. Read repair fixes stale copies. Sloppy quorums keep things available but break the overlap guarantee.
 
-**Animate.** Five replicas as boxes. A write lighting up three, a read touching three others, the overlap glowing. W + R ≤ N: a read that misses every fresh copy. Read repair copying the newest version onto a stale replica.
+**Blockchain case.** A deposit service that trusts one RPC node trusts that node's bugs, lag and provider. Ask three nodes from different providers for the same thing at the same block (a balance, a receipt) and act only when two agree. That's a read quorum. If the nodes are only lagging or crashed, a majority works. Nodes that may lie need the bigger quorums of the Blockchain BFT shorts.
 
-**Sim.** For N = 3 and N = 5, enumerate every write set and read set of the given sizes; assert overlap exactly when W + R > N. A random-failure toy measuring stale-read rate for a few (W, R) choices.
+**Animate.** Five replicas, a write lighting up three, a read touching three others, the overlap glowing; W + R ≤ N missing the fresh copy. Then a deposit checker asking N1, N2 and N3 for Alice's receipt: two say "success", the lagging one says "not found", and the checker goes with the agreeing two.
 
-**Links.** Part 7. The Blockchain short on BFT quorums, for the version where nodes can lie (two thirds instead of a majority).
+**Sim.** For N = 3 and N = 5, enumerate every write set and read set; assert overlap exactly when W + R > N. Three nodes with random lag and one with occasional wrong answers: error rate trusting one node versus a 2-of-3 majority at a fixed block.
 
-**Sources.** DeCandia and others, "Dynamo" (SOSP 2007), sections on quorums, sloppy quorums and hinted handoff. Apache Cassandra docs on consistency levels (cassandra.apache.org), as a named example. Gifford, "Weighted Voting for Replicated Data" (SOSP 1979).
+**Links.** Part 7. The Blockchain shorts on BFT quorums and nodes.
+
+**Sources.** DeCandia and others, "Dynamo" (SOSP 2007), sections on quorums and sloppy quorums. Gifford, "Weighted Voting for Replicated Data" (SOSP 1979). Ethereum JSON-RPC specification, `eth_getTransactionReceipt` and block-number parameters.
 
 ### Part 11: ds-failure-detection, "How do thousands of nodes know who is alive?"
 
-**Teach.** Every node pinging every other node doesn't scale: the messages grow with the square of the cluster. Heartbeats and timeouts can only ever say "suspected dead" (Part 2). Two better ideas: the phi accrual detector turns heartbeat timing into a level of suspicion instead of yes or no. Gossip spreads membership news like a rumour, each node telling a few random others, reaching everyone in about log(n) rounds. SWIM combines indirect pings (asking others to check a node) with gossip. The trap: a slow or overloaded node gets declared dead and removed, its work moves elsewhere and overloads the next node (cascading failure).
+**Teach.** Every node pinging every other node doesn't scale: messages grow with the square of the cluster. Heartbeats can only ever say "suspected dead" (Part 2). Better ideas: the phi accrual detector turns heartbeat timing into a level of suspicion. **Gossip** spreads news like a rumour, each node telling a few random others, reaching everyone in about log(n) rounds. SWIM adds indirect pings. The trap: an overloaded node declared dead hands its work to the next node and overloads it too (cascading failure).
 
-**Animate.** A grid of nodes with all-to-all ping lines thickening into a mess. A rumour spreading by gossip in rounds, the infected share rising. One slow node marked suspect, then checked by two others before being declared dead.
+**Blockchain case.** A chain's peer-to-peer network runs on gossip. A new block or transaction is passed to a few peers, who pass it on, until every node has it. Ethereum's consensus layer uses libp2p's gossipsub, which keeps a small mesh of peers per topic and scores peers so that silent or spammy ones get dropped. That's failure detection and gossip in one.
 
-**Sim.** Gossip spread in a cluster of 1,000 nodes, each telling 3 random peers per round; record rounds until everyone knows, over many runs. Repeat for 100 and 10,000 nodes to show the rounds grow like log n. Message count per round for all-to-all versus gossip.
+**Animate.** A grid of nodes with all-to-all ping lines thickening into a mess. A new block spreading by gossip in rounds, the share of nodes that have it rising. A peer that stops forwarding losing score and being replaced in the mesh.
 
-**Links.** Part 2. The Blockchain short on nodes, where gossip spreads blocks and transactions.
+**Sim.** Gossip spread in networks of 100, 1,000 and 10,000 nodes, each forwarding to a few random peers: rounds until every node has the block, showing growth like log n. Message count per round, all-to-all versus gossip.
 
-**Sources.** Das, Gupta and Motivala, "SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol" (DSN 2002). Hayashibara and others, "The φ Accrual Failure Detector" (2004). HashiCorp memberlist or Serf docs, as a named SWIM implementation. Google SRE book, "Addressing Cascading Failures".
+**Links.** Part 2. The Blockchain short on nodes.
+
+**Sources.** Das, Gupta and Motivala, "SWIM" (DSN 2002). Hayashibara and others, "The φ Accrual Failure Detector" (2004). libp2p gossipsub specification (github.com/libp2p/specs, pubsub/gossipsub). Ethereum consensus specs, p2p interface (gossip topics). Google SRE book, "Addressing Cascading Failures".
 
 ## Coordination
 
 ### Part 12: ds-leases-fencing, "Why can two servers both think they lead?"
 
-**Teach.** Many jobs need exactly one worker: one leader, one lock holder, one cron runner. A **lease** is a lock that expires, so a crashed holder can't block everyone forever. But a holder can pause (a garbage collector stall, a slow disk, a laptop lid) past its lease without knowing, then wake up and act as if it still holds it. Two writers, corrupted data. The fix is a **fencing token**: every lease grant comes with a number that only grows, and the storage refuses any write carrying a smaller number than one it has seen.
+**Teach.** Many jobs need exactly one worker: one leader, one lock holder, one sender. A **lease** is a lock that expires, so a crashed holder can't block everyone. But a holder can pause (a garbage collector stall, a slow disk) past its lease without knowing, then wake and act as if it still holds it: two writers, corrupted data. The fix is a **fencing token**: every lease comes with a number that only grows, and the storage refuses any write with a smaller number than one it has seen.
 
-**Animate.** S1 holds a lease, then freezes. The lease runs out and S2 takes it. S1 wakes and writes, and the data gets two conflicting edits. The same scene with tokens: S2's write carries 34, S1's late write carries 33, and storage rejects it.
+**Blockchain case.** A staking operator runs a backup machine with the same validator key "for redundancy". The main machine freezes, the backup takes over, then the main one wakes up, and both sign. That's two conflicting votes for one slot: the validator is slashed (the Blockchain short on staking risks). The defences are the same idea as fencing. A **slashing protection database** records what the key has signed and refuses to sign anything that conflicts. **Doppelganger protection** makes a starting validator wait and watch the network for its own key before it signs.
 
-**Sim.** A lock service plus storage, with random pauses; without fencing count corrupting double writes, with fencing assert zero.
+**Animate.** S1 holding a lease, freezing, S2 taking over, S1 waking and writing: two conflicting edits. The same with tokens 33 and 34, and storage rejecting 33. Then V1's two machines: the backup signs, the frozen main one wakes and signs too, and a slashing banner appears. The replay: a shared slashing protection record refusing the second signature.
 
-**Links.** Part 5 (why a lease can't rely on synchronised clocks).
+**Sim.** A lock service plus storage with random pauses: double writes without fencing, zero with fencing (assert). A validator pair with failover and random pauses: double-sign count without protection, zero with a shared signing record (assert).
 
-**Sources.** Martin Kleppmann, "How to do distributed locking" (martin.kleppmann.com, 2016). Mike Burrows, "The Chubby lock service for loosely-coupled distributed systems" (OSDI 2006), sequencers section. etcd docs on leases (etcd.io), as a named example.
+**Links.** Part 5. The Blockchain shorts on staking risks and proof of stake.
+
+**Sources.** Martin Kleppmann, "How to do distributed locking" (martin.kleppmann.com, 2016). Burrows, "The Chubby lock service" (OSDI 2006), sequencers section. EIP-3076 (slashing protection interchange format). Lighthouse book, "Doppelganger Protection" (lighthouse-book.sigmaprime.io). Web3Signer docs on slashing protection, as a named remote signer.
 
 ### Part 13: ds-raft, "How does Raft agree on one log?"
 
-**Teach.** Raft keeps a replicated log identical on a majority of servers, which turns any deterministic service into a fault-tolerant one (state machine replication). Time is split into **terms**, each with at most one leader. Leader election: a follower that hears nothing starts an election, and a majority vote makes it leader. Election timeouts are randomised to avoid split votes. Log replication: the leader appends entries and sends them out, and an entry is committed once a majority stores it. Safety: a candidate can't win without the newest committed entries, so committed entries are never lost. Raft tolerates crashes, not lies: five servers survive two crashes.
+**Teach.** Raft keeps a replicated log identical on a majority of servers, which turns any deterministic service into a fault-tolerant one (state machine replication). Time is split into **terms**, each with at most one leader. A follower that hears nothing starts an election, and a majority vote makes it leader. Election timeouts are randomised to avoid split votes. The leader appends entries, and an entry is committed once a majority stores it. A candidate can't win without the newest committed entries, so committed entries are never lost. Raft tolerates crashes, not lies: five servers survive two crashes.
 
-**Animate.** Five servers; the leader's heartbeat stopping; one follower's timer running out first; votes flowing to it; a new term number on every server. Entries flowing from the leader, turning committed when three of five hold them. A crashed server rejoining and its log being brought back in line.
+**Blockchain case.** Raft runs inside blockchain infrastructure where the machines trust each other but crash. For example, a rollup team can keep one active sequencer with standbys ready, using Raft to decide which one is active, so a crash never leaves two sequencers or none (verify a real example, such as Optimism's op-conductor, from its docs before naming it). Then the classic interview comparison: Raft (crash faults, a majority, one operator) against Tendermint (lying validators, two thirds, many operators).
+
+**Animate.** Five servers; the leader's heartbeat stopping; one follower's timer running out first; votes flowing to it; a new term on every server. Entries turning committed when three of five hold them. Then three sequencers with one active: it crashes and a standby takes over under a new term. A side-by-side card: Raft versus Tendermint, faults tolerated and quorum size.
 
 **Sim.** A compact Raft toy (elections and log replication, no snapshots) over random crashes and message loss. Assert election safety (at most one leader per term) and log matching (committed entries never change) over many seeded runs.
 
-**Links.** Parts 2, 10 and 12. The Blockchain shorts on BFT quorums and BFT voting, for the version where nodes can lie.
+**Links.** Parts 2, 10 and 12. The Blockchain shorts on sequencers, BFT quorums and BFT voting.
 
-**Sources.** Ongaro and Ousterhout, "In Search of an Understandable Consensus Algorithm (Extended Version)" (USENIX ATC 2014), and raft.github.io (with its visualisation). etcd docs, as a named Raft user. Lamport, "Paxos Made Simple" (2001), only as the predecessor.
+**Sources.** Ongaro and Ousterhout, "In Search of an Understandable Consensus Algorithm (Extended Version)" (USENIX ATC 2014), and raft.github.io. Optimism docs on op-conductor (docs.optimism.io), if they confirm the Raft use. CometBFT docs on Tendermint consensus. etcd docs, as a named Raft user.
 
 ## Data at scale
 
 ### Part 14: ds-sharding, "How do you split data across machines?"
 
-**Teach.** When data or writes outgrow one machine, split them into **shards**. By key range: good for range scans, but one busy range gets hot. By hash of the key: spreads load evenly, but range scans have to ask every shard. A hot key (one celebrity, one popular token contract) defeats both. Rebalancing: the naive `hash mod N` moves almost every key when N changes, while **consistent hashing** moves only about 1/N of the keys. Cross-shard queries and transactions get expensive (Part 16).
+**Teach.** When data or writes outgrow one machine, split them into **shards**. By key range: good for range scans, but one busy range gets hot. By hash of the key: spreads load evenly, but range scans have to ask every shard. A hot key defeats both. Rebalancing: `hash mod N` moves almost every key when N changes, while **consistent hashing** moves only about 1/N of them. Cross-shard queries and transactions get expensive (Part 16).
 
-**Animate.** A table of accounts cut into ranges on three machines, and one range glowing hot. Keys hashed onto a ring with servers as points; adding a server takes over one arc and only those keys move. The same change under `mod N` with nearly every key moving.
+**Blockchain case.** An indexer stores every token transfer, billions of rows. Shard by block range, and the newest shard takes all the writes. Shard by hash of the address, and writes spread out, but a few addresses (an exchange's hot wallet, the USDT contract) are hot keys with a huge share of the traffic. "All transfers for this address" stays on one shard, while "all transfers in this block" has to ask every shard.
 
-**Sim.** 100,000 keys: the share of keys that move when going from 10 to 11 servers under `mod N` versus consistent hashing with virtual nodes. Assert about 91% versus about 9%. Load spread with and without virtual nodes.
+**Animate.** A transfers table cut into block ranges, with the newest range glowing hot. The same table hashed by address onto a ring of servers; adding a server takes one arc and only those keys move. One address's shard glowing from a flood of transfers. The `mod N` version with nearly every key moving.
 
-**Links.** Part 7.
+**Sim.** 100,000 keys: the share that moves going from 10 to 11 servers under `mod N` versus consistent hashing with virtual nodes (assert about 91% versus about 9%). Transfers drawn from a skewed (Zipf-like) address distribution: load on the hottest shard versus the average.
 
-**Sources.** Karger and others, "Consistent Hashing and Random Trees" (STOC 1997). DeCandia and others, "Dynamo" (SOSP 2007), partitioning section. Vitess or CockroachDB docs on sharding or ranges, as a named example.
+**Links.** Part 7. The Go short on fetching a million blocks.
+
+**Sources.** Karger and others, "Consistent Hashing and Random Trees" (STOC 1997). DeCandia and others, "Dynamo", partitioning section. PostgreSQL docs, "Table Partitioning", or Citus docs on distributed tables, as a named example.
 
 ### Part 15: ds-transactions, "What does a transaction really promise?"
 
-**Teach.** ACID: atomic (all or nothing), consistent (your rules hold), isolated (concurrent transactions don't see each other's half-done work, to some degree), durable (committed means saved). Isolation comes in levels, each allowing specific anomalies. Read committed allows a **lost update** (two read-modify-writes clobber each other). Snapshot isolation (Postgres's Repeatable Read) prevents that but allows **write skew** (two doctors both go off call because each saw the other on call). Serializable prevents both, at a cost in aborts or waiting. The default level is usually not serializable (check the docs).
+**Teach.** ACID: atomic (all or nothing), consistent (your rules hold), isolated (concurrent transactions don't see each other's half-done work, to some degree), durable (committed means saved). Isolation comes in levels. Read committed allows a **lost update**. Snapshot isolation (Postgres's Repeatable Read) prevents that but allows **write skew**. Serializable prevents both, at a cost in aborts or waiting. The default level is usually not serializable (check the docs).
 
-**Animate.** Two transactions on two timelines reading and writing the same balance; under read committed one update vanishes. The on-call example: two doctors, each sees the other on duty, both leave. Serializable aborting one of them.
+**Blockchain case.** Two parts of one exchange. Its ledger: Alice has 5 ether, and two withdrawal requests of 4 ether arrive at once. Each checks the balance, sees 5, and passes, and Alice withdraws 8. That's a lost update or write skew, depending on how balances are stored. Fixes: serializable isolation, a row lock on the balance, or a constraint that rejects a negative balance. And the chain itself: an EVM transaction is atomic (a revert undoes everything), and the chain runs transactions in one order, which is the strongest isolation there is. Solana gets parallelism back by locking the accounts each transaction declares.
 
-**Sim.** Simulate interleavings of the lost-update and write-skew examples under read committed, snapshot and serializable rules (toy implementations); count the bad outcomes per level and assert zero under serializable.
+**Animate.** Two withdrawal transactions on two timelines reading the same balance of 5, both passing, the balance ending at −3. The same race under serializable, with one aborting and retrying. Then a block of EVM transactions running one after another, and a Solana block running non-overlapping transactions side by side.
 
-**Links.** The Go short on storing data safely from a service.
+**Sim.** Interleavings of the double withdrawal under toy read committed, snapshot and serializable rules: count overdrafts per level and assert zero under serializable and with a row lock.
 
-**Sources.** PostgreSQL docs, "Transaction Isolation" (postgresql.org/docs/current/transaction-iso.html). Berenson and others, "A Critique of ANSI SQL Isolation Levels" (SIGMOD 1995). Ports and Grittner, "Serializable Snapshot Isolation in PostgreSQL" (VLDB 2012).
+**Links.** The Go short on storing data safely. The Blockchain short on Solana.
+
+**Sources.** PostgreSQL docs, "Transaction Isolation" and "Explicit Locking". Berenson and others, "A Critique of ANSI SQL Isolation Levels" (SIGMOD 1995). Ports and Grittner, "Serializable Snapshot Isolation in PostgreSQL" (VLDB 2012). Solana docs on transactions and account locks. ethereum.org on transactions (atomic execution, reverts).
 
 ### Part 16: ds-distributed-transactions, "How do you commit across two databases?"
 
-**Teach.** Moving money from a ledger in one database to an account in another needs both changes or neither. **Two-phase commit**: a coordinator asks every participant to prepare (promise it can commit), then tells them all to commit. Its weakness: if the coordinator dies after "prepare", participants are stuck holding locks until it returns (it blocks). **Sagas** split the work into local steps, each with a compensating step (refund, release) that runs if a later step fails. Sagas never block, but others can see the in-between state. The **transactional outbox**: write the change and the message to send in one local transaction, and publish the message afterwards.
+**Teach.** A change spanning two systems needs both parts or neither. **Two-phase commit**: a coordinator asks every participant to prepare, then tells them all to commit. Its weakness: if the coordinator dies after "prepare", participants are stuck holding locks (it blocks). **Sagas** split the work into local steps, each with a compensating step that runs if a later step fails. They never block, but others can see the in-between state. The **transactional outbox**: write the change and the message to send in one local transaction, and publish the message afterwards.
 
-**Animate.** A coordinator and two databases: prepare, two yes votes, commit. The coordinator crashing between the phases, and the databases frozen with locks held. A saga as a row of steps, step three failing, and compensations running back along the row. An outbox table filling in the same transaction, and a relay publishing from it.
+**Blockchain case.** An exchange can't run two-phase commit with a blockchain: the chain won't "prepare" and wait. So a withdrawal is a saga. Hold the funds in the ledger and write an outbox row, in one transaction. Then send on chain, and wait for finality. Then either settle the hold, or, if the transaction fails or is dropped, release it. Bridges face the same problem between two chains with no coordinator at all. Hashed time locks make a swap all-or-nothing using a secret and two deadlines.
 
-**Sim.** Two-phase commit with a coordinator crash at a random point: count blocked participants. A saga with random step failures: assert that every run ends either fully done or fully compensated.
+**Animate.** A coordinator and two databases: prepare, yes, commit; then the coordinator crashing between phases with locks frozen. The withdrawal saga as a row of stations, with the chain step failing and the release step running back. An outbox row and a ledger hold written together, and a relay sending from the outbox.
 
-**Links.** Parts 4 and 15.
+**Sim.** Two-phase commit with a coordinator crash at a random point: count blocked participants. A withdrawal saga with random chain failures and crashes: assert every withdrawal ends settled or released, never both and never neither.
 
-**Sources.** Jim Gray and Leslie Lamport, "Consensus on Transaction Commit" (2006). Garcia-Molina and Salem, "Sagas" (SIGMOD 1987). microservices.io, "Saga" and "Transactional outbox" patterns (Chris Richardson). PostgreSQL docs on PREPARE TRANSACTION, as a named example.
+**Links.** Parts 4 and 15. The Blockchain shorts on bridges and on Lightning (hashed time locks).
+
+**Sources.** Gray and Lamport, "Consensus on Transaction Commit" (2006). Garcia-Molina and Salem, "Sagas" (SIGMOD 1987). microservices.io, "Saga" and "Transactional outbox" patterns. BIP-199 (hashed time-locked contracts).
 
 ### Part 17: ds-logs, "Why do so many systems run on a log?"
 
-**Teach.** An append-only **log** of events in order is the simplest shared truth: writers append, readers read at their own pace and remember an **offset**. Replaying the log rebuilds any state, so a new service can be built from history. Raft (Part 13) replicates a log, a database's write-ahead log is one, and Kafka is a log as a service. Split a log into partitions to scale, and ordering then holds only within a partition, so pick the key (account, wallet address) whose order matters. Consumer groups share the partitions. Retention and compaction decide how much history stays.
+**Teach.** An append-only **log** of events in order is the simplest shared truth: writers append, readers read at their own pace and remember an **offset**. Replaying the log rebuilds any state, so a new service can be built from history. Raft (Part 13) replicates a log, a database's write-ahead log is one, and Kafka is a log as a service. Split a log into partitions to scale, and ordering then holds only within a partition, so pick the key whose order matters. Consumer groups share partitions. Retention and compaction decide how much history stays.
 
-**Animate.** A tape of events growing on the right; three readers at different offsets; a new reader starting at zero and catching up. The log split into four partitions by account; one account's events always landing in the same partition in order; events for different accounts interleaving.
+**Blockchain case.** A chain is a replicated log: blocks are the entries and block height is the offset. A full node syncing from genesis is a reader replaying the log to rebuild state. An indexer is a consumer that keeps its offset (the last block it processed) and catches up after a restart. Unlike Kafka, the chain's log can rewrite its newest entries in a reorg, so the consumer must handle that (the Go short on reorg-safe code). Inside a data platform, the indexer republishes transfers into its own log, partitioned by address, so each address's events stay in order.
 
-**Sim.** Events for several accounts hashed into partitions; assert per-account order is preserved and global order isn't. Rebuild balances by replaying the log from offset zero and assert they match the live state.
+**Animate.** A tape of blocks growing on the right; three readers at different heights; a new node starting at zero and catching up. The tape's last two entries swapping in a reorg, and a reader stepping back. Transfers fanning into four partitions by address, each address's events staying in order.
 
-**Links.** Parts 4 and 13. The Go short on fetching a million blocks, for a consumer that keeps up.
+**Sim.** Events for several addresses hashed into partitions: assert per-address order holds and global order doesn't. Rebuild balances by replaying from offset zero and assert they match the live state, including after a simulated two-block reorg.
 
-**Sources.** Jay Kreps, "The Log: What every software engineer should know about real-time data's unifying abstraction" (LinkedIn Engineering, 2013). Apache Kafka documentation, introduction and design (topics, partitions, offsets, consumer groups). PostgreSQL docs, "Write-Ahead Logging".
+**Links.** Parts 4 and 13. The Blockchain short on forks. The Go shorts on reorg-safe code and fetching a million blocks.
+
+**Sources.** Jay Kreps, "The Log: What every software engineer should know about real-time data's unifying abstraction" (LinkedIn Engineering, 2013). Apache Kafka documentation, introduction and design. ethereum.org, "Nodes and clients" (sync modes).
 
 ### Part 18: ds-backpressure, "What happens when work arrives faster than you can do it?"
 
-**Teach.** When arrivals outrun service, a queue grows without limit and latency climbs with it. **Little's law** ties them together: average items in the system = arrival rate × average time in the system. Near full utilisation, waiting time explodes: going from 80% to 95% busy multiplies the wait several times. Three answers: **backpressure** (slow the sender with a bounded queue that blocks or refuses), **load shedding** (drop or reject the excess early, cheaply), and **circuit breakers** (stop calling a failing dependency for a while). An unbounded queue just turns an overload into an outage later.
+**Teach.** When arrivals outrun service, a queue grows without limit and latency climbs. **Little's law**: average items in the system = arrival rate × average time in the system. Near full utilisation, waiting explodes: going from 80% to 95% busy multiplies the wait several times. Three answers: **backpressure** (a bounded queue that makes the sender wait or refuses), **load shedding** (reject the excess early and cheaply), and **circuit breakers** (stop calling a failing dependency for a while). An unbounded queue turns an overload into an outage later.
 
-**Animate.** A conveyor feeding a worker, boxes piling up as arrivals speed up; a latency meter climbing. A bounded queue with a gate that closes and tells the sender to wait. A shed lane where excess requests are turned away at the door. A utilisation dial and the wait-time curve shooting up past 80%.
+**Blockchain case.** A chain lives with this every day. Block space is limited, so the mempool is a bounded queue: when it's full, nodes drop the lowest-fee transactions, which is load shedding by price. On Ethereum, EIP-1559 raises the base fee when blocks run full and lowers it when they're empty, which is backpressure through price. Around the chain: RPC providers answer floods with HTTP 429, and an indexer falling behind the head during a spike is a backlog that must drain.
 
-**Sim.** A single-server queue at utilisations from 50% to 99%: measure average wait and check it against the M/M/1 formula ρ/(1 − ρ) service times. Compare an unbounded queue with a bounded queue plus shedding under a burst: tail latency and dropped share.
+**Animate.** A conveyor feeding a worker, boxes piling up, a latency meter climbing. A bounded mempool with a fee line, the cheapest transactions falling off the bottom as new ones arrive. A base-fee meter rising block by block while blocks stay full, then falling as demand eases. A utilisation dial and the wait-time curve shooting up past 80%.
 
-**Links.** Part 3 (retry storms). The Go short on worker pools, for bounded concurrency in code.
+**Sim.** A single-server queue at 50% to 99% utilisation: average wait checked against the M/M/1 formula ρ/(1 − ρ) service times. A toy EIP-1559 update over a run of full and empty blocks (the base fee rule from the EIP): assert the fee rises at most 12.5% per full block and falls when blocks are below target.
 
-**Sources.** John D. C. Little, "A Proof for the Queuing Formula: L = λW" (1961), or a reputable summary. Google SRE book, "Handling Overload" and "Addressing Cascading Failures". AWS Builders' Library, "Using load shedding to avoid overload" and "Avoiding insurmountable queue backlogs". Martin Fowler, "CircuitBreaker" (martinfowler.com).
+**Links.** Part 3 (retry storms). The Go short on worker pools. The Blockchain short on the life of a transaction.
+
+**Sources.** John D. C. Little, "A Proof for the Queuing Formula: L = λW" (1961), or a reputable summary. Google SRE book, "Handling Overload". AWS Builders' Library, "Using load shedding to avoid overload". EIP-1559 (base fee update rule). Geth docs on the transaction pool (limits and eviction), as a named example. Martin Fowler, "CircuitBreaker".
