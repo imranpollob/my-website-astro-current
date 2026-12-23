@@ -1,0 +1,8 @@
+limit 100 a minute
+fixed: passed 100 then 100, most in any 60s 200
+log: passed 100 then 0, most in any 60s 100
+counter: passed 100 then 2, most in any 60s 102
+cloudflare example: 42 x 0.75 + 18 = 49.5
+counter worst case: 100 at 59s, then at 90s passed 50, most in any 60s 150
+random traffic, most in any 60s: log 100, fixed 165
+stored for one busy client: log 100 times, counter 2 numbers

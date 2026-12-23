@@ -1,0 +1,137 @@
+title: How does a rate limiter say no?
+summary: How a service caps each client with a token bucket or a sliding window, answers with 429, counts across many servers, and keeps billing exact.
+draft: false
+music: marimba
+date: 2026-12-15T06:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 7 }
+cover:
+  figure: sd-rate-limiting/cover
+  intro: One client can send more than a service can bear. A rate limiter caps each one. The hard part is counting fairly, and saying no clearly.
+  size: 36
+sources:
+  - { title: "Stripe: rate limiters", url: "https://stripe.com/blog/rate-limiters" }
+  - { title: "RFC 6585: status 429", url: "https://www.rfc-editor.org/rfc/rfc6585.html" }
+  - { title: "RFC 9110: Retry-After", url: "https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after" }
+  - { title: "Figma: rate limiting", url: "https://www.figma.com/blog/an-alternative-approach-to-rate-limiting/" }
+  - { title: "Cloudflare: counting", url: "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/" }
+  - { title: "Envoy: global limits", url: "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting" }
+  - { title: "Envoy: local limits", url: "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter" }
+  - { title: "Cloud Armor: limits", url: "https://docs.cloud.google.com/armor/docs/rate-limiting-overview" }
+  - { title: "OWASP: authentication", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" }
+  - { title: "Cloudflare: shared IPs", url: "https://developers.cloudflare.com/waf/rate-limiting-rules/parameters/" }
+  - { title: "Stripe: handling limits", url: "https://docs.stripe.com/rate-limits" }
+  - { title: "Stripe: usage events", url: "https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api" }
+  - { title: "Stripe: event ids", url: "https://docs.stripe.com/api/billing/meter-event/create" }
+  - { title: "Alchemy: compute units", url: "https://www.alchemy.com/docs/reference/compute-units" }
+
+cards:
+  - label: The puzzle
+    title: One script floods the API.
+    text: Bob writes a script with a bug. It calls the payments API in a loop, thousands of times a minute. Nothing has crashed. Yet Alice, who only wants to pay the rent, now waits in line behind all of it. Who should be told no?
+    figure: sd-rate-limiting/script-flood
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The limit is one hundred a minute, reset on the minute. Can a client send two hundred in two seconds?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Half land just before the reset, and half just after.
+      - q: Four servers each allow one hundred a minute, and count alone. How many can one client send?
+        options: [One hundred, Four hundred]
+        answer: 1
+        why: Each server sees only its own share of the requests.
+
+  - label: The idea
+    title: Give every client a cap.
+    text: Part three's load balancer spreads requests over servers. Spreading alone stops nobody from sending too much. A rate limiter does. Think of a doorman with a tally for each guest. Under the limit, you walk in. Over it, you are turned away. One client cannot overload the service and spoil it for everyone.
+    figure: sd-rate-limiting/cap-each-client
+
+  - label: Token bucket
+    title: Tokens drip in, requests spend them.
+    text: Picture a bucket that holds ten tokens. Two new ones drip in every second, and a full bucket takes no more. Each request spends one. No token, no entry. The size is the burst a client may send at once. The drip is the pace it may keep up.
+    figure: sd-rate-limiting/token-bucket
+
+  - label: The walk
+    title: A burst empties the bucket.
+    text: Alice has been quiet, so the bucket is full. Then fifteen requests arrive at once. Ten take a token and pass. Five find it empty and are refused. One second later, two tokens have dripped in. Three more requests come, and two get through.
+    figure: sd-rate-limiting/burst-walk
+
+  - label: Over time
+    title: Burst once, then only the drip.
+    text: Now Bob never stops, ten requests a second for a full minute. The saved tokens go first. After that, only what drips in is left. In our toy model, one hundred thirty get through. Over any stretch of time, a client gets at most the bucket size, plus the drip for that long.
+    figure: sd-rate-limiting/rate-wins
+
+  - label: Saying no
+    title: Say no, and say when to come back.
+    text: A refused request deserves a clear answer. In HTTP that is status four twenty nine, too many requests. It may carry a retry after header, saying how long to wait. Our empty bucket gains a token in half a second, so it says one second. A good client waits. If refused again, it waits longer, with a little randomness.
+    figure: sd-rate-limiting/say-no
+
+  - label: Fixed window
+    title: A fixed window has a seam.
+    text: A simpler limiter counts each minute, then starts again from zero. Allow one hundred a minute. Bob sends a hundred at the last second of one minute, and a hundred more as the next begins. Every one passes. That is two hundred in two seconds, twice the limit.
+    figure: sd-rate-limiting/window-seam
+
+  - label: Sliding log
+    title: A sliding window looks back.
+    text: So never reset. Write down the time of each request you let in. For a new one, count the last sixty seconds. Bob's second hundred now finds the first hundred still inside, and is refused. No sixty seconds ever holds more than the limit. The price is memory, one stored time for every request let in.
+    figure: sd-rate-limiting/sliding-log
+
+  - label: Sliding counter
+    title: Two counts can estimate it.
+    text: To save memory, keep two counts, last minute and this one. Weigh last minute by how much of it is still in view, then add this one. It assumes last minute's requests came evenly. Cloudflare found it rarely wrong on real traffic. But in our toy worst case, sixty seconds held one hundred fifty, against a limit of one hundred.
+    figure: sd-rate-limiting/two-counts
+
+  - label: Many servers
+    title: Four servers, four times the limit.
+    text: If each of four servers counts alone, Bob's hundred becomes four hundred. One fix is a shared store, such as Redis, with one count. Every request then makes a trip to it. Or give each server a quarter. No trip, but if Bob lands on one server, only twenty five pass. Envoy can layer them, a local bucket in front of a shared limit.
+    figure: sd-rate-limiting/four-servers
+
+  - label: Watch out
+    title: Two servers read the same number.
+    text: A shared count has a trap. It says ninety nine, out of one hundred. Two servers read it at the same moment. Both let a request in, and both write one hundred. One hundred and one got through. So make checking and adding a single step, which a store like Redis can do.
+    figure: sd-rate-limiting/read-race
+
+  - label: Watch out
+    title: Decide what happens if the store dies.
+    text: Every request now leans on that shared store. If it goes down, do you refuse everyone, or let everyone in? Stripe's engineering blog advises failing open, so a broken limiter does not take the API with it. Add an off switch and alerts. Choose on purpose, limit by limit.
+    figure: sd-rate-limiting/store-down
+
+  - label: Who to count
+    title: Pick the key that fits the abuse.
+    text: What does the limiter count by? An API key catches a runaway script. A user catches one person holding many keys. An IP address stops strangers with no account. But a whole office can share one address, and an attacker can use many. So count failed logins on the account, not the address.
+    figure: sd-rate-limiting/pick-key
+
+  - label: Metering
+    title: Count each call once for the bill.
+    text: Some services charge by use. At the time of writing, the node provider Alchemy uses compute units for both price and speed limits. For the bill, each call becomes a usage event with an id. Like the jobs in part six, an event can arrive twice. So the meter skips any id it has seen. In our toy model, adding blindly gives Alice one thousand fifty calls. The true count is one thousand.
+    figure: sd-rate-limiting/count-once
+
+  - label: Watch out
+    title: Limits can be rough. Bills cannot.
+    text: Google says its Cloud Armor limits are approximate, not for strict quotas. That is fine for holding back a flood. A bill must be exact, so build it from stored events, apart from the fast counters. Hold the bill open a while for late events. And know how long an id is remembered. Stripe promises at least twenty four hours.
+    figure: sd-rate-limiting/rough-exact
+
+  - quiz:
+      - q: Ten tokens, two a second. An idle client sends fifteen at once. How many pass?
+        options: [Ten, Fifteen, Two]
+        answer: 0
+        why: The bucket never holds more than ten.
+      - q: Four servers each get a quarter. All of Bob's requests hit one. What passes?
+        options: [A quarter, The full limit]
+        answer: 0
+        why: That server knows only its own share.
+      - q: Usage events can arrive twice. What keeps the bill right?
+        options: [Skip seen ids, A sliding window]
+        answer: 0
+        why: A bill needs each event counted exactly once.
+
+  - recap:
+      points:
+        - title: Tokens set the pace.
+          text: Size sets the burst, drip the rate.
+        - title: Say when to return.
+          text: Four twenty nine, with a wait.
+        - title: Guess limits, not bills.
+          text: Count each usage event once.
+      tagline: Say no early, and say it clearly.

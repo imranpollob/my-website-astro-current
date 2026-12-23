@@ -1,0 +1,11 @@
+bucket size 10 drip 2 a second
+at 0s: sent 15 passed 10 refused 5
+next token in 500 ms, retry after 1
+at 1s: sent 3 passed 2
+nonstop: 10 a second for 60s, passed 130, refused 471
+passed by 0s: 1
+passed by 1s: 11
+passed by 5s: 20
+passed by 30s: 70
+passed by 60s: 130
+random traffic: never more than size plus drip over any stretch

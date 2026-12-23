@@ -1,0 +1,5 @@
+alice made 1000 calls, 50 events sent twice
+bob made 600 calls, 30 events sent twice
+add every event: alice 1050 bob 630
+skip seen ids: alice 1000 bob 600
+one event after the bill closes: alice is billed 1 short

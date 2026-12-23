@@ -1,0 +1,7 @@
+limit 100, 4 servers, 400 requests
+each counts alone: passed 400
+one shared count: passed 100
+split 25 each, spread evenly: passed 100
+split 25 each, all on one server: passed 25
+read then write from 99: passed 2, store says 100, really let in 101
+one step from 99: passed 1, really let in 100
