@@ -1,0 +1,9 @@
+all yes: S1 committed S2 committed
+one no: S1 aborted S2 aborted
+coordinator dies before 'ask S1': waiting with locks 0
+coordinator dies before 'ask S2': waiting with locks 1
+coordinator dies before 'record commit': waiting with locks 2
+coordinator dies before 'tell S1': waiting with locks 2
+coordinator dies before 'tell S2': waiting with locks 1
+a waiting database that guesses commit: 1 of 5 crash points split the two
+a waiting database that guesses abort: 1 of 5 crash points split the two

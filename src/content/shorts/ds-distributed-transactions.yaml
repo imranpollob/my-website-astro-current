@@ -1,0 +1,133 @@
+title: How do you commit across two databases?
+summary: Two-phase commit, sagas and the outbox, taught with an exchange ledger and a chain that cannot share a commit.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-29T06:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 16 }
+cover:
+  figure: ds-distributed-transactions/cover
+  intro: An exchange takes money off a balance in its database, and a chain is meant to send it. No single commit covers both.
+  size: 34
+sources:
+  - { title: "Gray and Lamport", url: "https://arxiv.org/abs/cs/0408036" }
+  - { title: "Sagas paper", url: "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf" }
+  - { title: "Saga pattern", url: "https://microservices.io/patterns/data/saga.html" }
+  - { title: "Outbox", url: "https://microservices.io/patterns/data/transactional-outbox.html" }
+  - { title: "Postgres", url: "https://www.postgresql.org/docs/current/sql-prepare-transaction.html" }
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Finality", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "EIP-658", url: "https://eips.ethereum.org/EIPS/eip-658" }
+  - { title: "BIP-199", url: "https://github.com/bitcoin/bips/blob/master/bip-0199.mediawiki" }
+  - { title: "Herlihy", url: "https://arxiv.org/abs/1801.09515" }
+  - { title: "Bridges", url: "https://imranpollob.com/shorts/bc-bridges/" }
+  - { title: "Lightning", url: "https://imranpollob.com/shorts/bc-lightning/" }
+  - { title: "System Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+  - { title: "System Design: payments", url: "https://imranpollob.com/shorts/sd-payment-flow/" }
+  - { title: "System Design: relayer", url: "https://imranpollob.com/shorts/sd-cross-chain-relayer/" }
+
+cards:
+  - label: The puzzle
+    title: One withdrawal, two writes.
+    text: Alice has five ether at an exchange, and withdraws four. The exchange must lower her balance and send coins on a chain. Save first, then crash, and four ether leave her balance but never arrive. Send first, then crash, and she is paid, but still shows five.
+    figure: ds-distributed-transactions/two-writes
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can one database transaction cover both the balance and the send?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A rollback cannot call coins back from a chain.
+      - q: She was paid but still shows five. What can she do?
+        options: [Nothing more, Withdraw again]
+        answer: 1
+        why: The database still thinks she has the money.
+
+  - label: The general idea
+    title: Both, or neither.
+    text: Part fifteen kept steps whole inside one database. Now a change spans two. One database must take four units, and a second must add them. Both must happen, or neither. Neither one can commit for the other. This is called atomic commitment.
+    figure: ds-distributed-transactions/both-or-neither
+
+  - label: Two-phase commit
+    title: Ask first, then tell.
+    text: A coordinator works in two phases. First it asks each database to prepare. Each saves its changes, keeps its locks, and votes. A yes is a promise not to back out alone. Only if all vote yes does it say commit. One no, and everyone rolls back.
+    figure: ds-distributed-transactions/ask-then-tell
+
+  - label: Where it hurts
+    title: The coordinator dies, and they wait.
+    text: Now the coordinator dies after both say yes. Neither database hears the decision, and neither may guess. So both wait, holding their locks, until it returns. That is why two phase commit is called blocking. One fix lets several coordinators agree, using consensus, as in part thirteen.
+    figure: ds-distributed-transactions/coordinator-dies
+
+  - label: On a chain
+    title: A chain will not prepare.
+    text: Now swap one database for a chain. A chain has no prepare step. You cannot ask it to hold a payment until you say so. You send a signed transaction, and validators may run it even if your service dies. Once it is final, you cannot take it back.
+    figure: ds-distributed-transactions/no-prepare
+
+  - label: Sagas
+    title: Local steps, each with an undo.
+    text: So split the work into a saga. Each step is a local transaction that commits at once. If a later step fails, a compensating step undoes the earlier one. Alice's four ether are held, sent, then settled. A failed send releases the hold. A final payment has no undo, so after it, only go forward.
+    figure: ds-distributed-transactions/saga-stations
+
+  - label: The outbox
+    title: Write the hold and the to-do together.
+    text: How does the send not get lost? In one database transaction, the service holds four ether and writes a row in an outbox table. The row says, send Alice four ether. Both are saved, or neither is. A separate relay reads the outbox and does the sending.
+    figure: ds-distributed-transactions/outbox-write
+
+  - label: But watch this
+    title: The relay may send twice.
+    text: The relay signs once, saves that signed transaction in the row, and sends it. Say it crashes before marking the row sent. On restart, it sends the very same bytes. As in parts three and four, one nonce runs only once. In our toy, signing afresh each time paid eight hundred forty seven withdrawals twice or more.
+    figure: ds-distributed-transactions/relay-twice
+
+  - label: A walk
+    title: When it goes right.
+    text: Alice has five ether. The hold takes four, and the outbox row is written with it. The relay signs at nonce seven, saves, and sends. The transaction succeeds, and the service waits until it is final. Then a local transaction settles the hold. One ether stays, and four reach her wallet.
+    figure: ds-distributed-transactions/walk-lands
+
+  - label: When it fails
+    title: A failed send releases the hold.
+    text: Now the transaction lands, but its receipt says failed. Once that block is final, the compensating step releases the hold. Alice has five free again. In our toy of ten thousand crashing withdrawals, every one ended settled or released. None ended both.
+    figure: ds-distributed-transactions/walk-fails
+
+  - label: Watch out
+    title: Others can see the middle.
+    text: A saga is not isolated. Between its steps, other requests see the half done state. Alice's four ether show as on hold. A second request for four finds only one free, and says no. Without the hold, it would see five and pass. The System Design shorts on withdrawals and card payments hold money this way.
+    figure: ds-distributed-transactions/half-done
+
+  - label: Watch out
+    title: Silence is not failure.
+    text: The send goes quiet, so release the hold? A signed transaction can still land later. Release only on proof, such as a final failure, or another transaction final at that nonce. In our toy, releasing after silence paid and refunded thirteen hundred and five of ten thousand.
+    figure: ds-distributed-transactions/silence-trap
+
+  - label: Two chains
+    title: No coordinator at all.
+    text: A swap between chains has no one to run a vote. A hashed time lock helps. Alice locks coins for Bob behind the hash of a secret. Bob locks his on the other chain behind that hash. Alice takes Bob's by showing the secret, and Bob then takes hers. The Blockchain short on bridges and the System Design short on relayers go further.
+    figure: ds-distributed-transactions/secret-swap
+
+  - label: Watch out
+    title: Two deadlines, in the right order.
+    text: Each lock also refunds its owner after a deadline. But Bob's lock must expire first, so he can still use a secret Alice shows late. He must also be awake. In our toy, equal deadlines cost Bob his coins fourteen hundred twelve times in ten thousand. The Blockchain short on Lightning goes further.
+    figure: ds-distributed-transactions/two-deadlines
+
+  - quiz:
+      - q: Both databases voted yes, and the coordinator dies. What can a database safely do?
+        options: [Commit anyway, Wait]
+        answer: 1
+        why: The coordinator may have decided either way.
+      - q: The relay crashes after sending, before marking the row. What should it send?
+        options: [The same signed bytes, A freshly signed one]
+        answer: 0
+        why: The same nonce runs only once. A new one would pay again.
+      - q: A send has been quiet for an hour. When may the hold be released?
+        options: [Right away, Once it cannot land]
+        answer: 1
+        why: A signed transaction can land late.
+
+  - recap:
+      points:
+        - title: Two phases can block.
+          text: A dead coordinator freezes locks.
+        - title: Sagas step and undo.
+          text: Commit locally. Undo on failure.
+        - title: Use an outbox.
+          text: Save the message with the data.
+      tagline: Both, or a way to undo.

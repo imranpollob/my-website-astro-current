@@ -1,0 +1,5 @@
+saga: settled 9444 released 556 left held 0
+saga: paid twice or more 0 paid and released 0
+saga: sent more than once 5151
+release on silence: paid and also released 1305
+new nonce on each send: paid twice or more 847

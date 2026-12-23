@@ -1,0 +1,3 @@
+save first, then crash: balance 1 sent 0
+send first, then crash: balance 5 sent 4
+she withdraws again: sent in total 8

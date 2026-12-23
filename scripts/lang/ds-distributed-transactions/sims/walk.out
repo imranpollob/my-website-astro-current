@@ -1,0 +1,6 @@
+lands: hold balance 5 held 4 free 1
+lands: signed 'pay 4 nonce 7'
+lands: end balance 1 held 0 free 1 wallet 4
+fails: hold balance 5 held 4 free 1
+fails: signed 'pay 4 nonce 7'
+fails: end balance 5 held 0 free 5 wallet 0
