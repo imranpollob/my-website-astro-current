@@ -83,6 +83,7 @@
   { "match": "^Dai\\b", "flags": "", "say": "dye" },
   { "match": "^BLS\\b", "flags": "", "say": "B L S" },
   { "match": "^MPC\\b", "flags": "", "say": "M P C" },
+  { "match": "^Mitzenmacher", "flags": "", "say": "Mitzen-mocker" },
   { "match": "^SLOs\\b", "flags": "", "say": "S L Os" },
   { "match": "^SLO\\b", "flags": "", "say": "S L O" },
   { "match": "^SLIs\\b", "flags": "", "say": "S L Is" },

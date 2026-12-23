@@ -1,0 +1,5 @@
+requests sent to the dead copy: 180
+240 a second: 60% busy with four, 80% with three
+320 a second: 80% busy with four, 107% with three
+carts lost in memory: 250; with a shared store: 0
+ok

@@ -1,0 +1,3 @@
+layer 4 sees ('203.0.113.9', 443) for both
+layer 7 routes /pay/alice to pay and /pics/cat.png to pics
+ok

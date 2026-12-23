@@ -1,0 +1,5 @@
+round robin: p99 98482 ms, mean 12775 ms, share [3000, 3000, 3000, 3000], queues at 5 s [0, 0, 1, 225]
+random: p99 97073 ms, mean 12480 ms, share [3015, 2994, 3005, 2986], queues at 5 s [1, 0, 0, 232]
+least connections: p99 206 ms, mean 24 ms, share [3741, 3636, 3674, 949], queues at 5 s [1, 0, 0, 0]
+two choices: p99 290 ms, mean 33 ms, share [3705, 3634, 3676, 985], queues at 5 s [0, 2, 1, 2]
+ok

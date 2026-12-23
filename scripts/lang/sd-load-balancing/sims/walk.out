@@ -1,0 +1,5 @@
+pool pay
+healthy pay-1 pay-2 pay-4
+rolled pay-2 pay-4 with 5 2
+pick pay-4
+ok

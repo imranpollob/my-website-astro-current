@@ -1,0 +1,5 @@
+least loaded: p99 220 ms, mean 44 ms, longest queue 40
+two choices: p99 96 ms, mean 26 ms, longest queue 10
+emptiest batch [2, 3, 1, 4, 3] -> [2, 3, 6, 4, 3]
+two choices batch [2, 3, 1, 4, 3] -> [4, 4, 3, 4, 3]
+ok

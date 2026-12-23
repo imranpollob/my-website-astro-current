@@ -1,0 +1,127 @@
+title: How does a load balancer share the work?
+summary: How a load balancer spreads requests over many copies of a service, and what goes wrong with slow copies, sick copies, sticky sessions and the balancer itself.
+draft: false
+music: chillhop
+date: 2026-12-13T21:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 3 }
+cover:
+  figure: sd-load-balancing/cover
+  intro: One copy of a service cannot answer everyone. A load balancer puts many copies behind one address, and decides who answers each request.
+  size: 34
+sources:
+  - { title: "Mitzenmacher 2001", url: "https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf" }
+  - { title: "Envoy: balancers", url: "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers" }
+  - { title: "Envoy: health", url: "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/health_checking" }
+  - { title: "Envoy: panic", url: "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/panic_threshold" }
+  - { title: "NGINX: layer 7", url: "https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/" }
+  - { title: "NGINX: layer 4", url: "https://docs.nginx.com/nginx/admin-guide/load-balancer/tcp-udp-load-balancer/" }
+  - { title: "AWS: health checks", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html" }
+  - { title: "AWS: sticky", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html" }
+  - { title: "AWS: how it works", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html" }
+
+cards:
+  - label: The puzzle
+    title: Noon, and the site falls over.
+    text: At noon, ten thousand people open Alice's app at once. One server answers all of them. Its line of waiting requests grows, and then requests start to fail. So the team runs four copies of the service. But who decides which copy gets each request?
+    figure: sd-load-balancing/noon-crush
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One of four copies is five times slower. Taking turns gives each a quarter. What happens to the slow copy?
+        options: [Its line grows without end, It catches up later]
+        answer: 0
+        why: A quarter of the work is more than it can do, so the line never stops growing.
+      - q: One balancer sits in front of the four copies. What new thing can take the whole site down?
+        options: [The balancer itself, Any one copy]
+        answer: 0
+        why: A single balancer is a single point of failure. A later card fixes that.
+
+  - label: The idea
+    title: Many copies, one address.
+    text: Think of a supermarket with several checkout lanes, and one person at the door pointing each shopper to a lane. The load balancer is that person. Alice and Bob know one address. Behind it sit identical copies of the service, and each request goes to one of them.
+    figure: sd-load-balancing/one-address
+
+  - label: Stateless
+    title: Any copy must be able to answer.
+    text: This works only if the copies are stateless. No copy keeps something about Alice that the others lack. Her cart lives in a shared store that every copy can read. So the balancer can send her next request to any copy.
+    figure: sd-load-balancing/stateless-copies
+
+  - label: Two layers
+    title: Layer seven opens the envelope.
+    text: A layer four balancer is like a mail sorter who reads only the address on the envelope. It sees an address and a port, and hands the whole connection to a copy. A layer seven balancer opens the envelope. It reads the path in the request, so payments can go to the payment copies, and pictures to the picture copies.
+    figure: sd-load-balancing/layers-four-seven
+
+  - label: Round robin
+    title: Taking turns fails on a slow copy.
+    text: The simplest rule is to take turns, one two three four, and back to one. That is fair when copies and requests are alike. Now one copy is five times slower. It still gets a quarter. In our toy model that is sixty requests a second, three times what it can do. Its line never stops growing, and p99 latency, the wait that ninety nine requests in a hundred beat, reaches almost one hundred seconds.
+    figure: sd-load-balancing/turns-fail
+
+  - label: Least connections
+    title: Count the work in progress.
+    text: So count instead. Each copy has some requests in progress. Send the next request to the copy with the fewest. A slow copy holds on to each request longer, so it gets skipped more often. In our toy model it receives under a tenth of the requests, and p99 latency falls from almost one hundred seconds to about two hundred milliseconds.
+    figure: sd-load-balancing/least-connections
+
+  - label: Two choices
+    title: Two random choices are enough.
+    text: Counting every copy takes time, and the counts are never quite fresh. Send each request to the single emptiest copy, and a whole batch lands on it at once. So roll two dice, look at those two copies, and pick the lighter. With old numbers in our toy run, the longest line was a quarter as long. Envoy looks at two by default.
+    figure: sd-load-balancing/two-choices
+
+  - label: Why two
+    title: The second choice is the big win.
+    text: Mitzenmacher studied this as a supermarket with many checkout lines. A second choice cuts the wait sharply. A third adds far less. In our toy run of one hundred servers, the mean time fell from about eleven to two point six with two choices, and to two point one with three.
+    figure: sd-load-balancing/sweet-spot
+
+  - label: Health checks
+    title: Health checks pull out a sick copy.
+    text: The balancer asks each copy every few seconds, are you well? A copy that fails twice in a row is taken out of rotation, and one that passes again comes back. With checks every two seconds, a copy that dies just after a good check still receives sixty requests a second for three seconds. That is one hundred eighty failed requests.
+    figure: sd-load-balancing/health-check
+
+  - label: Sticky sessions
+    title: Sticky sessions hide state in one copy.
+    text: Some teams keep Alice's cart in one copy's memory, and make the balancer send her back to it every time. That is a sticky session. It works until the copy crashes and the cart goes with it. In our toy model, one thousand users on four copies, one crash drops two hundred fifty carts. With the cart in a shared store, no cart is lost.
+    figure: sd-load-balancing/sticky-trap
+
+  - label: No single point
+    title: The balancer needs a spare.
+    text: One balancer in front of many copies is a single point of failure. If it dies, the site is gone. So run at least two, and let the address name point to both. When one fails, clients use the other. Amazon's application balancer, for one, runs in at least two zones, and its name resolves to the addresses of those nodes.
+    figure: sd-load-balancing/balancer-pair
+
+  - label: The walk
+    title: One request, step by step.
+    text: Alice sends a payment request. The layer seven balancer reads the path and picks the payment copies. Copy three is out, because it failed its checks. Of the three left, the balancer rolls two. Copy two has five requests in progress, and copy four has two. It sends Alice to copy four. Her next request may land elsewhere, and that is fine, because her cart is in the shared store.
+    figure: sd-load-balancing/request-walk
+
+  - label: Watch out
+    title: Watch out when every check fails.
+    text: Say every copy fails its check at once, perhaps because they all depend on one database that is down. If the balancer removed them all, no server would be left to try. So balancers keep a safety valve. Amazon's application balancer sends to all targets when none is healthy. Envoy stops trusting health checks when too few hosts are available, and the default is half.
+    figure: sd-load-balancing/fail-open
+
+  - label: Watch out
+    title: Leave room for the copies that remain.
+    text: When a copy leaves, the others take its share. Four copies at sixty percent busy are fine, because three would then run at eighty. But four at eighty percent busy leave three at one hundred seven. Now every remaining copy is overloaded. Plan for losing one.
+    figure: sd-load-balancing/headroom
+
+  - quiz:
+      - q: Round robin feeds a copy that is five times slower. What helps?
+        options: [Fewest in progress, More health checks]
+        answer: 0
+        why: A slow copy can still pass its checks. Counting requests in progress steers around it.
+      - q: Alice's cart is in one copy's memory, and she is stuck to it. It crashes. What went wrong?
+        options: [State on one copy, Balancer too slow]
+        answer: 0
+        why: Keep the cart in a shared store, and any copy can answer.
+      - q: Why two random copies, not the emptiest of all?
+        options: [No herding, less work, It finds the emptiest]
+        answer: 0
+        why: Two choices gets most of the gain, and old numbers cannot send a whole batch to one copy.
+
+  - recap:
+      points:
+        - title: Count the work.
+          text: Fewest in progress wins.
+        - title: Drop the sick.
+          text: Checks, and room to spare.
+        - title: Share the state.
+          text: A shared store, not sticky.
+      tagline: Many copies, one address.
