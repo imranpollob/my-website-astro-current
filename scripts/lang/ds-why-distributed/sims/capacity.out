@@ -1,0 +1,11 @@
+per_server 10
+quiet 8
+rush 16
+big 24
+one_rush_growth 6
+one_rush_after_minute 360
+one_rush_after_10s 60
+share_of_three 5.3
+share_of_two 8
+big_two_growth 4
+big_two_after_minute 240

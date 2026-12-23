@@ -1,0 +1,4 @@
+coins 5
+both_watch_balance 10
+waiting 1,4,7
+credited_twice_if_only_slow 1,4,7

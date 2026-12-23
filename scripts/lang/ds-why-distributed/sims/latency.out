@@ -1,0 +1,5 @@
+memory_ns 100
+ocean_ms 150
+floor_ms 30
+ratio 1500000
+days_if_memory_were_one_second 17

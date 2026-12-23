@@ -1,0 +1,128 @@
+title: Why split a system across machines?
+summary: Load, survival and distance are reasons to use many machines. Partial failure is the price, seen through an exchange's deposit service and a blockchain.
+draft: false
+music: acoustic
+date: 2026-12-24T06:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 1 }
+cover:
+  figure: ds-why-distributed/cover
+  intro: One computer is simple. So why do exchanges and blockchains use many of them? And what does that cost?
+  size: 34
+sources:
+  - { title: "AWS: challenges", url: "https://builder.aws.com/content/3F08f7GPFiZMCgXD8gny6OjxR0Z/challenges-with-distributed-systems" }
+  - { title: "The fallacies", url: "https://arnon.me/wp-content/uploads/Files/fallacies.pdf" }
+  - { title: "What is Ethereum?", url: "https://ethereum.org/what-is-ethereum/" }
+  - { title: "Nodes and clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "AWS: regions", url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/perf-design-principles.html" }
+  - { title: "Norvig: timings", url: "https://norvig.com/21-days.html" }
+  - { title: "System Design: approach", url: "https://imranpollob.com/shorts/sd-approach/" }
+  - { title: "System Design: reliability", url: "https://imranpollob.com/shorts/sd-reliability/" }
+  - { title: "Why blockchains exist", url: "https://imranpollob.com/shorts/bc-why-blockchain/" }
+  - { title: "BFT quorums", url: "https://imranpollob.com/shorts/bc-bft-quorums/" }
+
+cards:
+  - label: The puzzle
+    title: One server, one busy hour.
+    text: An exchange runs its deposit service on a single server. It watches the chain and adds each deposit to the owner's balance. Then the market rushes, the server falls behind, and it crashes. Alice has sent five coins. Her balance does not move.
+    figure: ds-why-distributed/busy-hour
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The exchange adds two more servers. Is the problem gone?
+        options: ["Yes, completely", "Not all of it"]
+        answer: 1
+        why: Three servers can survive one death, but now they must agree who credits what.
+      - q: A server stops answering. Can the others be sure it died?
+        options: ["Not for sure", "Yes, at once"]
+        answer: 0
+        why: It may only be slow, or a message may be lost.
+
+  - label: The starting point
+    title: One machine is simple.
+    text: On one machine there is one clock and one memory. If its power fails, everything stops together. Engineers call this fate sharing. Think of a small kitchen with one cook. Either the cook is working, or nothing gets cooked.
+    figure: ds-why-distributed/one-machine
+
+  - label: Why use many
+    title: Three reasons to add machines.
+    text: First, load. Many machines can do more work than one. Second, survival. When one dies, the others can carry on. Third, distance. A copy near the user can answer sooner.
+    figure: ds-why-distributed/three-reasons
+
+  - label: The price
+    title: Some parts fail, others do not.
+    text: This is called partial failure. Server one sends server two a message and hears nothing back. Is server two dead? Is it just slow? Did the message get lost? Amazon's engineers point out that you cannot always know.
+    figure: ds-why-distributed/partial-failure
+
+  - label: One server
+    title: The rush outruns one server.
+    text: Back to the exchange, as a toy model with made up numbers. One server credits ten deposits a second. In the rush, sixteen arrive each second. So six more pile up every second. After one minute, three hundred and sixty deposits are waiting.
+    figure: ds-why-distributed/rush-overflow
+
+  - label: Three servers
+    title: Three share, and one can die.
+    text: Now put three servers behind a load balancer, which hands out the work. Each takes about five of the sixteen. Then server two dies. The other two take eight each, still under their limit of ten. Nothing piles up.
+    figure: ds-why-distributed/three-share
+
+  - label: Headroom
+    title: Spare room is what saves you.
+    text: Raise the rush to twenty four deposits a second. Three servers can still manage thirty. But lose one, and two manage only twenty. Four deposits pile up every second. A spare only helps if the others can carry its load. The System Design short on reliability shows how to size that room.
+    figure: ds-why-distributed/spare-room
+
+  - label: The catch
+    title: Now who credits Alice?
+    text: All three servers can watch the chain. Alice sends five coins, and the chain records it once. Server one sees it and adds five. Server two sees it too, and adds five again. Her balance says ten. Nothing crashed, and nobody lied. They just never agreed who does the job.
+    figure: ds-why-distributed/who-credits
+
+  - label: The walk
+    title: Split the work, then one goes quiet.
+    text: So split the work. Each deposit gets a number, and each server takes its share. Now each one is credited once. Then server two goes quiet, and its deposits wait. Another server could take them over. But if server two was only slow, it wakes and credits them again.
+    figure: ds-why-distributed/goes-quiet
+
+  - label: Chains
+    title: A chain is the extreme case.
+    text: A blockchain goes much further. Ethereum runs on thousands of independent computers around the world, called nodes. No single person or company runs it. The network keeps going when some nodes drop offline. The Blockchain short on why blockchains exist explains why anyone would pay this price.
+    figure: ds-why-distributed/chain-world
+
+  - label: Distance
+    title: Messages take real time.
+    text: In Peter Norvig's rough table, reading main memory takes about a hundred nanoseconds. A packet from the United States to Europe and back takes about a hundred and fifty milliseconds. That is one and a half million times longer. If a memory read took one second, the trip would take about seventeen days.
+    figure: ds-why-distributed/ocean-trip
+
+  - label: Watch out
+    title: The network will not behave.
+    text: New designers often assume things that are false. These are the fallacies of distributed computing. The network is reliable. Latency, the delay, is zero. Bandwidth, how much fits through, is infinite. The network is secure. Each one breaks sooner or later.
+    figure: ds-why-distributed/fallacies-first
+
+  - label: Watch out
+    title: Four more traps to unlearn.
+    text: The layout never changes. There is one administrator. Moving data costs nothing. Every machine is alike. All false, and a chain shows it, with many operators and several client programs. Some nodes can even lie, but this series assumes they only crash, pause or lose messages. The Blockchain short on BFT quorums covers liars.
+    figure: ds-why-distributed/fallacies-rest
+
+  - label: Watch out
+    title: Do not split before you must.
+    text: If one machine can carry your load with room to spare, keep it simple, and add a backup. Every extra machine adds new ways to fail in part. But the backup still has to learn that the main one died, and that is the hard part. The System Design short on answering design questions also starts simple.
+    figure: ds-why-distributed/one-plus-backup
+
+  - quiz:
+      - q: Which is a good reason to split a service across machines?
+        options: [To make the code shorter, To survive a dead machine]
+        answer: 1
+        why: Load, survival and distance are the reasons. Splitting makes the code harder.
+      - q: The load needs all three servers, and one dies. What happens?
+        options: [Work piles up, Nothing changes]
+        answer: 0
+        why: Only spare capacity can cover a dead server.
+      - q: What makes partial failure hard?
+        options: [Everything stops at once, "You may not know what failed"]
+        answer: 1
+        why: A silent server may be dead, slow, or cut off from you.
+
+  - recap:
+      points:
+        - title: Three reasons.
+          text: Load, survival, distance.
+        - title: The price is doubt.
+          text: Parts fail, and you may not know.
+        - title: Split when you must.
+          text: Each machine adds ways to fail.
+      tagline: Many machines, many ways to fail.
