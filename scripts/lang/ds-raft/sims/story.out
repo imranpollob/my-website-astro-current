@@ -1,0 +1,8 @@
+walk: S3 wins term 2 with votes from S2, S4 and S5
+walk: block 103 is committed once S4 stores it, three of five
+cut: S3 keeps block 104 uncommitted on two, S2 wins term 3 and commits its own block on three
+heal: S3 hears term 3, steps down, and its block 104 is replaced
+stale: S5 asks without block 103 and gets 0 other votes
+figure 8, counting old blocks: called committed, then overwritten
+figure 8, Raft's rule: on three servers but not committed, then overwritten
+figure 8, after one block of term 4 reaches three: S5 cannot win

@@ -1,0 +1,6 @@
+300 runs with the vote check: 2761 elections won, 11033 blocks committed
+  committed entry changed: 0
+  logs that do not match: 0
+  new leader missing a committed entry: 0
+  two leaders in a term: 0
+300 runs without the vote check: 262 runs lost a committed block

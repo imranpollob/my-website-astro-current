@@ -1,0 +1,124 @@
+title: How does Raft agree on one log?
+summary: How terms, elections and majority commits keep five servers in step, and keep a rollup with one active sequencer.
+draft: false
+music: lofi-house
+date: 2026-12-28T06:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 13 }
+cover:
+  figure: ds-raft/cover
+  intro: Servers crash, yet the rest must still agree. Raft does it with one elected leader and one shared log.
+  size: 36
+sources:
+  - { title: "Raft paper", url: "https://raft.github.io/raft.pdf" }
+  - { title: "Raft site", url: "https://raft.github.io/" }
+  - { title: "OP: conductor", url: "https://docs.optimism.io/chain-operators/tools/op-conductor" }
+  - { title: "Conductor design", url: "https://github.com/ethereum-optimism/optimism/blob/develop/op-conductor/README.md" }
+  - { title: "CometBFT: consensus", url: "https://github.com/cometbft/cometbft/blob/main/spec/consensus/consensus.md" }
+  - { title: "CometBFT: introduction", url: "https://github.com/cometbft/cometbft/blob/v0.38.x/docs/introduction/README.md" }
+  - { title: "etcd FAQ", url: "https://etcd.io/docs/v3.6/faq/" }
+  - { title: "Design: sequencers", url: "https://imranpollob.com/shorts/sd-rollup-sequencer/" }
+  - { title: "Blockchain: sequencers", url: "https://imranpollob.com/shorts/bc-sequencers/" }
+  - { title: "Blockchain: BFT quorums", url: "https://imranpollob.com/shorts/bc-bft-quorums/" }
+  - { title: "Blockchain: BFT voting", url: "https://imranpollob.com/shorts/bc-bft-voting/" }
+
+cards:
+  - label: The puzzle
+    title: The sequencer went quiet.
+    text: A rollup has one sequencer, S1, that puts transactions in order and makes blocks. Spare machines wait beside it. Then S1 falls silent. If the spares wait, Alice's payment stalls. If one jumps in while S1 is merely cut off, two sequencers build two chains. Who decides?
+    figure: ds-raft/quiet-sequencer
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The spares hear nothing from S1. Has it crashed?
+        options: ["Not for sure", "Yes, it has"]
+        answer: 0
+        why: Part two showed silence is only a guess. It may just be cut off.
+      - q: Five servers pick a new leader. How many votes should it need?
+        options: ["Two", "Three"]
+        answer: 1
+        why: Any two groups of three share a server.
+
+  - label: The general idea
+    title: Same log, same order, same state.
+    text: A log is a numbered list of commands. Raft keeps that list the same on several servers. Each server runs the commands in order, so all reach the same state. It is like cooks following one recipe, step by step. As long as the same steps give the same result, one server can die and the others carry on.
+    figure: ds-raft/one-log
+
+  - label: The general idea
+    title: Time is cut into terms.
+    text: Raft numbers its leaderships. Each one is a term, counting upward. A term has at most one leader. Some terms have none, and then the next one starts. A server that hears a bigger term number takes it. It is like numbering each captain's turn.
+    figure: ds-raft/terms
+
+  - label: The blockchain case
+    title: Five sequencers, one in charge.
+    text: A rollup team runs five sequencer machines that trust each other. S1 leads and makes the blocks. The other four follow and keep copies. S1 sends a steady heartbeat, and followers that hear it stay put. Raft picks which machine leads. The Blockchain short on sequencers explains the job itself.
+    figure: ds-raft/five-sequencers
+
+  - label: The walk
+    title: The timers start counting.
+    text: S1 crashes, and its heartbeats stop. Each follower waits a random time before running for leader. S3's wait ends first. Why random? If two wake together, their votes can split, and nobody wins. In our toy model, equal waits failed to pick a leader ninety eight times in a hundred. Random waits, only seven.
+    figure: ds-raft/timers
+
+  - label: The walk
+    title: One vote per server per term.
+    text: S3 moves to term two and votes for itself. Then it asks the others. Each server gives one vote per term, and remembers it, even after a restart. S2 says yes. S4 says yes. That is three of five, so S3 is leader. It sends a heartbeat, and the rest follow.
+    figure: ds-raft/votes
+
+  - label: The walk
+    title: Three copies make it stick.
+    text: Now S3 leads. It adds block one hundred and three to its log and sends it out. S2 stores it, which makes two. S4 stores it, which makes three of five. Now the block is committed, and only now does it leave for the network. Two servers can be down and the log still grows. With three down, it stops.
+    figure: ds-raft/commit
+
+  - label: Watch out
+    title: Cut off, it cannot commit.
+    text: S1 restarts and catches up. Then a cable breaks, leaving S3 and S4 alone. S3 still thinks it leads, and adds a block. Only two servers get it, so it never commits. On the other side, S2 wins term three and commits a block of its own. Two leaders, in two terms, but only one can finish anything.
+    figure: ds-raft/cut-off
+
+  - label: The walk
+    title: A bigger term ends the argument.
+    text: The cable heals. S3 sends a heartbeat marked term two. S2 answers with term three. S3 sees the bigger number and steps down. Then S2 overwrites S3's unfinished block with its own. Nobody outside ever saw that block. The term works like the fencing token of Part twelve.
+    figure: ds-raft/old-leader
+
+  - label: The safety rule
+    title: A stale server cannot win.
+    text: Could a server that missed blocks take over and erase them? No. A server refuses to vote for a log older than its own. A committed block sits on three servers, and a winner needs three votes. As Part ten showed, such groups share a server. In our toy, three hundred runs had random crashes and cuts. Without this rule, two hundred and sixty two lost a committed block. With it, none did.
+    figure: ds-raft/stale-vote
+
+  - label: Watch out
+    title: Three copies can still lose.
+    text: Here is the classic trap. A new leader finds an older block, copies it to three servers, then crashes. A server that missed it can still win, and overwrite it. So Raft only counts copies of blocks from the current term. Once one of those sits on three, everything before it is safe too.
+    figure: ds-raft/old-entry
+
+  - label: In real systems
+    title: Optimism's tool uses Raft.
+    text: At the time of writing, Optimism's conductor tool uses Raft to choose the active sequencer. It records each new block in Raft first, so a sequencer that is not leader cannot send one out. It trusts its machines, and a three server setup rides out one failure. The etcd database runs Raft too. The System Design short on rollup sequencers draws the whole design.
+    figure: ds-raft/conductor
+
+  - label: Compare
+    title: Raft or Tendermint?
+    text: Raft expects crashes, not lies. It needs a majority, three of five. Tendermint, the algorithm inside CometBFT, expects some validators to lie. It needs more than two thirds of the voting power, and votes twice. Use Raft when one team runs every machine. Use the other when they may not trust each other. The Blockchain short on BFT voting shows how.
+    figure: ds-raft/two-kinds
+
+  - quiz:
+      - q: A leader is cut off with one other server, out of five. Can it commit?
+        options: ["No, it cannot", "Yes, it can"]
+        answer: 0
+        why: Only two hold the block. Commit needs three.
+      - q: Why are election waits random?
+        options: [So two rarely wake together, So every server gets a turn]
+        answer: 0
+        why: Two at once can split the votes.
+      - q: A block from an old term sits on three of five. Is it safe?
+        options: ["Not yet", "Yes, for good"]
+        answer: 0
+        why: It is safe once a current term block after it is on three.
+
+  - recap:
+      points:
+        - title: One leader per term.
+          text: A majority of votes elects it.
+        - title: Majority makes it stick.
+          text: Count only the current term.
+        - title: Crashes, not lies.
+          text: Liars need a BFT protocol.
+      tagline: Agree on order, then act.
