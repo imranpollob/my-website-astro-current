@@ -1,0 +1,3 @@
+node A ['alice', 'carol']
+node B ['alice']
+after the block: A ['carol'] B []

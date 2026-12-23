@@ -1,0 +1,132 @@
+title: What does a node actually do?
+summary: What a node checks, keeps and shares, how an Ethereum node splits into two programs, and how full, archive and light nodes differ.
+draft: false
+music: deep-house
+date: 2026-12-05T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 11 }
+cover:
+  figure: bc-nodes/cover
+  intro: Blockchains run on computers called nodes, with nobody in charge. Here is what one does all day.
+  size: 36
+sources:
+  - { title: "Nodes and clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "Node architecture", url: "https://ethereum.org/developers/docs/nodes-and-clients/node-architecture/" }
+  - { title: "Engine API", url: "https://github.com/ethereum/execution-apis/blob/main/src/engine/paris.md" }
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Yellow paper", url: "https://ethereum.github.io/yellowpaper/paper.pdf" }
+  - { title: "The Merge", url: "https://ethereum.org/roadmap/merge/" }
+  - { title: "Archive nodes", url: "https://ethereum.org/developers/docs/nodes-and-clients/archive-nodes/" }
+  - { title: "Light clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/light-clients/" }
+  - { title: "Committee size", url: "https://github.com/ethereum/consensus-specs/blob/master/presets/mainnet/altair.yaml" }
+  - { title: "Weak subjectivity", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/weak-subjectivity/" }
+  - { title: "Bitcoin P2P", url: "https://developer.bitcoin.org/devguide/p2p_network.html" }
+  - { title: "Bitcoin modes", url: "https://developer.bitcoin.org/devguide/operating_modes.html" }
+  - { title: "Eclipse attacks", url: "https://www.usenix.org/system/files/conference/usenixsecurity15/sec15-paper-heilman.pdf" }
+  - { title: "Go: How does Go talk to an Ethereum node?", url: "https://imranpollob.com/shorts/go-json-rpc/" }
+
+cards:
+  - label: The puzzle
+    title: Mallory signs a block of free money.
+    text: Mallory proposes a new block. Inside, Mallory gets a thousand ether from nowhere. The block carries a valid signature, and it reaches your computer. Does your computer have to accept it?
+    figure: bc-nodes/free-money
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A block has a valid signature but breaks a rule. What does your node do?
+        options: [Rejects it, Accepts it]
+        answer: 0
+        why: A full node checks every rule itself, whoever signed.
+      - q: Your wallet asks a company's server for your balance. What are you trusting?
+        options: [Nothing at all, Their honesty]
+        answer: 1
+        why: Without checking yourself, you take their word.
+
+  - label: The job
+    title: A node is a computer that checks.
+    text: A node is a computer running software that follows the chain's rules and talks to other nodes. Picture a building. It has a door to the outside, a waiting room, an engine room, a records room and a front window.
+    figure: bc-nodes/building-rooms
+
+  - label: The door
+    title: Nodes gossip with their neighbours.
+    text: Each node connects to only a few others, called peers. It hears a transaction or a block, checks it, and passes it on. This is called gossip. In our toy network of twelve, the news reaches everyone in three rounds.
+    figure: bc-nodes/gossip-waves
+
+  - label: The waiting room
+    title: Payments wait in the mempool.
+    text: A node checks each new payment, then holds it in its mempool until a block includes it. Mallory's payment spends money Mallory does not have, so it is turned away. Each node keeps its own mempool. Two nodes may hold different lists.
+    figure: bc-nodes/waiting-lists
+
+  - label: The walk
+    title: Your node redoes every payment.
+    text: A block arrives, and your node does not take anyone's word. It runs each payment on its own copy of the balances. Alice pays Bob three ether. Then Carol pays Alice one. Each signature, balance and nonce must be right.
+    figure: bc-nodes/redo-payments
+
+  - label: The walk
+    title: Then it compares the state roots.
+    text: Part ten showed that one state root commits to every account. The block header claims a root. Your node computes its own from the new balances. They match, so your node adds the block and passes it on.
+    figure: bc-nodes/compare-roots
+
+  - label: Caught
+    title: Mallory's block fails the check.
+    text: Now Mallory's block arrives, with the same two payments. Its header claims a root where Mallory holds a thousand extra ether. Your node's own root is different. So the block is thrown away and passed to nobody, signature or not.
+    figure: bc-nodes/forged-root
+
+  - label: The front window
+    title: Apps ask through a window.
+    text: Wallets and apps talk to a node in a format called JSON-RPC. Ask for a balance, and the answer comes from data your node checked. Send a signed payment, and your node passes it to its peers. The Go short on talking to a node shows the code.
+    figure: bc-nodes/front-window
+
+  - label: Ethereum
+    title: One node, two programs.
+    text: Since the Merge in September twenty twenty two, you run two clients. The execution client shares transactions, runs them and answers apps. The consensus client shares blocks and follows proof of stake. Staking needs a third program, but just checking needs no ether.
+    figure: bc-nodes/two-programs
+
+  - label: The Engine API
+    title: One client asks, the other checks.
+    text: Think of a manager and a bookkeeper. The two clients talk over the Engine API. A new block reaches the consensus client, which hands its transactions to the execution client. That one runs them and replies valid. Then the consensus client picks the head of the chain and says so.
+    figure: bc-nodes/engine-handshake
+
+  - label: Node types
+    title: An archive node keeps every past state.
+    text: A full node keeps the current state and a few recent ones, typically the last hundred and twenty eight blocks. For an older balance, it replays blocks from a saved snapshot. An archive node stores the state after every block, so it just looks it up. That takes far more disk.
+    figure: bc-nodes/past-states
+
+  - label: Light client
+    title: A light client checks less.
+    text: Part three showed a light client checking one payment. It keeps headers and asks full nodes for proofs, but never runs the transactions. On Ethereum, it trusts headers signed by at least two thirds of a committee of five hundred and twelve validators. At the time of writing, Ethereum's light clients are still maturing.
+    figure: bc-nodes/light-headers
+
+  - label: Watch out
+    title: Fake peers can hide the real chain.
+    text: Your node learns everything from its peers. If Mallory controls all of them, Mallory can hide new blocks from you. Broken blocks still fail your checks. This is called an eclipse attack, and in Bitcoin, a single honest peer is enough to break it.
+    figure: bc-nodes/fake-peers
+
+  - label: Watch out
+    title: Trust less, not nothing.
+    text: With your own node, no company can invent a balance for you. You still trust the software you run. And on Ethereum, a new node needs a recent checkpoint from a trusted source. Compare a few sources before you use one.
+    figure: bc-nodes/trusted-checkpoint
+
+  - quiz:
+      - q: Which Ethereum program runs the transactions in a new block?
+        options: [Consensus client, Execution client]
+        answer: 1
+        why: The consensus client hands them over through the Engine API.
+      - q: You need Alice's balance from a year ago, fast. Which node?
+        options: [Archive node, Light client]
+        answer: 0
+        why: It stores every past state, so nothing needs replaying.
+      - q: Mallory controls all your node's peers. What can Mallory do?
+        options: [Hide new blocks, Pass off broken blocks]
+        answer: 0
+        why: Your node still checks every rule on what it receives.
+
+  - recap:
+      points:
+        - title: Check it yourself.
+          text: A full node runs every new block.
+        - title: Pick your node.
+          text: Full, archive or light.
+        - title: Trust less, not zero.
+          text: Mind your software and peers.
+      tagline: Don't trust. Verify.

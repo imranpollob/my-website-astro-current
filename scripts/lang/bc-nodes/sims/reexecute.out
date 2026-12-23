@@ -1,0 +1,8 @@
+after 0 payments: Alice=8 Bob=0 Carol=5 Mallory=1
+after 1 payments: Alice=5 Bob=3 Carol=5 Mallory=1
+after 2 payments: Alice=6 Bob=3 Carol=4 Mallory=1
+honest block: claimed 08259d15 computed 08259d15 -> accept
+Mallory block: claimed 4fb862b0 computed 08259d15 -> state root mismatch
+refused: not enough balance
+refused: bad signature
+refused: bad nonce

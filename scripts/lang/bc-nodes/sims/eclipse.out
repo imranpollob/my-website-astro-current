@@ -1,0 +1,3 @@
+all peers Mallory: height 102
+one honest peer: height 105
+Mallory's broken block accepted: False - state root mismatch

@@ -1,0 +1,2 @@
+archive keeps 13 states; full keeps 6 [0, 4, 8, 10, 11, 12]
+Alice at block 7: 5 (full node: from snapshot 4, replays 3 blocks; archive: 0)
