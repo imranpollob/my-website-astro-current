@@ -1,0 +1,9 @@
+network staked 35000000 eth (made up)
+our validators 10000 stake 320000 eth
+epoch 384 s; votes a second 26.0; votes a slot 312.5
+our blocks a day 65.8
+our share of the network 0.91%
+offline penalty per epoch 6840 gwei; behind per epoch 16074 gwei
+one hour offline: behind 0.00015 eth
+one lone double signature: first cut 0.0078, second 0.0001, behind 0.140 eth
+one lone double signature = 926 hours offline

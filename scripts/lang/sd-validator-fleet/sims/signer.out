@@ -1,0 +1,7 @@
+block slot 900: A signed, B refused
+vote 5 to 6 head Y: signed; same again: signed; head X: refused; vote 4 to 7: refused; vote 6 to 7: signed
+walk: machine 1 signed epochs 99 and 100, then stops; standby listens 101, 102, 103; standby signs epoch 104 head Y; machine 1 asks epoch 104 head X: refused
+two records: epoch 10 heads Y and X both sign, slashable yes
+old backup: signs epoch 21 a second time, slashable yes
+old backup with a floor in the future: refused until then
+handover at epoch 50: old signs below it, new from it on; no history moved: slashable yes

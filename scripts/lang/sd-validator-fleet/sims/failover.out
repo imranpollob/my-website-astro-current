@@ -1,0 +1,3 @@
+machines 20 with 500 validators each; quiet 12 times, 4 really dead
+fast: missed 4000 validator epochs, slashed 701, behind 141.0 eth
+slow: missed 16000 validator epochs, slashed 0, refused requests 384, behind 0.257 eth

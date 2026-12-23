@@ -1,0 +1,132 @@
+title: How do you run thousands of validators without getting slashed?
+summary: One shared signing record, slow failover, mixed clients and spread out machines, because being offline costs far less than signing twice.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-21T02:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 25 }
+cover:
+  figure: sd-validator-fleet/cover
+  intro: A staking company runs validators for its customers. Being offline costs a little. Signing twice costs a lot, and the obvious backup plan can cause it.
+  size: 30
+sources:
+  - { title: "Spec: slashing", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/electra/beacon-chain.md" }
+  - { title: "Spec: what clashes", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Spec: rewards", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/altair/beacon-chain.md" }
+  - { title: "Spec: multiplier", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/bellatrix/beacon-chain.md" }
+  - { title: "Spec: slot time", url: "https://github.com/ethereum/consensus-specs/blob/master/configs/mainnet.yaml" }
+  - { title: "Penalties", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/" }
+  - { title: "Clients", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "EIP-3076", url: "https://eips.ethereum.org/EIPS/eip-3076" }
+  - { title: "Web3Signer", url: "https://docs.web3signer.consensys.com/concepts/slashing-protection" }
+  - { title: "Doppelganger", url: "https://lighthouse-book.sigmaprime.io/validator_doppelganger.html" }
+  - { title: "Lighthouse record", url: "https://lighthouse-book.sigmaprime.io/validator_slashing_protection.html" }
+  - { title: "Client diversity", url: "https://clientdiversity.org/" }
+  - { title: "Blockchain: staking risks", url: "https://imranpollob.com/shorts/bc-staking-risks/" }
+  - { title: "Blockchain: proof of stake", url: "https://imranpollob.com/shorts/bc-proof-of-stake/" }
+
+cards:
+  - label: The problem
+    title: Two failures pull opposite ways.
+    text: Alice and Bob stake with a company that runs their validators. If a machine dies, its validators miss their votes, and lose a little. Start a copy in a hurry, and both copies may sign. Then those validators are slashed, as the Blockchain short on staking risks showed.
+    figure: sd-validator-fleet/the-problem
+
+  - label: Requirements
+    title: Never sign twice. Then stay online.
+    text: Four needs, in order. Never sign two clashing messages. Keep voting, so rewards keep coming. Survive a dead machine, a dark site and a buggy program. And keep the keys in one guarded place. When safety and uptime pull apart, safety wins.
+    figure: sd-validator-fleet/four-needs
+
+  - label: How big
+    title: Signing is easy. Signing once is hard.
+    text: These numbers are made up for the example. Ten thousand validators, with thirty two ether each. At the time of writing, each votes once every six minutes or so, about twenty six votes a second. If thirty five million ether is staked in all, we also propose about sixty six blocks a day. Speed is not the problem.
+    figure: sd-validator-fleet/how-big
+
+  - label: First design
+    title: A standby with the same keys.
+    text: Each machine runs an execution client, a consensus client and a validator client, which signs with the keys it holds. A standby waits with the same keys. If a monitor hears nothing, the standby takes over at once. Part nine kept spares ready like this, and for a web server it works.
+    figure: sd-validator-fleet/first-design
+
+  - label: What breaks
+    title: Quiet is not the same as dead.
+    text: Now the line to the monitor breaks. Machine one is fine, and keeps voting. The monitor hears nothing, so the standby starts voting too. Each keeps its own record of what it signed. Once their votes differ, anyone can prove it, and those validators are slashed.
+    figure: sd-validator-fleet/cut-line
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The monitor hears nothing from a machine. What do you know?
+        options: [It is dead, Only that it is quiet]
+        answer: 1
+        why: It may be cut off, stuck for a while, or still signing.
+      - q: Which costs a validator more?
+        options: [An hour offline, One double signature]
+        answer: 1
+        why: A short outage loses a little. A double signature also forces the validator out.
+
+  - label: The sum
+    title: An hour is tiny beside a slashing.
+    text: Price one validator in our toy. An hour offline leaves it a sliver behind a healthy one. One lone double signature costs as much as about nine hundred hours offline. And the validator is forced out. Slashed in a crowd, it loses far more. So never trade safety for uptime.
+    figure: sd-validator-fleet/the-scale
+
+  - label: Change one
+    title: Keys and record live in one signer.
+    text: Take the keys off the machines and put them in one remote signer. Machines can only ask it to sign. It writes down what it signed, and checks every new request against that. That makes it a fence. A replaced machine can still ask, but it can never get a second, different signature. Part twenty two built a signer like this.
+    figure: sd-validator-fleet/one-signer
+
+  - label: The rules
+    title: The record refuses three things.
+    text: A second, different block for the same slot, a slot being one chance to make a block. A second, different vote for the same epoch, which is thirty two slots. And a surround vote. Each vote points from one epoch to a later one. A new one that wraps around an old one is refused, and so is one inside it. The very same message again is fine.
+    figure: sd-validator-fleet/three-rules
+
+  - label: Change two
+    title: The standby listens before it signs.
+    text: The record stops a clash, but the standby should still be slow. It stays silent for two or three epochs, and listens to the network for its own keys. That is about twelve to twenty minutes. If it hears them, it stays off. Lighthouse calls this doppelganger protection. It can miss things, so it never makes two copies safe.
+    figure: sd-validator-fleet/listen-first
+
+  - label: Change three
+    title: Do not all run one client.
+    text: Suppose a bug makes every validator on one client sign twice. A second slashing cut counts everyone slashed around the same time, across the whole network. If that client runs a tenth of all stake, this cut takes about nine and a half of each thirty two ether. At three tenths, about twenty nine. At six tenths, everything. Split the fleet, and avoid the biggest crowd.
+    figure: sd-validator-fleet/mix-clients
+
+  - label: Change four
+    title: Spread out, and watch the shares.
+    text: Put machines in three data centres, so losing one only takes some validators offline. Watch missed votes. Watch how much of the fleet sits on one client, one data centre or one cloud. A community site on client diversity asks that no client pass a third of the network. And page someone when the signer refuses. It may mean two machines are asking.
+    figure: sd-validator-fleet/spread-watch
+
+  - label: The walk
+    title: A machine freezes, then wakes.
+    text: Machine one votes in epoch one hundred, then freezes. The standby listens through epochs one hundred and one to one hundred and three, and hears nothing. It asks the signer to sign for epoch one hundred and four. The record keeps it. Machine one wakes with an old view, and asks for the same epoch. Refused, and an alarm rings.
+    figure: sd-validator-fleet/freeze-wake
+
+  - label: Trade-off
+    title: Careful costs a few votes.
+    text: Our toy month has twelve quiet machines, and only four had died. The fast standby misses fewer votes, but gets seven hundred and one validators slashed, and ends about one hundred and forty one ether behind. The slow standby misses four times as many votes, gets none slashed, and ends about a quarter of an ether behind.
+    figure: sd-validator-fleet/careful-costs
+
+  - label: Watch out
+    title: Two records are no record.
+    text: A second signer with its own record can sign a clashing vote. So can a signer restored from an old backup. Copies must share one record, and refuse when they cannot reach it. Moving keys? Move the history too, in the standard format called EIP thirty seventy six. And give the two signers one line in time, old before it, new from it.
+    figure: sd-validator-fleet/two-records
+
+  - quiz:
+      - q: The signer cannot reach its record. What should it do?
+        options: [Refuse to sign, Sign and log it later]
+        answer: 0
+        why: A missed vote is cheap. A second signature is not.
+      - q: The standby heard nothing for three epochs. May both now run?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Listening can miss things. The shared record is the real fence.
+      - q: Your whole fleet runs the most popular client. What is the main risk?
+        options: [Slower signing, One bug slashing a crowd]
+        answer: 1
+        why: The second cut grows with everyone slashed around the same time.
+
+  - recap:
+      points:
+        - title: One record.
+          text: Every signature is checked against it.
+        - title: Fail over slowly.
+          text: Listen first. Offline beats double.
+        - title: Mix and spread.
+          text: One bug should hit only a part.
+      tagline: When in doubt, stay silent.
