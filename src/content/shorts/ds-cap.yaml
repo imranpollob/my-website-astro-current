@@ -1,0 +1,135 @@
+title: What does the CAP theorem really say?
+summary: What consistency and availability mean in CAP, why a network cut forces a choice, and how Bitcoin, voting chains and Ethereum each make it.
+draft: false
+music: acoustic
+date: 2026-12-26T18:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 9 }
+cover:
+  figure: ds-cap/cover
+  intro: A cable is cut, and a service is split in two. Alice reaches one half, Bob the other. Should both halves still answer?
+  size: 34
+sources:
+  - { title: "Gilbert and Lynch", url: "https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf" }
+  - { title: "Brewer: 12 years on", url: "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/" }
+  - { title: "Abadi: PACELC", url: "https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf" }
+  - { title: "Kleppmann: CP or AP", url: "https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html" }
+  - { title: "Bitcoin: forks", url: "https://developer.bitcoin.org/devguide/block_chain.html" }
+  - { title: "Bitcoin: mempool", url: "https://developer.bitcoin.org/devguide/p2p_network.html#memory-pool" }
+  - { title: "CometBFT intro", url: "https://github.com/cometbft/cometbft/blob/v0.38.x/docs/introduction/README.md" }
+  - { title: "CometBFT consensus", url: "https://github.com/cometbft/cometbft/blob/v0.38.x/spec/consensus/consensus.md" }
+  - { title: "Ebb-and-Flow", url: "https://arxiv.org/pdf/2009.04987" }
+  - { title: "Ethereum: stake", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "Inactivity leak", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/rewards-and-penalties/" }
+  - { title: "Long splits", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attack-and-defense/" }
+  - { title: "Gasper paper", url: "https://arxiv.org/pdf/2003.03052" }
+  - { title: "Blockchain: forks", url: "https://imranpollob.com/shorts/bc-forks/" }
+  - { title: "Blockchain: quorums", url: "https://imranpollob.com/shorts/bc-bft-quorums/" }
+  - { title: "Blockchain: Gasper", url: "https://imranpollob.com/shorts/bc-gasper/" }
+  - { title: "Design: databases", url: "https://imranpollob.com/shorts/sd-databases/" }
+
+cards:
+  - label: The puzzle
+    title: The cable is cut.
+    text: Two data centres each keep a copy of Alice's balance, ten coins. Then the cable between them is cut. Alice spends four at the first one. Then somebody asks the second one for her balance. What should it say?
+    figure: ds-cap/cut-cable
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can the second copy learn about the spend right now?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The message cannot cross a cut cable.
+      - q: Can a team just choose a network that never cuts?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Networks delay and lose messages, whether you like it or not.
+
+  - label: The general idea
+    title: Cut off? Refuse, or answer old.
+    text: The second copy has two moves. It can refuse, and say try again later. Or it can answer with what it has, and that is old. Refusing keeps the answers right. Answering keeps the service up. With the cable cut, it cannot do both.
+    figure: ds-cap/two-moves
+
+  - label: Strict words
+    title: Each letter means one strict thing.
+    text: Consistency means linearizable, as in Part eight. Availability means something strict too. Every working node must answer each request, and not with an error. Partition tolerance means living with a network cut, where messages get lost. Gilbert and Lynch proved you cannot promise all three.
+    figure: ds-cap/strict-words
+
+  - label: The proof
+    title: One late read proves it.
+    text: A write finishes on server one. Only then does a read start on server two. Server two never heard the write. If it answers, it says ten, and a linearizable read must say six. If it waits for the cable, it is not available. There is no third reply.
+    figure: ds-cap/late-read
+
+  - label: Watch out
+    title: It is not pick two of three.
+    text: People say, pick any two of three. But you do not get to pick whether cables fail. So the hard choice comes during a cut, consistency or availability. With no cut, you can have both. Brewer, who first posed it, later called two of three misleading.
+    figure: ds-cap/not-pick-two
+
+  - label: Watch out
+    title: CA is not a safe label.
+    text: Some call a database CA, for consistent and available. But a cut can still happen, and then it must drop one of the two. And one database can choose differently per request. A payment check can refuse. A price ticker can answer with an old price.
+    figure: ds-cap/label-ca
+
+  - label: The blockchain case
+    title: One cut, three kinds of chain.
+    text: Now cut a chain in two. Nodes N1, N2 and N3 are on one side, with sixty percent of the mining power or stake. N4 and N5 have the other forty. Nobody lies here. Only the cable is cut. Three designs answer in three ways.
+    figure: ds-cap/three-chains
+
+  - label: Longest chain
+    title: Bitcoin keeps building on both sides.
+    text: Bitcoin asks for no vote before adding a block. Miners on each side just keep going, so both sides accept payments. In our toy model, the cut lasts a day. The big side mines ninety seven blocks, the small side sixty nine. That is availability.
+    figure: ds-cap/both-build
+
+  - label: The walk
+    title: Healing drops one branch.
+    text: When the cable is fixed, nodes follow the chain with the most work. In our toy, the small side rewinds sixty nine blocks. A payment with sixty nine confirmations there leaves the chain. It can be mined again, unless a rival spend won. The Blockchain short on forks shows this reorg.
+    figure: ds-cap/heal-drop
+
+  - label: Voting chain
+    title: A voting chain stops instead.
+    text: A Tendermint chain commits a block only when more than two thirds of the voting power votes for it. Sixty is not enough, and forty is not enough. So both sides stop, and no blocks can conflict. New payments wait. With a seventy thirty cut, only the big side carries on. The Blockchain short on BFT quorums explains why two thirds.
+    figure: ds-cap/voting-stops
+
+  - label: Ethereum
+    title: Ethereum does both.
+    text: Ethereum keeps proposing blocks on both sides. But finality needs two thirds of all the stake, and neither side has it. So the finalized line stops moving. Part eight showed the block tags. Asking for latest favours an answer. Asking for finalized favours agreement.
+    figure: ds-cap/eth-both
+
+  - label: Healing
+    title: The unfinalized tip can vanish.
+    text: When the cable is fixed, the branch with more stake behind it wins. In our toy, the small side loses thirty four blocks. Everything finalized before the cut stays put. So Ethereum has not beaten the theorem. Only its finalized part stays consistent. The Blockchain short on Ethereum's consensus shows the rules.
+    figure: ds-cap/tip-dropped
+
+  - label: Watch out
+    title: A very long cut can split finality.
+    text: If finality stalls, Ethereum starts an inactivity leak. Stake that a side cannot hear slowly drains. After weeks, each side can count two thirds again, and finalize its own history. Then two finalized chains disagree. Nobody is slashed, and people have to choose which one to keep.
+    figure: ds-cap/long-cut
+
+  - label: Without a cut
+    title: No cut? You still pay.
+    text: The theorem only speaks about a cut. A later paper added the everyday half, and called it PACELC. If there is a partition, choose availability or consistency. Else, choose latency or consistency. Waiting for far copies is slower. Waiting for more confirmations is surer, but later. The System Design short on databases shows copies running behind.
+    figure: ds-cap/else-trade
+
+  - quiz:
+      - q: The cable is cut, and one side rejects every write. What did it give up?
+        options: [Availability, Consistency]
+        answer: 0
+        why: A rejected request is not an answer. It kept one true history.
+      - q: A chain needs more than two thirds to commit. Stake splits sixty to forty. What happens?
+        options: [Big side commits, Nothing commits]
+        answer: 1
+        why: Sixty percent is still short of two thirds.
+      - q: During a short cut, why does Ethereum still add blocks?
+        options: [No quorum needed, Less stake needed]
+        answer: 0
+        why: Only finality waits for two thirds. Proposing a block does not.
+
+  - recap:
+      points:
+        - title: A cut forces a choice.
+          text: Refuse, or answer old.
+        - title: Chains choose too.
+          text: Keep building, stop, or both.
+        - title: No cut, still a trade.
+          text: Latency against consistency.
+      tagline: A cut makes you choose.

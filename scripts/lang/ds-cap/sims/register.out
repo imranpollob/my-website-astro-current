@@ -1,0 +1,4 @@
+balance 10, spend 4 on S1, S1 now 6
+cut, S2 answers: 10 (stale), linearizable: False
+cut, S2 refuses: error: try later, linearizable: True, available: False
+no cut: S2 answers 6, linearizable and available

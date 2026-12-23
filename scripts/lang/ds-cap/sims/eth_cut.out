@@ -1,0 +1,3 @@
+100 slots: A adds 66 blocks, B adds 34
+finalized stays at 1000 on both sides
+heal: the heavier side wins, B drops 34 unfinalized blocks, finalized blocks stay
