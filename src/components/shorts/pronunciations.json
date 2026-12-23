@@ -79,6 +79,7 @@
   { "match": "^prevote", "flags": "i", "say": "pre-vote" },
   { "match": "^PeerDAS\\b", "flags": "", "say": "peer dass" },
   { "match": "^EigenDA\\b", "flags": "", "say": "eye-gen D A" },
+  { "match": "^Dai\\b", "flags": "", "say": "dye" },
   { "match": "^BLS\\b", "flags": "", "say": "B L S" },
   { "match": "^MPC\\b", "flags": "", "say": "M P C" },
   { "match": "^HSMs\\b", "flags": "", "say": "H S Ms" },
