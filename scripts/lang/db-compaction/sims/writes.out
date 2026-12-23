@@ -1,0 +1,5 @@
+leveled write amplification 14.5 files checked 4.0 space 1.11 peak space 1.15
+tiered write amplification 6.0 files checked 6.9 space 2.62 peak space 3.81
+no merging files 2397 files checked 388 space 6.0
+levels [1939, 19844, 200000] targets [2000, 20000, 200000]
+written per entry moved down L1-L2 5.0 L2-L3 5.8

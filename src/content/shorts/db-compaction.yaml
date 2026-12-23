@@ -1,0 +1,129 @@
+title: Why does an LSM tree keep rewriting its own data?
+summary: How compaction keeps an LSM tree readable, what the rewriting costs a syncing node, and why writes stall when merging falls behind.
+draft: false
+music: space-star-sequencer
+date: 2027-01-01T06:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 7 }
+cover:
+  figure: db-compaction/cover
+  intro: A syncing node's disk writes far more than the data it keeps. Where do all those writes go?
+  size: 33
+sources:
+  - { title: RocksDB, url: "https://github.com/meta/rocksdb/wiki/Compaction" }
+  - { title: Leveled, url: "https://github.com/meta/rocksdb/wiki/Leveled-Compaction" }
+  - { title: Universal, url: "https://github.com/meta/rocksdb/wiki/Universal-Compaction" }
+  - { title: Stalls, url: "https://github.com/meta/rocksdb/wiki/Write-Stalls" }
+  - { title: Tuning, url: "https://github.com/meta/rocksdb/wiki/RocksDB-Tuning-Guide" }
+  - { title: "Pebble", url: "https://github.com/cockroachdb/pebble" }
+  - { title: Geth code, url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/ethdb/pebble/pebble.go" }
+  - { title: Geth storage, url: "https://geth.ethereum.org/docs/fundamentals/databases" }
+  - { title: Geth default, url: "https://github.com/ethereum/go-ethereum/blob/v1.17.12/node/database.go" }
+  - { title: Geth hardware, url: "https://geth.ethereum.org/docs/getting-started/hardware-requirements" }
+  - { title: "Distributed Systems: backpressure", url: "https://imranpollob.com/shorts/ds-backpressure/" }
+
+cards:
+  - label: The puzzle
+    title: Its disk never rests.
+    text: N1 is a blockchain node catching up with the chain. It writes account changes as fast as it can. Yet its disk writes far more than that. In our toy model, a million updates made the disk write fourteen and a half million entries. Why so many?
+    figure: db-compaction/disk-never-rests
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Files never change. How can a store get rid of Alice's old balance?
+        options: [Edit that file, Write new ones]
+        answer: 1
+        why: It copies what still matters into new files, then drops the old.
+      - q: That cleanup keeps running. What does it cost?
+        options: [More writing, Nothing]
+        answer: 0
+        why: Every cleanup writes data your app never asked to write.
+
+  - label: The general idea
+    title: Old values pile up.
+    text: Part six showed that written files never change, so old balances stay on disk. Now load our toy store, update it a million times, and never clean up. That leaves about two thousand four hundred files. One read checked almost four hundred of them. And the disk held six times the live data.
+    figure: db-compaction/old-values-pile
+
+  - label: The general idea
+    title: Merge, and keep the newest.
+    text: Compaction is the cleanup, like copying a messy pile of notes into one clean list. It reads several files, keeps only the newest value of each key, and writes one new sorted file. Old balances drop out. All four files go in, so, as part six showed, Bob's tombstone can go too. Ten entries become six.
+    figure: db-compaction/keep-newest
+
+  - label: The price
+    title: Cleaning means writing again.
+    text: Those new files are fresh writes. Write amplification counts every byte the disk writes for each byte your app wrote. In our toy model it was about fourteen and a half. Once for the log, once to flush, and the rest for merging. More writing also wears out flash drives sooner.
+    figure: db-compaction/written-again
+
+  - label: The blockchain case
+    title: Levels, each ten times bigger.
+    text: N1 keeps its files in levels. Level zero holds files fresh from memory, and their keys overlap. Below it, each level is one sorted run of files that never overlap, and each one after level one may hold ten times more than the last. So a read checks at most one file in each of those levels. This is called leveled compaction.
+    figure: db-compaction/tenfold-levels
+
+  - label: The walk
+    title: Four files push down.
+    text: Watch one round in our toy model. Four files wait in level zero. Compaction merges them with level one, which overlaps them all. Level one now holds almost four thousand entries. Its limit is two thousand. So it has to push something down.
+    figure: db-compaction/four-push-down
+
+  - label: The walk
+    title: One file down, ten rewritten.
+    text: Level one picks one file of five hundred entries. Its keys spread across nine files in level two. All ten are merged and written out again. Moving five hundred entries took almost five thousand writes. When level two overflows, the same happens into level three. That was a wide one. On average, each entry moved cost five to six writes.
+    figure: db-compaction/one-file-ten
+
+  - label: The other way
+    title: Or wait, then merge in bulk.
+    text: Tiered compaction takes a lazier path. It lets files of about the same size gather. When four have piled up, it merges them together into the next tier. Nothing already down there is rewritten. In our toy model, write amplification fell from about fourteen and a half to six.
+    figure: db-compaction/merge-in-bulk
+
+  - label: The trade-off
+    title: Cheaper writes cost something.
+    text: Here are both on the same million updates. Tiered wrote less than half as much. But a read checked about seven files instead of four. And its disk held over two and a half times the live data, against a little over one for leveled. The RocksDB wiki describes this same trade.
+    figure: db-compaction/cheaper-writes
+
+  - label: On a node
+    title: Syncing leaves no quiet time.
+    text: At the tip of the chain, a node waits for each new block, so compaction works in the gaps. A node catching up writes as fast as it can. In our toy model at the tip, the disk was merging in only about a quarter of the steps. While syncing, it was merging in almost every one.
+    figure: db-compaction/no-quiet-time
+
+  - label: The stall
+    title: Fall behind, and writes wait.
+    text: Our toy disk has a fixed speed. While syncing, new files land faster than merges clear them. At twelve waiting files, the engine stops taking writes until a merge finishes. That is a write stall. In our run, N1 took only half the writes it was offered. It is backpressure, which the Distributed Systems short on backpressure explains.
+    figure: db-compaction/writes-wait
+
+  - label: On a real node
+    title: Geth says it out loud.
+    text: At the time of writing, Geth, an Ethereum client, keeps its recent data in Pebble, an LSM store, by default. It measures how long compaction delays its writes. When a stall drags on, it logs a warning. Database compacting, degraded performance. Geth's hardware page also says hard disks and cheap solid state drives can struggle to sync.
+    figure: db-compaction/geth-says
+
+  - label: Watch out
+    title: A merge needs spare room.
+    text: The old files cannot be deleted until the new ones are written. So for a while, both sit on disk. The RocksDB wiki warns that a full merge can temporarily double the space. In our toy, tiered peaked at almost four times the live data. Run the disk nearly full, and merging has nowhere to write.
+    figure: db-compaction/spare-room
+
+  - label: Watch out
+    title: A higher limit is not a fix.
+    text: Stalls look bad, so someone raises the limit very high. The stalls vanish. But the disk is no faster. In our toy, the waiting files grew to about a hundred and fifty. A read then checked over a hundred and twenty files instead of five. The debt was hidden, not paid.
+    figure: db-compaction/limit-not-fix
+
+  - quiz:
+      - q: Write amplification compares your app's writes with what?
+        options: [The disk's writes, The files read]
+        answer: 0
+        why: It is all the disk writes, for each one your app made.
+      - q: Writes matter most, and you can spend more disk space. Which compaction?
+        options: [Leveled, Tiered]
+        answer: 1
+        why: Tiered rewrites less, but keeps more files and more old copies.
+      - q: Writes keep stalling while merging runs flat out. What actually helps?
+        options: [Raise the limit, Merge faster]
+        answer: 1
+        why: Or write less. A higher limit only hides the pile.
+
+  - recap:
+      points:
+        - title: Merge to read fast.
+          text: Keep only the newest.
+        - title: Pay in rewrites.
+          text: Tiered rewrites less.
+        - title: Stalls push back.
+          text: Slow merges stall writes.
+      tagline: Clean now, or pay later.

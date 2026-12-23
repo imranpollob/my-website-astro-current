@@ -1,0 +1,6 @@
+read Alice value 6 before and after the merge
+read Bob value None before and after the merge
+read Carol value 3 before and after the merge
+read Grace value 5 before and after the merge
+merged Alice=6 Carol=3 Dave=9 Erin=2 Frank=1 Grace=5
+entries 10 to 6
