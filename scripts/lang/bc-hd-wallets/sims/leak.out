@@ -1,0 +1,7 @@
+normal child: parent private key recovered
+child key 54b6f2a12fec7f815d1a9df96b574f75ee96b180e166df09b0da4d93a9e57f09
+public tweak 4d0a54a750e07a8411ddc672a60b1ccfc767ae617a14ed836fd974bbded04206
+parent key 07ac9df9df0c04fd4b3cd786c54c32a6272f031f6751f1864100d8d7cb153d03
+account public key + one address key: account private key recovered
+hardened child: the same subtraction fails
+account key does not give the level above

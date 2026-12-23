@@ -1,0 +1,6 @@
+vector 1 m: xprv and xpub match
+vector 1 m/0': xprv and xpub match
+vector 1 m/0'/1: xprv and xpub match
+normal children 0, 1, 2: same public key from the private and the public parent
+hardened child from a public parent: refused
+children per kind: 2147483648

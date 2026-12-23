@@ -1,0 +1,119 @@
+title: How does a wallet make every key from twelve words?
+summary: How random bits become a word list, how the words grow a whole tree of keys, and why one leaked child key can expose its parent.
+draft: false
+music: lofi-house
+date: 2026-12-06T06:00:00Z
+tags: [blockchain, interviews, crypto]
+playlist: { id: blockchain, part: 13 }
+cover:
+  figure: bc-hd-wallets/cover
+  intro: Write down twelve words once. From them, a wallet can rebuild every key it made.
+  size: 32
+sources:
+  - { title: "BIP-39", url: "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki" }
+  - { title: "BIP-32", url: "https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" }
+  - { title: "BIP-44", url: "https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki" }
+  - { title: "SLIP-44: Coin types", url: "https://github.com/satoshilabs/slips/blob/master/slip-0044.md" }
+  - { title: "Trezor: BIP-39 vectors", url: "https://github.com/trezor/python-mnemonic/blob/master/vectors.json" }
+  - { title: "Blockchain: How does a private key become an address?", url: "https://imranpollob.com/shorts/bc-keys-addresses/" }
+
+cards:
+  - label: The puzzle
+    title: A new phone, the same keys.
+    text: Alice's phone falls in a river. She has a slip of paper with twelve words on it. She types them into a new phone, and her addresses come back. Nothing was copied from the old phone.
+    figure: bc-hd-wallets/same-wallet
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Where does the new phone get Alice's keys?
+        options: [It calculates them, A server sends them]
+        answer: 0
+        why: Public rules turn the same words into the same keys, every time.
+      - q: Alice used fifty addresses. What did she need to write down?
+        options: [Fifty keys, One word list]
+        answer: 1
+        why: One list of words covers every key her wallet makes from it.
+
+  - label: Step one
+    title: Random bits, plus a check.
+    text: The wallet draws one hundred twenty eight random bits. Then it hashes them with SHA-256, a hash like the ones in part two. The first four bits of that hash go on the end. Those four bits are a checksum.
+    figure: bc-hd-wallets/random-bits
+
+  - label: Step two
+    title: Every eleven bits picks a word.
+    text: Cut the bits into groups of eleven. Each group is a number from zero to two thousand forty seven. That number picks a word from a fixed list. Twelve groups give twelve words. Start with more random bits, and you get up to twenty four.
+    figure: bc-hd-wallets/eleven-bits
+
+  - title: Most wrong words get caught.
+    text: The last word holds seven random bits and the four check bits. Swap in another word from the list, and they usually stop matching. Then the wallet can warn you. We tried every single swap on this example. About one in seventeen still passed.
+    figure: bc-hd-wallets/catches-typos
+
+  - label: Step three
+    title: The words go through a mill.
+    text: The words themselves, as typed text, go into a stretching function. It scrambles them two thousand forty eight times. Out comes the seed, a number of five hundred twelve bits. Every key will grow from it.
+    figure: bc-hd-wallets/seed-mill
+
+  - label: Watch out
+    title: New passphrase, new wallet.
+    text: You can add your own passphrase to the words. Every passphrase gives a valid seed, so none is ever rejected. A wrong capital letter quietly opens a different wallet. Forget it, and the words alone will not bring your keys back.
+    figure: bc-hd-wallets/passphrase
+
+  - label: Step four
+    title: The seed makes a master key.
+    text: The seed goes through one more hash function. Its output is split in half. The left half is the master private key. The right half is the chain code, extra bytes used to make children. These rules are called BIP-32.
+    figure: bc-hd-wallets/master-key
+
+  - title: Every key can have children.
+    text: Mix a parent key, its chain code and a number, and you get a child key. The same three inputs always give the same child. Each child can have children too. So one seed grows a whole tree.
+    figure: bc-hd-wallets/key-tree
+
+  - label: The walk
+    title: A path names one key.
+    text: Wallets agree on a route, called BIP-44. Forty four says which layout. Sixty means ether. Then come the account, then receiving or change, then the address number. Follow it, and you reach Alice's first address, made as in part four.
+    figure: bc-hd-wallets/path-walk
+
+  - title: A shop needs no private keys.
+    text: A parent public key and its chain code can make child public keys. That pair is called an extended public key. So a web server gets only that. It makes a fresh address for every order, and it cannot spend a single coin.
+    figure: bc-hd-wallets/shop-server
+
+  - label: Watch out
+    title: One leaked child opens the parent.
+    text: A normal child private key is the parent key plus a number. Sadly, anyone with the parent public key and chain code can compute that number. So Mallory subtracts it from one leaked child. Now they have the parent key, and every sibling.
+    figure: bc-hd-wallets/child-leak
+
+  - title: Hardened children stop the climb.
+    text: A hardened child mixes the parent private key into that number. Public data is not enough, so the subtraction fails. The price is that a public key cannot make these children. Wallet paths harden the top three steps. Below the account, the leak still works, but it cannot climb past the account.
+    figure: bc-hd-wallets/hardened
+
+  - label: Watch out
+    title: Other path, other keys.
+    text: The path layout is a convention. Another wallet may look along another path. You type the right words, and you see an empty wallet. The coins are not gone. Look along the path that made them.
+    figure: bc-hd-wallets/other-path
+
+  - title: Back up the words.
+    text: One paper copy of the words covers every key they derive, even ones made later. But anyone who reads them can make every key too. Keys you brought in from elsewhere are not covered. A later part looks at where to keep them.
+    figure: bc-hd-wallets/back-up
+
+  - quiz:
+      - q: A server must make deposit addresses but never spend. What does it get?
+        options: [An extended public key, The twelve words]
+        answer: 0
+        why: It can make child public keys, and holds nothing that signs.
+      - q: A normal child private key leaks, plus the parent's extended public key. What is exposed?
+        options: [Only that child, The parent and its children]
+        answer: 1
+        why: Anyone can compute the number that links them, then subtract it.
+      - q: Alice mistypes her passphrase. What happens?
+        options: [The wallet shows an error, A different wallet opens]
+        answer: 1
+        why: Every passphrase makes a valid seed, so nothing can reject it.
+
+  - recap:
+      points:
+        - title: Words make a seed.
+          text: Random bits, a check, then words.
+        - title: The seed grows a tree.
+          text: A path picks each key.
+        - title: Harden the top.
+          text: A normal child leak climbs up.
+      tagline: One seed, every key.

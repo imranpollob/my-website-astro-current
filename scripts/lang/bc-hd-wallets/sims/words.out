@@ -1,0 +1,22 @@
+trezor vectors passed: 24
+128 random bits + 4 check bits = 132 = 12 words
+160 random bits + 5 check bits = 165 = 15 words
+192 random bits + 6 check bits = 198 = 18 words
+224 random bits + 7 check bits = 231 = 21 words
+256 random bits + 8 check bits = 264 = 24 words
+entropy 9e885d952ad362caeb4efe34a8e91bd2
+sha256 of entropy starts 1405
+checksum bits 0001
+word  1: 10011110100 = 1268 = ozone
+word  2: 01000010111 =  535 = drill
+word  3: 01100101010 =  810 = grab
+word  4: 01010101101 =  685 = fiber
+word  5: 00110110001 =  433 = curtain
+word  6: 01100101011 =  811 = grace
+word  7: 10101101001 = 1385 = pudding
+word  8: 11011111110 = 1790 = thank
+word  9: 00110100101 =  421 = cruise
+word 10: 01000111010 =  570 = elder
+word 11: 01000110111 =  567 = eight
+word 12: 10100100001 = 1313 = picnic
+seed bytes 64
