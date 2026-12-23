@@ -1,0 +1,3 @@
+start mallory 10 pay 2
+honest ok shop 2 mallory 7
+read_only_lie failed shop 0 mallory 9 fee_taken 1

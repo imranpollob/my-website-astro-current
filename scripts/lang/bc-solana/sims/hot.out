@@ -1,0 +1,5 @@
+one_account buyers 6 cores 4 rounds 6 busy_cores 1 idle_cores 3
+one_account cores 64 rounds 6
+four_tills buyers 6 tills 4 rounds 2 per_round 4 2
+tills 2 2 1 1 total 6
+popular_program calls 6 cores 4 rounds 2 cores 6 rounds 1

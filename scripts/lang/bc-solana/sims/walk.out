@@ -1,0 +1,4 @@
+cores 4 transactions 6 serial_rounds 6 parallel_rounds 2
+round 1: alice-bob carol-shop loan-one loan-two
+round 2: bob-carol new-price
+disjoint 4 rounds 1
