@@ -1,0 +1,3 @@
+sent: 100 then 50
+saved: 50 then 100, limit ends at 100
+with versions: the older change is skipped, limit ends at 50

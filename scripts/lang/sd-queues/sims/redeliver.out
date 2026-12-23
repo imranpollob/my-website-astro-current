@@ -1,0 +1,10 @@
+no job id:
+  t=0 worker one takes pay-7, pays, dies before done
+  t=30 pay-7 is visible again, worker two takes it
+  worker two pays again, says done
+  Bob has 10
+with job id:
+  t=0 worker one takes pay-7, pays, dies before done
+  t=30 pay-7 is visible again, worker two takes it
+  worker two finds the id, moves nothing, says done
+  Bob has 5

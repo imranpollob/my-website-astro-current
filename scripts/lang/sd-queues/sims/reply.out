@@ -1,0 +1,4 @@
+direct call: reply after 3000 ms
+save a job: reply after 20 ms
+service down 60 s at 10 a second: direct calls failed 600
+service down 60 s: queued jobs lost 0, finished later 600

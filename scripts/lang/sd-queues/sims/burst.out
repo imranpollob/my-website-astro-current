@@ -1,0 +1,4 @@
+rates base 10 rush 50 from 20 to 50 per worker 5
+workers 4: peak queue 900, empty 90 s after the rush, longest wait 45 s
+series 5:0 10:0 15:0 20:0 25:150 30:300 35:450 40:600 45:750 50:900 55:850 60:800 65:750 70:700 75:650 80:600 85:550 90:500 95:450 100:400 105:350 110:300 115:250 120:200 125:150 130:100 135:50 140:0 145:0 150:0 155:0 160:0
+workers 8: peak queue 300, empty 10 s after the rush, longest wait 8 s

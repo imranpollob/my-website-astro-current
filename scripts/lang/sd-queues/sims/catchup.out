@@ -1,0 +1,4 @@
+arrivals 10 a second, stopped 3600 s, backlog 36000
+capacity 11 a second: clear after 10 h
+capacity 20 a second: clear after 1 h
+capacity 8 a second: backlog after 1 min 120, 1 h 7200, 1 day 172800

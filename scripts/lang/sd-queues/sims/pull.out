@@ -1,0 +1,30 @@
+seconds a job fast 1 middle 2 slow 4
+t=0 fast takes job 1
+t=0 middle takes job 2
+t=0 slow takes job 3
+t=1 fast finished job 1
+t=1 fast takes job 4
+t=2 fast finished job 4
+t=2 middle finished job 2
+t=2 fast takes job 5
+t=2 middle takes job 6
+t=3 fast finished job 5
+t=3 fast takes job 7
+t=4 fast finished job 7
+t=4 middle finished job 6
+t=4 slow finished job 3
+t=4 fast takes job 8
+t=4 middle takes job 9
+t=4 slow takes job 10
+t=5 fast finished job 8
+t=5 fast takes job 11
+t=6 fast finished job 11
+t=6 middle finished job 9
+t=6 fast takes job 12
+t=6 middle takes job 13
+t=7 fast finished job 12
+t=7 fast takes job 14
+t=8 fast finished job 14
+t=8 middle finished job 13
+t=8 slow finished job 10
+done after 8 s: fast 8 middle 4 slow 2

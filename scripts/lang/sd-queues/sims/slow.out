@@ -1,0 +1,3 @@
+job takes 45 s, hidden for 30 s
+no heartbeat: workers start at [0, 30]
+heartbeat every 10 s: workers start at [0]

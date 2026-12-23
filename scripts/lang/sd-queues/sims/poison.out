@@ -1,0 +1,4 @@
+keeps order, no limit: after 1000 tries, done 2, still waiting 8
+jobs 10
+keeps order, limit 3: done 9, set aside [3], waiting 0, tries 12
+no order, no limit: done 9, still waiting 1, wasted tries 991

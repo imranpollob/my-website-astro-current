@@ -1,0 +1,125 @@
+title: Why put a queue between two services?
+summary: How a queue lets a service answer now and work later, and what it costs, from repeated jobs and lost order to poison messages and growing backlogs.
+draft: false
+music: lofi-house
+date: 2026-12-14T18:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 6 }
+cover:
+  figure: sd-queues/cover
+  intro: One service asks another to do some work, and waits. A queue lets it write the work down and move on. That changes what breaks, and how.
+  size: 34
+sources:
+  - { title: "Builders' Library: queue backlogs", url: "https://builder.aws.com/content/3EuRcgkTP1MI0c7zM8W6HL3WIqA/avoiding-insurmountable-queue-backlogs" }
+  - { title: "SQS: visibility timeout", url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html" }
+  - { title: "SQS: dead letters", url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" }
+  - { title: "SQS: standard queues", url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html" }
+  - { title: "RabbitMQ: acks", url: "https://www.rabbitmq.com/docs/confirms" }
+  - { title: "Builders' Library: safe retries", url: "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/" }
+  - { title: "DynamoDB: versions", url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/BestPractices_OptimisticLocking.html" }
+
+cards:
+  - label: The puzzle
+    title: Alice taps Pay, and waits.
+    text: Alice pays Bob five coins in an app. The app's API asks the payout service to do it, and waits for the answer. Today that service is slow, and then it restarts. Alice's screen spins, and then shows an error. Did Bob get paid? Alice cannot tell.
+    figure: sd-queues/pay-waits
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The API calls the payout service and waits. The service is down for a minute. What happens to a new payment?
+        options: [It fails, It waits safely]
+        answer: 0
+        why: Nothing holds the request once the call fails.
+      - q: The API writes the job down and replies at once. Is Bob paid yet?
+        options: ["Yes", Not yet]
+        answer: 1
+        why: Accepted is not the same as done.
+
+  - label: The idea
+    title: Write the job down, then reply.
+    text: A queue is like the ticket rail in a busy kitchen. The waiter clips up the order and walks away. Here the API saves a job, pay Bob five, and replies at once. In our toy model, with made up times, saving takes twenty milliseconds. The direct call took three seconds.
+    figure: sd-queues/write-down
+
+  - label: Workers
+    title: Workers pull when they are free.
+    text: The programs that do the jobs are called workers. Part three's load balancer pushed requests to servers. Here each worker pulls the next job when it is ready. In our toy model, after eight seconds, the fast worker has done eight jobs, the middle one four, and the slow one two. Nobody had to guess who was busy.
+    figure: sd-queues/pull-workers
+
+  - label: Bursts
+    title: A burst waits instead of failing.
+    text: Now a rush. In our toy model, jobs arrive at ten a second, then fifty a second for thirty seconds. Four workers finish twenty a second. The queue fills to nine hundred jobs. When the rush ends, it drains, and is empty ninety seconds later. Nobody was turned away. Some just waited longer.
+    figure: sd-queues/burst-drain
+
+  - label: Two sides
+    title: Each side scales and fails alone.
+    text: A durable queue keeps each job until it is done, so neither side needs the other right now. Restart every worker, and the API keeps accepting while jobs wait. If the rush is too big, add workers, and leave the API alone. In our toy model, eight workers instead of four clear it ten seconds after the rush.
+    figure: sd-queues/scale-apart
+
+  - label: The walk
+    title: A job is deleted only when done.
+    text: When a worker takes a job, the queue does not delete it. It hides it for a while. The worker finishes, says done, and the job is gone. Die first, and the job shows up again for another worker. Amazon's queue service hides a job for thirty seconds by default, at the time of writing.
+    figure: sd-queues/hidden-job
+
+  - label: The walk
+    title: So a job can run twice.
+    text: Here is the catch. Worker one pays Bob five coins, then crashes before saying done. After thirty seconds the job comes back. Worker two pays Bob again. Bob has ten, from one tap. This is called at least once delivery. The queue promises the job is not lost, not that it runs only once.
+    figure: sd-queues/runs-twice
+
+  - label: The fix
+    title: Give every job an ID.
+    text: The API gives the job an ID, and the worker saves that ID, allowed only once, with the payment, in one database transaction. Run it again, and the ID is already there, so nothing moves. The worker just says done. Now doing it twice gives the same as doing it once. That property is called idempotent.
+    figure: sd-queues/job-id
+
+  - label: Watch out
+    title: A slow worker looks like a dead one.
+    text: Say a job takes forty five seconds, and is hidden for thirty. At thirty seconds it reappears, and a second worker starts it while the first is still busy. The fix is a heartbeat. The first worker keeps telling the queue it is still working, and the job stays hidden. The ID check still catches any copy that slips through.
+    figure: sd-queues/heartbeat
+
+  - label: Order
+    title: Order can slip.
+    text: Alice sets her daily limit to one hundred, then to fifty. Two workers take the jobs. The first one is slow, so fifty is saved first, and one hundred lands on top. Wrong. Give each change a version number and skip older ones, or keep one customer's jobs in a single ordered line.
+    figure: sd-queues/order-slips
+
+  - label: Watch out
+    title: One bad job can block the line.
+    text: Job three has bad data, and crashes every worker that tries it. In a toy queue that keeps order, it returns to the front each time. After one thousand tries, only two jobs are done, and eight are still stuck. This is a poison message.
+    figure: sd-queues/poison-job
+
+  - label: The fix
+    title: Set it aside after a few tries.
+    text: Give each job a limit, here three tries. Then move it to a side shelf called a dead letter queue. The other nine jobs finish. Raise an alarm, fix the bug, and send the job back. But in a queue that must keep order, setting a job aside breaks that order.
+    figure: sd-queues/dead-letter
+
+  - label: What to watch
+    title: Watch the age, not just the length.
+    text: Two queues, with made up numbers. One holds two thousand jobs, but its workers clear ten thousand a second, so the oldest has waited a fifth of a second. The other holds only thirty, but its workers stopped half an hour ago. Thirty looks small. Yet its oldest job is thirty minutes old. That age is the alarm to set.
+    figure: sd-queues/oldest-age
+
+  - label: Watch out
+    title: A queue adds no capacity.
+    text: A queue buys time, but does no work. If jobs arrive faster than workers finish, the backlog grows forever, an outage in slow motion. In our toy model, workers stop for an hour. With ten percent spare capacity, catching up takes ten hours. With double, one. If you cannot add workers, slow the senders.
+    figure: sd-queues/no-capacity
+
+  - quiz:
+      - q: A worker pays, then crashes before saying done. What stops a second payment?
+        options: [The queue never repeats, A saved job ID]
+        answer: 1
+        why: The job comes back, so the worker must recognise it.
+      - q: Jobs arrive faster than workers finish. Does a bigger queue fix it?
+        options: ["Yes, more room", "No, only delay"]
+        answer: 1
+        why: The backlog grows while arrivals beat the workers.
+      - q: Which alarm catches stopped workers on a quiet queue?
+        options: [Oldest job age, Jobs waiting]
+        answer: 0
+        why: Thirty jobs look small. Thirty minutes does not.
+
+  - recap:
+      points:
+        - title: Reply now, work later.
+          text: Workers take jobs at their pace.
+        - title: Expect jobs twice.
+          text: Save each job ID.
+        - title: Watch the oldest.
+          text: Set bad jobs aside.
+      tagline: A queue buys time.
