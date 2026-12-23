@@ -1,0 +1,8 @@
+receipt amounts 2 3
+receipt naive 5 right 2
+token 0xAAA1 symbol USDX accepted
+token 0xBAD9 symbol USDX rejected
+fee event 100 before 10 after 108 arrived 98
+trace top-level 0 real 4 undone 6 careless 10
+log block index first 2 again 7 inside tx 0
+sweep cold 4 hot 1 ledger 5

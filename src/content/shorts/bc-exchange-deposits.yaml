@@ -1,0 +1,138 @@
+title: How should an exchange count a deposit?
+summary: Why a payment in a block is not yet money, and the checks an exchange makes before it adds a deposit to a balance.
+draft: false
+music: chillhop
+date: 2026-12-13T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 34 }
+cover:
+  figure: bc-exchange-deposits/cover
+  intro: A customer sends coins, and the exchange adds them to a balance. Add too early, or add the wrong thing, and it can pay out money it never received.
+  size: 34
+sources:
+  - { title: "Bitcoin: Payments", url: "https://developer.bitcoin.org/devguide/payment_processing.html#verifying-payment" }
+  - { title: "Bitcoin Gold", url: "https://bitcoingold.org/responding-to-attacks/" }
+  - { title: "Kraken", url: "https://support.kraken.com/articles/203325283-cryptocurrency-deposit-processing-times" }
+  - { title: "Finality", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/" }
+  - { title: "JSON-RPC", url: "https://ethereum.org/developers/docs/apis/json-rpc/" }
+  - { title: "Nodes", url: "https://ethereum.org/developers/docs/nodes-and-clients/" }
+  - { title: "BIP-32", url: "https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki" }
+  - { title: "EIP-658", url: "https://eips.ethereum.org/EIPS/eip-658" }
+  - { title: "EIP-20", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Weird ERC20", url: "https://github.com/d-xo/weird-erc20" }
+  - { title: "Geth tracers", url: "https://geth.ethereum.org/docs/developers/evm-tracing/built-in-tracers" }
+  - { title: "Gas", url: "https://ethereum.org/developers/docs/gas/" }
+  - { title: "Wallet safety", url: "https://bitcoin.org/en/secure-your-wallet" }
+  - { title: "Solidity: Why can't you trust a Transfer event?", url: "https://imranpollob.com/shorts/solidity-deposits/" }
+  - { title: "Go: How does Go code survive a reorg?", url: "https://imranpollob.com/shorts/go-reorg-safe/" }
+
+cards:
+  - label: The puzzle
+    title: The deposit that vanished.
+    text: Mallory sends an exchange five coins. One block holds the payment, so the exchange adds them to Mallory's balance. Mallory trades them and takes the money out. Minutes later, the payment is gone from the chain. How?
+    figure: bc-exchange-deposits/vanished-deposit
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A deposit sits in the newest block. Is it safe to spend?
+        options: [Not yet, "Yes, it is in"]
+        answer: 0
+        why: A reorg can still drop that block, as part eight showed.
+      - q: A token with a famous name arrives. Is it the real one?
+        options: ["Yes, the name matches", Check the contract]
+        answer: 1
+        why: Any contract can choose any name.
+
+  - label: The whole job
+    title: A deposit moves down a line.
+    text: Think of a parcel sorting line. An address says who the parcel is for. Then the exchange spots it, checks it, waits, credits the balance, and later stores the coins away. Each station closes one hole.
+    figure: bc-exchange-deposits/sorting-line
+
+  - label: Address
+    title: Every customer gets an address.
+    text: The address tells the exchange who paid. Part thirteen grew many keys from one seed. A web server can hold just the extended public key. It makes a fresh address for Alice or Bob, and cannot spend from any of them.
+    figure: bc-exchange-deposits/user-addresses
+
+  - label: Detect
+    title: Watch through your own node.
+    text: Ask someone else's website, and you take their word. So read blocks from your own full node, which checks them, as part eleven showed. Take every block in order and save its hash. If a new block does not name your last one as parent, the chain has changed. The Go short on surviving a reorg shows how.
+    figure: bc-exchange-deposits/own-node
+
+  - label: Wait
+    title: Seen is not yet paid.
+    text: A new deposit goes into the ledger as pending. The customer can see it, but cannot trade it. The block holding it is confirmation one, and each block on top adds one. Our toy exchange credits at three.
+    figure: bc-exchange-deposits/pending-row
+
+  - label: The walk
+    title: A reorg pulls the block back.
+    text: Now part eight's reorg. Alice's five coins sit in block six, with two confirmations. A longer branch replaces blocks six and seven. The watcher takes them off and removes the pending row. Alice's balance never moved, so there is nothing to claw back.
+    figure: bc-exchange-deposits/reorg-pullback
+
+  - label: The walk
+    title: One payment gets one row.
+    text: Alice's payment waits in the mempool again, then lands in block nine. The ledger knows it by its transaction hash, not its block. So the same row counts again from one, and is credited once. For tokens, add the event's place inside that transaction. Its place in the block can change.
+    figure: bc-exchange-deposits/one-row
+
+  - label: Watch out
+    title: Mallory mines a second story.
+    text: Say Mallory controls a lot of mining power. The public chain pays the exchange, but a hidden branch pays the same coins back to Mallory. Credit at one confirmation, and Mallory takes out their value. Then the longer branch appears, and the exchange is five coins short. In May twenty eighteen, double spends like this were aimed at exchanges listing Bitcoin Gold.
+    figure: bc-exchange-deposits/hidden-branch
+
+  - label: How long
+    title: Each chain needs its own wait.
+    text: No protocol rule sets the number. More confirmations make a rewrite harder, and each business chooses its risk. At the time of writing, Kraken asks for three confirmations on Bitcoin. On Ethereum Classic, it asks for two thousand eight hundred and eighty.
+    figure: bc-exchange-deposits/chain-waits
+
+  - label: Ethereum
+    title: Or wait for finalized.
+    text: Part sixteen showed the latest, safe and finalized tags. A reorg can still drop the latest block. Undoing a finalized one would burn a huge amount of stake. So credit a deposit once the finalized block covers it.
+    figure: bc-exchange-deposits/finalized-line
+
+  - label: Check one
+    title: A failed payment still shows up.
+    text: Part twelve showed that a transaction can sit in a block and still fail. Nothing moves, yet it shows the amount it meant to send. So read its receipt, and credit only a status of success.
+    figure: bc-exchange-deposits/failed-receipt
+
+  - label: Check two
+    title: The symbol proves nothing.
+    text: A token's name and symbol are words its contract chooses. Mallory can copy both onto a worthless token. Only the contract address tells them apart. Keep a list of accepted addresses, and reject everything else.
+    figure: bc-exchange-deposits/same-symbol
+
+  - label: Check three
+    title: Count what really arrived.
+    text: Some tokens keep a fee on each transfer. The event can say one hundred while you receive ninety eight. So compare your balance before and after. The Solidity short on Transfer events goes deeper.
+    figure: bc-exchange-deposits/balance-change
+
+  - label: Check four
+    title: A contract can pay you quietly.
+    text: When a contract sends ether on, the transaction names the contract, not you, and no log appears. A plain scan misses it. A call trace shows the inner transfer. Ignore any inner call that was rolled back.
+    figure: bc-exchange-deposits/inner-call
+
+  - label: Last station
+    title: Then sweep the coins away.
+    text: Part fourteen split keys into hot and cold. The exchange moves coins to a cold vault and keeps a little online. Only the coins move, not the customer's balance. A token address usually needs some ether first, to pay the gas.
+    figure: bc-exchange-deposits/sweep-vault
+
+  - quiz:
+      - q: A reorg drops a deposit with two confirmations. Your exchange waits for three. What happens?
+        options: [Nothing was credited, The customer keeps it]
+        answer: 0
+        why: Pending money cannot be spent, so nothing needs clawing back.
+      - q: Why key a deposit by transaction hash, and not by block?
+        options: [Block numbers are too long, It can return in a new block]
+        answer: 1
+        why: A mined again payment must land on the same row.
+      - q: A watcher reads only the receiver of each transaction. Which deposit does it miss?
+        options: [Ether sent by a contract, Ether sent by a wallet]
+        answer: 0
+        why: An inner transfer shows up only in a trace.
+
+  - recap:
+      points:
+        - title: Wait, then credit.
+          text: Confirmations, or finality.
+        - title: Trust what arrived.
+          text: Success, address, real balance.
+        - title: Never count twice.
+          text: Key each deposit by transaction.
+      tagline: Seen is not paid.
