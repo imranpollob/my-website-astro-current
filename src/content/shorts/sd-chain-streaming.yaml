@@ -1,0 +1,132 @@
+title: How do you stream live chain data to 10,000 clients?
+summary: One stream in from a node, a log with offsets, filters, a small buffer for each client, and replay after a disconnect.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-18T12:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 17 }
+cover:
+  figure: sd-chain-streaming/cover
+  intro: Wallets and bots want news from a chain the moment it happens. Here is how to send it to ten thousand of them, without one slow reader stalling the rest.
+  size: 31
+sources:
+  - { title: "Agave: Geyser plugins", url: "https://docs.anza.xyz/validator/geyser" }
+  - { title: "Geth pub sub", url: "https://geth.ethereum.org/docs/interacting-with-geth/rpc/pubsub" }
+  - { title: "Yellowstone gRPC", url: "https://github.com/rpcpool/yellowstone-grpc" }
+  - { title: "Yellowstone server", url: "https://github.com/rpcpool/yellowstone-grpc/blob/master/yellowstone-grpc-geyser/src/grpc.rs" }
+  - { title: "Solana commitment", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/index.mdx" }
+  - { title: "Agave commitment", url: "https://docs.anza.xyz/consensus/commitments" }
+  - { title: "Helius delivery", url: "https://www.helius.dev/docs/laserstream/delivery-guarantees" }
+  - { title: "Helius replay", url: "https://www.helius.dev/docs/laserstream/historical-replay" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+
+cards:
+  - label: The problem
+    title: Everyone wants the news at once.
+    text: Alice's wallet wants to show a payment as it lands. Bob's bot wants every trade in one program. Ten thousand apps want news like this. If each asks a node once a second, that is ten thousand calls a second. Almost every answer is nothing new.
+    figure: sd-chain-streaming/problem
+
+  - label: Requirements
+    title: Fast, filtered, and nothing lost.
+    text: News should reach a client in well under a second. Each client gets only what it asked for. A client that drops off can catch up without holes. A slow client must not slow the others. And each update says how final it is.
+    figure: sd-chain-streaming/needs
+
+  - label: How big
+    title: Sending everything is impossible.
+    text: These numbers are made up for the example. The chain gives five thousand updates a second, five hundred bytes each. Sending all of it to ten thousand clients is twenty five gigabytes a second. With filters, each client wants only ten updates a second. That is fifty megabytes in all, five hundred times less.
+    figure: sd-chain-streaming/sizes
+
+  - label: First design
+    title: One server in the middle.
+    text: Part fifteen's gateway subscribed once and pushed each new block to everyone. Do the same here. One server takes every update from the node. It checks each client's filter, and writes to each match, one after another. With a few healthy clients, that works.
+    figure: sd-chain-streaming/first-design
+
+  - label: What breaks
+    title: One slow client stalls them all.
+    text: One client is a phone on a weak network. It gets ten updates a second, but takes only five. The server waits on every write, so everyone else waits too. In our toy run, after ten seconds, the others were eleven seconds late. And if a connection drops, what was sent meanwhile is gone.
+    figure: sd-chain-streaming/stall-all
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One client reads too slowly. Should the server wait for it?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Every second it waits, all the others wait too.
+      - q: A client reconnects and simply subscribes again. What does it miss?
+        options: [Nothing, Everything in between]
+        answer: 1
+        why: A plain subscription only sends what happens from now on.
+
+  - label: Change one
+    title: Write every update into a log.
+    text: One reader takes updates from the node, through Solana's Geyser plugin or an Ethereum subscription. It writes each into a log, a numbered list that only grows at the end. That number is the offset. Unlike part six's queue, reading removes nothing. Each reader remembers its own place. We keep the last hour.
+    figure: sd-chain-streaming/update-log
+
+  - label: Change two
+    title: Look up who cares.
+    text: Checking ten thousand filters for every update is wasted work. So turn it round. Keep a table from each account to the clients watching it. An update arrives, the server looks up its account, and finds just those clients. In our toy model, that is twenty checks, not ten thousand.
+    figure: sd-chain-streaming/account-index
+
+  - label: Change three
+    title: Share the clients among servers.
+    text: Say one server can push thirty thousand messages a second. We need a hundred thousand, so four servers. Each reads the same log on its own, and holds a quarter of the clients. Part three's load balancer places each new connection. Run a fifth, in case one dies.
+    figure: sd-chain-streaming/many-servers
+
+  - label: Change four
+    title: Give each client a small buffer.
+    text: Now the server never waits. It drops each update into that client's own buffer, and moves on. Each buffer holds fifty. In our toy run, the slow phone fills its own in ten seconds, and is disconnected. The others never fall a millisecond behind. Yellowstone, a Solana streaming plugin, cuts off lagging clients this way.
+    figure: sd-chain-streaming/client-buffers
+
+  - label: Reconnect
+    title: Come back with your offset.
+    text: The client saves the last offset it handled, four thousand eight hundred and twelve. It reconnects and sends that number. The server replays the log after it, through the filter, then carries on live. Skip any number you have already handled. If the log no longer goes back that far, say so. Never skip ahead in silence.
+    figure: sd-chain-streaming/reconnect
+
+  - label: How final
+    title: Every update says how final it is.
+    text: Solana can send an update as processed, from a block that may still be skipped. Later that block is finalized. The Blockchain short on Solana introduced the Alpenglow upgrade. Since then, confirmed means the same as finalized. So our service tags each update, and sends a short notice when its slot is final. A wallet shows pending. A shop waits.
+    figure: sd-chain-streaming/how-final
+
+  - label: The walk
+    title: From the chain to Alice's screen.
+    text: Bob pays Alice. The node runs it, and its plugin hands over her new balance at once. A slow plugin could make the node fall behind. The log gives it offset four thousand eight hundred and thirteen. Her server looks up her account, and fills her buffer. Alice sees pending, then final.
+    figure: sd-chain-streaming/walk
+
+  - label: Trade-off
+    title: Bigger buffers only buy time.
+    text: A bigger buffer forgives short hiccups, but holds older news and more memory. A thousand updates for every client could reach five gigabytes. A longer log lets clients stay away longer, and here costs nine gigabytes an hour. Helius, for one, replays about forty eight hours of Solana, at the time of writing.
+    figure: sd-chain-streaming/tradeoff
+
+  - label: Watch out
+    title: Nobody sends an undo.
+    text: Alice sees five coins arrive in a processed block. Then the chain skips it. Part sixteen's indexer could delete its rows, but we have already sent ours. Solana's Geyser sends no undo. So watch the slots, and tell Alice. On logs, Ethereum's Geth does more. It sends the old ones again, marked removed.
+    figure: sd-chain-streaming/no-undo
+
+  - label: Watch out
+    title: One node is a single point of failure.
+    text: If our node stalls, every client goes quiet, and may think nothing is happening. So read from two nodes and keep the first copy of each update. Name it by slot, transaction and account, so the second copy is known. And send a heartbeat with the latest slot. Quiet and stuck then look different.
+    figure: sd-chain-streaming/two-nodes
+
+  - quiz:
+      - q: Why put a log between the node and the servers?
+        options: [So clients can catch up, So the chain runs faster]
+        answer: 0
+        why: A node's subscription does not replay the past.
+      - q: A client's buffer is full. What protects the other clients?
+        options: [Pause the whole stream, Disconnect that client]
+        answer: 1
+        why: It can come back with its offset.
+      - q: A processed update's slot is skipped. What should the service do?
+        options: [Send a notice to undo it, Do nothing]
+        answer: 0
+        why: The client cannot know unless someone tells it.
+
+  - recap:
+      points:
+        - title: One log, many readers.
+          text: Clients resume by offset.
+        - title: Slow clients fail alone.
+          text: A small buffer for each.
+        - title: Say how final.
+          text: Tag it, and undo drops.
+      tagline: Never let one reader stall the rest.

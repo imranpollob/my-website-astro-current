@@ -1,0 +1,11 @@
+slow client write us 200000
+slow client takes per second 5
+slow client gets per second 10
+watchers per update 20
+blocking others late seconds 2 7 11
+blocking healthy worst us 20
+buffer limit 50
+slow buffer 11 21 31 41 49
+cut off at seconds 10
+healthy worst us with slow 21
+healthy worst us without slow 21

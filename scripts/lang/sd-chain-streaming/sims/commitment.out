@@ -1,0 +1,8 @@
+slot 100 finalized
+slot 101 processed alice +5
+slot 101 dropped
+slot 102 finalized
+slot 103 processed alice +3
+slot 103 finalized
+alice final 3
+alice if drops are ignored 8
