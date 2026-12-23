@@ -1,0 +1,7 @@
+no lock: 6 sold from 3
+each wants 3 from the ask at 102, sees 3, sells 3, left 0
+round trip ns 500000
+lock held per order ms 1
+orders done in one second with 1, 3 and 30 copies: 1000 1000 1000
+with a lock: at most 1000 a second
+peak 10000, waiting after one second of peak 9000

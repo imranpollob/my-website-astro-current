@@ -1,0 +1,3 @@
+standby book equals live book: yes
+term 1 write after term 2: refused
+engine that reads a clock: replay gives a different book

@@ -1,0 +1,133 @@
+title: How does an exchange match buyers and sellers?
+summary: The order book, price then time, one thread per market, a numbered log that rebuilds the book, and a standby that cannot talk out of turn.
+draft: false
+music: space-star-sequencer
+date: 2026-12-23T12:00:00Z
+tags: [system-design, interviews, blockchain]
+playlist: { id: system-design, part: 32 }
+cover:
+  figure: sd-matching-engine/cover
+  intro: Orders pour in from everywhere. Something must decide who trades with whom, in what order, and be able to show it later.
+  size: 34
+sources:
+  - { title: "Coinbase matching", url: "https://docs.cdp.coinbase.com/exchange/concepts/matching-engine" }
+  - { title: "CME algorithms", url: "https://cmegroupclientsite.atlassian.net/wiki/spaces/EPICSANDBOX/pages/457218479/Supported+Matching+Algorithms" }
+  - { title: "LMAX design", url: "https://martinfowler.com/articles/lmax.html" }
+  - { title: "Coinbase feed", url: "https://docs.cdp.coinbase.com/exchange/websocket-feed/overview" }
+  - { title: "Latency numbers", url: "https://gist.github.com/jboner/2841832" }
+
+cards:
+  - label: The problem
+    title: Alice wants eight coins.
+    text: Alice wants to buy eight coins. She will pay at most one hundred and two dollars each. Several people are selling, at different prices, and they arrived at different times. Who sells to her, at what price, and who goes first?
+    figure: sd-matching-engine/who-sells
+
+  - label: Requirements
+    title: One rule for everyone.
+    text: Four things matter. One rule decides every trade. No coin is sold twice. Answers come back fast. And after a crash, the very same book comes back. Being correct comes before being fast.
+    figure: sd-matching-engine/four-needs
+
+  - label: How big
+    title: The whole book fits in memory.
+    text: These numbers are made up for the example. The busiest market gets ten thousand orders and cancels a second at its peak. A million orders wait in it, at two hundred bytes each. That is two hundred megabytes, so one machine can hold it in memory. All markets together average two thousand a second, so the log grows about thirty five gigabytes a day.
+    figure: sd-matching-engine/book-in-memory
+
+  - label: The order book
+    title: Two lists, facing each other.
+    text: The exchange keeps an order book. Buy orders are bids, and sell orders are asks. Each side is sorted by price, and each price has its own line, in arrival order. An order that cannot trade yet waits there. We say it is resting.
+    figure: sd-matching-engine/two-sides
+
+  - label: The rule
+    title: Best price first, then first come.
+    text: Alice's buy takes the cheapest ask first, at one hundred and one. Two orders ask that, and number two came before number three. Then it takes one hundred and two, from number one. The next ask is too dear, so her last two coins rest as a bid. This is price time priority. Every trade happens at the waiting order's price.
+    figure: sd-matching-engine/price-time
+
+  - label: First design
+    title: Many copies, one database.
+    text: Start like any web service. Many copies of a matching service share one database that holds the book. Each copy reads the best ask, trades, and writes the result back. It is easy to build, and adding copies is easy.
+    figure: sd-matching-engine/many-copies
+
+  - label: What breaks
+    title: Two buyers get the same coins.
+    text: Now Alice and Bob each buy three coins at the same moment. Two copies read the same ask, of three coins. Both see three, and both sell three. Six coins are sold, and only three ever existed.
+    figure: sd-matching-engine/double-sale
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You lock the market, so one copy matches at a time. Do more copies now help a busy market?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Every copy waits for the same lock.
+      - q: Two buyers bid the same price. Who trades first?
+        options: [The earlier order, The bigger order]
+        answer: 0
+        why: Price first, then arrival order.
+
+  - label: Still broken
+    title: A lock makes one line.
+    text: Lock the market, and only one copy matches at a time. In our toy model, each order holds the lock for two database trips, of about half a millisecond each. So one market does at most a thousand a second. At our peak of ten thousand, the line grows by nine thousand every second. More copies do not help.
+    figure: sd-matching-engine/one-line
+
+  - label: Change one
+    title: One thread owns each market.
+    text: So drop the database from the middle. In our design, one thread owns one market, and keeps its whole book in memory. It takes one order at a time, so no lock is needed. Other markets run on their own threads. In twenty eleven, a benchmark at LMAX, a trading platform, hit six million orders a second on one thread.
+    figure: sd-matching-engine/one-thread
+
+  - label: Change two
+    title: A sequencer numbers every order.
+    text: Many servers still take orders from users. All of them send to one sequencer. It gives every order and cancel the next number, and saves it in a log. The engine reads that log in order. So the number decides who came first, not the clock on some server.
+    figure: sd-matching-engine/numbered
+
+  - label: Change three
+    title: Replay the log, get the same book.
+    text: The engine is deterministic. The same orders in the same order give the same trades. So while matching, it never reads a clock, rolls dice, or calls another service. After a crash, replay the log, and the book comes back exactly. The same replay shows later why a trade happened. A saved snapshot lets you start partway, instead of from the first order.
+    figure: sd-matching-engine/replay
+
+  - label: Change four
+    title: A standby is already caught up.
+    text: A second engine reads the same log and builds the same book, but its trades are thrown away. If the live engine dies, the standby takes over. A frozen engine can wake up and talk again, though. So each new leader gets a higher term number, and the output log refuses older ones.
+    figure: sd-matching-engine/standby
+
+  - label: Around the engine
+    title: Check the money before the line.
+    text: The engine never stops to ask about balances. A risk check runs first, and holds the money in part twelve's ledger. So the same money cannot back two orders. After matching, the ledger and the price feed read the engine's numbered events. On Coinbase's public feed, a skipped number means a message was dropped.
+    figure: sd-matching-engine/around-engine
+
+  - label: The walk
+    title: Alice's eight coins, end to end.
+    text: The risk check holds eight hundred and sixteen dollars. The sequencer gives her order number seven and logs it. The engine fills two coins, then one, then three, and rests the last two. Those become numbered events. The ledger pays the sellers six hundred and nine dollars, keeps two hundred and four on hold, and frees three.
+    figure: sd-matching-engine/whole-walk
+
+  - label: Watch out
+    title: Edit an order, lose your place.
+    text: Changing an order is not free. At CME, a large futures exchange, under first in first out matching, raising the size or changing the price sends you to the back of the line. Otherwise you could hold the front with one coin, then grow it.
+    figure: sd-matching-engine/back-of-line
+
+  - label: The trade-off
+    title: One thread is also a ceiling.
+    text: You cannot easily split one market across machines, so a hot market has one thread's speed. Keep that thread's work tiny, with no database and no network calls. Time priority is also a choice. For some futures, CME shares a fill mainly by order size instead, called pro rata.
+    figure: sd-matching-engine/ceiling
+
+  - quiz:
+      - q: An engine reads the clock to expire old orders. What breaks?
+        options: [Replay gives a different book, Cancels get slower]
+        answer: 0
+        why: A replay happens later, so the clock says something else.
+      - q: One market outgrows its thread. Can you simply split its prices across two machines?
+        options: ["Yes, by price", "No, not easily"]
+        answer: 1
+        why: One order can sweep many prices, and order matters.
+      - q: A frozen engine wakes after the standby took over. What stops its trades?
+        options: [Its empty book, Its older term number]
+        answer: 1
+        why: The output log refuses an older term.
+
+  - recap:
+      points:
+        - title: Price, then time.
+          text: Same price, the earlier order.
+        - title: One thread per market.
+          text: The book lives in memory.
+        - title: The log is the truth.
+          text: Replay it to rebuild the book.
+      tagline: Same orders in, same trades out.

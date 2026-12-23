@@ -1,0 +1,6 @@
+messages 4000 trades 2177 events 4069
+price-time priority on every fill: yes
+crossed book after any step: never
+replay of the input log: same book, same events
+events alone rebuild the book: yes
+snapshot plus the rest of the log: same book
