@@ -1,0 +1,2 @@
+epsilon 4 ms, commit wait 8 ms
+without wait: 38729 of 100000 later writes stamped earlier; with wait: 0

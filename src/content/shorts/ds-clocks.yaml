@@ -1,0 +1,129 @@
+title: Why can't servers trust their clocks?
+summary: Every machine's clock is a little off. Why last write wins can drop the newer value, how block timestamps work, and what to order by instead.
+draft: false
+music: lofi-house
+date: 2026-12-25T12:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 5 }
+cover:
+  figure: ds-clocks/cover
+  intro: Two servers save Alice's balance. The newer value vanishes, and nothing failed. The culprit is a clock.
+  size: 34
+sources:
+  - { title: "NTP: RFC 5905", url: "https://www.rfc-editor.org/rfc/rfc5905" }
+  - { title: "Go: monotonic clocks", url: "https://pkg.go.dev/time#hdr-Monotonic_Clocks" }
+  - { title: "Linux clocks", url: "https://man7.org/linux/man-pages/man2/clock_gettime.2.html" }
+  - { title: "Cassandra: conflicts", url: "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html" }
+  - { title: "Lost writes", url: "https://aphyr.com/posts/299-the-trouble-with-timestamps" }
+  - { title: "Bitcoin block time", url: "https://developer.bitcoin.org/reference/block_chain.html" }
+  - { title: "BIP 113", url: "https://github.com/bitcoin/bips/blob/master/bip-0113.mediawiki" }
+  - { title: "Ethereum slot length", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Ethereum block time", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/bellatrix/beacon-chain.md" }
+  - { title: "Spanner paper", url: "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf" }
+  - { title: "Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: The newer balance vanished.
+    text: An indexer keeps Alice's balance in a database. Two of its servers write it, one just after the other. First five coins, then eight. Later, the database says five. No server crashed. No message was lost.
+    figure: ds-clocks/newer-vanished
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Nothing failed. Can the newer write still be thrown away?
+        options: ["Yes", "No"]
+        answer: 0
+        why: A rule can drop it, and report no error.
+      - q: The database keeps the newest time. Whose time is that?
+        options: [A server's own clock, One perfect shared clock]
+        answer: 0
+        why: Machines have no shared clock.
+
+  - label: The general idea
+    title: Every clock drifts.
+    text: Think of two kitchen clocks. Set them together, and after a while they disagree. A server's clock does the same. The Network Time Protocol, NTP, assumes a clock may drift by fifteen millionths. That is about one point three seconds a day, if nobody corrects it.
+    figure: ds-clocks/clocks-drift
+
+  - label: The general idea
+    title: NTP pulls them close, not exact.
+    text: So each server keeps asking a better clock for the time. The answer travels over the network. NTP measures the round trip, and averages the two directions. So the clocks end up close, never exactly the same. If a clock is off by more than about an eighth of a second, NTP jumps it, even backwards.
+    figure: ds-clocks/sync-step
+
+  - label: Two kinds of clock
+    title: Two clocks, two jobs.
+    text: A wall clock tells the time of day, and it can jump. A monotonic clock only moves forward, and it is for measuring. Say a request takes two hundred milliseconds, and the wall clock jumps back half a second meanwhile. The wall clock reads minus three hundred. The monotonic clock reads two hundred. Use that one for timeouts, like the one in Part two.
+    figure: ds-clocks/two-clocks
+
+  - label: The blockchain case
+    title: Two servers, one row.
+    text: An indexer copies chain data into a database. Part four made each deposit count once. Now two indexer servers write Alice's balance into a replicated database. Each write carries a time from a clock. When two writes meet, the database keeps the newest time. That rule is called last write wins. Apache Cassandra works this way.
+    figure: ds-clocks/two-writers
+
+  - label: A walk
+    title: The older balance wins.
+    text: Both are catching up on old blocks. Server one saves Alice's five coins after block one hundred, and stamps half a second past noon. A tenth of a second later, server two saves block one hundred and one, eight coins. But its clock runs behind, so it stamps three tenths past noon. That is less than five tenths. The database keeps five.
+    figure: ds-clocks/older-wins
+
+  - label: Watch out
+    title: Nothing errors. Writes vanish.
+    text: The database did exactly what its rule says. In our toy model, server one writes, then server two writes within a second, a thousand times. With server two ten milliseconds behind, five newer writes vanish. At a hundred milliseconds, ninety five. At half a second, five hundred and eleven, about half.
+    figure: ds-clocks/lost-rate
+
+  - label: Block timestamps
+    title: Whoever builds it stamps it.
+    text: Maybe use the chain's own time? Every block carries one. On Bitcoin, the miner who builds the block writes it. Nodes only check two bounds. It must be later than the middle time of the last eleven blocks. And it must be no more than two hours ahead of the node's own clock.
+    figure: ds-clocks/who-stamps
+
+  - label: Block timestamps
+    title: Time can go back. Height cannot.
+    text: So block one hundred can say four minutes past ten, and block one hundred and one can say one minute past ten. Both follow the rules. The block height, its number in the chain, only goes up. The times do not. In our toy chain with made up clock errors, one hundred and fifty eight of a thousand blocks are stamped earlier than their parent.
+    figure: ds-clocks/time-backwards
+
+  - label: Block timestamps
+    title: The middle never goes back.
+    text: Take the last eleven block times, sort them, and pick the middle one. A new block must beat it. So this middle value never goes back, even when single blocks do. Bitcoin also uses it to judge when a time lock has passed.
+    figure: ds-clocks/middle-eleven
+
+  - label: Block timestamps
+    title: Ethereum ties time to slots.
+    text: Ethereum takes another route. Time is cut into slots, twelve seconds each at the time of writing. A block's timestamp must equal the chain's start time plus its slot number times twelve. So nobody chooses a time. The slot decides it. Times go forward, and an empty slot just leaves a gap.
+    figure: ds-clocks/slot-times
+
+  - label: Watch out
+    title: Sorting by time breaks history.
+    text: A Bitcoin explorer lists Alice's history sorted by block time. In block one hundred, Bob pays her one coin. In block one hundred and one, she pays it back. Sorted by time, the payment out comes first. For a moment, her balance reads minus one.
+    figure: ds-clocks/sort-trap
+
+  - label: The fix
+    title: Order by block, then place.
+    text: So never order by a clock. Order by block number, then by the place inside the block. Every transaction in a block shares one time, but each has its own place. So the database keeps the write from the higher block, and Alice's eight coins stay. A reorg can still replace a recent block. The System Design short on indexing keys rows by block hash and place, with no clock at all.
+    figure: ds-clocks/by-position
+
+  - label: When time is needed
+    title: Spanner waits out the doubt.
+    text: Off the chain, there is no block number. Google's Spanner database still orders by time. Its TrueTime clock answers with a range. Google's paper says it is mostly four milliseconds either side. Spanner stamps a write at the latest end. Then it waits until that moment has surely passed, before showing it. So it waits at least eight milliseconds.
+    figure: ds-clocks/commit-wait
+
+  - quiz:
+      - q: A timer reads the wall clock, and NTP jumps it back. What can happen?
+        options: [A negative duration, Always the true duration]
+        answer: 0
+        why: Time durations with the monotonic clock.
+      - q: Under last write wins, one server's clock runs behind. What can happen to its later write?
+        options: [Silently lost, An error appears]
+        answer: 0
+        why: The older stamp loses, and nothing complains.
+      - q: How should an indexer order Bitcoin transactions?
+        options: [By block timestamp, By block then place]
+        answer: 1
+        why: Timestamps can go back. Block height cannot.
+
+  - recap:
+      points:
+        - title: Clocks disagree.
+          text: Syncing gets them close, never exact.
+        - title: Measure with monotonic.
+          text: Wall clocks can jump back.
+        - title: Order without clocks.
+          text: Use the log's own numbers.
+      tagline: Trust the order, not the clock.

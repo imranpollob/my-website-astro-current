@@ -1,0 +1,6 @@
+story: S1 stamp 500 (balance 5), S2 stamp 300 (balance 8)
+last write wins keeps 5; block order keeps 8
+skew 0 ms: 0 of 1000 later writes lost
+skew 10 ms: 5 of 1000 later writes lost
+skew 100 ms: 95 of 1000 later writes lost
+skew 500 ms: 511 of 1000 later writes lost

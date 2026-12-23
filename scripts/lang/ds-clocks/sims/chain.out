@@ -1,0 +1,5 @@
+example 8:58 9:05 9:17 9:24 9:22 9:35 9:41 9:39 9:50 9:56 10:04 | 10:01 10:09
+median 9:35 then 9:39
+toy chain: 1000 blocks, 158 stamped earlier than their parent
+sorted by time: [-1, 0]; by block: [1, 0]
+slot offsets [0, 12, 36, 48]
