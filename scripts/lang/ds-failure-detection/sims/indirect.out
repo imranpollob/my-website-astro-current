@@ -1,0 +1,3 @@
+loss 10 in 100, helpers 3
+direct only: 19.0 in 100 healthy checks fail (exact 19.00)
+with helpers: 0.77 in 100 healthy checks fail (exact 0.77)

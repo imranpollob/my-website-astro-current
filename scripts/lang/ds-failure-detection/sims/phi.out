@@ -1,0 +1,10 @@
+calm: phi 1 after 1.13 s of silence, later heartbeats 10.05 in 100
+calm: phi 2 after 1.23 s of silence, later heartbeats 0.98 in 100
+calm: phi 3 after 1.31 s of silence, later heartbeats 0.10 in 100
+shaky: phi 1 after 1.38 s of silence, later heartbeats 10.10 in 100
+shaky: phi 2 after 1.70 s of silence, later heartbeats 1.02 in 100
+shaky: phi 3 after 1.93 s of silence, later heartbeats 0.11 in 100
+calm: phi at 1.3 s 2.9
+shaky: phi at 1.3 s 0.8
+calm curve 1.00:0.301 1.05:0.511 1.10:0.800 1.15:1.175 1.20:1.643 1.25:2.207 1.30:2.870 1.35:3.633 1.40:4.499 1.45:5.469 1.50:6.543 1.55:7.721 1.60:9.006 1.65:10.396 1.70:11.893 1.75:13.496 1.80:15.206 1.85:17.023 1.90:18.947 1.95:20.979 2.00:23.118
+shaky curve 1.00:0.301 1.05:0.363 1.10:0.432 1.15:0.511 1.20:0.598 1.25:0.694 1.30:0.800 1.35:0.915 1.40:1.040 1.45:1.175 1.50:1.321 1.55:1.477 1.60:1.643 1.65:1.820 1.70:2.008 1.75:2.207 1.80:2.417 1.85:2.638 1.90:2.870 1.95:3.113 2.00:3.367

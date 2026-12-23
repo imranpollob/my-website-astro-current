@@ -1,0 +1,6 @@
+N3 delivered 4 of 4: score +4
+N3 delivered 2 of 4: score -2
+N3 delivered 0 of 4: score -16
+pruned: N3
+mesh size after prune: 5
+new peers grafted: 3, mesh size 8

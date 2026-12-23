@@ -1,0 +1,4 @@
+members 10: all-to-all 90, one probe each 20, per member 9 against 2
+members 100: all-to-all 9900, one probe each 200, per member 99 against 2
+members 1000: all-to-all 999000, one probe each 2000, per member 999 against 2
+members 10000: all-to-all 99990000, one probe each 20000, per member 9999 against 2

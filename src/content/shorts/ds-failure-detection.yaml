@@ -1,0 +1,119 @@
+title: How do thousands of nodes know who is alive?
+summary: Why a heartbeat can only raise doubt, how gossip spreads news through thousands of nodes, how phi and SWIM judge a silent peer, and how a wrong verdict cascades.
+draft: false
+music: deep-house
+date: 2026-12-27T12:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 11 }
+cover:
+  figure: ds-failure-detection/cover
+  intro: A chain has no roll call. Nodes come and go, and silence can mean anything. Here is how a network finds out anyway.
+  size: 34
+sources:
+  - { title: "SWIM, 2002", url: "https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf" }
+  - { title: "Phi accrual, 2004", url: "https://jaist.repo.nii.ac.jp/record/2011909/files/IS-RR-2004-010.pdf" }
+  - { title: "Gossipsub 1.0", url: "https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.0.md" }
+  - { title: "Gossipsub 1.1: scoring", url: "https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.1.md" }
+  - { title: "Ethereum: mesh size", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/p2p-interface.md" }
+  - { title: "Google SRE: cascades", url: "https://sre.google/sre-book/addressing-cascading-failures/" }
+  - { title: "Blockchain: nodes", url: "https://imranpollob.com/shorts/bc-nodes/" }
+  - { title: "Design: node peers", url: "https://imranpollob.com/shorts/sd-node-p2p/" }
+  - { title: "Design: load balancing", url: "https://imranpollob.com/shorts/sd-load-balancing/" }
+
+cards:
+  - label: The puzzle
+    title: Node three has gone quiet.
+    text: Alice runs a node on a chain, linked to a handful of peers. One of them, node three, stops answering. Is it dead, or busy, or just cut off? There are thousands of nodes out there. Who should check, and how would the others find out?
+    figure: ds-failure-detection/quiet-peer
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Node three misses one heartbeat. Is it dead?
+        options: ["Yes", Only suspected]
+        answer: 1
+        why: Silence also fits a slow node or a lost message.
+      - q: Every node checks every other one. With ten times the nodes, how do the messages grow?
+        options: [Ten times, A hundred times]
+        answer: 1
+        why: Ten times as many nodes each check ten times as many others.
+
+  - label: The general idea
+    title: A heartbeat only raises doubt.
+    text: Servers one, two and three keep sending each other a small note that says, I am here. That is a heartbeat. Then server three goes quiet. Part two showed that a timeout is a guess. So silence cannot prove death. It can only raise suspicion. The System Design short on load balancing builds health checks on this.
+    figure: ds-failure-detection/heartbeats
+
+  - title: Everyone watching everyone does not scale.
+    text: The simplest plan is that every server checks every other one. Ten servers send ninety heartbeats a round. A hundred send nine thousand nine hundred. A thousand send nearly a million. Ten times the servers, about a hundred times the messages.
+    figure: ds-failure-detection/all-pairs
+
+  - label: Gossip
+    title: Tell a few, and they tell a few.
+    text: News can travel like a rumour, which is called gossip. In our toy model, every node that has a new block tells three others, picked at random, each round. A hundred nodes typically all have it in six rounds. No node sends more than three copies in a round. The Blockchain short on nodes met this.
+    figure: ds-failure-detection/rumour-grid
+
+  - title: Ten times the nodes, two more rounds.
+    text: In our toy model, a thousand nodes take eight rounds, and ten thousand take ten. The network grows a hundred times, and the wait grows by four rounds. Our toy loses no messages. Real networks do, and the SWIM paper notes that gossip copes well with loss.
+    figure: ds-failure-detection/round-growth
+
+  - label: On a chain
+    title: A silent peer loses its place.
+    text: Ethereum's consensus layer spreads blocks with gossipsub. Each node keeps a small mesh of peers, and scores each one itself. Gossipsub can mark down a peer that forwards too little. Below zero, that peer is cut. At the time of writing, a mesh that falls under six peers refills to eight. The System Design short on how a node talks to its peers draws this mesh.
+    figure: ds-failure-detection/mesh-score
+
+  - label: A better signal
+    title: Turn silence into a number.
+    text: A fixed timer only says late or not. The phi accrual detector gives a level of suspicion instead. It learns how far apart node three's heartbeats usually land. The longer the silence, the higher the level. At level one, a healthy gap runs that long about one time in ten. At level two, one in a hundred. At level three, one in a thousand.
+    figure: ds-failure-detection/suspicion-level
+
+  - title: A shaky link deserves more patience.
+    text: The same silence means different things on different links. In our toy model, one point three seconds of silence on a calm link scores almost three. On a shaky link, it scores under one. The detector learns each link, and adjusts.
+    figure: ds-failure-detection/shaky-link
+
+  - label: The walk, step one
+    title: Ask a friend to knock.
+    text: Now node one pings node three, and hears nothing. Maybe only the path between them is bad. So node one asks a few other nodes to ping node three for it. One reply is enough. This is how the SWIM protocol does it. In our toy model, with one message in ten lost, a lone ping wrongly fails nineteen times in a hundred. With three helpers, under once in a hundred.
+    figure: ds-failure-detection/helper-knock
+
+  - label: The walk, step two
+    title: Suspect first, declare later.
+    text: Say the helpers hear nothing too. Node one still does not call node three dead. It marks it suspected, and spreads the word. If node three is only slow, it hears this, answers, I am alive, and the mark is cleared. If no answer comes before a timer runs out, node three is declared dead.
+    figure: ds-failure-detection/suspect-first
+
+  - label: The walk, step three
+    title: The news rides on the pings.
+    text: How does everyone else hear? SWIM sends no extra broadcast. It tucks the news into the pings and replies that nodes already send, so it spreads like a rumour. Each node's share of messages stays the same, however big the network grows.
+    figure: ds-failure-detection/riding-news
+
+  - label: Watch out
+    title: One dead verdict can topple all.
+    text: Say five RPC nodes each run at eighty percent. One stalls, and is declared dead. The other four now run at one hundred percent, answer late, and lose another. Soon none are left. Google calls this a cascading failure. Keep spare room, and let a busy node refuse extra work, so it still answers its checks.
+    figure: ds-failure-detection/load-domino
+
+  - label: Watch out
+    title: Suspected is not stopped.
+    text: A node you call dead may only be slow, or cut off. It may still be working, and your verdict does not reach it. If two nodes must never do one job at once, like signing, suspicion is not enough to hand it over. A later part shows what is.
+    figure: ds-failure-detection/still-working
+
+  - quiz:
+      - q: Node one gets no reply from node three. What does SWIM do next?
+        options: [Ask others to ping it, Remove it at once]
+        answer: 0
+        why: Only the path between those two may be broken.
+      - q: Why gossip a new block, rather than have one node send it to everyone?
+        options: [Each sends only a few, Nothing gets lost]
+        answer: 0
+        why: The work is shared, and the rounds grow slowly.
+      - q: A slow node is declared dead and its work moves. What can follow?
+        options: [Others overload too, Load falls for all]
+        answer: 0
+        why: Each loss pushes more work onto the rest.
+
+  - recap:
+      points:
+        - title: Silence means suspected.
+          text: A level or a mark, not proof.
+        - title: Gossip scales.
+          text: Tell a few, and they pass it on.
+        - title: Dead is an opinion.
+          text: Ask others, and expect errors.
+      tagline: Ask a few. Tell a few.

@@ -1,0 +1,12 @@
+nodes 100: median 6 rounds, worst 8 over 401 runs
+nodes 1000: median 8 rounds, worst 10 over 201 runs
+nodes 10000: median 10 rounds, worst 11 over 41 runs
+trace rounds 6
+trace round 1: 4 have it, new 20,42,51
+trace round 2: 15 have it, new 4,7,10,11,12,27,47,65,69,75,84
+trace round 3: 44 have it, new 5,6,8,9,13,15,17,19,23,24,28,29,30,37,39,48,54,55,56,70,71,72,73,74,80,81,82,88,92
+trace round 4: 90 have it, new 1,2,14,16,21,22,31,32,34,35,36,38,41,43,44,45,46,49,50,52,53,57,58,59,60,61,62,63,64,66,68,76,77,78,79,83,85,86,89,90,91,94,95,97,98,99
+trace round 5: 99 have it, new 3,18,25,26,33,40,67,93,96
+trace round 6: 100 have it, new 87
+ten times the nodes adds 2 and 2 rounds
+sends per node per round: 3

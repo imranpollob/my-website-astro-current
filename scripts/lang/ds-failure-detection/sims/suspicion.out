@@ -1,0 +1,6 @@
+N3 alive but unlucky:
+  period 2: N3 hears the rumour and answers alive, number 1
+  end: N1=alive N2=alive N4=alive N5=alive
+N3 crashed:
+  period 4: N1 declares N3 faulty
+  end: N1=faulty N2=faulty N4=faulty N5=faulty
