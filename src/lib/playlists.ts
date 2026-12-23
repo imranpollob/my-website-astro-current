@@ -37,6 +37,21 @@ export const PLAYLISTS = {
     seoTitle: "Distributed Systems for Blockchain Engineers",
     description: "Timeouts, retries, clocks, replication, quorums and consensus, each taught through a real blockchain system.",
   },
+  databases: {
+    title: "Databases and Storage",
+    seoTitle: "Database Internals for Blockchain Engineers",
+    description: "How a database engine really works, from pages and B-trees to logs, LSM trees, locks and query plans, taught through nodes and indexers.",
+  },
+  "systems-performance": {
+    title: "Linux and Performance",
+    seoTitle: "Linux and Performance for Blockchain Engineers",
+    description: "What the operating system does under a running service, and where time and memory go, taught through nodes and validators.",
+  },
+  cryptography: {
+    title: "Applied Cryptography",
+    seoTitle: "Applied Cryptography for Wallet and Custody Engineers",
+    description: "The cryptography wallets, exchanges and custody services use every day, from authenticated encryption to MPC signing.",
+  },
   solidity: {
     title: "Solidity",
     seoTitle: "Learn Solidity for Smart Contracts and Security",
