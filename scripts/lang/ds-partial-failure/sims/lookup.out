@@ -1,0 +1,7 @@
+runs 10000
+early lookups that found nothing: 5041
+of those, landed anyway: 2535
+after settling, lookup matched the truth in every run
+walk at 5 s: N2 says null, nonce 7
+walk at 9 s: N2 says pending, nonce 7
+walk at 13 s: N2 says block 101, nonce 8

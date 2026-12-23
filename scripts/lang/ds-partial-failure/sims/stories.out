@@ -1,0 +1,4 @@
+request lost: sender saw nothing, record saved no
+server slow: sender saw nothing, record saved yes
+crashed before acting: sender saw nothing, record saved no
+reply lost: sender saw nothing, record saved yes

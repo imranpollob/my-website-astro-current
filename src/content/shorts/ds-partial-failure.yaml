@@ -1,0 +1,128 @@
+title: Why is a timeout not an answer?
+summary: A request with no reply has four stories that look the same. Why a timeout is a guess, the two generals, and how to find out what happened to a transaction.
+draft: false
+music: chillhop
+date: 2026-12-24T12:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 2 }
+cover:
+  figure: ds-partial-failure/cover
+  intro: Alice sends a payment, and nothing comes back. Did it go? Her wallet does not know, and no timer can tell it.
+  size: 36
+sources:
+  - { title: "Gray: the generals", url: "https://jimgray.azurewebsites.net/papers/dbos.pdf" }
+  - { title: "AWS: challenges", url: "https://builder.aws.com/content/3F08f7GPFiZMCgXD8gny6OjxR0Z/challenges-with-distributed-systems" }
+  - { title: "AWS: timeouts", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" }
+  - { title: "Lookup by hash", url: "https://github.com/ethereum/execution-apis/blob/main/src/eth/transaction.yaml" }
+  - { title: "Account nonce", url: "https://ethereum.github.io/execution-apis/api/methods/eth_getTransactionCount/" }
+  - { title: "Transactions", url: "https://ethereum.org/developers/docs/transactions/" }
+  - { title: "Geth: the hash", url: "https://github.com/ethereum/go-ethereum/blob/master/core/types/transaction.go" }
+  - { title: "Consensus", url: "https://imranpollob.com/shorts/bc-consensus/" }
+  - { title: "Send to final", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Go: stopping code", url: "https://imranpollob.com/shorts/go-context-select/" }
+  - { title: "Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+  - { title: "Design: reliability", url: "https://imranpollob.com/shorts/sd-reliability/" }
+
+cards:
+  - label: The puzzle
+    title: The spinner stops. Now what?
+    text: Alice sends Bob one ether. Her wallet passes the signed transaction to a node, a computer on the chain's network. The wallet waits, and no reply comes. Then the screen says, request timed out. Did the payment go?
+    figure: ds-partial-failure/alice-waits
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The request timed out. Can her wallet tell whether the node got it?
+        options: ["Yes, from the timer", "No, not from this"]
+        answer: 1
+        why: The request may be lost, or only the reply.
+      - q: Would a longer wait always make her certain?
+        options: ["No", "Yes"]
+        answer: 0
+        why: A longer wait catches slow replies, not lost ones.
+
+  - label: The general idea
+    title: One request, four stories.
+    text: Part one showed that some parts fail while others keep going. Now server one asks server two to save a record. The request may get lost on the way. Server two may be slow. It may crash before doing the work. Or it does the work, and the reply gets lost.
+    figure: ds-partial-failure/four-stories
+
+  - title: From here, they look the same.
+    text: Server one cannot look inside server two. It only sees what arrives, and nothing arrives. In two stories the record gets saved. In the other two it never does. Silence cannot say which. Amazon's engineers call that result unknown.
+    figure: ds-partial-failure/same-silence
+
+  - label: The timer
+    title: A timeout is a guess.
+    text: A timeout is how long you wait before giving up. In our toy model, one hundred milliseconds gives up on about forty in a hundred healthy calls. Half a second, about two. Two seconds, fewer than one in a thousand. But then a dead server holds you for two full seconds.
+    figure: ds-partial-failure/timer-dial
+
+  - label: Choosing it
+    title: Pick how often to be wrong.
+    text: So which number? Inside one cloud region, Amazon first picks an acceptable share of false timeouts, such as one in a thousand. Then it sets the wait to match the measured replies. In our toy model, that is about one point six seconds. Over the public internet, leave extra room. Real networks promise no limit on delay, as the Blockchain short on consensus explores.
+    figure: ds-partial-failure/pick-rate
+
+  - label: Watch out
+    title: Giving up does not stop it.
+    text: When your timer fires, only your waiting ends. Amazon warns that a timeout does not mean nothing happened. The server may still be working. In Go, a context carries your deadline, as the Go short on stopping code on time shows. The System Design short on reliability explains why you still need one.
+    figure: ds-partial-failure/still-working
+
+  - label: Two generals
+    title: Two generals and lossy runners.
+    text: Jim Gray told it this way. Two generals must march together, or the one who marches alone is wiped out. Their only link is runners, and any runner may get lost. General one sends, march at dawn. Did it arrive? General two sends back, agreed. Did that arrive?
+    figure: ds-partial-failure/runners
+
+  - title: The last message stays in doubt.
+    text: Add more replies if you like. Whoever sends the last one never learns whether it arrived. Lost or delivered, everything looks the same to the sender. Gray shows that no fixed number of messages can promise they march together. A network is a runner like this.
+    figure: ds-partial-failure/last-runner
+
+  - label: The chain case
+    title: Alice's payment, four stories.
+    text: Back to Alice. Node one never got it. Or node one is slow, and still holds it. Or it got it, and is passing it to other nodes. Or it is already in a block, and only the reply was lost. All four show Alice the same spinner.
+    figure: ds-partial-failure/four-chain
+
+  - label: The trap
+    title: Guessing hurts both ways.
+    text: Guess it failed, make a fresh payment, and Bob may get paid twice. Guess it worked, and if it never arrived, Bob waits for money that will not come. So do not guess. Find out. The System Design short on withdrawals puts it plainly. A timeout is not a no.
+    figure: ds-partial-failure/two-guesses
+
+  - label: Find out
+    title: Ask another node by hash.
+    text: A transaction has a hash, a fingerprint computed from the signed bytes. So Alice's wallet knows it before any reply. It asks node two, what do you know about this hash? The answer is one of three. In this block. Still waiting in my pool. Or nothing at all.
+    figure: ds-partial-failure/ask-hash
+
+  - label: A second clue
+    title: The nonce helps too.
+    text: Each account numbers its transactions with a counter, the nonce. Alice signed hers as number seven. If a node says her account is now at eight, number seven has been used. Check the hash to see whether it was this payment. Still at seven means this node has not seen it run.
+    figure: ds-partial-failure/used-number
+
+  - label: The walk
+    title: Alice asks, and asks again.
+    text: Node one is slow. Alice asks node two, and gets nothing. The payment has not reached node two yet. She asks again. Now node two says it is waiting. She asks once more, and it is in block one hundred and one. The spinner can stop, though final takes longer. The Blockchain short on the life of a transaction follows that path.
+    figure: ds-partial-failure/walk-asks
+
+  - label: Watch out
+    title: Nothing found is not a no.
+    text: An empty answer only means this node has not seen it. The payment may still be on its way, or held by another node. In our toy model, many early empty answers were followed by the payment landing. Ask again, and ask more than one node. A later part shows how to make not knowing safe.
+    figure: ds-partial-failure/empty-answer
+
+  - quiz:
+      - q: A payment call to a service times out. What do you know?
+        options: [It failed, Not whether it ran]
+        answer: 1
+        why: It may have run, and only the reply was lost.
+      - q: You ask a second node for the hash, and it finds nothing. Is the payment gone?
+        options: [Not proven, "Yes"]
+        answer: 0
+        why: That node may not have seen it yet.
+      - q: Why not make every timeout very long, to stop wrong guesses?
+        options: [Dead servers hold you up, The network breaks]
+        answer: 0
+        why: Callers wait, holding resources, before they learn anything.
+
+  - recap:
+      points:
+        - title: Silence means unknown.
+          text: Lost, slow, crashed or done.
+        - title: A timeout is a guess.
+          text: Short or long, both cost.
+        - title: Go and find out.
+          text: Ask what happened, then again.
+      tagline: No reply is not a no.

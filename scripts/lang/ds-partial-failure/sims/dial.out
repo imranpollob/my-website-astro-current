@@ -1,0 +1,7 @@
+calls 100000
+timeout 100 ms: gives up on 40.28 in 100 healthy calls; a dead server costs 100 ms
+timeout 500 ms: gives up on 2.24 in 100 healthy calls; a dead server costs 500 ms
+timeout 2000 ms: gives up on 0.07 in 100 healthy calls; a dead server costs 2000 ms
+p99.9 1632 ms
+healthy calls given up at p99.9: 100 of 100000
+bins 29925,29790,15910,8773,5151,3174,2030,1404,930,673,513,384,264,210,151,117,107,82,48,40,43,28,36,22,17,15,12,13,8,14,9,5,3,7,6,2,6,2,6,1
