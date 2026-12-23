@@ -1,0 +1,125 @@
+title: How should a system store money?
+summary: Why a balance that gets overwritten loses money and history, and how an append-only double-entry ledger keeps both.
+draft: false
+music: deep-house
+date: 2026-12-16T18:00:00Z
+tags: [system-design, interviews, payments]
+playlist: { id: system-design, part: 12 }
+cover:
+  figure: sd-ledger/cover
+  intro: A balance looks like one number in one row. Store it that way, and money can vanish without a trace.
+  size: 36
+sources:
+  - { title: "Ledger basics", url: "https://www.moderntreasury.com/journal/accounting-for-developers-part-i" }
+  - { title: "Square: Books", url: "https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/" }
+  - { title: "Ledger balances", url: "https://www.moderntreasury.com/journal/how-to-scale-a-ledger-part-ii" }
+  - { title: "Pending and posted", url: "https://www.moderntreasury.com/journal/how-to-scale-a-ledger-part-iii" }
+  - { title: "Python: floats", url: "https://docs.python.org/3/tutorial/floatingpoint.html" }
+  - { title: "PostgreSQL: numbers", url: "https://www.postgresql.org/docs/current/datatype-numeric.html" }
+  - { title: "Stripe: currencies", url: "https://docs.stripe.com/currencies" }
+  - { title: "Ether units", url: "https://ethereum.org/developers/docs/intro-to-ether/" }
+  - { title: "Bitcoin: satoshis", url: "https://developer.bitcoin.org/reference/transactions.html" }
+  - { title: "Stripe: idempotency", url: "https://docs.stripe.com/api/idempotent_requests" }
+  - { title: "Stripe: reconciling", url: "https://docs.stripe.com/reports/payout-reconciliation" }
+  - { title: "PostgreSQL: locks", url: "https://www.postgresql.org/docs/current/explicit-locking.html" }
+
+cards:
+  - label: The puzzle
+    title: Twenty coins vanished without a trace.
+    text: Alice has one hundred coins. Bob sends her twenty, and her pay of fifty lands at the same moment. Each request reads one hundred, adds its amount, and writes the result. She should have one hundred seventy. The row says one hundred fifty, and nothing says why.
+    figure: sd-ledger/vanished-coins
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One number is overwritten on every change, and now it looks wrong. What can it tell you?
+        options: [Just a total, The lost change]
+        answer: 0
+        why: An overwrite keeps no history, so there is nothing to check against.
+      - q: Alice pays Bob five coins. What should the system write down?
+        options: [Alice's balance, Both sides]
+        answer: 1
+        why: Money leaves one place and arrives in another. Record both.
+
+  - label: The idea
+    title: Write down the move, not just the total.
+    text: Part five stopped that race inside the database. But even a safe update throws the old number away. So keep a list instead, like a bank statement. Alice adds one hundred, sends Bob five, and gets twenty back. Each line is an entry. Her balance is their sum, one hundred fifteen.
+    figure: sd-ledger/ledger-lines
+
+  - label: Double entry
+    title: Every move has two sides.
+    text: Money leaves one place and lands in another, so write both. Alice pays Bob five coins. One transaction holds two entries, minus five for Alice and plus five for Bob. Each transaction must add up to zero. A line with no partner is refused, so no coin appears from nowhere.
+    figure: sd-ledger/two-sides
+
+  - label: Outside money
+    title: Even the bank gets an account.
+    text: Where did the first coins come from? From outside. So the bank gets an account too. Alice deposits one hundred, minus on the bank and plus on her. Bob deposits fifty the same way. Then Alice pays Bob five. Add up every account, and you get exactly zero.
+    figure: sd-ledger/bank-account
+
+  - label: Mistakes
+    title: Never edit. Write a correction.
+    text: Alice should have paid five coins, but the system took fifty. Do not edit that line, and do not delete it. Add a reversal of fifty, then the right entry of five. Her balance ends at ninety five. The history shows the mistake and the fix.
+    figure: sd-ledger/correction
+
+  - label: Balances
+    title: A saved balance is only a shortcut.
+    text: Adding up every entry gets slower as the list grows. So save a running balance too, in the same database transaction as the entries. But the entries are the record. Our toy made a thousand transfers, and a rebuild matched every balance. Then we spoiled one, and the rebuild caught it.
+    figure: sd-ledger/rebuild-balance
+
+  - label: Amounts
+    title: Never keep money in a float.
+    text: A float stores most decimals only roughly. Add a tenth ten times, one at a time, and you do not get exactly one. Or take twenty nine cents, saved as dollars in a float. Multiply by a hundred, chop off the decimals, and you get twenty eight.
+    figure: sd-ledger/no-floats
+
+  - label: Units
+    title: Count whole units, and name the currency.
+    text: Store cents, satoshis or wei, with the currency beside the number. At Stripe, one thousand means ten dollars, but one thousand yen. Check the size too. A signed sixty four bit integer runs out at about nine ether in wei. PostgreSQL's numeric type has room.
+    figure: sd-ledger/whole-units
+
+  - label: Holds
+    title: Set money aside before you send it.
+    text: Alice has one hundred and asks to withdraw thirty. The bank takes time, so record it as pending. Her posted balance stays one hundred, but only seventy is available to spend. When the bank confirms, it becomes posted. If it fails, cancel it, and the thirty is free again.
+    figure: sd-ledger/hold-money
+
+  - label: Retries
+    title: A retry must not post twice.
+    text: Replies get lost and requests come again, as in part eight. So the ledger saves the idempotency key with the transaction, and no key can be used twice. The second copy finds the key and gets the first result. Without it, Alice's five coin payment is taken twice.
+    figure: sd-ledger/posted-once
+
+  - label: Reconciliation
+    title: Check your books against the world.
+    text: A ledger can add up to zero and still be wrong. The bank keeps its own record, so match the two line by line. Here one withdrawal differs by five coins. One deposit reached the bank, but never our ledger. Flag both, find out why, and fix them with new entries.
+    figure: sd-ledger/match-bank
+
+  - label: The walk
+    title: Alice cashes out thirty.
+    text: Her request carries a key. In one step, the ledger checks that thirty is available and holds it. The bank sends the money and confirms. The hold becomes posted, and Alice has seventy. Her app retries, and gets the same transaction. The bank statement shows thirty out, and it matches.
+    figure: sd-ledger/cash-out
+
+  - label: Watch out
+    title: Appending alone will not stop overspending.
+    text: Alice has one hundred. Withdrawals of seventy and sixty arrive together. Each adds up her entries, sees one hundred, and appends new lines. Nothing clashes, and she ends at minus thirty. So lock her account first, then check and write. Now the second waits, sees thirty, and is refused.
+    figure: sd-ledger/both-spend
+
+  - quiz:
+      - q: Alice was charged fifty instead of five. How do you fix the ledger?
+        options: [Edit that line, Add new lines]
+        answer: 1
+        why: New entries keep the history, so anyone can see what happened.
+      - q: Every transaction sums to zero. Does that prove the money is at the bank?
+        options: ["No", "Yes"]
+        answer: 0
+        why: It shows the books agree with themselves. Reconciliation checks them against the world.
+      - q: Two withdrawals both see enough money and both append. What stops this?
+        options: [Appending only, Locking first]
+        answer: 1
+        why: Appends do not clash, so each check and write must happen one at a time.
+
+  - recap:
+      points:
+        - title: Never overwrite.
+          text: Correct with new entries.
+        - title: Sum to zero.
+          text: Every coin comes from somewhere.
+        - title: Check outside.
+          text: Keep whole units, and reconcile.
+      tagline: A balance should explain itself.

@@ -1,0 +1,4 @@
+wrong alice -50 balance 50
+reverse alice +50 balance 100
+right alice -5 balance 95
+entries kept 8

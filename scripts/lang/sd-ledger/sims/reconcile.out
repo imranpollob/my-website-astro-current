@@ -1,0 +1,6 @@
+row dep-1 ledger +100 bank +100 match
+row dep-2 ledger +50 bank +50 match
+row out-3 ledger -30 bank -30 match
+row out-4 ledger -20 bank -25 differs
+row dep-5 ledger - bank +40 only-bank
+flagged 2 of 5

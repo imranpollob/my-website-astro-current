@@ -1,0 +1,4 @@
+both see 100 take 70 and 60 balance -30
+locked take 70 sees 100 done
+locked take 60 sees 30 refused
+balance 30

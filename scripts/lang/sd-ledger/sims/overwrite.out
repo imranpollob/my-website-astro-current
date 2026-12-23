@@ -1,0 +1,3 @@
+start 100 deposits 20 50
+writes 120 then 150
+expected 170 lost 20

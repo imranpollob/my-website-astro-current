@@ -1,0 +1,6 @@
+alice lines +100 -5 +20 sum 115
+pay alice -5 bob +5 sum 0
+whole bank -150 alice 95 bob 55 total 0
+deposit bank -100 alice +100
+deposit bank -50 bob +50
+lone line bob +5 refused

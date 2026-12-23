@@ -1,0 +1,4 @@
+hold txn posted 100 available 70
+confirmed posted 70 available 70
+retry same key saved transaction
+total 0 statement -30 ledger -30 match
