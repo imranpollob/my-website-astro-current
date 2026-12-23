@@ -1,0 +1,3 @@
+percent 90 limit_mb 4 rate_kbps 55
+percent 50 limit_mb 38 rate_kbps 496
+tps_at_4mb 27 interval 600

@@ -1,0 +1,3 @@
+interval 4 delay 2 blocks 400000
+big share 30 stale_percent 16.8 chain_percent 34.7
+small share 10 stale_percent 32.6 chain_percent 9.3

@@ -1,0 +1,5 @@
+interval 600 delay 2 blocks 200000 stale 594 percent 0.3
+interval 60 delay 2 blocks 200000 stale 5930 percent 3.0
+interval 12 delay 2 blocks 200000 stale 25955 percent 13.0
+interval 4 delay 2 blocks 200000 stale 60128 percent 30.1
+interval 2 delay 2 blocks 200000 stale 89729 percent 44.9

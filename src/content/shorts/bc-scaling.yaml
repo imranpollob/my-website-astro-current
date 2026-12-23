@@ -1,0 +1,117 @@
+title: Why can't a chain just make bigger blocks?
+summary: Why blockchain speed is limited on purpose, what bigger or faster blocks cost, and the trade-off called the scalability trilemma.
+draft: false
+music: lofi-house
+date: 2026-12-08T18:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 21 }
+cover:
+  figure: bc-scaling/cover
+  intro: A chain can only carry so many payments. Making the blocks bigger sounds easy. Here is what it costs.
+  size: 34
+sources:
+  - { title: "ethereum.org: Scaling", url: "https://ethereum.org/developers/docs/scaling/" }
+  - { title: "Croman and others, 2016", url: "https://www.comp.nus.edu.sg/~prateeks/papers/Bitcoin-scaling.pdf" }
+  - { title: "Buterin: Why sharding is great", url: "https://vitalik.eth.limo/general/2021/04/07/sharding.html" }
+  - { title: "Buterin: Limits to scalability", url: "https://vitalik.eth.limo/general/2021/05/23/scaling.html" }
+  - { title: "Ethereum whitepaper", url: "https://ethereum.org/whitepaper/" }
+  - { title: "ethereum.org: Run a node", url: "https://ethereum.org/developers/docs/nodes-and-clients/run-a-node/" }
+  - { title: "Agave validator requirements", url: "https://docs.anza.xyz/operations/requirements" }
+  - { title: "ethereum.org: Scaling roadmap", url: "https://ethereum.org/roadmap/scaling/" }
+
+cards:
+  - label: The puzzle
+    title: The blocks are full.
+    text: Alice's payment is still waiting, because blocks are full. A chain's room is the block size divided by the time between blocks. So Bob says, just make every block ten times bigger. Does that fix it?
+    figure: bc-scaling/blocks-full
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Blocks get ten times bigger, at the same pace. On paper, how much more room is there?
+        options: [Ten times, No more]
+        answer: 0
+        why: Room is size divided by time. The catch is in the bill.
+      - q: Who has to pay for the bigger blocks?
+        options: [Only the miner, Every full node]
+        answer: 1
+        why: Every full node downloads and checks each block.
+
+  - title: Every node redoes every payment.
+    text: Part eleven showed that a full node runs each payment itself. A thousand payments are not split between a thousand computers. Every computer does all thousand. So adding computers adds no room. The limit is what one ordinary computer can do.
+    figure: bc-scaling/redo-everything
+
+  - title: A bigger block sends three bills.
+    text: Each node must download the block, run it, and keep it. That costs bandwidth, processing power and disk. Take one megabyte every twelve seconds. Keep every byte, and that is two point six terabytes a year. At ten megabytes, it is twenty six.
+    figure: bc-scaling/three-bills
+
+  - title: A newcomer must catch up.
+    text: A node that was off has to replay the blocks it missed, while new ones keep coming. In our toy, it replays five days of history a day. So twenty days behind takes five days. Make every block ten times heavier, and it manages half a day a day. It never catches up.
+    figure: bc-scaling/catch-up
+
+  - title: So some computers drop out.
+    text: In a toy crowd of sixty home computers, connections differ. At one megabyte a block, thirty five keep up. At four megabytes, only sixteen. At sixteen, just three. Everyone else can no longer check the chain for themselves.
+    figure: bc-scaling/drop-out
+
+  - title: A study drew a line.
+    text: Bigger blocks also take longer to reach everyone. A twenty sixteen paper measured Bitcoin. With a block every ten minutes, its authors advised at most four megabytes, so ninety percent of nodes could receive each one in time. That is at most twenty seven payments a second. If only half had to keep up, the line was thirty eight megabytes.
+    figure: bc-scaling/study-line
+
+  - label: Watch out
+    title: Fewer checkers, more trust.
+    text: Say a few big operators make a block that breaks the rules, with coins from nowhere. If many people run nodes, their nodes reject it, and the trick fails. If only the big operators can run one, everyone else must take their word.
+    figure: bc-scaling/fewer-checkers
+
+  - title: Faster blocks waste work.
+    text: So shorten the time between blocks instead. News still takes time to spread, and part eight showed two miners winning at once. In a toy mining chain, news takes two seconds. With a block every ten minutes, under one in a hundred goes stale. Every twelve seconds, thirteen. Every four seconds, thirty.
+    figure: bc-scaling/faster-waste
+
+  - title: Stale blocks favor the big.
+    text: A big mining pool hears its own blocks at once. So it wastes less than a small one. With a block every four seconds in our toy, a pool with thirty percent of the power earns almost thirty five percent of the chain's blocks. That pulls miners into big pools. Proof of stake can avoid this race, but not the other costs.
+    figure: bc-scaling/big-pool
+
+  - label: The trade-off
+    title: Three wishes, simple designs.
+    text: People call this the scalability trilemma. A chain wants to handle more than one laptop can check. It wants no small group to trust. And it wants to survive many attackers. Those are scalability, decentralization and security. With simple designs, you get two.
+    figure: bc-scaling/three-wishes
+
+  - label: The walk
+    title: One corner gets left out.
+    text: Bitcoin has every node check everything. That is decentralized and secure, but it does not scale. A chain run by a few big computers scales and stays secure, but you must trust that few. Many small separate chains scale without bosses, but attackers can take one alone.
+    figure: bc-scaling/corner-walk
+
+  - label: Watch out
+    title: It is not a law of nature.
+    text: The trilemma does not say all three are impossible. It says simple designs get only two. Sharding is a cleverer design that aims for all three. It splits the checking between random groups, so no one computer does it all.
+    figure: bc-scaling/law-of-nature
+
+  - title: Three ways forward.
+    text: One, move payments to a rollup, which posts the data back to the main chain. Two, split up the data checking, as Ethereum now does. Three, ask for bigger computers, as Solana does. Later parts take each one.
+    figure: bc-scaling/three-roads
+
+  - title: Bigger computers, fewer homes.
+    text: At the time of writing, Ethereum's guide recommends validators have sixty four gigabytes of memory and fifty megabit download speed. Solana's guide asks for two hundred fifty six gigabytes or more, and at least two gigabits. That buys speed. The price is who can join.
+    figure: bc-scaling/bigger-computers
+
+  - quiz:
+      - q: Why don't more full nodes make a chain faster?
+        options: [Each redoes it all, They split the work]
+        answer: 0
+        why: Every node checks every payment, so more nodes add no room.
+      - q: A mining chain cuts its block time sharply. What gets worse?
+        options: [Stale blocks, Room per second]
+        answer: 0
+        why: News has less time to spread before the next block.
+      - q: A chain run by five huge servers is very fast. What did it give up?
+        options: [Open checking, Security]
+        answer: 0
+        why: Only five can check it. It gave up decentralization, not security.
+
+  - recap:
+      points:
+        - title: Every node redoes it.
+          text: More nodes add no room.
+        - title: Bigger shuts people out.
+          text: Fewer can check the chain.
+        - title: Faster wastes work.
+          text: Stale blocks favor the big.
+      tagline: Scale without losing the checkers.

@@ -1,0 +1,5 @@
+size 1 interval 600 tps 6.7 times 1
+size 10 interval 600 tps 66.7 times 10
+size 1 interval 60 tps 66.7 times 10
+block 1 MB every 12 s blocks_per_year 2628000 terabytes_per_year 2.6
+block 10 MB every 12 s blocks_per_year 2628000 terabytes_per_year 26.3
