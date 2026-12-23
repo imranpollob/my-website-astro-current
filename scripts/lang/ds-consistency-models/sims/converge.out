@@ -1,0 +1,3 @@
+runs 1000, runs where copies differed 1000
+runs where copies agreed after writes stopped 1000
+runs where a later read could be older than an earlier one 510

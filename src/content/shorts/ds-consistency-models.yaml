@@ -1,0 +1,133 @@
+title: What does consistent actually mean?
+summary: Linearizable, sequential, causal, eventual and the session promises, the surprise each one allows, and why a block number can go backwards.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-26T12:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 8 }
+cover:
+  figure: ds-consistency-models/cover
+  intro: An app asks for the newest block, then asks again. The number goes down. Is something broken? That depends on what was promised.
+  size: 34
+sources:
+  - { title: "Jepsen: the models", url: "https://jepsen.io/consistency/models" }
+  - { title: "Linearizable", url: "https://jepsen.io/consistency/models/linearizable" }
+  - { title: "Herlihy and Wing", url: "https://cs.brown.edu/people/mph/HerlihyW90/p463-herlihy.pdf" }
+  - { title: "Sequential", url: "https://jepsen.io/consistency/models/sequential" }
+  - { title: "Causal", url: "https://jepsen.io/consistency/models/causal" }
+  - { title: "Read your writes", url: "https://jepsen.io/consistency/models/read-your-writes" }
+  - { title: "Monotonic reads", url: "https://jepsen.io/consistency/models/monotonic-reads" }
+  - { title: "Session guarantees", url: "https://www.cs.utexas.edu/users/lorenzo/corsi/cs380d/papers/SessionGuaranteesBayou.pdf" }
+  - { title: "Vogels: eventual", url: "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html" }
+  - { title: "Transaction lookup", url: "https://github.com/ethereum/execution-apis/blob/main/src/eth/transaction.yaml" }
+  - { title: "Block tags", url: "https://github.com/ethereum/execution-apis/blob/main/src/schemas/block.yaml" }
+  - { title: "EIP-1898", url: "https://eips.ethereum.org/EIPS/eip-1898" }
+  - { title: "Design: RPC gateway", url: "https://imranpollob.com/shorts/sd-rpc-gateway/" }
+  - { title: "Design: caching", url: "https://imranpollob.com/shorts/sd-caching/" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+
+cards:
+  - label: The puzzle
+    title: The block number went backwards.
+    text: An app reads Ethereum through a load balancer. It asks for the newest block, and hears one thousand. It asks again, and hears nine hundred and ninety seven. No node crashed, and no node lied.
+    figure: ds-consistency-models/went-backwards
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Two nodes give different block numbers. Must one of them be broken?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A healthy node can still be a few blocks behind.
+      - q: Alice just sent a payment. Must her very next read show it?
+        options: [Only if promised, "Yes, always"]
+        answer: 0
+        why: Copies take time to hear news, unless the system promises otherwise.
+
+  - label: The general idea
+    title: Consistent is a promise about reads.
+    text: Servers one, two and three each hold a copy of Alice's points. A new write reaches them at different moments. A consistency model says which answers a read may give meanwhile. So the word consistent says little alone. Ask which promise.
+    figure: ds-consistency-models/which-promise
+
+  - label: Strongest
+    title: Linearizable acts like one copy.
+    text: Linearizable means each operation seems to take effect at one instant, between its start and its end. Herlihy and Wing defined it. So once a write has finished, every read that starts later sees it. A read that overlaps the write may see the old value.
+    figure: ds-consistency-models/one-instant
+
+  - label: One step weaker
+    title: "Sequential: one order, maybe late."
+    text: Sequential consistency keeps one order that everyone agrees on, and each client's own steps stay in it. But that order need not follow the clock. So Alice's write can be finished, and Bob still reads five. Later he reads eight. He is behind, not confused.
+    figure: ds-consistency-models/late-order
+
+  - label: Weaker again
+    title: "Causal: no answer before its question."
+    text: Part six showed which events can cause which. Causal consistency keeps that order for every reader. Alice asks about lunch. Bob says yes, and a friend says no. Nobody sees a reply before the question. But the two replies can show up in either order.
+    figure: ds-consistency-models/lunch-chat
+
+  - label: Weak
+    title: "Eventual: the copies agree later."
+    text: Eventual consistency lets a read be old, and a later read even older. Its promise is only this. If writes stop, the copies end up the same. The internet's name system, DNS, is a well known example. The System Design short on caching shows an old copy in action.
+    figure: ds-consistency-models/agree-later
+
+  - label: The blockchain case
+    title: Time must not run backwards.
+    text: Back to the pool. N1 and N2 have block one thousand. N3 is still at nine hundred and ninety seven, like a lagging copy in Part seven. Call one reaches N1. Call two reaches N3. Each answer was true for its node. But the promise called monotonic reads forbids it. Your later reads never go back.
+    figure: ds-consistency-models/monotonic-pool
+
+  - label: A walk
+    title: Alice sends, and it is missing.
+    text: Alice sends a transaction through N1, where it waits. Her app looks it up, lands on N3, and N3 has not heard of it. That breaks read your writes, the promise that you see what you wrote. The next lookup lands on N1, and it is there. Then N3 again, and it is gone.
+    figure: ds-consistency-models/missing-send
+
+  - label: Count it
+    title: Random routing goes back often.
+    text: In our toy model, one app asks for the block number a thousand times, two seconds apart. N3 runs a few blocks late. Picking a node at random, the number went backwards two hundred and twenty times. Staying on one node, it never did.
+    figure: ds-consistency-models/count-back
+
+  - label: Fix one
+    title: Keep each user on one node.
+    text: The first fix is sticky routing. Send all of Alice's calls to the same node. That node may be late, but in our toy model it never goes back, and it holds what she sent through it. The weak spot is failure. If N1 dies, she moves to N3, and falls back to nine hundred and ninety seven.
+    figure: ds-consistency-models/sticky-node
+
+  - label: Fix two
+    title: Remember the highest block seen.
+    text: The second fix lives in the app. Keep the highest block you have seen. Ask for the balance at that block, not at latest. A node without that block should answer with an error, so you try another. In our toy run it never went back. The System Design short on RPC gateways picks such nodes for you.
+    figure: ds-consistency-models/at-block
+
+  - label: Another ladder
+    title: Block tags promise something else.
+    text: Ethereum lets you ask for latest, safe or finalized. These say how hard a block is to undo. A reorg can drop latest. Safe holds if most validators are honest and messages arrive in time. Finalized stays, unless people step in by hand. The Blockchain short on finality explains why. But a tag does not choose your node.
+    figure: ds-consistency-models/tag-ladder
+
+  - label: Choose
+    title: Pick the weakest you can live with.
+    text: Higher rungs promise more, and cost more. When the network is cut, the top two cannot keep every node answering. So ask what would hurt. A price ticker can be eventual. Your own payment list needs the session promises. A check before spending money needs linearizable.
+    figure: ds-consistency-models/model-ladder
+
+  - label: Watch out
+    title: Your promise is not Bob's.
+    text: Read your writes covers only your own session. Alice stays on N1 and sees her payment to Bob. Bob's app asks N3, and finds nothing. Both got what was promised. So Bob should not trust Alice's screen. He checks the chain, and waits for the block to be final.
+    figure: ds-consistency-models/bob-view
+
+  - quiz:
+      - q: A read starts after a write finished, and returns the old value. Linearizable?
+        options: ["No", "Yes"]
+        answer: 0
+        why: A finished write must be seen by every read that starts after it.
+      - q: Block one thousand, then nine hundred and ninety seven. Which promise broke?
+        options: [Monotonic reads, Read your writes]
+        answer: 0
+        why: The view went back in time, and nothing the app wrote was involved.
+      - q: Each user always reaches the same node. Does that make reads linearizable?
+        options: ["Yes", "No"]
+        answer: 1
+        why: That node can still be behind the newest write.
+
+  - recap:
+      points:
+        - title: Name the promise.
+          text: Each model limits reads.
+        - title: Weak ones surprise.
+          text: Old values, or going back.
+        - title: Sessions can be kept.
+          text: Stay put, or track versions.
+      tagline: Consistent needs a second word.

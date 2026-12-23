@@ -1,0 +1,6 @@
+history  linearizable sequential monotonic_reads read_your_writes
+one_copy yes yes yes yes
+late_read no yes yes yes
+goes_back no no no yes
+forgets no no yes no
+one order for late_read: Bob:r5 Alice:w8 Bob:r8

@@ -1,0 +1,9 @@
+snapshot: call one N1 1000 call two N3 997 | went backwards
+just sent: N1 pending, N3 null
+after block 999 : N1 shows block 999 , N3 null
+asked at block 1000 : N3 error, N2 answers
+calls 1000
+random routing, went backwards 220
+sticky routing, went backwards 0
+remember highest block, went backwards 0 after 313 refused calls
+sticky node N1 dies, next call N3: 1000 then 997
