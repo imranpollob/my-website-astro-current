@@ -1,0 +1,128 @@
+title: What does final really mean?
+summary: Why proof of work only makes undoing unlikely, how Ethereum makes it expensive, and why some chains make a block final at once.
+draft: false
+music: zen-lullaby-gears
+date: 2026-12-07T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 16 }
+cover:
+  figure: bc-finality/cover
+  intro: A payment is in a block. Can it still be taken back? It depends on what the chain means by final.
+  size: 36
+sources:
+  - { title: "Whitepaper", url: "https://bitcoin.org/bitcoin.pdf" }
+  - { title: "Gasper", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/gasper/" }
+  - { title: "Attacks", url: "https://ethereum.org/developers/docs/consensus-mechanisms/pos/attack-and-defense/" }
+  - { title: "Finality time", url: "https://ethereum.org/roadmap/single-slot-finality/" }
+  - { title: "Specs", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md" }
+  - { title: "Altair", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/altair/beacon-chain.md" }
+  - { title: "Bellatrix", url: "https://github.com/ethereum/consensus-specs/blob/master/specs/bellatrix/beacon-chain.md" }
+  - { title: "RPC tags", url: "https://github.com/ethereum/execution-apis/blob/main/src/schemas/block.yaml" }
+  - { title: "May 2023", url: "https://ethresear.ch/t/cascading-network-effects-on-ethereums-finality/15871" }
+  - { title: "CometBFT", url: "https://github.com/cometbft/cometbft/blob/v0.40.1/docs/introduction/README.md" }
+  - { title: "Comet spec", url: "https://github.com/cometbft/cometbft/blob/v0.40.1/spec/consensus/consensus.md" }
+  - { title: "Light client", url: "https://github.com/cometbft/cometbft/blob/v0.40.1/docs/core/light-client.md" }
+  - { title: "Go: How does Go code survive a reorg?", url: "https://imranpollob.com/shorts/go-reorg-safe/" }
+
+cards:
+  - label: The puzzle
+    title: Is the payment safe yet?
+    text: Bob is selling a bike. Alice pays him, and the payment lands in a block. Part eight showed that a block can still be swapped out. So when can Bob safely let the bike go?
+    figure: bc-finality/pay-for-bike
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can more blocks ever make a proof of work payment impossible to undo?
+        options: ["No, only less likely", "Yes, after six"]
+        answer: 0
+        why: Each block makes a rewrite harder. None makes it impossible.
+      - q: Do all chains mean the same thing by final?
+        options: ["Yes, the same", "No, it varies"]
+        answer: 1
+        why: It can mean unlikely to change, costly to change, or settled by a vote.
+
+  - label: "Kind one: odds"
+    title: Proof of work never stamps final.
+    text: In proof of work, nothing ever stamps a block as final. Each new block just lands on top. Think of a coin sinking into sand. The deeper it lies, the harder to dig out. This is called probabilistic finality. Final here means very unlikely to change.
+    figure: bc-finality/buried-not-sealed
+
+  - label: The walk
+    title: Each block shrinks the chance.
+    text: Part seven gave Mallory's odds after five blocks. Now watch them block by block. Say Mallory holds a tenth of the mining power. With one block on top of Alice's payment, the chance of undoing it is about one in five. With two, about one in twenty. With three, about one in seventy five. With six, about one in four thousand. It never reaches zero.
+    figure: bc-finality/odds-fall
+
+  - label: Watch out
+    title: A bigger rival needs a longer wait.
+    text: Those odds assumed a small attacker. Give Mallory three tenths of the power, and after six blocks the chance is still about thirteen in a hundred. Give Mallory half or more, and waiting does not help. The attacker catches up sooner or later.
+    figure: bc-finality/stronger-attacker
+
+  - label: "Kind two: price"
+    title: Ethereum puts a price on undoing.
+    text: Part twelve showed the vote. Two thirds of the staked ether must back a checkpoint, then the next one. Then the first one is finalized. To undo it, someone must lose a fortune in deposits. This is called economic finality.
+    figure: bc-finality/price-tag
+
+  - title: Undoing it burns a third.
+    text: Say Mallory wants a rival history finalized too. That also needs two thirds. Two groups of two thirds must share at least one third. Those validators voted both ways. Part fifteen showed that conflicting votes get slashed. So at least a third of all staked ether would be destroyed.
+    figure: bc-finality/burn-third
+
+  - label: The walk
+    title: From block to final takes minutes.
+    text: At the time of writing, a slot lasts twelve seconds, and thirty two slots make an epoch. A checkpoint is finalized two epochs later. A payment in the middle of an epoch first waits for the next checkpoint. So it takes about thirteen to nineteen minutes, usually quoted as fifteen.
+    figure: bc-finality/checkpoint-clock
+
+  - title: Three tags say how sure you are.
+    text: You can ask an Ethereum node for a block by tag. Latest is the newest one, and a reorg can still drop it. Safe will not be reorged, if most validators are honest and messages arrive in time. Finalized is locked by the vote. Pick by what you stand to lose. The Go short on surviving a reorg shows the code.
+    figure: bc-finality/three-tags
+
+  - label: When it stalls
+    title: Blocks can run ahead of finality.
+    text: Say more than a third of the stake goes offline. No checkpoint gets two thirds. Ethereum keeps adding blocks, but finalized stops moving. In May twenty twenty three it happened twice, for about twenty five minutes, then about an hour. Overloaded client software was behind it. Then finality caught up.
+    figure: bc-finality/finality-stalls
+
+  - title: A leak brings finality back.
+    text: After more than four epochs without finality, an inactivity leak starts. Validators who are not voting slowly lose stake. Once their share is small enough, those still voting make two thirds again. In our toy, four in ten go offline. They lose nearly a quarter of their deposits in about two weeks.
+    figure: bc-finality/leak-returns
+
+  - label: "Kind three: vote"
+    title: Some chains are final at once.
+    text: Chains built on CometBFT work differently. Validators vote before a block joins the chain. Once more than two thirds of the voting power says a final yes, it is committed. No rival block can also commit, as long as fewer than a third cheat. So there is no waiting for confirmations. People call this instant finality.
+    figure: bc-finality/vote-commit
+
+  - label: The catch
+    title: The price is that it can stop.
+    text: The same rule has a cost. If a third or more of the voting power goes quiet, no block can pass. The whole chain waits. Part six showed voting stop rather than disagree. Ethereum would keep making blocks and delay finality instead.
+    figure: bc-finality/chain-halts
+
+  - label: Watch out
+    title: Every final has a condition.
+    text: Odds hold if the attacker has less than half the power. A price holds if nobody is willing to burn a third of the stake. A vote holds if fewer than a third of the validators cheat. Say which one you mean, and what would break it.
+    figure: bc-finality/every-condition
+
+  - label: Watch out
+    title: Final does not mean correct.
+    text: A finalized block can still hold a failed payment, as part twelve showed. And if a bug in widely used software finalized a wrong block, people would have to step in and agree on a fix. Final tells you it will stay, not that it is right.
+    figure: bc-finality/not-correct
+
+  - quiz:
+      - q: Ethereum blocks keep arriving, but the finalized block stops moving. Why?
+        options: [Too little stake is voting, No one is proposing blocks]
+        answer: 0
+        why: A checkpoint needs two thirds of the stake. Blocks can continue without it.
+      - q: What would it take to undo a finalized Ethereum block?
+        options: [A few more new blocks, Burning a third of the stake]
+        answer: 1
+        why: A rival history needs two thirds too, so a third must vote twice and be slashed.
+      - q: Half the validators on a CometBFT chain go offline. What happens?
+        options: [The chain halts, Payments get reorged later]
+        answer: 0
+        why: No block can pass two thirds, so nothing new commits.
+
+  - recap:
+      points:
+        - title: Work gives odds.
+          text: More blocks, less risk.
+        - title: Stake sets a price.
+          text: A third of it burns.
+        - title: A vote is instant.
+          text: But the chain can halt.
+      tagline: Ask what would break it.

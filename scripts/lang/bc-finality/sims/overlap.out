@@ -1,0 +1,2 @@
+groups [1, 2, 3, 4, 5, 6] and [4, 5, 6, 7, 8, 9] share [4, 5, 6]
+smallest possible overlap 3 of 9
