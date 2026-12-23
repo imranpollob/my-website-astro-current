@@ -164,7 +164,7 @@ These are the same as the Distributed Systems plan (`docs/distributed-systems-sh
 
 **Teach.** No engine wins at reads, writes and space all at once (the **RUM** trade-off: read, update, memory). B-trees read fast and update in place, but random writes cost seeks and page rewrites. LSM trees write fast and compress well, but reads check several files and compaction rewrites data. Key order matters for both: random keys spread writes across the whole store.
 
-**Blockchain case.** Ethereum state keys are hashes, so they are random by design and every block touches pages all over the store. Clients chose differently. Check the docs at the time of writing; reth and Erigon document MDBX, a copy-on-write B+tree, and Geth documents Pebble, an LSM tree. Erigon and reth also store a flat copy of state keyed for locality, which the System Design short on node storage covers.
+**Blockchain case.** Ethereum state keys are hashes, so they are random by design and every block touches pages all over the store. Clients chose differently, and mix stores (check each client's source at the time of writing): Geth defaults to Pebble, an LSM tree (its code, not its stale docs page); Erigon keeps recent data in MDBX, a copy-on-write B+tree, and older data in immutable files; reth keeps state in MDBX but by default sends history indexes and transaction-hash lookups to RocksDB.
 
 **Animate.** A triangle with read, write and space at the corners; B-tree and LSM tree pulling toward different corners. Hashed keys scattering writes across a B-tree's leaves; the same writes landing in one sorted LSM file. Two client logos (text labels) under their store.
 
