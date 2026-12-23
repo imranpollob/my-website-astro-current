@@ -1,0 +1,8 @@
+signers 5 need 3
+two_signatures refused
+three_signatures accepted
+before vault 6 supply 6
+forged mint 100 vault 6 supply 106
+mallory_burns 6 vault 0 supply 100
+unpaid Alice 3
+unpaid Carol 3

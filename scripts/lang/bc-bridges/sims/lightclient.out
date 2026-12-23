@@ -1,0 +1,11 @@
+validators 4
+signed 3
+record 1 lock Alice 5
+tampered_record 1 lock Alice 50
+leaf 30c7 sibling1 d5a3 node 198c sibling2 3f6c root 4996
+header_root 4996
+tampered leaf 730e node aba7 root 7056
+three_of_four accepted
+two_of_four refused
+tampered refused
+unsigned_header refused

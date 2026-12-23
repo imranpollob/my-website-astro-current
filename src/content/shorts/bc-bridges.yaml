@@ -1,0 +1,126 @@
+title: How do bridges move tokens between chains?
+summary: Why tokens never leave their chain, how a bridge locks them and mints a copy, and how the far chain decides whether to believe the lock.
+draft: false
+music: lofi-house
+date: 2026-12-11T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 29 }
+cover:
+  figure: bc-bridges/cover
+  intro: Your coins live on one chain. The app you want is on another. Neither chain can see the other. So what really moves?
+  size: 36
+sources:
+  - { title: "ethereum.org: Bridges", url: "https://ethereum.org/developers/docs/bridges/" }
+  - { title: "IBC: Token transfer (ICS 20)", url: "https://github.com/cosmos/ibc/blob/main/spec/app/ics-020-fungible-token-transfer/README.md" }
+  - { title: "IBC: Light clients (ICS 2)", url: "https://github.com/cosmos/ibc/blob/main/spec/core/ics-002-client-semantics/README.md" }
+  - { title: "IBC: Packets (ICS 4)", url: "https://github.com/cosmos/ibc/blob/main/spec/core/ics-004-channel-and-packet-semantics/README.md" }
+  - { title: "IBC: Relayer", url: "https://ibcprotocol.dev/docs/ibc/02-how-ibc-works/05-relayer" }
+  - { title: "IBC: Burn and mint tokens", url: "https://ibcprotocol.dev/docs/ibc/03-applications/02-ift" }
+  - { title: "CometBFT: Light client", url: "https://github.com/cometbft/cometbft/blob/main/spec/light-client/verification/README.md" }
+  - { title: "ethereum.org: Optimistic rollups", url: "https://ethereum.org/developers/docs/scaling/optimistic-rollups/" }
+  - { title: "Optimism: Standard Bridge", url: "https://docs.optimism.io/app-developers/guides/bridging/standard-bridge" }
+  - { title: "ETHBEAT (L2BEAT): Bridge risks", url: "https://forum.l2beat.com/t/l2bridge-risk-framework/31" }
+
+cards:
+  - label: The puzzle
+    title: Alice's ether is on the wrong chain.
+    text: Alice has five ether on one chain. Bob sells a game item on another, and Alice wants to pay there. But each chain keeps its own books, and its nodes check only their own blocks. A transaction on one cannot move a coin on the other.
+    figure: bc-bridges/wrong-chain
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can Alice's coins be picked up and carried to the other chain?
+        options: ["Yes, by a bridge", "No, they stay put"]
+        answer: 1
+        why: A coin is a line in one chain's books. It cannot leave them.
+      - q: Alice gets a copy on the far chain. What should happen to her original?
+        options: [It gets locked, She keeps spending it]
+        answer: 0
+        why: Otherwise the same money could be spent twice.
+
+  - title: Nothing moves. One locks, one mints.
+    text: A common bridge is a pair of contracts, one on each chain. On the home chain, Alice locks five ether in a vault. Then the far chain mints five wrapped ether for her. Think of a coat check. Your coat stays in the back, and you carry a ticket.
+    figure: bc-bridges/lock-mint
+
+  - label: The walk
+    title: The vault matches the copies.
+    text: Carol locks three ether too. Now the vault holds eight, and eight wrapped ether exist. Alice pays Bob two wrapped ether on the far chain. Copies change hands, but the vault does not move. The total stays the same.
+    figure: bc-bridges/vault-matches
+
+  - label: The walk
+    title: To go home, burn the copy.
+    text: Bob wants real ether. He burns his two wrapped ether on the far chain. The vault then releases two ether to Bob on the home chain. Six stay locked, and six copies remain. Bob never locked anything. Whoever burns a copy can claim the coin.
+    figure: bc-bridges/burn-release
+
+  - title: The far chain cannot see the vault.
+    text: Here is the hard part. The far chain cannot read the home chain. Someone has to bring it a message saying Alice locked five ether. But anyone can write a message, even Mallory. So why should the far chain believe one?
+    figure: bc-bridges/cannot-see
+
+  - label: "Way one: a committee"
+    title: Trust a group of signers.
+    text: One kind of bridge picks a group of signers. They watch the home chain and sign what they see. The far chain counts signatures. Our toy has five signers, and three must agree, like the multisig in part fourteen. Two signatures are refused. The third one mints.
+    figure: bc-bridges/signer-group
+
+  - label: Watch out
+    title: Three bad keys print money.
+    text: The far chain checks signatures, not the truth. Say Mallory gets three of the keys and signs a lock that never happened. The far chain mints Mallory a hundred wrapped ether. Mallory burns six and empties the vault. Alice and Carol still hold six copies, backed by nothing.
+    figure: bc-bridges/forged-mint
+
+  - label: "Way two: a light client"
+    title: Let the far chain check for itself.
+    text: A light client follows another chain's headers without running all of it. Put one for the home chain inside the far chain. On a chain that votes, it accepts a header only when more than two thirds of the validators signed it, as in part seventeen. The carrier, called a relayer, can delay a header but cannot fake one.
+    figure: bc-bridges/light-client
+
+  - label: The walk
+    title: Check the lock, hash by hash.
+    text: The header holds a Merkle root, as in part three. The message brings Alice's lock record and two sibling hashes. The far chain hashes its way up. It lands on the signed root, so it mints five. Change five to fifty, and the root no longer matches.
+    figure: bc-bridges/proof-walk
+
+  - label: "Way three: a rollup bridge"
+    title: Layer one can check a rollup itself.
+    text: Part twenty two showed a rollup's contract holding the money. That is a bridge too. Layer one checks the rollup's claims with fraud or validity proofs, as in part twenty three. With an optimistic rollup's own bridge, withdrawals wait out a challenge window, about a week at the time of writing.
+    figure: bc-bridges/rollup-bridge
+
+  - label: Watch out
+    title: Wait until the lock is final.
+    text: Say Mallory locks five ether, and the far chain mints after one new block. Then the home chain reorganises, as in part eight. The new branch spends those coins elsewhere, so the lock never happened. Mallory keeps the coins and the copies. So a careful bridge waits for finality, as in part sixteen.
+    figure: bc-bridges/wait-final
+
+  - label: Watch out
+    title: Use each message only once.
+    text: A true lock message stays true. Send it twice, and a careless contract mints twice. So a bridge numbers every message and remembers the ones it has used. The second copy is refused.
+    figure: bc-bridges/use-once
+
+  - label: Another design
+    title: Or swap with someone there.
+    text: A liquidity network mints nothing. Carol already holds ether on the far chain. Alice pays Carol at home, and Carol pays Alice over there, for a fee. A hash lock, as in part twenty eight, can make both payments happen or both refund. The limit is how much Carol holds.
+    figure: bc-bridges/swap-instead
+
+  - label: Watch out
+    title: Two bridges, two tokens.
+    text: Lock ether through one bridge, and you get its copy. Use a second bridge, and you get a separate token. Each is only as good as its bridge. Some token issuers skip wrapping. They burn on one chain and mint on the other. A later part looks at real thefts.
+    figure: bc-bridges/two-copies
+
+  - quiz:
+      - q: A bridge needs three of five signatures. What does the far chain actually check?
+        options: [That the lock happened, That enough keys signed]
+        answer: 1
+        why: Three stolen keys can sign a lock that never existed.
+      - q: Whom does a light client bridge mainly trust?
+        options: [The home chain's validators, The relayer]
+        answer: 0
+        why: A relayer can only delay. A forged header or proof fails the check.
+      - q: Why should a bridge wait for finality before minting?
+        options: [A reorg could erase the lock, It makes minting cheaper]
+        answer: 0
+        why: A vanished lock leaves copies with nothing behind them.
+
+  - recap:
+      points:
+        - title: Lock, then mint.
+          text: Burn the copy to release the coin.
+        - title: Ask who is believed.
+          text: Signers, light client, layer one.
+        - title: Final, and only once.
+          text: Mint for a settled lock, one time.
+      tagline: Only as good as its bridge.
