@@ -1,0 +1,8 @@
+rule 150
+step price 100 worth 400 ratio 200 safe
+step price 90 worth 360 ratio 180 safe
+step price 80 worth 320 ratio 160 safe
+step price 70 worth 280 ratio 140 liquidate
+auction target 210 debt 200 penalty 10 sold 3 returned 1
+alice coins 200 ether 1 worth 270 instead_of 280
+crash price 45 worth 180 debt 200 short 20

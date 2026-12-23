@@ -1,0 +1,123 @@
+title: How does a stablecoin hold a dollar?
+summary: Three ways to keep a token worth one dollar, why each one can work, and how each one can break.
+draft: false
+music: space-star-sequencer
+date: 2026-12-12T06:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 31 }
+cover:
+  figure: bc-stablecoins/cover
+  intro: A token is only a number in a contract. Yet people trade it as one dollar. What keeps it there?
+  size: 38
+sources:
+  - { title: "Circle: USDC terms", url: "https://www.circle.com/legal/usdc-terms" }
+  - { title: "Circle: Transparency", url: "https://www.circle.com/transparency" }
+  - { title: "Sky docs: Liquidation", url: "https://developers.skyeco.com/protocol/vaults/collateral-liquidation/" }
+  - { title: "Sky docs: MakerDAO roots", url: "https://developers.skyeco.com/guides/sky/token-governance-upgrade/overview/" }
+  - { title: "Sky docs: Vat", url: "https://developers.skyeco.com/protocol/core/vat/" }
+  - { title: "NY Fed: Runs on stablecoins", url: "https://libertystreeteconomics.newyorkfed.org/2023/07/runs-on-stablecoins/" }
+  - { title: "Richmond Fed: Why Terra failed", url: "https://www.richmondfed.org/publications/research/economic_brief/2022/eb_22-24" }
+  - { title: "Fed: Stablecoin designs", url: "https://www.federalreserve.gov/econres/notes/feds-notes/the-stable-in-stablecoins-20221216.html" }
+  - { title: "Fed: Stablecoin markets", url: "https://www.federalreserve.gov/econres/notes/feds-notes/primary-and-secondary-markets-for-stablecoins-20240223.html" }
+  - { title: "Blockchain: Bridges", url: "https://imranpollob.com/shorts/bc-bridges/" }
+  - { title: "Solidity: ERC-20 tokens", url: "https://imranpollob.com/shorts/solidity-erc20/" }
+
+cards:
+  - label: The puzzle
+    title: Bob pays Alice in digital dollars.
+    text: Bob buys Alice's bike with one hundred coins, each meant to be worth a dollar. The chain only records balances, as the Solidity short on tokens shows. Part twenty nine showed that a wrapped coin is only as good as its bridge. So what stands behind these?
+    figure: bc-stablecoins/bike-pay
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A coin trades at ninety eight cents. Its issuer swaps it for one dollar. What would a trader do?
+        options: [Buy it and redeem it, Sell before it falls]
+        answer: 0
+        why: A coin bought for ninety eight cents comes back as a full dollar.
+      - q: What could give a token a dollar of value?
+        options: [The word dollar in its name, Something you can swap it for]
+        answer: 1
+        why: It is worth what you can reliably get back for it.
+
+  - title: A peg needs a way out.
+    text: Keeping a coin at one dollar is called holding a peg. Think of a casino chip. It is worth a dollar because the cashier will give you a dollar for it. Swapping a coin back like that is called redemption.
+    figure: bc-stablecoins/peg-exit
+
+  - label: The walk
+    title: Cheap coins get burned.
+    text: Say the coin slips to ninety eight cents. Bob, a customer of the issuer, buys a hundred and redeems them for a hundred dollars, keeping two. The price lifts, and those coins are burned. At a dollar and two cents, Bob mints coins and sells them. This is arbitrage.
+    figure: bc-stablecoins/cheap-coins
+
+  - label: "Design one: fiat-backed"
+    title: A company holds the cash.
+    text: This is called fiat backed. You send an issuer one hundred dollars, and it mints one hundred coins. It keeps the money as cash and short term government debt. Return coins, and they are burned, and dollars come back. Circle says accountants check its reserves every month.
+    figure: bc-stablecoins/company-cash
+
+  - label: Watch out
+    title: You are trusting that company.
+    text: Circle's terms say only its account holders can redeem with it. Everyone else relies on the market. The company can also block an address, so its coins cannot move. In our toy, Mallory's transfer is refused, while Alice's goes through.
+    figure: bc-stablecoins/issuer-trust
+
+  - label: Watch out
+    title: Backed is not the same as reachable.
+    text: In March two thousand twenty three, three point three billion dollars of Circle's reserves got stuck at Silicon Valley Bank. Total reserves were about forty billion. On the market, its coin fell below ninety cents. It recovered over three days.
+    figure: bc-stablecoins/stuck-cash
+
+  - label: "Design two: over-collateralized"
+    title: Lock more than you borrow.
+    text: This design is over collateralized. Sky, formerly MakerDAO, runs its Dai coin this way. Alice locks four ether, worth four hundred dollars in our toy, in a vault contract. She borrows two hundred coins, like at a pawn shop. To get the ether back, she returns them. Our rule says the ether stays worth at least one and a half times the debt.
+    figure: bc-stablecoins/lock-more
+
+  - label: The walk
+    title: The price falls. The cushion shrinks.
+    text: A price feed tells the vault what ether is worth. Ether starts at one hundred dollars, so her ratio is two hundred percent. At ninety, it is one hundred eighty. At eighty, one hundred sixty. At seventy, one hundred forty. That is under the line of one hundred fifty.
+    figure: bc-stablecoins/ratio-falls
+
+  - label: The walk
+    title: Below the line, the ether is sold.
+    text: Anyone can trigger this and earn a reward. It is called liquidation. The system auctions enough ether to cover the debt plus a penalty. Here, three ether sell for two hundred ten coins. Two hundred cancel her debt, and ten are the penalty. Alice gets the last ether back, and keeps what she borrowed.
+    figure: bc-stablecoins/ether-auction
+
+  - label: Watch out
+    title: A crash can outrun the sale.
+    text: Say ether drops to forty five dollars before anyone can sell. Her four ether are worth one hundred eighty, but she owes two hundred. Twenty coins now have nothing behind them. A bad price feed is dangerous too. It can let coins be minted without backing, or get safe vaults sold.
+    figure: bc-stablecoins/fast-crash
+
+  - label: "Design three: algorithmic"
+    title: Back it with a sister token.
+    text: An algorithmic coin holds no outside assets. Burn one coin, and the system mints a dollar's worth of a second token. Say that token trades at four dollars. Burning one hundred coins mints twenty five. It also works in reverse, so arbitrage can hold the peg.
+    figure: bc-stablecoins/sister-token
+
+  - label: The walk
+    title: When all leave, the loop feeds itself.
+    text: Here is a toy version of a rush to exit. Holders burn coins and sell the new tokens into a market with limited cash. The first hundred coins mint twenty five tokens. The next mint thirty nine, then sixty seven, then one hundred thirty four. The price sinks from four dollars to thirty cents. Each seller gets less.
+    figure: bc-stablecoins/loop-toy
+
+  - label: Watch out
+    title: This loop really happened.
+    text: Terra had a dollar coin and a sister token, Luna. A savings app paid nearly twenty percent a year on the coin. At its peak, it held about sixteen of about eighteen billion coins. In May two thousand twenty two, trust broke, and holders rushed to redeem. In two days, Luna's supply grew about eighty times. That is a death spiral.
+    figure: bc-stablecoins/terra-fall
+
+  - quiz:
+      - q: Why must a vault hold more value than it lends?
+        options: [Collateral can lose value, Gas costs more]
+        answer: 0
+        why: The cushion lets a sale cover the debt before the collateral is worth less than it.
+      - q: A fully backed coin trades at ninety cents. What is a likely cause?
+        options: [Doubt about redeeming it, Slow blocks]
+        answer: 0
+        why: The peg rests on redemption, so doubt about it shows in the price.
+      - q: Why could Terra's design spiral?
+        options: [Its own token backed it, It held too many dollars]
+        answer: 0
+        why: A rush to exit minted more of the very token meant to back it.
+
+  - recap:
+      points:
+        - title: Redemption is key.
+          text: Arbitrage closes the gap.
+        - title: Each needs trust.
+          text: An issuer, collateral, or a token.
+        - title: Backing can fail.
+          text: Stuck cash, crashes, or spirals.
+      tagline: Ask what you can get back.

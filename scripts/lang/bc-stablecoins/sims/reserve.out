@@ -1,0 +1,5 @@
+mint dollars 100 coins 100 supply 1000 to 1100
+redeem coins 100 dollars 100 supply 1100 to 1000
+cheap price 98 paid 98 got 100 profit 2 supply 1000 to 900
+dear price 102 paid 100 got 102 profit 2 supply 1000 to 1100
+blocked Mallory send refused Alice send ok
