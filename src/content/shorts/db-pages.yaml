@@ -1,0 +1,126 @@
+title: How does a database lay out rows on disk?
+summary: Why a database reads whole pages, how a page holds its rows, and why two queries that return the same number of rows can cost twenty times apart.
+draft: false
+music: acoustic
+date: 2026-12-30T06:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 1 }
+cover:
+  figure: db-pages/cover
+  intro: An indexer stores every token transfer it sees. Why does one query fly while another crawls? It depends on where the rows sit.
+  size: 34
+sources:
+  - { title: "Postgres pages", url: "https://www.postgresql.org/docs/current/storage-page-layout.html" }
+  - { title: "SQLite format", url: "https://www.sqlite.org/fileformat2.html" }
+  - { title: "SQLite pages", url: "https://www.sqlite.org/arch.html" }
+  - { title: "OSTEP: disks", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf" }
+  - { title: "OSTEP: SSDs", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/file-ssd.pdf" }
+  - { title: "Scans", url: "https://www.postgresql.org/docs/current/using-explain.html" }
+  - { title: "Large values", url: "https://www.postgresql.org/docs/current/storage-toast.html" }
+  - { title: "Free space", url: "https://www.postgresql.org/docs/current/storage-fsm.html" }
+  - { title: "Clustering", url: "https://www.postgresql.org/docs/current/sql-repack.html" }
+  - { title: "Row order", url: "https://www.postgresql.org/docs/current/queries-order.html" }
+  - { title: "System Design: databases", url: "https://imranpollob.com/shorts/sd-databases/" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+  - { title: "Send to final", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+
+cards:
+  - label: The puzzle
+    title: One row, yet the whole table is read.
+    text: An indexer copies a chain's transfers into a table you can search. This one holds ten thousand. Alice asks for one payment by its transaction hash, which the Blockchain short on sending a payment explained. One row is the answer, yet the database reads every single one. Why?
+    figure: db-pages/the-hook
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You need one row of two hundred bytes. What comes off the disk?
+        options: [Only those bytes, A whole block around them]
+        answer: 1
+        why: Storage hands over whole blocks, never a single row.
+      - q: A table has no index. How does it find one transaction hash?
+        options: [Check row after row, Jump straight to it]
+        answer: 0
+        why: Nothing says where the row is, so it has to look.
+
+  - label: The general idea
+    title: Disks hand over blocks, not bytes.
+    text: Picture a library that lends only whole binders, never one sheet. Storage works like that. A disk reads in sectors, and flash memory reads in pages of a few kilobytes. Ask for one short line, and a whole block comes to your desk, which is memory.
+    figure: db-pages/blocks
+
+  - label: The general idea
+    title: So a database works in pages.
+    text: It cuts each table into pages of one fixed size. At the time of writing, Postgres uses eight kilobytes by default, and SQLite four. Here Alice's and Bob's accounts share page one. To read Alice's balance, the database brings the whole page to the desk, Bob included.
+    figure: db-pages/pages
+
+  - label: Inside a page
+    title: A page fills from both ends.
+    text: At the front sits a small header. After it comes a list of slots, one for each row, growing forward. The rows themselves are packed in from the back, growing toward the front. The free space is the gap between. When the two meet, the page is full.
+    figure: db-pages/page-inside
+
+  - label: Inside a page
+    title: A slot is a row's address.
+    text: In Postgres, anything outside the page names a row by page number and slot number. The slot holds where the row starts. Say one row is removed, and the others slide together to close the gap. Only the slots change. Bob's row still answers to page one, slot three.
+    figure: db-pages/page-slot
+
+  - label: The indexer
+    title: A plain table is a heap of pages.
+    text: The indexer's table keeps the block, the hash, the sender, the receiver and the amount. If rows are only ever added, they pile onto the last page. In our toy model a row takes two hundred bytes, so forty fit per page. Ten thousand rows fill two hundred and fifty pages. The next row starts a new one.
+    figure: db-pages/heap
+
+  - label: The walk
+    title: Alice asks for one hash.
+    text: No index says where it is. So the database brings page one to the desk and checks all forty rows. Then page two, then page three, and on to the last. It finds the payment on page one hundred and forty one. It cannot stop there, because nothing says only one row can match.
+    figure: db-pages/walk
+
+  - label: The cost
+    title: Megabytes read, one row returned.
+    text: All two hundred and fifty pages came off the disk, about two megabytes, to return two hundred bytes. Double the transfers, and you double the pages. An index fixes this, as the System Design short on choosing a database showed. A later part builds one.
+    figure: db-pages/the-cost
+
+  - label: Wide rows
+    title: Fatter rows mean more pages.
+    text: Now give every row four hundred bytes. Only twenty fit in a page, so the same ten thousand rows need five hundred pages, and a scan reads them all. In Postgres, a row cannot even spill onto the next page. Very large values are squeezed, or moved into a side table.
+    figure: db-pages/wide-rows
+
+  - label: Neighbours
+    title: Rows added together sit together.
+    text: Block one hundred brought twenty transfers, and the indexer added them together, so here they share one page. Suppose a list tells the database exactly where rows are, by page and slot. Then all of block one hundred costs just one page read.
+    figure: db-pages/together
+
+  - label: Neighbours
+    title: Alice's rows are scattered.
+    text: Alice has twenty transfers too. But hers arrived at different times, in different blocks. Each one landed wherever the table ended just then. With the same exact list, the database now reads twenty pages. Same number of rows, twenty times the reading.
+    figure: db-pages/scattered
+
+  - label: Watch out
+    title: You only get one order.
+    text: Sort the table by sender instead. Alice's twenty rows now fit in one page, but block one hundred spreads across twenty. Rows can sit in only one order, so favour the query you run most. Postgres can rewrite a table in an index's order, but new rows do not keep it.
+    figure: db-pages/one-order
+
+  - label: Watch out
+    title: Disk order is not a promise.
+    text: A chain sometimes replaces a block, so the indexer deletes rows, as the System Design short on indexing a chain showed. That frees space, and a later row can fill the gap. A database may return rows in any order unless you ask. If your code needs block order, ask for it.
+    figure: db-pages/not-promise
+
+  - quiz:
+      - q: Twenty rows on twenty pages, or twenty on one. Which reads more?
+        options: [Scattered, Same]
+        answer: 0
+        why: Reading is counted in pages, not rows.
+      - q: A row moves inside its page. What still finds it?
+        options: [A copy, Its slot]
+        answer: 1
+        why: References name page and slot, and the slot is updated.
+      - q: Rows came back in order all week. Can code rely on it?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Without an order clause, the order is not promised.
+
+  - recap:
+      points:
+        - title: Reads are pages.
+          text: One row costs a page.
+        - title: Slots are addresses.
+          text: A moved row keeps its name.
+        - title: Keep friends close.
+          text: Read together, store together.
+      tagline: Count pages, not rows.

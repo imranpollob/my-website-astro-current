@@ -1,0 +1,21 @@
+rows_per_page 40
+pages 250
+table_bytes 2048000
+page_of_row_10001 251
+target_hash cde8
+target_block 275
+target_page 141
+target_slot 33
+scan_pages 250
+block_rows 20
+block_pages 54
+alice_rows 20
+alice_pages 16 26 27 53 82 85 98 104 112 119 141 144 156 176 181 182 198 218 226 229
+mean_pages_per_block 1.48
+mean_pages_for_20_scattered 19.27
+wide_rows_per_page 20
+wide_pages 500
+sorted_by_sender_alice_pages 1
+sorted_by_sender_block_pages 20
+slot_demo ok
+scan_order 101a 103a 101c 102a 102b 102c
