@@ -113,9 +113,9 @@ The date field is `2026-12-DDTHH:00:00Z`.
 
 **Teach.** Three promises a messaging system can make: at most once (may lose), at least once (may duplicate), exactly once. Over an unreliable network, delivering a message exactly once is impossible in general. What systems actually offer is **effectively once processing**: at-least-once delivery plus idempotent or deduplicated handling, so duplicates cause no extra effect. The duplicate check must be saved in the same transaction as the effect. The trap: acknowledging a message before the work is saved loses it on a crash, and acknowledging after can repeat it.
 
-**Blockchain case.** A deposit consumer reads new transfers from a queue and credits user balances. It crashes after crediting Alice's 5 coins but before acknowledging, so the transfer is delivered again. Credit it twice and the exchange loses money. Dedupe by the transfer's identity on the chain (transaction hash plus log index), and save that key in the same database transaction as the credit.
+**Blockchain case.** A deposit consumer reads new transfers from a queue and credits user balances. It crashes after crediting Alice's 5 coins but before acknowledging, so the transfer is delivered again. Credit it twice and the exchange loses money. Dedupe by the transfer's identity on the chain (transaction hash plus the log's place in its receipt; the block-wide log index can change in a reorg), and save that key in the same database transaction as the credit.
 
-**Animate.** Transfers on a conveyor between the chain watcher and the credit service. Three lanes: one drops a deposit, one credits a deposit twice, and one has a stamp book of (hash, log index) keys that rejects the repeat. A crash at the worst moment: credit saved, acknowledgement not sent, transfer redelivered.
+**Animate.** Transfers on a conveyor between the chain watcher and the credit service. Three lanes: one drops a deposit, one credits a deposit twice, and one has a stamp book of (hash, place in receipt) keys that rejects the repeat. A crash at the worst moment: credit saved, acknowledgement not sent, transfer redelivered.
 
 **Sim.** A consumer with a crash at random points: ack-first loses deposits, ack-after credits some twice, ack-after with the dedup key in the same transaction credits each exactly once. Assert the totals.
 
