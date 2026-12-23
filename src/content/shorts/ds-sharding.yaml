@@ -1,0 +1,124 @@
+title: How do you split data across machines?
+summary: Shards by range or by hash, the hot key that defeats both, and consistent hashing, seen through a blockchain indexer's transfers table.
+draft: false
+music: marimba
+date: 2026-12-28T12:00:00Z
+tags: [distributed-systems, interviews, blockchain]
+playlist: { id: distributed-systems, part: 14 }
+cover:
+  figure: ds-sharding/cover
+  intro: An indexer saves every token transfer on a chain. One day, one machine is not enough. So which row goes where?
+  size: 34
+sources:
+  - { title: "Consistent hashing paper", url: "https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf" }
+  - { title: "Dynamo paper", url: "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf" }
+  - { title: "Citus: concepts", url: "https://docs.citusdata.com/en/stable/get_started/concepts.html" }
+  - { title: "MongoDB: ranged", url: "https://www.mongodb.com/docs/manual/core/ranged-sharding/" }
+  - { title: "MongoDB: hashed", url: "https://www.mongodb.com/docs/manual/core/hashed-sharding/" }
+  - { title: "MongoDB: shard keys", url: "https://www.mongodb.com/docs/manual/core/sharding-choose-a-shard-key/" }
+  - { title: "DynamoDB: hot keys", url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html" }
+  - { title: "ERC-20 transfers", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Design: databases", url: "https://imranpollob.com/shorts/sd-databases/" }
+  - { title: "Design: block indexer", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+  - { title: "Go: a million blocks", url: "https://imranpollob.com/shorts/go-worker-pool/" }
+
+cards:
+  - label: The puzzle
+    title: The table outgrew its machine.
+    text: An indexer reads a chain, block by block, and saves every token transfer in one table. The Go short on fetching a million blocks shows that reading. The table only grows. The writes never stop. One day, one machine cannot hold it all, or keep up. So you add machines. Which row goes on which?
+    figure: ds-sharding/outgrown
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Each machine takes a range of block numbers. Where do tomorrow's blocks land?
+        options: [All machines, One machine]
+        answer: 1
+        why: New blocks have the highest numbers, so one range takes them all.
+      - q: A hash of each address picks the machine. Does a very busy address get spread out?
+        options: ["No", "Yes"]
+        answer: 0
+        why: One address has one hash, so all its rows go to one place.
+
+  - label: The general idea
+    title: Each shard holds only a part.
+    text: Splitting data across machines is called sharding, and each part is a shard. Part seven showed replicas, where every server holds everything. A shard is different. Server one has some rows, server two others, and server three the rest. One field, the shard key, decides where a row lives.
+    figure: ds-sharding/shard-idea
+
+  - label: Two ways
+    title: Split by range, or by hash.
+    text: By range is like library shelves. A to H here, I to P there. Neighbours stay together. By hash is like a coat check that mixes up the numbers. A hash turns the key into a scrambled number, and that number picks the shard. Neighbours get scattered.
+    figure: ds-sharding/two-ways
+
+  - label: By range
+    title: One range takes every new write.
+    text: Now our indexer, on three shards. Give each shard a range of blocks. A search for blocks twelve hundred to thirteen hundred asks just one shard. But every new block has the highest number yet. In our toy model, all the new rows hit server three. The others sit idle. That is a hot shard.
+    figure: ds-sharding/newest-hot
+
+  - label: By hash
+    title: Hash the address, and writes spread.
+    text: Each transfer has a sender and a receiver, so we file one row under each. A hash of that address picks the shard. Busy blocks now scatter. In our toy model, with addresses equally busy, each server takes about a third of the new rows.
+    figure: ds-sharding/hash-spread
+
+  - label: The walk
+    title: One question stays home, one goes everywhere.
+    text: Ask for all of Alice's transfers. Hash her address, and go straight to one shard. Server two answers alone. Now ask for every transfer in one block. Those rows are scattered, so you must ask all three, and join the answers. The shard key makes one question cheap and another costly.
+    figure: ds-sharding/two-queries
+
+  - label: Watch out
+    title: A hot key defeats hashing.
+    text: Real addresses are not equally busy. Picture an exchange's hot wallet. In our toy model, the busiest address is in twenty eight percent of the rows. They all share one key, so they land together. Server three holds fifty eight percent, when a fair share is thirty three.
+    figure: ds-sharding/hot-key
+
+  - label: A fix
+    title: Split the one busy key.
+    text: Add a small bucket number to that address, one of sixteen, chosen from the transfer. Now it is sixteen keys, and they spread out. In our toy model, server three falls to forty percent. The price is on reading. To list the wallet's history, you ask every bucket and merge.
+    figure: ds-sharding/split-key
+
+  - label: Watch out
+    title: Never add a server with mod.
+    text: A simple rule is hash of the key, mod the number of servers, meaning the remainder. Add a fourth server, and most remainders change. In our toy model, going from ten servers to eleven moves ninety one percent of the keys. Every move is data copied across the network.
+    figure: ds-sharding/mod-servers
+
+  - label: Better
+    title: Put servers and keys on a ring.
+    text: Consistent hashing gives each server a point on a circle. A key is hashed onto the same circle, and walks clockwise to the next server. Add server four, and it takes over one arc. Only the keys in that arc move, and only to server four.
+    figure: ds-sharding/ring-add
+
+  - label: Better
+    title: Give each server many points.
+    text: One point each leaves uneven arcs. So each server gets many points, called virtual nodes. Now a newcomer takes a little from everyone. In our toy model, going from ten servers to eleven moves about ten percent of keys. With ten servers, the busiest server drops from three and a half times the average to nearly even.
+    figure: ds-sharding/many-points
+
+  - label: Watch out
+    title: One transfer may touch two shards.
+    text: One transfer is now two rows, under two addresses. In our toy model, two times in three they sit on different shards. Writing both, all or nothing, is harder across machines. A later part shows how. The System Design short on databases meets this with payments.
+    figure: ds-sharding/two-shards
+
+  - label: Choose
+    title: Let your main question pick the key.
+    text: There is no best shard key, only the one that fits your questions. Histories by address? Hash the address. Scans by block number? Ranges help, but watch the newest one. And check for hot keys. The System Design short on indexing a chain builds tables like these.
+    figure: ds-sharding/pick-key
+
+  - quiz:
+      - q: You shard by time, and one server takes all the writes. Why?
+        options: [Times only go up, The hash is weak]
+        answer: 0
+        why: Keys that only go up all fall in the last range.
+      - q: With consistent hashing you add a server to ten. About how many keys move?
+        options: [About nine in ten, About one in eleven]
+        answer: 1
+        why: Only the keys the new server takes over move.
+      - q: One address gets a third of all traffic. Do more shards alone fix it?
+        options: ["Yes", "No"]
+        answer: 1
+        why: One key lives on one shard. You have to split the key itself.
+
+  - recap:
+      points:
+        - title: The key decides.
+          text: Range keeps order. Hash spreads.
+        - title: Watch for hot spots.
+          text: A new range, or a busy key.
+        - title: Move few keys.
+          text: Use a ring, not mod.
+      tagline: Pick the key for your questions.

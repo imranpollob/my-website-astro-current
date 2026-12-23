@@ -1,0 +1,5 @@
+new rows, percent per shard [33, 33, 34]
+Alice's shard: S2
+Bob's shard: S1
+shards touched by each block: [3]
+transfers whose two rows sit on different shards: 67 percent

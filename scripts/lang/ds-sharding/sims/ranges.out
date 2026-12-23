@@ -1,0 +1,3 @@
+new rows per shard [0, 0, 30000]
+shards asked for blocks 1200 to 1300: ['S2']
+shards holding Alice's history: ['S1', 'S2', 'S3']

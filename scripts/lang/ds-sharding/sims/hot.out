@@ -1,0 +1,5 @@
+busiest address: 28 percent of all rows
+its shard: S3
+percent per shard: [27, 15, 58]
+with 16 buckets for that address: [35, 24, 40]
+shards to ask for that address: 3
