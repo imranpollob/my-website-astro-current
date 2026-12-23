@@ -1,0 +1,6 @@
+runs 10000
+wrong_total_in_place 6342
+wrong_total_lock 0
+runs_with_waiting_lock 8992
+wrong_total_versions 0
+runs_with_waiting_query_versions 0

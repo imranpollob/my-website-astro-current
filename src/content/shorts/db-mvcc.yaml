@@ -1,0 +1,128 @@
+title: How do readers and writers stay out of each other's way?
+summary: How a database keeps old row versions so queries never wait for writes, and why one long report can make a table grow.
+draft: false
+music: chillhop
+date: 2027-01-02T06:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 10 }
+cover:
+  figure: db-mvcc/cover
+  intro: An indexer writes new blocks while wallets keep asking for balances. Nobody should wait, and nobody should see half a block. How?
+  size: 30
+sources:
+  - { title: "Postgres: MVCC", url: "https://www.postgresql.org/docs/current/mvcc-intro.html" }
+  - { title: "Postgres: row versions", url: "https://www.postgresql.org/docs/current/ddl-system-columns.html" }
+  - { title: "Postgres: isolation", url: "https://www.postgresql.org/docs/current/transaction-iso.html" }
+  - { title: "Postgres: vacuuming", url: "https://www.postgresql.org/docs/current/routine-vacuuming.html" }
+  - { title: "Postgres: timeouts", url: "https://www.postgresql.org/docs/current/runtime-config-client.html" }
+  - { title: "Bernstein and Goodman", url: "https://doi.org/10.1145/319996.319998" }
+  - { title: "libmdbx", url: "https://github.com/Mithril-mine/libmdbx" }
+  - { title: "Reth: database", url: "https://github.com/paradigmxyz/reth/blob/main/docs/design/database.md" }
+  - { title: "Distributed Systems: transactions", url: "https://imranpollob.com/shorts/ds-transactions/" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: Thirty coins vanish for a moment.
+    text: An indexer keeps a table of balances, and wallets query it all day. Alice has fifty coins and Bob has twenty. A new block moves thirty to Bob. Imagine the database just overwrites each row, Alice first. A query that lands right then adds up forty coins, not seventy.
+    figure: db-mvcc/vanish
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A lock could keep queries out until the block is written. Is that free?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Someone must wait, either the query or the indexer.
+      - q: To answer during the write, what must the database still have?
+        options: [Only the new balance, The old balance too]
+        answer: 1
+        why: A correct total needs every row from the same moment.
+
+  - label: The general idea
+    title: Never overwrite. Add a version.
+    text: Picture a notice board where no sheet is ever erased. You pin a newer one on top. A database can do that with rows. When Alice's balance changes, it writes a new copy and keeps the old one. This is multiversion concurrency control, or MVCC.
+    figure: db-mvcc/add-version
+
+  - label: The general idea
+    title: Each version says who made it.
+    text: Every change happens inside a transaction, and each transaction has a number. A new version is stamped with the number that made it. The old one is stamped with the number that replaced it. Postgres keeps both on every row version.
+    figure: db-mvcc/stamps
+
+  - label: The general idea
+    title: A snapshot picks what you see.
+    text: A query takes a snapshot, a note of which transactions have committed so far. For each row, it reads the version one of them made, and none of them replaced. Anything newer is invisible to it. The Distributed Systems short on transactions showed what that promises.
+    figure: db-mvcc/snapshot
+
+  - label: The indexer
+    title: The new block goes beside the old.
+    text: Transaction seven wrote block one hundred. Now transaction eight starts block one hundred and one. It adds a version for Alice at twenty, and one for Bob at fifty, plus the transfer row. Nothing is committed yet, so no query can see it. The System Design short on indexing designs a chain indexer.
+    figure: db-mvcc/new-block
+
+  - label: The walk
+    title: A query lands mid write.
+    text: Query A starts now. Its snapshot holds seven, but not eight. On Alice's row it skips the new version and reads fifty. On Bob's it reads twenty. That makes seventy, right for block one hundred. It never waited for the indexer.
+    figure: db-mvcc/query-a
+
+  - label: The walk
+    title: Commit switches the view at once.
+    text: Now the indexer commits, saved the way part five described. Query B starts just after, and sees twenty and fifty. Query A is still running, and still sees fifty and twenty. Two queries read different versions, and both add up to seventy.
+    figure: db-mvcc/commit-switch
+
+  - label: Count it
+    title: Ten thousand tries, three designs.
+    text: In our toy model, queries added balances while blocks were written, in ten thousand random orders. Overwriting in place, about six thousand got a wrong total. A lock fixed that, but in nine runs of ten, someone waited. Versions got none wrong, and no query waited. Two writers on one row still take turns. A later part covers that.
+    figure: db-mvcc/three-designs
+
+  - label: Cleanup
+    title: Old versions pile up.
+    text: Every change leaves an old version behind. Once every open snapshot can see its replacement, it is dead weight. A cleaner removes it, and marks its space free for new rows. Postgres calls this vacuuming.
+    figure: db-mvcc/cleanup
+
+  - label: The trap
+    title: One old snapshot holds the rest.
+    text: Now someone starts a report that runs for hours. Its snapshot is older than all the new blocks. Our toy cleaner has one simple rule. It removes only versions replaced before the oldest open snapshot. So every version replaced since the report began has to stay.
+    figure: db-mvcc/long-report
+
+  - label: Count it
+    title: The table grows sixfold.
+    text: In our toy model, the table holds one thousand balances, and each block changes fifty. With cleaning, it settles at fifteen hundred versions. With the report open, it holds two thousand after twenty blocks, and six thousand after one hundred.
+    figure: db-mvcc/grows
+
+  - label: Watch out
+    title: Cleaning frees room, not disk.
+    text: The report ends, and the cleaner removes five thousand dead versions. Yet the file stays the same size. The room is only marked free, for later versions to fill. Postgres normally does not hand it back to the operating system.
+    figure: db-mvcc/same-size
+
+  - label: Watch out
+    title: Two queries, two moments.
+    text: At the time of writing, Postgres takes a new snapshot for every statement by default. So reading Alice in one query and Bob in the next can catch a commit between them. Use one query, or the stricter level called repeatable read, which keeps one snapshot.
+    figure: db-mvcc/two-queries
+
+  - label: In a node
+    title: A node has the same trap.
+    text: At the time of writing, Reth, an Ethereum client, uses a database called MDBX. Writers copy pages there, and a reader stays on the old ones. Its docs warn that one long read, while data changes, can make the database grow quickly. Keep reads short, and end forgotten ones.
+    figure: db-mvcc/node-trap
+
+  - quiz:
+      - q: A query starts while a block is half written. Which balances does it see?
+        options: [The old ones, A mix of both]
+        answer: 0
+        why: The writer had not committed, so its versions are invisible.
+      - q: A report has run for hours. Why does the table keep growing?
+        options: [Writes are stuck, Old versions stay]
+        answer: 1
+        why: Versions replaced since its snapshot are not cleaned.
+      - q: The cleaner just removed millions of dead versions. Does the file shrink?
+        options: ["Usually yes", "Usually not"]
+        answer: 1
+        why: The space is kept for new rows in the same table.
+
+  - recap:
+      points:
+        - title: Add, don't overwrite.
+          text: A change makes a new version.
+        - title: Read one snapshot.
+          text: Reads never block writes.
+        - title: Keep readers short.
+          text: Old snapshots stop cleanup.
+      tagline: Old versions buy calm. Clean them up.

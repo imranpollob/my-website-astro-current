@@ -1,0 +1,10 @@
+rows 1000 per_block 50 clean_every 10
+calm_peak_slots 1500
+report_block 0 slots 1000 dead 0 calm_slots 1000
+report_block 20 slots 2000 dead 1000 calm_slots 1500
+report_block 40 slots 3000 dead 2000 calm_slots 1500
+report_block 60 slots 4000 dead 3000 calm_slots 1500
+report_block 80 slots 5000 dead 4000 calm_slots 1500
+report_block 100 slots 6000 dead 5000 calm_slots 1500
+after_report_removed 5000 slots 6000
+after_100_more_blocks_slots 6000

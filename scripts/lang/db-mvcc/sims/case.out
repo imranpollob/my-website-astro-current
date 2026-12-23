@@ -1,0 +1,5 @@
+start 50 20 move 30 total 70
+in_place_total_mid_write 40
+query_a 50 20 query_b 20 50
+alice_values 50 20 35 28
+alice_made_by 7 8 9 10
