@@ -1,0 +1,4 @@
+desk full, oldest first: [41, 7, 90, 3, 55, 12, 23, 68]
+page 41 was clean and dropped
+page 12 was dirty: disk {'alice': 10, 'bob': 5} -> {'alice': 7, 'bob': 8} before the slot is reused
+clock sweep passes [0, 1, 2] takes slot 3 counts now [0, 1, 0, 0, 2, 1, 0, 1]

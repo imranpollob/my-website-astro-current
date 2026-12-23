@@ -1,0 +1,13 @@
+cold hit share by block 1, 5, 10, 20, 30: [14, 76, 90, 90, 90]
+cold ms by block 1, 5, 10, 20, 30: [17.1, 5.0, 2.1, 2.2, 2.2]
+warm hit share 91%, warm ms 2.0
+desk filled after block 1, 5, 20: 17%, 52%, 88%
+first ring victims are cold pages: [2252, 7501]
+warm: hot pages hit 100%, other pages hit 5%
+pool   250 pages: hit share 39.2%, 12.2 ms a block
+pool   500 pages: hit share 73.4%, 5.5 ms a block
+pool  1000 pages: hit share 90.7%, 2.0 ms a block
+pool  2000 pages: hit share 91.7%, 1.8 ms a block
+next block hit share: before scan 90%, after plain LRU scan 16%, after ring scan 90%
+hot pages on the desk: 500 before the ring scan, 500 after
+prewarmed first block: hit share 93%, 1.6 ms; reload reads cost 100 ms first

@@ -1,0 +1,127 @@
+title: Why does a database keep its own cache?
+summary: How a buffer pool keeps busy pages in memory, why a rebooted node crawls until it warms up, and how one big scan can wipe the cache.
+draft: false
+music: deep-house
+date: 2026-12-30T18:00:00Z
+tags: [databases, interviews, blockchain]
+playlist: { id: databases, part: 3 }
+cover:
+  figure: db-buffer-pool/cover
+  intro: Memory is quick and small. Disk is big and slow. A database keeps copies of busy pages in memory, and you notice it most after a reboot.
+  size: 34
+sources:
+  - { title: "Postgres buffer notes", url: "https://github.com/postgres/postgres/blob/REL_19_0/src/backend/storage/buffer/README" }
+  - { title: "Postgres memory settings", url: "https://www.postgresql.org/docs/current/runtime-config-resource.html" }
+  - { title: "Postgres pg_prewarm", url: "https://www.postgresql.org/docs/current/pgprewarm.html" }
+  - { title: "Linux page cache", url: "https://docs.kernel.org/admin-guide/mm/concepts.html" }
+  - { title: "libmdbx", url: "https://github.com/erthink/libmdbx/blob/v0.15.0/README.md" }
+  - { title: "Pebble block cache", url: "https://github.com/cockroachdb/pebble/blob/v2.1.7/internal/cache/clockpro.go" }
+  - { title: "LRU-K paper", url: "https://www.cs.cmu.edu/~natassa/courses/15-721/papers/p297-o_neil.pdf" }
+  - { title: "System Design: caching", url: "https://imranpollob.com/shorts/sd-caching/" }
+  - { title: "System Design: node storage", url: "https://imranpollob.com/shorts/sd-node-storage/" }
+
+cards:
+  - label: The puzzle
+    title: Same node, same disk, slow blocks.
+    text: N1, a chain node, reboots after an update. It comes back healthy, with the same code and the same disk. Yet each new block now spends far longer reading. A while later, it is fast again. Where did the speed go?
+    figure: db-buffer-pool/slow-after-reboot
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The code and disk did not change. What did the reboot wipe?
+        options: [What was in memory, What was on disk]
+        answer: 0
+        why: A reboot empties memory. Disk keeps its data.
+      - q: A database wants one row that is only on disk. What does it read?
+        options: [Only that row, The whole page]
+        answer: 1
+        why: Part one showed that a database reads a whole page at a time.
+
+  - label: The idea
+    title: A desk beside a long shelf.
+    text: Part one showed that a database reads disk one whole page at a time. Picture disk as a long shelf of numbered pages. Memory is a desk beside it, far quicker, but with only a few places. The database keeps copies of busy pages there. This is the buffer pool.
+    figure: db-buffer-pool/desk-shelf
+
+  - label: Hit or miss
+    title: On the desk, or off to the shelf.
+    text: Alice's balance is on page twelve. The desk does not hold it, so the database fetches the page and keeps a copy. That is a miss. Bob's balance sits on the same page, so it comes straight from the desk. That is a hit. The System Design short on caching showed why misses set the speed.
+    figure: db-buffer-pool/hit-miss
+
+  - label: Eviction
+    title: A full desk must lose a page.
+    text: Our small desk has eight places, and all are taken. Page thirty one is needed, so one page must go. The textbook rule drops the least recently used, the one untouched for longest. That is page forty one. It never changed, so it is simply dropped.
+    figure: db-buffer-pool/evict-oldest
+
+  - label: After a reboot
+    title: The desk starts bare.
+    text: N1 reads state for each block, as in the System Design short on node storage. Before the reboot, busy pages sat on the desk. Now most reads walk to the shelf. In our bigger toy, a thousand of ten thousand pages fit. The first block reads for seventeen milliseconds, not two.
+    figure: db-buffer-pool/bare-desk
+
+  - label: Hot and cold
+    title: Popular pages settle on the desk.
+    text: Reads are not spread evenly. Here, five hundred hot pages, think popular contracts, get nine reads in ten. Once warm, they hit almost every time. A read for some other, old account hits about five times in a hundred. The top pages of Part two's B-tree stay too, since every lookup uses them.
+    figure: db-buffer-pool/hot-pages
+
+  - label: The walk
+    title: Watch the node warm up.
+    text: Block one finds fourteen reads in a hundred on the desk, and spends about seventeen milliseconds reading. By block five it finds seventy six, in five milliseconds. By block twenty it finds ninety, in about two. Nobody changed any code. The desk just filled up.
+    figure: db-buffer-pool/warm-walk
+
+  - label: Changed pages
+    title: A changed page is written back first.
+    text: Alice pays Bob three. N1 changes page twelve on the desk, not on the shelf. The page is now dirty, so the shelf copy is old. Later, page twelve becomes the oldest. Before its place is reused, it is written to the shelf. A later part shows how a log protects the change meanwhile.
+    figure: db-buffer-pool/dirty-write
+
+  - label: Real engines
+    title: Real engines approximate that rule.
+    text: Postgres does not keep an exact order of use. Each page on the desk has a small use count. A clock hand sweeps the pages, lowering each count it passes, and takes the first one already at zero. Pebble, a storage engine, uses a related method called Clock-Pro.
+    figure: db-buffer-pool/clock-hand
+
+  - label: Desk size
+    title: A bigger desk helps, then stops.
+    text: We replayed the same reads with different desk sizes. With two hundred fifty places, thirty nine in a hundred hit. With five hundred, seventy three. With a thousand, ninety one. With two thousand, only ninety two. Once the hot pages fit, more room adds little.
+    figure: db-buffer-pool/desk-size
+
+  - label: Two caches
+    title: Linux keeps a desk too.
+    text: Linux keeps file pages in memory too. So a Postgres page can sit there twice. At the time of writing, its docs doubt a pool over forty percent of memory helps. MDBX maps its file and leans on Linux. After a database restart, those pages may remain. A later Linux playlist explains.
+    figure: db-buffer-pool/two-caches
+
+  - label: The fix
+    title: Warm the desk before you need it.
+    text: Postgres ships an add on that records which pages sit in its pool, and reloads them after a restart. Our toy does the same. It spends a tenth of a second reading first, and then block one is as fast as on a warm node.
+    figure: db-buffer-pool/prewarm
+
+  - label: Watch out
+    title: One big scan can wipe the desk.
+    text: A report reads every page once, say to add up all balances. Under plain least recently used, each new page pushes an old one off, hot ones included. In our toy, the next block's hits fall from ninety in a hundred to sixteen.
+    figure: db-buffer-pool/scan-flood
+
+  - label: Watch out
+    title: Give big scans a small corner.
+    text: Postgres lets a big sequential scan reuse a small ring of places, over and over. Our toy gives the report thirty two places. All five hundred hot pages stay on the desk, and the next block hits ninety in a hundred.
+    figure: db-buffer-pool/ring-scan
+
+  - quiz:
+      - q: A changed page must leave the buffer pool. What happens first?
+        options: [It is written to disk, It is simply dropped]
+        answer: 0
+        why: Until it is written, the disk copy is old.
+      - q: A report scans a huge table. What can go wrong with plain least recently used?
+        options: [Rows get changed, Hot pages get pushed out]
+        answer: 1
+        why: Pages read once still look newer than the busy ones.
+      - q: The hot pages already fit and hits are high. What does doubling the pool buy?
+        options: [Twice the speed, Very little]
+        answer: 1
+        why: In our toy it added about one hit in a hundred.
+
+  - recap:
+      points:
+        - title: Keep busy pages.
+          text: Save changes, then evict.
+        - title: Cold means slow.
+          text: A reboot empties memory.
+        - title: Scans can flush it.
+          text: Fence in big scans.
+      tagline: Choose what stays close.
