@@ -1,0 +1,5 @@
+Alice first ['in memory', 'in memory', 'major fault']
+Alice again ['in memory', 'in memory', 'in memory']
+Bob         ['in memory', 'in memory', 'in memory']
+after node restart ['minor fault', 'minor fault', 'minor fault']
+after reboot       ['major fault', 'major fault', 'major fault']

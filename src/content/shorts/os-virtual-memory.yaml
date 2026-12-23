@@ -1,0 +1,137 @@
+title: Why does every program think it owns all the memory?
+summary: How page tables give each program its own addresses, why memory arrives only when touched, and why a node can claim terabytes while using very little.
+draft: false
+music: zen-lullaby-gears
+date: 2027-01-04T06:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 2 }
+cover:
+  figure: os-virtual-memory/cover
+  intro: A node can claim terabytes of memory on a machine that has far less. Here is the trick that makes it normal.
+  size: 30
+sources:
+  - { title: "reth: database size", url: "https://github.com/paradigmxyz/reth/blob/v2.12.1/crates/storage/db/src/implementation/mdbx/mod.rs" }
+  - { title: "libmdbx in reth: mapping", url: "https://github.com/paradigmxyz/reth/blob/v2.12.1/crates/storage/libmdbx-rs/mdbx-sys/libmdbx/mdbx.c" }
+  - { title: "reth: storage", url: "https://reth.rs/run/storage/" }
+  - { title: "Erigon: memory mapping", url: "https://docs.erigon.tech/get-started/hardware-requirements" }
+  - { title: "Linux mmap", url: "https://man7.org/linux/man-pages/man2/mmap.2.html" }
+  - { title: "Linux memory fields", url: "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html" }
+  - { title: "Linux fault counts", url: "https://man7.org/linux/man-pages/man2/getrusage.2.html" }
+  - { title: "Linux memory concepts", url: "https://docs.kernel.org/admin-guide/mm/concepts.html" }
+  - { title: "Linux x86-64 memory map", url: "https://docs.kernel.org/arch/x86/x86_64/mm.html" }
+  - { title: "Linux page sizes", url: "https://docs.kernel.org/admin-guide/mm/hugetlbpage.html" }
+  - { title: "OSTEP: address spaces", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf" }
+  - { title: "OSTEP: paging", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf" }
+  - { title: "OSTEP: TLBs", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf" }
+  - { title: "OSTEP: page faults", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf" }
+
+cards:
+  - label: The puzzle
+    title: Eight terabytes, on this machine?
+    text: A new operator opens the process list on N1, an Ethereum node running reth. Its virtual memory reads over eight terabytes. The whole machine has sixty four gigabytes. Nothing is crashing. Where is all that memory?
+    figure: os-virtual-memory/terabyte-node
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: A program maps a one terabyte file and reads a single byte. How much of it must be loaded?
+        options: [All of it, A tiny part]
+        answer: 1
+        why: The kernel loads a file piece by piece, as it is touched.
+      - q: Two programs both write at address one thousand. Do they collide?
+        options: ["Yes, same place", "No, each has its own"]
+        answer: 1
+        why: Each program's addresses are translated separately.
+
+  - label: The idea
+    title: Each program gets its own addresses.
+    text: Part one showed a program running with its own memory. Each program sees a long, private row of numbered places, its virtual addresses. Behind them sits one real desk, the memory, shared by all. On a typical sixty four bit x86 Linux machine, each program has about one hundred and twenty eight terabytes of addresses.
+    figure: os-virtual-memory/own-addresses
+
+  - label: Page tables
+    title: A table maps each page.
+    text: The kernel cuts addresses into equal pieces called pages, commonly four kilobytes. Real memory is cut into frames of the same size. Each program has its own page table, saying which frame holds each page. Neighbouring pages can sit far apart.
+    figure: os-virtual-memory/page-table
+
+  - label: Translation
+    title: Every access is translated.
+    text: Say a program reads address eight thousand two hundred. With four kilobyte pages, that is page two, plus eight bytes. The table says which frame holds page two. The offset stays the same. The processor keeps recent answers in a small cache, the translation lookaside buffer, or TLB, so it rarely walks the table.
+    figure: os-virtual-memory/translate
+
+  - label: Isolation
+    title: No entry, no access.
+    text: A program can only reach the frames its own table lists. So guessing addresses never gets you into another program's memory, unless the two ask to share. Touch an address with no mapping at all, and the kernel stops the program. That is the famous segmentation fault.
+    figure: os-virtual-memory/no-entry
+
+  - label: Page faults
+    title: Memory arrives when first touched.
+    text: Ask for a gigabyte, and the kernel only writes down a promise. The first time the program writes to a page, there is no frame for it. The processor raises a page fault. The kernel, our clerk, picks a free frame, fills it with zeros, updates the table, and the program carries on.
+    figure: os-virtual-memory/first-touch
+
+  - label: Two sizes
+    title: Virtual size is not resident size.
+    text: Virtual size counts the addresses a program has been given. Resident size counts what sits in real memory now. We tried it on one machine. Asking for one gigabyte raised virtual size by a gigabyte, and resident size by nothing. Writing to twenty five thousand pages raised resident size by about a hundred megabytes.
+    figure: os-virtual-memory/virt-resident
+
+  - label: Mapped files
+    title: A file can look like memory.
+    text: A program can ask the kernel to map a file into its addresses, with a call called mmap. Reading that memory then reads the file. By default the pages are not all loaded up front. When you touch a page that is not mapped yet, the processor faults, and the kernel brings that part of the file in.
+    figure: os-virtual-memory/map-file
+
+  - label: Two kinds of fault
+    title: Some faults cost far more.
+    text: If the page is already in memory, the fault only fills in the table. That is a minor fault. If it must be read from disk, the program waits. That is a major fault. On one machine, a touch that went to disk took about a hundred and thirty microseconds. Already in memory, it took about one.
+    figure: os-virtual-memory/two-faults
+
+  - label: The blockchain case
+    title: reth reserves eight terabytes.
+    text: reth, an Ethereum client, keeps its main database in MDBX, a B plus tree, the tree the databases playlist compared with LSM trees. MDBX maps its file. At the time of writing, reth sets the largest size at eight terabytes, and MDBX maps that whole range at once. The file on disk is far smaller.
+    figure: os-virtual-memory/reth-map
+
+  - label: The answer
+    title: Huge virtual, small resident.
+    text: We mapped an empty eight terabyte file on one machine, then read ten thousand scattered pages. Virtual size rose by eight terabytes. Resident size rose by about forty megabytes. Even the page tables that track them took about sixty. Big virtual size mostly means reserved addresses.
+    figure: os-virtual-memory/measured-huge
+
+  - label: The walk
+    title: Finding Alice's balance.
+    text: N1 looks up Alice's balance in the mapped file. The root and branch pages are already in memory, so these are plain memory reads. The leaf page is not. The read faults, the kernel fetches it from disk, and the same instruction then finishes. The program never called read.
+    figure: os-virtual-memory/walk-fault
+
+  - label: The walk
+    title: The next lookup stays in memory.
+    text: Next block, Alice is read again. Every page is there, so nothing faults. Bob's balance happens to sit on that same leaf, so it needs nothing new either. If only the node restarts, the kernel's file cache may still hold those pages. Then the faults are minor. A later part explains that cache.
+    figure: os-virtual-memory/walk-again
+
+  - label: Watch out
+    title: Resident is not all your own.
+    text: Resident size mostly adds two things. Memory the program made itself, and pages of files it has mapped. For a mapped database, much of it can be file pages. The kernel can drop a clean one, and read it back later. So a high resident size alone is not proof of a leak. Erigon's docs say to leave memory free for this cache.
+    figure: os-virtual-memory/resident-parts
+
+  - label: Watch out
+    title: A memory read can wait on disk.
+    text: With a mapped file, disk waits hide inside ordinary memory reads. No read call shows up in your code. The thread just stops until the page arrives. So when a node slows down, watch its major fault count and resident size, not its virtual size.
+    figure: os-virtual-memory/disk-wait
+
+  - quiz:
+      - q: A node shows eight terabytes virtual and ten gigabytes resident. What does the big number mostly mean?
+        options: [Addresses it reserved, Memory it has leaked]
+        answer: 0
+        why: Virtual size counts mapped addresses, not memory in use.
+      - q: What is a major page fault?
+        options: [A program crash, A fault that needs the disk]
+        answer: 1
+        why: The page must be read from disk, so the thread waits.
+      - q: Why can a high resident size be harmless for a mapped database?
+        options: [Much of it is droppable file pages, It never counts file pages]
+        answer: 0
+        why: The kernel can drop clean file pages and read them back later.
+
+  - recap:
+      points:
+        - title: Private addresses.
+          text: A table maps pages to frames.
+        - title: Memory on touch.
+          text: A first touch faults it in.
+        - title: Watch resident size.
+          text: File pages count there too.
+      tagline: A promise is not memory.

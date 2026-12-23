@@ -1,0 +1,7 @@
+machine kernel=7.0.0-56-generic page=4096
+cpu AMD Ryzen 5 3600 6-Core Processor
+anon_mapped size=1073741824 virt_up=1073741824 res_up=0
+anon_touched pages=25000 virt_up=1073741824 res_up=102400000 minor=25000 major=0
+file_8tb pages=10000 virt=8796116922368 virt_up=8796093022208 res=56713216 res_up=40960000 page_tables=64741376 on_disk=0
+cold pages=5000 minor=0 major=5000 usec_per_touch=130.22
+warm pages=5000 minor=2927 major=0 usec_per_touch=1.24

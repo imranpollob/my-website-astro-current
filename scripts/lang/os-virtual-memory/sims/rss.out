@@ -1,0 +1,2 @@
+resident 10 = own 4 + file pages 6
+another program needs 5: resident 5 = own 4 + file pages 1
