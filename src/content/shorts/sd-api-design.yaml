@@ -1,0 +1,134 @@
+title: What makes an API hard to misuse?
+summary: How to design an API that survives lost replies, growing lists, old apps and forged calls.
+draft: false
+music: space-star-sequencer
+date: 2026-12-15T12:00:00Z
+tags: [system-design, interviews]
+playlist: { id: system-design, part: 8 }
+cover:
+  figure: sd-api-design/cover
+  intro: Other people build on your API. Their networks drop, their code retries, and their apps grow old. A good design expects all of that.
+  size: 36
+sources:
+  - { title: "Stripe: retry keys", url: "https://docs.stripe.com/api/idempotent_requests" }
+  - { title: "Stripe: errors", url: "https://docs.stripe.com/error-low-level" }
+  - { title: "Stripe: error codes", url: "https://docs.stripe.com/api/errors" }
+  - { title: "AIP-155", url: "https://google.aip.dev/155" }
+  - { title: "AIP-194", url: "https://google.aip.dev/194" }
+  - { title: "RFC 9110", url: "https://www.rfc-editor.org/rfc/rfc9110" }
+  - { title: "RFC 6585", url: "https://www.rfc-editor.org/rfc/rfc6585" }
+  - { title: "Use The Index, Luke", url: "https://use-the-index-luke.com/sql/partial-results/fetch-next-page" }
+  - { title: "AIP-158", url: "https://google.aip.dev/158" }
+  - { title: "Stripe: paging", url: "https://docs.stripe.com/api/pagination" }
+  - { title: "AIP-180", url: "https://google.aip.dev/180" }
+  - { title: "Stripe: versions", url: "https://docs.stripe.com/api/versioning" }
+  - { title: "AIP-151", url: "https://google.aip.dev/151" }
+  - { title: "Stripe: webhooks", url: "https://docs.stripe.com/webhooks" }
+  - { title: "RFC 2104", url: "https://www.rfc-editor.org/rfc/rfc2104" }
+  - { title: "RFC 4231", url: "https://www.rfc-editor.org/rfc/rfc4231" }
+
+cards:
+  - label: The puzzle
+    title: Alice taps once and pays twice.
+    text: Alice sends Bob five coins. The server does it, but the reply gets lost. Her app waits, gives up, and sends the request again. Bob now has ten.
+    figure: sd-api-design/paid-twice
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The reply to a send never arrives. What does the app know?
+        options: [It failed, Nothing for sure]
+        answer: 1
+        why: The server may have done it before the reply was lost.
+      - q: Alice has read page one, newest first. A new payment arrives. What can page two show?
+        options: [A row from page one, Only rows she missed]
+        answer: 0
+        why: Every row moved down one place.
+
+  - label: The idea
+    title: An API is a promise.
+    text: Part one sketched the calls a service offers. Other engineers build on them, and they cannot see inside. Think of a wall socket. Anyone can plug in, so it must be hard to get a shock. Plan for lost replies, growing lists, change and fakes.
+    figure: sd-api-design/socket-promise
+
+  - label: Safe retries
+    title: Give each payment one key.
+    text: Idempotent means a repeat changes nothing more. Before sending, Alice's app makes a random idempotency key. The server saves that key with its reply. Say the reply is lost. The retry carries the same key, so the server returns the saved reply. The money moves once. Stripe's version one API works this way.
+    figure: sd-api-design/one-key
+
+  - label: Errors
+    title: An error should say what to do next.
+    text: Send a short code for programs and a sentence for people. Bad input? Fix it first, because it will fail again. Too many requests, as in part seven, or service unavailable? Wait, then retry. A timeout or a server error leaves you unsure. The payment may have happened, so retry only with the same key.
+    figure: sd-api-design/error-bins
+
+  - label: Pages
+    title: A new row, and you see one twice.
+    text: A long list comes back in pages, here three rows each. Page two by number means, skip the first three rows. Then a new payment lands on top. Everything moves down one place. Page two starts with a row Alice already saw.
+    figure: sd-api-design/seen-twice
+
+  - label: Pages
+    title: A removed row, and one goes missing.
+    text: Now say a payment on page one is removed instead. Everything below moves up one place. The row that should open page two slides onto page one. Alice never sees it.
+    figure: sd-api-design/row-missed
+
+  - label: Cursors
+    title: A cursor remembers where you stopped.
+    text: Ask for what comes after the last row you saw. That marker is the cursor, like a bookmark. A new row on top does not move it, and neither does a removed one. Sort by time, then by ID, so no two rows tie. The price is that you cannot jump to page fifty.
+    figure: sd-api-design/cursor-mark
+
+  - label: Change
+    title: Old apps keep calling.
+    text: Alice's phone may run last year's app. Rename a field, and that app breaks. Adding a field is usually safe. For a breaking change, offer a new version, and let old clients move when ready. Even adding pages to a list later can break them.
+    figure: sd-api-design/old-apps
+
+  - label: Slow work
+    title: Slow jobs get a ticket, not a wait.
+    text: Alice asks for a report of every payment, and it takes minutes. Do not keep her waiting on the line. Reply at once with a job ID, and put the work on a queue, as in part six. Her app asks about that job until it says done.
+    figure: sd-api-design/job-ticket
+
+  - label: Webhooks
+    title: Sign the messages you send out.
+    text: Instead of waiting to be asked, the API can call you. That call is a webhook. But anyone can post to your address, Mallory too. So the sender signs each message with a shared secret. Your server recomputes the signature, and refuses a mismatch. Signing the time too lets you refuse old copies.
+    figure: sd-api-design/signed-call
+
+  - label: Delivery
+    title: Expect the same event twice.
+    text: If you do not answer with success, the sender waits and tries again, longer each time. Stripe keeps trying for up to three days, in live mode. If only your answer is lost, the same event comes twice. So save each event ID, and skip the ones you know. Events can also arrive out of order.
+    figure: sd-api-design/twice-sent
+
+  - label: The walk
+    title: One payment, every guard on.
+    text: Alice taps send, and her app makes a key. The server pays Bob, but the reply is lost. The retry carries the same key, and gets the saved reply. Then a signed webhook tells Bob's shop. The shop checks the signature, saves the event ID, and ships once.
+    figure: sd-api-design/guarded-walk
+
+  - label: Watch out
+    title: A new key is a new payment.
+    text: The classic slip is a fresh key on every try. The server sees two different payments, and makes both. Create the key once, save it with the payment, and reuse it. If the same key arrives with a different amount, refuse it.
+    figure: sd-api-design/fresh-key
+
+  - label: Watch out
+    title: Two copies can arrive at once.
+    text: A retry can land while the first try is still running. If both look for the key before either saves it, both pay. So claim the key first, in one step that only one can win. The other is told to wait and ask again.
+    figure: sd-api-design/same-moment
+
+  - quiz:
+      - q: A send times out. How should the app retry it?
+        options: [With the same key, With a new key]
+        answer: 0
+        why: A new key looks like a new payment.
+      - q: A list changes while clients read it. How should you page it?
+        options: [By page number, After the last row seen]
+        answer: 1
+        why: A cursor keeps your place when rows come and go.
+      - q: A webhook is signed correctly, but you have seen its event ID. What now?
+        options: [Apply it again, Answer success and skip it]
+        answer: 1
+        why: Repeats are normal, and success stops the retries.
+
+  - recap:
+      points:
+        - title: Make retries safe.
+          text: One key for each payment.
+        - title: Page with cursors.
+          text: Your place does not slide.
+        - title: Sign, and act once.
+          text: Check the call, skip repeats.
+      tagline: Expect the retry, and the fake.

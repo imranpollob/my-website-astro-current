@@ -1,0 +1,7 @@
+rfc4231 case2 ok
+body {"id":"evt_1","paid":5}
+sig b674ce64
+forged body {"id":"evt_1","paid":500}
+forged expected e2577fc0
+retry sig 6391f351
+shipped 1

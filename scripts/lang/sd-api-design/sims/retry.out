@@ -1,0 +1,9 @@
+nokey bob 10 alice 10
+key bob 5 alice 15 reply paid 5
+amount 5
+keys k-7f3a k-91c2
+samekey otheramount 50 400
+error not_enough_coins has 3 wants 5
+newkey bob 10
+race check-then-act bob 10
+race claim bob 5 second copy 409

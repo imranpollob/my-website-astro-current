@@ -1,0 +1,5 @@
+first amount=5 old-app 5
+renamed total=5 old-app None
+added amount=5 currency=coin old-app 5
+v1 amount=5 old-app 5
+v2 total=5 old-app None

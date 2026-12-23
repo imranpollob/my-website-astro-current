@@ -28,6 +28,7 @@
   { "match": "^HttpOnly", "flags": "", "say": "H T T P only" },
   { "match": "^SameSite", "flags": "", "say": "same site" },
   { "match": "^HSTS", "flags": "", "say": "H S T S" },
+  { "match": "^ids\\b", "flags": "", "say": "I Ds" },
   { "match": "^id\\b", "flags": "", "say": "I D" },
   { "match": "^IDs\\b", "flags": "", "say": "I Ds" },
   { "match": "^ID\\b", "flags": "", "say": "I D" },
