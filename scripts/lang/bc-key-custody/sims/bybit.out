@@ -1,0 +1,6 @@
+selector a9059cbb = transfer(address,uint256)
+to 0x96221423681A6d52E184D440a8eFCEbB105C7242
+data: transfer(0xbDd077f651EBe7f7b3cE16fe5F2b025BE2969516, 0)
+operation 1 (delegatecall)
+as a call: the wallet is unchanged
+as a delegatecall: the wallet's logic pointer is now the attacker's

@@ -1,0 +1,131 @@
+title: Where should the keys live?
+summary: Hot and cold storage, hardware wallets, multisig, threshold signing and social recovery, and how the Bybit signers were tricked into approving their own theft.
+draft: false
+music: marimba
+date: 2026-12-06T12:00:00Z
+tags: [blockchain, interviews]
+playlist: { id: blockchain, part: 14 }
+cover:
+  figure: bc-key-custody/cover
+  intro: Whoever can use a private key can spend the coins. So where it lives, and who can make it sign, matters.
+  size: 38
+sources:
+  - { title: "NIST SP 800-57", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf" }
+  - { title: "Shamir 1979", url: "https://web.mit.edu/6.857/OldStuff/Fall03/ref/Shamir-HowToShareASecret.pdf" }
+  - { title: "RFC 9591", url: "https://www.rfc-editor.org/rfc/rfc9591.txt" }
+  - { title: "NIST IR 8214", url: "https://nvlpubs.nist.gov/nistpubs/ir/2019/NIST.IR.8214.pdf" }
+  - { title: "bitcoin.org: Wallets", url: "https://bitcoin.org/en/secure-your-wallet" }
+  - { title: "Trezor", url: "https://trezor.io/learn/basics/what-is-a-hardware-wallet" }
+  - { title: "Ledger: Blind signing", url: "https://www.ledger.com/academy/cryptos-greatest-weakness-blind-signing-explained" }
+  - { title: "Safe: Docs", url: "https://docs.safe.global/home" }
+  - { title: "Safe: Signatures", url: "https://docs.safe.global/advanced/smart-account-signatures" }
+  - { title: "Social recovery", url: "https://vitalik.eth.limo/general/2021/01/11/recovery.html" }
+  - { title: "Bybit statement", url: "https://announcements.bybit.com/article/incident-update---eth-cold-wallet-incident-blt292c0454d26e9140/" }
+  - { title: "FBI notice", url: "https://www.ic3.gov/PSA/2025/PSA250226" }
+  - { title: "Safe statement", url: "https://safefoundation.org/blog/safe-ecosystem-foundation-statement" }
+  - { title: "NCC analysis", url: "https://www.nccgroup.com/research/in-depth-technical-analysis-of-the-bybit-hack/" }
+  - { title: "Solidity: How does a contract check a signature?", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: Two yes votes emptied the vault.
+    text: Alice, Bob and Carol guard a treasury. Moving coins needs two of their three keys, and each key sits in its own device. One day Alice and Bob approve a routine transfer. Mallory gets everything. No key was stolen. How?
+    figure: bc-key-custody/two-yes-votes
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice keeps her only key in a file on her laptop. Malware gets in. What can it do?
+        options: [Steal the key, Nothing at all]
+        answer: 0
+        why: Software on that machine can reach the file, or record her password.
+      - q: Alice's key never leaves its device. Can Mallory still get her to sign something bad?
+        options: ["Yes, by tricking her", "No, never"]
+        answer: 0
+        why: A device signs what its owner approves.
+
+  - label: Hot wallet
+    title: A hot key is one step from the net.
+    text: Part four turned a key into an address. Part thirteen grew keys from a few words. A hot wallet keeps them on a phone or computer that is online. It is quick, like cash in your pocket. Malware there can reach them. Keep only small amounts.
+    figure: bc-key-custody/hot-key
+
+  - label: Cold storage
+    title: A cold key never goes online.
+    text: Cold storage keeps the key on a machine with no network. An online computer writes the transaction. The offline one signs it. The online one sends it. A hacked online computer has no key to steal.
+    figure: bc-key-custody/cold-key
+
+  - label: Hardware
+    title: The device signs. The key stays in.
+    text: A hardware wallet is a small device built for this one job. The transaction goes in, and only the signature comes out. Servers use a bigger cousin, called a hardware security module. But either one can sign a bad request, if you let it.
+    figure: bc-key-custody/signs-inside
+
+  - label: Multisig
+    title: Any two of three keys must sign.
+    text: One key is one point of failure. Lose it or leak it, and the funds go. Multisig, short for multiple signature, asks for several. Here it is two of three. One lost key still leaves two. One stolen key moves nothing. The chain checks each signature.
+    figure: bc-key-custody/two-of-three
+
+  - label: Secret sharing
+    title: Cut a secret into three points.
+    text: In nineteen seventy nine, Adi Shamir showed a trick. Hide the secret where a line meets the left edge of a graph. Give Alice, Bob and Carol one point each. Any two points fix the line, so any two find the secret.
+    figure: bc-key-custody/three-points
+
+  - title: One point tells you nothing.
+    text: Say Mallory steals Bob's point. Many lines pass through that one point. Each meets the edge at a different secret, and each is equally likely. Cut a key into three pieces instead, and one piece gives away a third.
+    figure: bc-key-custody/one-point
+
+  - label: The catch
+    title: Joining shares makes the key whole.
+    text: To sign with plain secret sharing, two people bring their shares together. A machine rebuilds the key, signs, then throws it away. For that moment, the whole key is in one place. If Mallory is inside that machine, they have it.
+    figure: bc-key-custody/joined-shares
+
+  - label: Threshold signing
+    title: Sign without ever joining them.
+    text: Multiparty computation, or MPC, lets machines work together without showing their secrets. Alice and Carol each turn a share into part of a signature. Add the parts, and out comes a whole signature. The key is never put together. Some schemes even create it already split.
+    figure: bc-key-custody/never-joined
+
+  - title: The chain sees one signer.
+    text: The result checks against one public key, like any ordinary signature. So nobody looking at the chain can tell two people signed. Multisig shows its rule and each signer. With threshold signing, the rule lives in the shares.
+    figure: bc-key-custody/one-signature
+
+  - label: Recovery
+    title: A smart wallet can swap a lost key.
+    text: A smart contract wallet is an account run by code. Day to day, you sign with one key. Lose it, and most of your trusted friends, called guardians, can agree on a new one. This is social recovery. Your address stays the same.
+    figure: bc-key-custody/guardian-swap
+
+  - label: A real case
+    title: A routine move that was not.
+    text: In February twenty twenty five, the exchange Bybit set out to move ether from cold storage. Its signers used a web app that attackers had tampered with. It showed a routine transfer. What they signed handed over the wallet. Over four hundred thousand ether and staked ether left. The FBI blames North Korea.
+    figure: bc-key-custody/routine-screen
+
+  - label: The trick
+    title: The hidden request said transfer.
+    text: The signed data looked like a token transfer. But it was a delegate call. That runs someone else's code on the wallet's own storage. The code swapped the pointer to the wallet's logic. From then on, the attackers' code was in charge.
+    figure: bc-key-custody/borrowed-code
+
+  - label: Watch out
+    title: Never sign blind.
+    text: Approving data you cannot read is called blind signing. A hacked screen can show one thing while your key signs another. So check the real action on a separate, trusted screen. The Solidity short on signatures shows typed data. Named fields help, but a hidden inner call still needs decoding.
+    figure: bc-key-custody/second-screen
+
+  - quiz:
+      - q: Which one shows on chain that several people signed?
+        options: [Multisig, Threshold signing]
+        answer: 0
+        why: Multisig checks each signature. A threshold signature looks like one signer.
+      - q: Why is rejoining secret shares to sign risky?
+        options: [The key is whole on one machine, The shares stop working]
+        answer: 0
+        why: Whoever controls that machine at that moment gets the whole key.
+      - q: The Bybit signers' keys were never stolen. What failed?
+        options: [What signers were shown, The signature maths]
+        answer: 0
+        why: A tampered app showed one request, and their keys signed another.
+
+  - recap:
+      points:
+        - title: Keep keys away.
+          text: Offline, or inside a device.
+        - title: Split the power.
+          text: Multisig, or threshold shares.
+        - title: Read before you sign.
+          text: Use a screen you can trust.
+      tagline: A safe key can sign a bad message.

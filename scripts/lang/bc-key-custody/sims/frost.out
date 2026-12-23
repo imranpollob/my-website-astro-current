@@ -1,0 +1,3 @@
+RFC 9591 E.1: 3 shares on one line, every pair rebuilds the group secret
+the signature's second half is the sum of signer 1's and signer 3's parts
+plain Ed25519 verification of the threshold signature: valid

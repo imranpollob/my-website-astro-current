@@ -1,0 +1,16 @@
+field: whole numbers mod 101
+secret 30, slope 12
+share Alice: point (1, 42)
+share Bob: point (2, 54)
+share Carol: point (3, 66)
+Alice + Bob rebuild 30
+Alice + Carol rebuild 30
+Bob + Carol rebuild 30
+Alice alone: 101 lines fit, one for each of 101 possible secrets
+Bob alone: 101 lines fit, one for each of 101 possible secrets
+Carol alone: 101 lines fit, one for each of 101 possible secrets
+a line through Bob's point with secret 10
+a line through Bob's point with secret 30
+a line through Bob's point with secret 50
+a line through Bob's point with secret 70
+a line through Bob's point with secret 90

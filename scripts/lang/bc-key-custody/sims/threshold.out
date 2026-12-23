@@ -1,0 +1,7 @@
+toy group: p=607, order q=101, g=64
+public key 601, message 'pay Bob 1'
+Alice share 42 -> part 85
+Carol share 66 -> part 60
+signature (R=562, z=44), z = 85 + 60 mod 101
+ordinary one-key check: valid
+one part alone: invalid. changed message: invalid

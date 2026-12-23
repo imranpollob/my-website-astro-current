@@ -1,0 +1,8 @@
+Alice -> stays shut
+Bob -> stays shut
+Carol -> stays shut
+Alice + Bob -> opens
+Alice + Carol -> opens
+Bob + Carol -> opens
+Alice + Bob + Carol -> opens
+lose any one key: still opens. steal any one key: stays shut.
