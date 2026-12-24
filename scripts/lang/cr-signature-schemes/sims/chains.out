@@ -1,0 +1,5 @@
+bitcoin  schnorr 64 bytes
+ethereum r,s,v   65 bytes, v 27
+solana   ed25519 64 bytes
+recovered 0x2e6ee032ddfdb8a1a02d8a21873e941e2a6698fa
+changed message recovers 0x6a167b9f6b5df7f8714ffaa1bdd458c748c4c004

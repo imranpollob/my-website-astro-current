@@ -1,0 +1,4 @@
+ecdsa random    b7a897ca a48b25d3 | b9f0853e 81bdfec6
+ecdsa derived   c4eda4cb ef21171c | same twice
+ed25519         924772dd d22562d1 | same twice
+schnorr aux 1,2 bde6fbe4 5d86c56f | 157627b9 c25d6b0e

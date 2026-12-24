@@ -1,0 +1,132 @@
+title: "ECDSA, Schnorr, EdDSA: why so many signatures?"
+summary: Three ways to sign with a private key, how each gets its one time number, why Schnorr parts add, and why an ECDSA signature is not a unique ID.
+draft: false
+music: space-star-sequencer
+date: 2027-01-09T06:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 5 }
+cover:
+  figure: cr-signature-schemes/cover
+  intro: An exchange with three chains may need three ways to sign. Here is what sets them apart, and why it matters.
+  size: 31
+sources:
+  - { title: "FIPS 186-5", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf" }
+  - { title: "RFC 8032", url: "https://www.rfc-editor.org/rfc/rfc8032.txt" }
+  - { title: "RFC 6979", url: "https://www.rfc-editor.org/rfc/rfc6979.txt" }
+  - { title: "BIP-340", url: "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" }
+  - { title: "BIP-341", url: "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" }
+  - { title: "BIP-327", url: "https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki" }
+  - { title: "BIP-146", url: "https://github.com/bitcoin/bips/blob/master/bip-0146.mediawiki" }
+  - { title: "EIP-1559", url: "https://eips.ethereum.org/EIPS/eip-1559" }
+  - { title: "EIP-2", url: "https://eips.ethereum.org/EIPS/eip-2" }
+  - { title: "Solidity: ecrecover", url: "https://docs.soliditylang.org/en/v0.8.39/units-and-global-variables.html#mathematical-and-cryptographic-functions" }
+  - { title: "ethereum.org: Accounts", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "Solana: transactions", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/transactions/index.mdx" }
+  - { title: "Lindell 2017", url: "https://eprint.iacr.org/2017/552" }
+  - { title: "Blockchain: keys", url: "https://imranpollob.com/shorts/bc-keys-addresses/" }
+  - { title: "Blockchain: custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "Blockchain: BLS", url: "https://imranpollob.com/shorts/bc-bls/" }
+  - { title: "Blockchain: zero knowledge", url: "https://imranpollob.com/shorts/bc-zero-knowledge/" }
+  - { title: "Solidity: signatures", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: One exchange, three ways to sign.
+    text: An exchange sends coins on Bitcoin, Ethereum and Solana. Every withdrawal needs a private key to approve it. The job is the same each time. Yet the signing code is not the same. Why not just one way?
+    figure: cr-signature-schemes/three-ways
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The same key signs the same message twice. Must the two signatures match?
+        options: [It depends, "Yes, always"]
+        answer: 0
+        why: Some schemes use fresh randomness each time. Others do not.
+
+  - label: The idea
+    title: A signature names one signer.
+    text: Alice signs a message with a private key that only Alice holds. Anyone with the public key can check it, the pair from the Blockchain short on keys. Change one word, and the check fails. Part two's tag used a shared secret, so either side could have made it.
+    figure: cr-signature-schemes/one-signer
+
+  - label: The nonce
+    title: Each one uses a number once.
+    text: All three schemes mix in a nonce, a secret number for one signature. Leak it, or repeat it, and the private key can fall out. A later part shows how. Where it comes from is the first big difference.
+    figure: cr-signature-schemes/three-machines
+
+  - label: ECDSA
+    title: ECDSA needs a fresh secret each time.
+    text: Bitcoin and Ethereum have long used ECDSA. Draw the nonce at random, and the same message signs differently each time. Both signatures check out. Deterministic ECDSA makes the nonce from the key and message instead. Then it always signs the same way.
+    figure: cr-signature-schemes/ecdsa-fresh
+
+  - label: EdDSA
+    title: EdDSA signs without rolling dice.
+    text: EdDSA hashes the private key and splits the result in two. One half is mixed with the message to make the nonce. So the same message always gives the same signature. A bad random generator cannot leak the key while signing. Making the key still needs good randomness.
+    figure: cr-signature-schemes/eddsa-derived
+
+  - label: Schnorr
+    title: Schnorr is one line of arithmetic.
+    text: The signer picks a nonce and publishes a point made from it. A hash of that point, the public key and the message makes a challenge. The answer is the nonce, plus the challenge times the private key. ECDSA's formula divides by the nonce instead. EdDSA is a variant of Schnorr.
+    figure: cr-signature-schemes/schnorr-line
+
+  - label: The walk
+    title: Alice and Bob sign as one.
+    text: Now use a toy curve with tiny numbers. First, Alice and Bob each make a nonce point, and add the two. Both use one challenge built from that sum. Then each computes a half with their own key. Add the halves. It checks out against both public keys added together.
+    figure: cr-signature-schemes/signing-together
+
+  - label: Watch out
+    title: Two finished signatures will not add.
+    text: Say Alice and Bob sign separately. Each hashed its own nonce point and key, so the two challenges differ. Their sum does not check out. Signers must agree on one challenge while signing. Real schemes also block rogue keys, as the Blockchain short on BLS showed.
+    figure: cr-signature-schemes/finished-sums
+
+  - label: Watch out
+    title: ECDSA will not add like that.
+    text: Try the same trick with ECDSA. Its formula divides by the nonce, so the halves do not add to the right answer. ECDSA can still be split between signers. It just takes a much heavier protocol. A later part covers splitting keys.
+    figure: cr-signature-schemes/ecdsa-resists
+
+  - label: Bitcoin
+    title: Taproot lets a group look like one.
+    text: Since the Taproot upgrade, Bitcoin accepts Schnorr signatures too. Signers who cooperate can produce one signature for one combined key. With a threshold setup, two of three can do it. On chain, it looks like a single signer. The Blockchain short on key custody compared this with multisig.
+    figure: cr-signature-schemes/taproot-one
+
+  - label: Ethereum
+    title: Ethereum works out who sent it.
+    text: An Ethereum transaction has a signature, but no sender field. The node runs it backwards, with the message hash. Out comes the public key, and its hash gives the address. One extra value picks the right key. Change the message, and you get a stranger, as the Solidity short on signatures showed.
+    figure: cr-signature-schemes/recover-sender
+
+  - label: The walk
+    title: One withdrawal, three paths.
+    text: A withdrawal to Bob reaches the signer. For a Bitcoin Taproot coin, it makes a Schnorr signature, sixty four bytes. For Ethereum, ECDSA plus one byte for recovery, sixty five bytes. For Solana, EdDSA, sixty four bytes. Each chain accepts only its own kinds, so no single scheme fits all three.
+    figure: cr-signature-schemes/three-routes
+
+  - label: Watch out
+    title: A signature is not a unique name.
+    text: Take any ECDSA signature. Without the key, anyone can turn it into a second valid one, with the same signer. On early Ethereum, that could change your transaction's hash. A tracker waiting for the old hash would miss it. Ethereum transactions now reject the twin. Never use signature bytes as an ID.
+    figure: cr-signature-schemes/twin-name
+
+  - label: Watch out
+    title: Shared signing needs fresh nonces.
+    text: A derived nonce suits one signer, not several. Say Alice makes it from the key and message. Mallory, the other signer, asks twice with new nonce points. The challenge changes, but Alice's nonce does not. The Blockchain short on zero knowledge showed what that leaks. So draw a fresh one every session.
+    figure: cr-signature-schemes/shared-danger
+
+  - quiz:
+      - q: Which gives the same signature every time for one message?
+        options: [EdDSA, Random ECDSA]
+        answer: 0
+        why: EdDSA derives the nonce from the key and the message.
+      - q: Alice and Bob each made a finished Schnorr signature. Can you simply add them?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Each used its own challenge. They must sign together.
+      - q: Why not use ECDSA signature bytes as a payment's ID?
+        options: [It has a twin, It is too long]
+        answer: 0
+        why: Anyone can make the twin without the key.
+
+  - recap:
+      points:
+        - title: Watch the nonce.
+          text: Random, derived, or both.
+        - title: Schnorr parts add.
+          text: If signers share one challenge.
+        - title: A signature is no ID.
+          text: ECDSA has a valid twin.
+      tagline: Same job, different recipes.

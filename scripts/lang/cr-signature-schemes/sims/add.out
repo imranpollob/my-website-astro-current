@@ -1,0 +1,5 @@
+toy keys 13 8 public (13, 21) (32, 40) sum (42, 36)
+toy nonces 6 3 points (29, 31) (35, 21) sum (20, 40)
+together: e 16 halves 28 7 sum 4 -> valid
+apart:    e 17 22 halves 10 24 sum 3 -> invalid
+ecdsa:    z 30 r 20 halves 7 22 sum 29 real 19
