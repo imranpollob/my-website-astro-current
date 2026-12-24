@@ -97,6 +97,7 @@ cards:
     title: Gas fees are spending too.
     text: Our card says nothing about fees. Mallory signs a tiny trade with a huge fee, and sends it to the chain as their own bundler. Alice's account pays them. In our test, one operation took over half an ether. Add a fee budget. A sponsor, as in part five, needs limits too.
     figure: aa-session-keys/fee-drain
+    links: [{ text: "part five", to: aa-paymasters }]
 
   - label: Also refused
     title: Close the side doors.
