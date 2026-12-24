@@ -1,0 +1,123 @@
+title: How can an ordinary account borrow smart-account code?
+summary: EIP-7702 lets a plain account point at contract code and keep its address. What it gives, what the old key still does, and the traps a wallet must close.
+draft: false
+music: acoustic
+date: 2027-01-15T18:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 7 }
+cover:
+  figure: aa-eip7702/cover
+  intro: A plain account has a key and no code. Now it can borrow some, without moving.
+  size: 32
+sources:
+  - { title: "EIP-7702: Set code for EOAs", url: "https://eips.ethereum.org/EIPS/eip-7702" }
+  - { title: "ethereum.org: Pectra", url: "https://ethereum.org/roadmap/pectra/" }
+  - { title: "ethereum.org: Pectra EIP-7702 guidelines", url: "https://ethereum.org/roadmap/pectra/7702/" }
+  - { title: "OpenZeppelin: EOA delegation", url: "https://docs.openzeppelin.com/contracts/5.x/eoa-delegation" }
+  - { title: "OpenZeppelin: SignatureChecker and SignerEIP7702", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography" }
+  - { title: "Solidity: upgrading with proxies", url: "https://imranpollob.com/shorts/solidity-proxies/" }
+  - { title: "Solidity: checking a signature", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: Same address, new powers?
+    text: Alice has used one plain account for years. Her tokens and history sit at that address. To swap tokens in the exchange's app, she sends two transactions. One approves, one swaps. A smart account could do both at once. But it would live at a new address.
+    figure: aa-eip7702/two-steps
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can Alice do both steps at once and keep her address?
+        options: ["Yes, by borrowing code", "No, she must move"]
+        answer: 0
+        why: Her account can point at contract code, and keep everything it holds.
+
+  - label: The general idea
+    title: Borrow the rulebook, keep the vault.
+    text: Picture Alice's vault with an empty rule panel. She writes no rules of her own. She slots in a card that says, follow the rulebook on that shelf. Her money stays in her vault. Many vaults can point at one book. And her master key still opens hers.
+    figure: aa-eip7702/borrow-rulebook
+
+  - label: EIP 7702
+    title: First, she signs a permission.
+    text: Ethereum's Pectra upgrade added this. Alice's key signs a short message called an authorization. It names a chain, the contract to borrow from, and her account's current nonce. That signature alone is the permission.
+    figure: aa-eip7702/authorization
+
+  - title: Her account now holds a pointer.
+    text: A new transaction type, number four, carries the authorization. Anyone may send it and pay the gas. Alice's account had no code. Now it holds twenty three bytes, a marker and the contract's address. The pointer stays until her key changes it.
+    figure: aa-eip7702/pointer
+
+  - label: Storage
+    title: Borrowed code, her own drawers.
+    text: Now a call reaches Alice's address. The chain follows the pointer and runs that code. But the code reads and writes Alice's storage, and spends her balance. She sets a limit of one ether, and her account stores it. The shared contract still holds zero.
+    figure: aa-eip7702/own-storage
+
+  - label: The walk
+    title: Approve and swap, together.
+    text: Her wallet borrows code that runs a batch of calls. Alice sends one transaction to herself. It approves the shop, then swaps. When a swap asks for too much, the approval is undone too. The pointer stays. Part three's bundler could carry this batch as well.
+    figure: aa-eip7702/batch-walk
+    links: [{ text: "Part three", to: aa-erc4337 }]
+
+  - label: Watch out
+    title: Her old key still rules.
+    text: Borrowing code does not retire the key. Her code limits payments to one ether. Yet her key sends five ether in a plain transfer, and the code never runs. The key can also remove the pointer. Part one warned that new rules do not retire old keys.
+    figure: aa-eip7702/old-key
+    links: [{ text: "Part one", to: aa-why }]
+
+  - label: Watch out
+    title: One signature can hand over everything.
+    text: Mallory tricks Alice into signing an authorization for Mallory's code. Mallory sends the transaction and pays the gas. Then that code sweeps the account. In our test, all ten ether leave. Alice sent no transaction at all.
+    figure: aa-eip7702/drain
+
+  - label: The fix
+    title: The wallet picks the code.
+    text: Borrowed code gets full access to the account. So a wallet should sign only for contracts it has reviewed. An app should not ask for an authorization. It asks for an action, and the wallet picks the code. That code can grant part six's limited keys.
+    figure: aa-eip7702/wallet-picks
+    links: [{ text: "part six", to: aa-session-keys }]
+
+  - label: Watch out
+    title: Chain zero means every chain.
+    text: If the authorization says chain zero, any chain accepts it where Alice's nonce matches. Chains A and B both count five, so both apply it. Chain C counts two, so it does not. And the contract at that address may differ between chains.
+    figure: aa-eip7702/chain-zero
+
+  - label: Watch out
+    title: Borrowing runs no setup.
+    text: Some code needs setup, like naming a second signer who may spend. Delegating runs nothing. Say the app sends Alice's authorization and setup in one transaction. If anyone may call setup, Mallory copies the authorization, goes first, and becomes the signer.
+    figure: aa-eip7702/setup-race
+
+  - title: Setup must carry her signature.
+    text: The fix is to prove who chose. Alice's key signs the second signer's address. The code checks that the signature comes from the account itself. Mallory can deliver that choice, but cannot change it. Or borrow code that needs no setup. The Solidity signatures short shows that check.
+    figure: aa-eip7702/signed-setup
+
+  - label: Watch out
+    title: New code reads old drawers.
+    text: Switching to other code does not clear storage. Alice's first code kept her limit in slot zero. The new code keeps a trusted signer there. So it reads the old limit as an address. The Solidity proxies short shows how separate, named storage avoids this.
+    figure: aa-eip7702/old-drawers
+
+  - label: Signing in
+    title: Now apps see code at her address.
+    text: Part two showed that apps check for code first. Alice's account now has some. So an app asks that code, not her key. If the code cannot answer, her sign in fails, though the same key signed. Borrow code that can answer.
+    figure: aa-eip7702/ask-the-code
+    links: [{ text: "Part two", to: aa-contract-signatures }]
+
+  - quiz:
+      - q: Borrowed code wants two signers. Can her key still act alone?
+        options: ["Yes, it can", "No, never"]
+        answer: 0
+        why: The key keeps full control. It can send transfers or remove the pointer.
+      - q: An authorization says chain zero. Where can it apply?
+        options: [Where her nonce matches, Only one chain]
+        answer: 0
+        why: Zero drops the chain limit, not the nonce check.
+      - q: Why is delegating and setting up in one transaction not enough?
+        options: [Gas runs out, The authorization can be copied]
+        answer: 1
+        why: A copy can carry another setup call. Setup must check her signature.
+
+  - recap:
+      points:
+        - title: Borrow, don't move.
+          text: Same address, shared code.
+        - title: The old key rules.
+          text: Sign only reviewed code.
+        - title: Guard what persists.
+          text: Signed setup, separate storage.
+      tagline: New rules, same master key.

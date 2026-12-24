@@ -1,0 +1,16 @@
+  pointer.bytes 23
+  addr.alice 0x328809Bc894f92807417D2dAD6b7C998c1aFdac6
+  addr.code 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f
+  storage.hers_wei 1000000000000000000
+  storage.shared_wei 0
+  batch.tickets 100
+  batch.approved 100
+  batch.too_much 101
+  key.limit_wei 1000000000000000000
+  key.sent_wei 5000000000000000000
+  drain.taken_wei 10000000000000000000
+  chain.a_applied_count 5
+  chain.b_applied_count 5
+  chain.c_refused_count 2
+  open.taken_wei 10000000000000000000
+  switch.seen_as 0x0000000000000000000000000de0b6B3a7640000
