@@ -1,0 +1,5 @@
+signed A at block 1000, last valid 1150
+resent the same bytes 15 times, all lost
+block 1151 is final: A is not there, and can never land
+signed B at block 1151, last valid 1301, landed in block 1153
+a stray copy of A arrives: rejected. Alice got 5 SOL, once

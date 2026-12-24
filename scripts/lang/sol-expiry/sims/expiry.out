@@ -1,0 +1,8 @@
+max processing age 150 blocks; age 150 passes, age 151 fails
+window at 200 ms a block: 30 s; last valid block height 1150
+same bytes: 1 landed, copies AlreadyProcessed, then too old
+first arrival after the window: rejected
+rebuilt after 50 blocks: both landed, Alice got 10 SOL for one tap
+toy timer: after 30 s only 135 of 150 blocks
+after 18000 blocks: recent search finds nothing, history search finds block 1001
+rebuilding on the empty answer pays twice

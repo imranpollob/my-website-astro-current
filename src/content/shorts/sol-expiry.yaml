@@ -1,0 +1,127 @@
+title: Why do Solana transactions expire?
+summary: By default, a Solana transaction has a short life. See how that stops a second payment, when it is safe to sign again, and what durable nonces change.
+draft: false
+music: lofi-house
+date: 2027-01-12T06:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 3 }
+cover:
+  figure: sol-expiry/cover
+  intro: An exchange sends Alice's withdrawal and hears nothing. When is it safe to sign a new one?
+  size: 36
+sources:
+  - { title: "Solana: confirmation", url: "https://solana.com/developers/docs/core/transactions/confirmation" }
+  - { title: "Solana: expiry", url: "https://solana.com/developers/cookbook/transactions/confirmation" }
+  - { title: "Solana: retries", url: "https://solana.com/developers/cookbook/transactions/retry" }
+  - { title: "Solana: pipeline", url: "https://solana.com/developers/docs/core/transactions/transaction-pipeline" }
+  - { title: "Solana: sending", url: "https://solana.com/developers/docs/rpc/http/sendtransaction" }
+  - { title: "Solana: status lookup", url: "https://solana.com/developers/docs/rpc/http/getsignaturestatuses" }
+  - { title: "Solana: durable nonces", url: "https://solana.com/developers/docs/core/transactions/durable-nonces" }
+  - { title: "Agave: age check", url: "https://github.com/anza-xyz/agave/blob/v4.5.2/runtime/src/bank/check_transactions.rs" }
+  - { title: "Agave: status cache", url: "https://github.com/anza-xyz/agave/blob/v4.5.2/runtime/src/status_cache.rs" }
+  - { title: "Solana SDK: clock", url: "https://github.com/anza-xyz/solana-sdk/blob/clock%40v4.0.0/clock/src/lib.rs" }
+  - { title: "SIMD-0525: slot times", url: "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0525-reduce-slot-times.md" }
+  - { title: "Ethereum transactions", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Distributed Systems: retries", url: "https://imranpollob.com/shorts/ds-retries-idempotency/" }
+  - { title: "System Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+
+cards:
+  - label: The puzzle
+    title: The withdrawal went quiet.
+    text: Alice asks the exchange for five SOL. The exchange signs a transaction and sends it to a node. The node answers with a signature. Then nothing shows up. Is it lost, or only slow?
+    figure: sol-expiry/quiet-withdrawal
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The sender signs a new transaction with a fresh blockhash. Can the first still land?
+        options: ["Yes, it can", "No, it is replaced"]
+        answer: 0
+        why: Nothing links the two. The first stays good until its blockhash is too old.
+      - q: The node answered with a signature. Has Alice been paid?
+        options: ["Yes", Cannot tell]
+        answer: 1
+        why: That reply only says the node received it.
+
+  - label: The general idea
+    title: A signed order needs two guards.
+    text: Think of a signed cheque. Anyone with a copy can hand it in again. So the bank lists the cheques it has paid. The cheque also says void after a date. Then the list can stay short, and an old cheque is dead.
+    figure: sol-expiry/two-guards
+
+  - label: On Solana
+    title: The blockhash is the use-by date.
+    text: Part two showed that each message carries a recent blockhash, a hash from a recent block. Solana has no account nonce. Instead, that blockhash must stay recent, within about one hundred fifty blocks. At the time of writing, that is about thirty seconds. After that, the transaction can never run.
+    figure: sol-expiry/use-by-hash
+
+  - label: Replay
+    title: The same bytes land once.
+    text: Validators also remember the transactions they recently ran. Send the same signed bytes again, and the copy is turned away as already processed. Send it too late, and it is turned away as too old. So one signature pays once.
+    figure: sol-expiry/lands-once
+
+  - label: Safe retry
+    title: Resend the same bytes.
+    text: Save the signed bytes and their last valid block height. Then send. Silence? Send those very bytes again. Copies cannot pay twice. The Distributed Systems short on retries and the System Design short on withdrawals teach this. On Solana, the resending has an end.
+    figure: sol-expiry/resend-same
+
+  - label: Watch out
+    title: A new blockhash is a new payment.
+    text: The tempting fix is to rebuild after a short timeout. New blockhash, new message, new signature. But the first one was only slow. Both land, and Alice gets ten SOL for one tap. On Ethereum, two tries with one nonce can only run once. Here nothing links them.
+    figure: sol-expiry/second-payment
+
+  - label: The payoff
+    title: Expiry turns maybe into no.
+    text: So wait, until the finalized block height passes the last valid one. Now the old bytes can never land. Then look up the old signature, searching history. If it succeeded, stop. If it failed, only the fee was taken, so find out why. If it is not there, sign a new one.
+    figure: sol-expiry/firm-no
+
+  - label: The walk
+    title: Alice's five SOL, end to end.
+    text: The sender signs at block one thousand, valid to block eleven fifty. It sends the same bytes again and again. Every copy is lost. Block eleven fifty one is final. The lookup finds nothing. So it signs a new one. That lands, and Alice has five SOL, once.
+    figure: sol-expiry/whole-walk
+
+  - label: Count it
+    title: A thousand withdrawals, four habits.
+    text: In our toy model, some sends are lost and some arrive late. Rebuild on a short timeout, and one hundred twenty pay twice. Look early, or skip the look, and some still do. Resend, wait for expiry, then look. Not one pays twice.
+    figure: sol-expiry/four-habits
+
+  - label: Watch out
+    title: A timer is not expiry.
+    text: Expiry counts blocks, not seconds. A slot can be skipped, and then no block is made. Slots also run a little long. So after thirty seconds on your clock, it may still be alive. Ask a node for the block height.
+    figure: sol-expiry/timer-expiry
+
+  - label: Watch out
+    title: An empty lookup is not always no.
+    text: By default, a status lookup searches only recent blocks. Say your sender was down for an hour. The payment landed, but the lookup finds nothing. Sign again, and you pay twice. So ask it to search the history.
+    figure: sol-expiry/empty-lookup
+
+  - label: Slow signing
+    title: A cold wallet needs longer.
+    text: Moving cold funds can take hours of approvals. Thirty seconds is hopeless. A durable nonce is a value kept in a small account on chain. Use it in place of the blockhash, and put an advance step first. Once it lands, the value changes, so it cannot land twice.
+    figure: sol-expiry/cold-signer
+
+  - label: Watch out
+    title: No expiry means no deadline.
+    text: A signed durable transaction stays good until the nonce moves. To call one off, advance the nonce yourself. At the time of writing, Solana's docs warn that durable nonces may be deprecated.
+    figure: sol-expiry/nonce-deadline
+
+  - quiz:
+      - q: The send timed out, and the blockhash is still valid. What do you send?
+        options: [The same signed bytes, A new transaction]
+        answer: 0
+        why: One signature can land only once.
+      - q: The blockhash has expired. What comes before signing again?
+        options: [Look up the old signature, "Nothing, it is dead"]
+        answer: 0
+        why: It may have landed before it expired.
+      - q: Why can a durable nonce transaction wait for days?
+        options: [Validators hold it for you, It has no blockhash age limit]
+        answer: 1
+        why: Only the stored nonce value has to match.
+
+  - recap:
+      points:
+        - title: Resend, not rebuild.
+          text: One signature pays once.
+        - title: Expiry says no.
+          text: Old bytes cannot land.
+        - title: Look, then sign.
+          text: Search history first.
+      tagline: A use-by date ends doubt.

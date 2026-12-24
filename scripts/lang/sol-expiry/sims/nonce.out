@@ -1,0 +1,3 @@
+signed offline: no blockhash age applies, it lands once and a replay is rejected
+nonce advanced first: the old signed bytes are dead
+nonce not advanced: the signed bytes are still good

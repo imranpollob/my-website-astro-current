@@ -1,0 +1,4 @@
+rebuild on timeout: paid twice or more 120 of 1000, never 0
+look before expiry: paid twice or more 49 of 1000, never 0
+wait, do not look: paid twice or more 87 of 1000, never 0
+wait, then look: paid twice or more 0 of 1000, never 0
