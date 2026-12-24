@@ -1,0 +1,6 @@
+secp256k1: public key starts c6dd7e0e
+P-256: public key starts b647b4fd
+Ed25519: public key starts 6e651cd5
+signed on secp256k1: secp256k1 ok, P-256 no, Ed25519 no
+signed on P-256: secp256k1 no, P-256 ok, Ed25519 no
+signed on Ed25519: secp256k1 no, P-256 no, Ed25519 ok

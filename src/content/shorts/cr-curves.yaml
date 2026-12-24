@@ -1,0 +1,134 @@
+title: Why does each chain pick its own curve?
+summary: secp256k1, P-256 and Curve25519, why a key stays on its own curve, what your hardware supports, and how passkeys reach a smart wallet.
+draft: false
+music: zen-lullaby-gears
+date: 2027-01-09T12:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 6 }
+cover:
+  figure: cr-curves/cover
+  intro: Bitcoin, Solana and your phone's security chip do not sign on the same curve. The curve decides where a key can live.
+  size: 34
+sources:
+  - { title: "SEC 2", url: "https://www.secg.org/sec2-v2.pdf" }
+  - { title: "NIST SP 800-186", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf" }
+  - { title: "FIPS 186-5", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf" }
+  - { title: "RFC 8032", url: "https://www.rfc-editor.org/rfc/rfc8032.txt" }
+  - { title: "Curve25519 paper", url: "https://cr.yp.to/ecdh/curve25519-20060209.pdf" }
+  - { title: "SafeCurves", url: "https://safecurves.cr.yp.to/" }
+  - { title: "BIP-340", url: "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" }
+  - { title: "Apple", url: "https://developer.apple.com/documentation/security/protecting-keys-with-the-secure-enclave" }
+  - { title: "Android", url: "https://developer.android.com/privacy-and-security/keystore" }
+  - { title: "AWS KMS", url: "https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html" }
+  - { title: "Anza", url: "https://docs.anza.xyz/cli/wallets/paper" }
+  - { title: "EIP-7951", url: "https://eips.ethereum.org/EIPS/eip-7951" }
+  - { title: "EIP-7607", url: "https://eips.ethereum.org/EIPS/eip-7607" }
+  - { title: "RIP-7212", url: "https://github.com/ethereum/RIPs/blob/master/RIPS/rip-7212.md" }
+  - { title: "WebAuthn", url: "https://www.w3.org/TR/webauthn-3/" }
+  - { title: "Blockchain: keys and addresses", url: "https://imranpollob.com/shorts/bc-keys-addresses/" }
+
+cards:
+  - label: The puzzle
+    title: The chip says no.
+    text: A custody team wants a phone's security chip to guard an Ethereum key. The chip makes elliptic curve keys and signs with them. Its keys are thirty two bytes, and so is an Ethereum key. Still, it cannot make or hold this one. Why?
+    figure: cr-curves/chip-says-no
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: You use the same thirty two secret bytes on two different curves. Do you get the same public key?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The curve decides where a secret lands.
+      - q: A signature is made on one curve. Can a key on another curve check it?
+        options: ["No", "Yes, after converting it"]
+        answer: 0
+        why: A signature only fits the curve it was made on.
+
+  - label: The idea
+    title: Same number, different board.
+    text: Part five compared signature schemes. A scheme is the rules of a game, and the curve is the board. It fixes the dots, the starting dot and how two dots add. The Blockchain short on keys showed these hops. Take the secret number thirteen. On this toy board, thirteen hops land here. On another board, they land somewhere else.
+    figure: cr-curves/two-boards
+
+  - label: The rule
+    title: A key stays on its own curve.
+    text: Now three real curves, in our sim. One secret of thirty two bytes becomes three different public keys. Each key signs the same order. Each signature passes on its own curve, and fails on the other two. Moving to a new curve means new public keys, so new addresses.
+    figure: cr-curves/no-crossing
+
+  - label: Bitcoin and Ethereum
+    title: They share secp256k1.
+    text: Bitcoin and Ethereum both sign on secp256k1. Its equation is short. y squared equals x cubed plus seven. Its numbers were picked to make the math efficient. The United States standards body, NIST, allows it for blockchain uses. An AWS key service calls it commonly used for cryptocurrency.
+    figure: cr-curves/shared-by-two
+
+  - label: P-256
+    title: P-256 is built into hardware.
+    text: P-256 is a NIST curve. One of its constants came from a published seed, run through a hash. Apple's security chip works only with P-256 among elliptic curves. Android's hardened key store, StrongBox, lists no other elliptic curve either. Passkey devices use it.
+    figure: cr-curves/hardware-curve
+
+  - label: Curve25519
+    title: Curve25519 aimed at safe code.
+    text: In two thousand and six, Daniel Bernstein designed Curve25519 for key exchange. His software was fast, and never branched on the secret, so it resisted timing attacks. The same curve, rewritten as an Edwards curve, carries a signature scheme. Solana uses it.
+    figure: cr-curves/careful-curve
+
+  - label: Why it matters for code
+    title: The textbook rule has holes.
+    text: To add two dots, draw a line through them and follow it. But a dot added to itself gives no line, so it needs a second rule. A dot added to its mirror lands nowhere. On our toy board, sixty of nine hundred pairs break the line rule. Code must catch every one.
+    figure: cr-curves/special-cases
+
+  - label: The fix
+    title: An Edwards curve needs one rule.
+    text: On an Edwards curve, one formula adds any two dots. Doubling and mirrors need no special case. Our toy sim tries every pair, and none fails. All three curves are about equally strong. For the other two, the SafeCurves project calls safe code very hard. So use a tested library.
+    figure: cr-curves/one-rule
+
+  - label: The walk
+    title: Check the list before you buy.
+    text: Back to the custody team. Where can an Ethereum key live? Apple's chip lists only P-256, so no. Android's StrongBox is the same, so no. AWS KMS, a cloud key service, lists secp256k1, so yes. These lists change, and the same goes for any hardware security module.
+    figure: cr-curves/support-list
+
+  - label: Watch out
+    title: Without support, the key comes out.
+    text: A chip can still help. It can hold a wrapping key, as Part four showed, that locks up your Ethereum key. But to sign, software must unlock it. For that moment, the real key sits in ordinary memory, where a hacked app could reach it.
+    figure: cr-curves/key-comes-out
+
+  - label: Passkeys
+    title: A passkey can drive a smart wallet.
+    text: Say your phone's passkey signs on P-256. A normal Ethereum account is tied to secp256k1, so the passkey cannot sign for it. A smart wallet is a contract, so its code can decide which signatures count. But checking P-256 in contract code was far too expensive.
+    figure: cr-curves/passkey-wallet
+
+  - label: On chain
+    title: Ethereum added a built-in checker.
+    text: At the time of writing, Ethereum checks P-256 in a precompile, a built in contract at a fixed address. It arrived with the Fusaka upgrade in December twenty twenty five. You hand it a hash, a signature and a public key. It costs six thousand nine hundred gas. Rollups already ran an earlier version.
+    figure: cr-curves/built-in-checker
+
+  - label: Start to finish
+    title: One passkey payment.
+    text: The wallet wants Alice to approve a payment. The payment's hash becomes the challenge. Her phone does not sign that hash alone. It signs its own few bytes, plus a hash of client data holding the challenge. The contract rebuilds that message, checks the challenge, then asks the precompile. Only a one means yes.
+    figure: cr-curves/passkey-payment
+
+  - label: Watch out
+    title: A failed check does not fail the call.
+    text: The precompile never reverts. On a bad signature, it returns nothing, and the call still succeeds. In our toy, Mallory sends a junk signature. A wallet that only checks the call worked pays them. Read what comes back, and require a one. And check the challenge, or an old approval passes.
+    figure: cr-curves/silent-failure
+
+  - quiz:
+      - q: Why can't a secp256k1 key live in a chip that only works with P-256?
+        options: [The key is too long, The math is on another curve]
+        answer: 1
+        why: Both keys are thirty two bytes, but each curve has its own math.
+      - q: What makes an Edwards curve easier to code safely?
+        options: [One formula adds any two points, Its keys are far longer]
+        answer: 0
+        why: With no special cases, there are fewer places to slip.
+      - q: A call to the P-256 precompile succeeds. Is the signature valid?
+        options: ["Yes, success means valid", "Only if it returns a one"]
+        answer: 1
+        why: A bad signature returns nothing, without failing the call.
+
+  - recap:
+      points:
+        - title: The curve decides.
+          text: Keys stay on it.
+        - title: Check the hardware.
+          text: Read its curve list.
+        - title: Special cases bite.
+          text: Use tested code.
+      tagline: Know your curve.

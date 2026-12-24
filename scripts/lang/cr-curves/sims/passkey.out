@@ -1,0 +1,7 @@
+P256VERIFY input: 160 bytes; signed bytes: 37 of authenticator data + 32 of client hash
+good assertion, right payment: paid
+the payment hash alone, same signature: verifier returns nothing
+junk signature: call succeeded=True, output bytes=0
+  wallet that reads the output: refused
+  wallet that only checks the call: PAID
+old assertion for another payment: refused; without the challenge check: PAID

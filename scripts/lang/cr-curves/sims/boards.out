@@ -1,0 +1,2 @@
+board K: y^2 = x^3 + 0x + 7 mod 43, 30 dots, G (2, 12), 13 hops land on (13, 21)
+board R: y^2 = x^3 + 40x + 10 mod 43, 36 dots, G (6, 6), 13 hops land on (9, 14)

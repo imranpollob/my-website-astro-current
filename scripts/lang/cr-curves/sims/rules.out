@@ -1,0 +1,2 @@
+board K, plain line rule: 60 of 900 pairs fail (30 doubles, 30 mirrors)
+Edwards toy: x^2 + y^2 = 1 + 2 x^2 y^2 mod 43, 44 dots, one formula: 1936 of 1936 pairs, 0 fail

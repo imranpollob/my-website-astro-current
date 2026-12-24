@@ -1,0 +1,5 @@
+secp256k1: G and n match SEC 2
+P-256: G and n match SEC 2
+field primes and curve equations match SEC 2 and SP 800-186
+P-256 NIST CAVP SigVer: 3 accepted, 12 rejected, all as published
+Ed25519 RFC 8032: 3 of 3 vectors match
