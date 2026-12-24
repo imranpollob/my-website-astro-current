@@ -1,0 +1,133 @@
+title: When is a Solana payment final?
+summary: Slots that stay empty, the commitment level on every read, and why a deposit should be credited only when its block is finalized.
+draft: false
+music: chillhop
+date: 2027-01-12T18:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 5 }
+cover:
+  figure: sol-commitment/cover
+  intro: A deposit shows up in a blink. When is it safe for the exchange to let Alice spend it?
+  size: 36
+sources:
+  - { title: "Finality", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/defi/finality.mdx" }
+  - { title: "Confirmation", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/transactions/confirmation.mdx" }
+  - { title: "Terms", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/references/terminology.mdx" }
+  - { title: "Alpenglow", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/media/content/upgrades/alpenglow.mdx" }
+  - { title: "SIMD-0326", url: "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md" }
+  - { title: "SIMD-0525", url: "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0525-reduce-slot-times.md" }
+  - { title: "Commitment", url: "https://docs.anza.xyz/consensus/commitments" }
+  - { title: "getBlock", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/http/getblock.mdx" }
+  - { title: "Agave RPC", url: "https://github.com/anza-xyz/agave/blob/v4.3.2/rpc/src/rpc.rs" }
+  - { title: "RPC errors", url: "https://github.com/anza-xyz/agave/blob/v4.3.2/rpc-client-api/src/custom_error.rs" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+  - { title: "Blockchain: forks", url: "https://imranpollob.com/shorts/bc-forks/" }
+  - { title: "Blockchain: deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+  - { title: "System Design: streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: The deposit that disappeared.
+    text: Alice sends the exchange fifty USDC. Part one showed that such money sits in a token account. The watcher sees the transfer in a new block, and adds fifty to Alice's balance. Moments later, that block is not part of the chain. No error ever said the transfer failed. What happened?
+    figure: sol-commitment/vanished-deposit
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The watcher saw the transfer inside a block. Is that proof it will stay?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A new block can still be skipped, and take the transfer with it.
+      - q: Did Alice's transfer return an error?
+        options: ["Yes, it failed", "No, block skipped"]
+        answer: 1
+        why: The network never certified that block.
+
+  - label: The idea
+    title: Seen is not settled.
+    text: Think of a score written in pencil. It is quick to write, and it can still be rubbed out. When enough judges sign, it goes into ink. Many systems work like this. A change is seen first, and settled later. An exchange has to know which one it is looking at.
+    figure: sol-commitment/pencil-ink
+
+  - label: Slots
+    title: Time is cut into slots.
+    text: Solana cuts time into short windows called slots. In each one, a chosen validator, the leader, may make a block. At the time of writing, a slot aims to last two hundred milliseconds. That is a fifth of a second. Each slot has a number, and the numbers only go up.
+    figure: sol-commitment/slot-line
+
+  - label: Slots
+    title: Some slots stay empty.
+    text: A slot can end with no block. The leader may be offline, or its block is not accepted. The slot number still moves on. The block height, which counts blocks, does not. In our toy run, twelve slots gave only nine blocks. Part three's expiry counts blocks, so an empty slot does not use it up.
+    figure: sol-commitment/empty-slots
+
+  - label: Commitment
+    title: Every read says how sure.
+    text: When you ask a node about a payment, you also pick a commitment level. Processed means this node has run the block. It is the newest view, but the block can still be skipped. Finalized means the validators have certified it. For a short moment, the two can answer differently. The System Design short on streaming tags every update with its level.
+    figure: sol-commitment/commitment-levels
+
+  - label: Finalized
+    title: A certificate makes it final.
+    text: Validators send their votes straight to each other. Enough votes become a certificate. At the time of writing, eighty percent of the stake in one round will do, or sixty percent in each of two rounds. On mainnet that takes about one hundred and fifty milliseconds. Undoing it would need more than a fifth of all stake to break the rules.
+    figure: sol-commitment/certificate
+
+  - label: Confirmed
+    title: Confirmed and finalized are now one.
+    text: You may also see confirmed. It used to sit in the middle. Finalized then waited for about thirty two slots of votes, about thirteen seconds. In October twenty twenty six, an upgrade called Alpenglow replaced that. At the time of writing, both name one block. Confirmed is due to be removed, so new code asks for finalized.
+    figure: sol-commitment/merged-levels
+
+  - label: The answer
+    title: A processed block can fold away.
+    text: Here is the puzzle solved. Slot one hundred and three got a block, and our node ran it. Alice's transfer was inside. But the block got no certificate, and the slot was skipped. The next block builds on slot one hundred and two instead. That branch folds away, and the transfer goes with it. The Blockchain short on forks showed blocks competing like this.
+    figure: sol-commitment/folding-fork
+
+  - label: A walk
+    title: Watch Bob's deposit land.
+    text: Now the right way, with Bob's twenty USDC. The node runs the block, and the watcher hears of it at processed. The exchange shows a pending deposit, which Bob cannot spend. Then the certificate arrives. The block is finalized, and the balance goes up. The row records the slot, the level and the time.
+    figure: sol-commitment/bob-lands
+
+  - label: A walk
+    title: Now replay Alice's deposit.
+    text: The watcher hears of it at processed, and shows it as pending. Then a later block is finalized without slot one hundred and three. The watcher marks the row dropped. Alice's balance never moved, so there is nothing to take back. Keep the row. It explains why the deposit vanished.
+    figure: sol-commitment/alice-dropped
+
+  - label: The rule
+    title: Waiting costs a blink.
+    text: So show pending at processed, and credit at finalized. The extra wait is a fraction of a second. We ran ten thousand deposits in a toy model, with a made up skip rate. Crediting at processed booked one hundred and seventy six deposits that never happened. Crediting at finalized booked none. The Blockchain short on exchange deposits covers the other checks.
+    figure: sol-commitment/credit-policy
+
+  - label: Watch out
+    title: Not ready is not empty.
+    text: Your watcher asks for the block in a slot, and gets an error. There are two different ones. Not available can mean the slot is not settled yet, so ask again. Skipped means no block is coming. Treat the first as the second, and you walk past Bob's deposit for good.
+    figure: sol-commitment/not-ready
+
+  - label: Watch out
+    title: Check the gap with the next block.
+    text: A node can also say skipped when it simply lacks the block. So prove the gap. Every block names its parent slot. Block one hundred and four names one hundred and two, so one hundred and three is truly empty. If it named one hundred and three, your node has a hole. The System Design short on block indexing checks parents too.
+    figure: sol-commitment/parent-gap
+
+  - label: Watch out
+    title: Ask for final. Do not count it.
+    text: The Blockchain short on finality counted blocks on top of a payment. Solana's old design did that too. At the time of writing, a certificate is enough, with nothing on top. Slot time has also been cut in half, to two hundred milliseconds, so a slot count is a poor clock. Ask for finalized, and let the certificate decide.
+    figure: sol-commitment/no-counting
+
+  - quiz:
+      - q: A deposit shows up at processed. What should the exchange do?
+        options: ["Show it as pending", "Credit it now"]
+        answer: 0
+        why: Its block can still be skipped.
+      - q: A slot's block is not available yet. What should the watcher do?
+        options: ["Mark it empty", "Ask again"]
+        answer: 1
+        why: The slot may not be settled. Marking it empty can lose a deposit.
+      - q: At the time of writing, how do confirmed and finalized differ?
+        options: ["Same block", "Only one is safe"]
+        answer: 0
+        why: Since Alpenglow, both mean the block has a certificate.
+
+  - recap:
+      points:
+        - title: Seen is not settled.
+          text: A block can be skipped.
+        - title: Credit at final.
+          text: It has a certificate.
+        - title: Gaps are normal.
+          text: Empty slots happen.
+      tagline: Know how sure you are.

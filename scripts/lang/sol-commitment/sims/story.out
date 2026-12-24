@@ -1,0 +1,5 @@
+slots 100 to 111: blocks 9 empty 103 106 110
+heights 90 to 98
+credit at processed: Alice balance 50 reversed 1
+credit at finalized: Alice balance 0 reversed 0
+block 104 parent 102
