@@ -1,0 +1,8 @@
+signatures 128
+one_by_one miller_loops 256 final_exps 128
+together miller_loops 129 final_exps 1
+heavy_steps_ratio 0.34
+check_sigs_ms one_by_one 45 together 15
+good_batch_passes True
+two_bad_unweighted_passes True
+two_bad_weighted_passes False

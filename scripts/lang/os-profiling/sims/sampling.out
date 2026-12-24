@@ -1,0 +1,15 @@
+samples 20 checkSigs 60.0 truth 45.0 worst_error 15.0
+samples 200 checkSigs 49.5 truth 45.0 worst_error 4.5
+samples 3000 checkSigs 46.0 truth 45.0 worst_error 1.7
+at_99_per_second 2970
+box importBlock width 100.0 top 0.0
+box importBlock;checkSigs width 46.0 top 46.0
+box importBlock;decode width 5.6 top 5.6
+box importBlock;runTxs width 38.6 top 0.0
+box importBlock;runTxs;execute width 28.3 top 28.3
+box importBlock;runTxs;readState width 10.3 top 10.3
+box importBlock;write width 9.7 top 9.7
+tick_job period_ms 10 job_ms 1
+tick_job truth 10 at_100hz 100 or 0 at_99hz 9
+calls readState per_block 2000 each_ms 0.005 total_ms 10
+calls write per_block 1 each_ms 10 total_ms 10

@@ -1,0 +1,9 @@
+cpu_ms 100
+disk_reads_per_block before 106 after 1357
+wait_ms before 11 after 136
+block_ms before 111 after 236
+cpu_graph_worst_change 1.3
+off_cpu_seconds importBlock;runTxs;readState;diskRead before 3.2 after 40.7
+off_cpu_seconds importBlock;write;diskSync before 0.6 after 0.6
+disk_read_share_of_import_waiting 99
+block_ms_after_fix 111

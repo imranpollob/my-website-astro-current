@@ -1,0 +1,6 @@
+peer_threads 8
+window_s 71 blocks_replayed 300
+off_cpu_seconds importBlock;runTxs;readState;diskRead 41
+off_cpu_seconds peers;waitForMessage 554
+idle_share_raw 93
+filtered_to_import importBlock;runTxs;readState;diskRead

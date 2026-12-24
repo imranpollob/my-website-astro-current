@@ -1,0 +1,134 @@
+title: How do you find where the time goes?
+summary: Sampling profilers, flame graphs and waiting time, shown by a blockchain node whose block import got twice as slow after an upgrade.
+draft: false
+music: chillhop
+date: 2027-01-07T12:00:00Z
+tags: [linux, performance, interviews, blockchain]
+playlist: { id: systems-performance, part: 12 }
+cover:
+  figure: os-profiling/cover
+  intro: A node takes twice as long on every block after an upgrade. Guessing which code to blame is a poor plan. Here is how to look.
+  size: 36
+sources:
+  - { title: "Flame graphs", url: "https://www.brendangregg.com/flamegraphs.html" }
+  - { title: "CPU flame graphs", url: "https://www.brendangregg.com/FlameGraphs/cpuflamegraphs.html" }
+  - { title: "Off-CPU analysis", url: "https://www.brendangregg.com/offcpuanalysis.html" }
+  - { title: "Off-CPU flame graphs", url: "https://www.brendangregg.com/FlameGraphs/offcpuflamegraphs.html" }
+  - { title: "Linux perf wiki", url: "https://perfwiki.github.io/main/" }
+  - { title: "Go diagnostics", url: "https://go.dev/doc/diagnostics" }
+  - { title: "Batch BLS verification", url: "https://ethresear.ch/t/fast-verification-of-multiple-bls-signatures/5407" }
+  - { title: "Go: faster code", url: "https://imranpollob.com/shorts/go-performance/" }
+  - { title: "System Design: observability", url: "https://imranpollob.com/shorts/sd-observability/" }
+  - { title: "Databases: the buffer pool", url: "https://imranpollob.com/shorts/db-buffer-pool/" }
+  - { title: "Blockchain: BLS signatures", url: "https://imranpollob.com/shorts/bc-bls/" }
+
+cards:
+  - label: The puzzle
+    title: Same node, blocks twice as slow.
+    text: N1, a blockchain node, got an upgrade. In our toy model, each block now takes about two hundred and thirty six milliseconds to import, not one hundred and eleven. Same machine. Dashboards, as in the System Design short on observability, show the slowdown, not its cause. Alice suspects the new signature code. Should she start rewriting it?
+    figure: os-profiling/twice-slow
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Blocks take twice as long. What do you do first?
+        options: [Rewrite the suspect code, Measure where the time goes]
+        answer: 1
+        why: A guess can send you to the wrong code.
+      - q: Each block needs the same processor time as before. What does that suggest?
+        options: [The extra time is waiting, The code computes more]
+        answer: 0
+        why: Same work on the processor, so the rest is waiting.
+
+  - label: The idea
+    title: Glance often, then count.
+    text: Picture a worker at a desk. Now and then you glance over and note the task. After many glances, the task you saw most took most of the time. A sampling profiler does the same to a program, as in the Go short on performance. Many times a second, it looks at what is running.
+    figure: os-profiling/glances
+
+  - label: The blockchain case
+    title: Each look keeps the whole chain.
+    text: In N1, import block calls run transactions, which calls read state. That chain is the call stack. Each sample keeps all of it, not only the last name. With tools such as Linux perf, a common choice is ninety nine samples a second, not one hundred, to avoid falling in step with repeating work.
+    figure: os-profiling/call-stack
+
+  - label: Flame graph
+    title: Stack the samples into a picture.
+    text: In our toy model, samples of N1 with the same chain merge into one box. A wider box means more samples. A few samples can mislead. Twenty put the signature checks at sixty percent. Three thousand said forty six. The truth is forty five.
+    figure: os-profiling/merge-samples
+
+  - label: Reading it
+    title: Look for the widest flat top.
+    text: Each box sits on the function that called it, so calls grow upward. The bottom box is widest, because it holds everything. Ignore it. Look for wide flat tops, where the processor actually was. Here that is checking signatures.
+    figure: os-profiling/flat-top
+
+  - label: Watch out
+    title: Left to right is not time.
+    text: N1 decodes a block first, then checks signatures, then runs transactions. The graph shows another order. It sorts the boxes by name, so that matching ones merge. Left to right means nothing. Only width does.
+    figure: os-profiling/not-time
+
+  - label: Watch out
+    title: Wide can mean often, not slow.
+    text: In our toy model, writing the block and reading state are each ten percent. Writing runs once per block, for ten milliseconds. Reading runs two thousand times, for five millionths of a second each. Both boxes look the same. A sampler does not count calls.
+    figure: os-profiling/often-wide
+
+  - label: Blind spot
+    title: A processor profile cannot see sleep.
+    text: This graph samples threads while they run. A thread waiting for a disk, a lock or the network is asleep, like several of the waits in part eleven. It gets no samples, however long it waits. Go says its processor profile leaves out time spent sleeping or waiting for input and output.
+    figure: os-profiling/blind-sleep
+
+  - label: N1
+    title: On the processor, nothing changed.
+    text: Alice compares the processor graphs from before and after the upgrade. Every box keeps about the same width. In our toy model, each block still needs one hundred milliseconds of processor time, yet takes two hundred and thirty six. The other hundred and thirty six is waiting.
+    figure: os-profiling/same-shape
+
+  - label: Off CPU
+    title: Profile the waiting too.
+    text: An off CPU profile does the opposite. Each time a thread goes to sleep, it notes the stack, and how long it slept. Now width means time asleep. In our toy model of N1, waiting on state reads grew from three seconds to forty one, over three hundred blocks.
+    figure: os-profiling/off-cpu
+
+  - label: The walk
+    title: One block, awake and asleep.
+    text: Follow one block through N1. Decoding and checking signatures keep a core busy, so the processor graph grows. Running transactions, the thread needs state. A read misses the cache, and the thread sleeps until the disk answers, again and again. Then it writes the block.
+    figure: os-profiling/walk
+
+  - label: Watch out
+    title: Idle threads flood the picture.
+    text: N1 also has threads that wait for messages from peers. Waiting is their job. In our toy model, they fill ninety three percent of the off CPU graph, and the disk reads look tiny. Keep only the block import path, and the problem stands out.
+    figure: os-profiling/idle-flood
+
+  - label: The fix
+    title: The cache had shrunk.
+    text: In our toy model, the upgrade changed one setting and made N1's database cache far smaller. Misses went from about one hundred to over thirteen hundred per block. Alice restores the size and measures again. Blocks take one hundred and eleven milliseconds. This is the database's buffer pool, from the Databases shorts, not the page cache of part three.
+    figure: os-profiling/cache-shrunk
+
+  - label: The next one
+    title: Now signatures are the hot spot.
+    text: With the cache fixed, the processor graph matters again. Its widest flat top is checking signatures. Part six spread that work across cores, so it finishes sooner. Another fix does less work. BLS signatures, from the Blockchain short on them, can be checked all together.
+    figure: os-profiling/sig-plateau
+
+  - label: Less work
+    title: Batch them, but mix in randomness.
+    text: A published trick checks them as one batch. Each gets a secret random weight, so two bad ones cannot cancel out. For one hundred and twenty eight, the final step runs once instead of one hundred and twenty eight times. In our toy, that work drops to about a third. If the batch fails, you learn something is bad, not which. A node can simply reject the block.
+    figure: os-profiling/batch-check
+
+  - quiz:
+      - q: A service is slow, but its processor is mostly idle. Which profile helps?
+        options: [An off CPU profile, A processor profile]
+        answer: 0
+        why: A processor profile cannot see time spent asleep.
+      - q: In a flame graph, what does a box's left to right position show?
+        options: [When it ran, Nothing about time]
+        answer: 1
+        why: Boxes are sorted by name. Only width and height matter.
+      - q: One box is wide. What can the graph not tell you?
+        options: [How often it was called, Its share of samples]
+        answer: 0
+        why: A slow call and many quick calls look the same.
+
+  - recap:
+      points:
+        - title: Measure, don't guess.
+          text: Sample stacks, read widths.
+        - title: Look both ways.
+          text: Working and waiting.
+        - title: Fix, then re-measure.
+          text: Then find the next wide top.
+      tagline: Let the samples point.
