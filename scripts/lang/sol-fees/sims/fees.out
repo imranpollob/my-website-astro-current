@@ -1,0 +1,11 @@
+units used in simulation 724
+sized limit 797
+default limit 206000
+price 100000
+default limit 206000 priority 20600 total 25600
+sized limit 797 priority 80 total 5080
+base only 5000 two signatures 10000
+burned 2500 to validator 2500
+round up 300000 micro -> 1 lamport
+simulated at limit 797 ok; at limit 700 ComputationalBudgetExceeded
+short limit 700 fails, fee still 5070

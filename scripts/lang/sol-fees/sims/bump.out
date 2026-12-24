@@ -1,0 +1,5 @@
+same blockhash yes, same signature no
+prices 1000 100000
+same bytes twice pays 2 SOL
+bumped copy at once pays 4 SOL
+old one after 150 blocks pays 0 SOL

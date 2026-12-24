@@ -1,0 +1,125 @@
+title: How do Solana fees and priority work?
+summary: The base fee, the priority bid, why a busy account gets expensive on its own, and how an exchange gets withdrawals through a launch day.
+draft: false
+music: marimba
+date: 2027-01-12T12:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 4 }
+cover:
+  figure: sol-fees/cover
+  intro: A new token launches, everyone is sending, and your exchange's withdrawals sit waiting. What should they pay?
+  size: 36
+sources:
+  - { title: "Solana: Fees", url: "https://solana.com/developers/docs/core/fees" }
+  - { title: "Fee structure", url: "https://solana.com/developers/docs/core/fees/fee-structure" }
+  - { title: "Compute budget", url: "https://solana.com/developers/docs/core/fees/compute-budget" }
+  - { title: "Priority fee RPC", url: "https://solana.com/developers/docs/rpc/http/getrecentprioritizationfees" }
+  - { title: "Agave fee cache", url: "https://github.com/anza-xyz/agave/blob/v4.3.2/runtime/src/prioritization_fee.rs" }
+  - { title: "Agave: cost model", url: "https://github.com/anza-xyz/agave/blob/v3.1.8/cost-model/src/cost_model.rs" }
+  - { title: "Confirmation", url: "https://solana.com/developers/docs/core/transactions/confirmation" }
+  - { title: "Versions", url: "https://solana.com/developers/docs/core/transactions/versioned-transactions" }
+  - { title: "Terms", url: "https://solana.com/developers/docs/references/terminology" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+  - { title: "Solidity: gas", url: "https://imranpollob.com/shorts/solidity-gas/" }
+
+cards:
+  - label: The puzzle
+    title: Launch day, and a stuck withdrawal.
+    text: A new token launches, and traders flood Solana. The exchange sends Alice's withdrawal, paying only the minimum fee. Blocks keep filling without it. Then its blockhash expires, as part three showed.
+    figure: sol-fees/launch-day
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The traders fight over one launch pool. Alice's withdrawal never writes it. Must you outbid them?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The fiercest fight is among those writing the same account.
+
+  - label: The idea
+    title: A flat ticket, plus a bid.
+    text: Think of a ferry with limited deck space. Every truck pays the same ticket. When the dock is crowded, a driver can add a bid to board sooner. The loader favours whoever pays most for the space they take.
+    figure: sol-fees/ferry-bid
+
+  - label: The ticket
+    title: Each signature pays a base fee.
+    text: The base fee is five thousand lamports for every signature. A lamport is a billionth of one SOL, Solana's coin. Half of the base fee is burned. The other half goes to the validator building the block. A failed transaction still pays it.
+    figure: sol-fees/base-fee
+
+  - label: The bid
+    title: The bid is a price times a limit.
+    text: The priority fee is an optional bid. You name a price for each compute unit, a measure of work. You also set a limit on units. The bid is price times limit, rounded up, and all of it goes to the validator. The price is in micro lamports, millionths of a lamport.
+    figure: sol-fees/bid-formula
+
+  - label: The default
+    title: Say nothing, and you get a big default.
+    text: Part two built this withdrawal. Leave the limit out, and each instruction gets a default. The price setting and transfer are built in, three thousand units each. The memo program gets two hundred thousand. At one hundred thousand micro lamports a unit, that bid is twenty thousand six hundred lamports.
+    figure: sol-fees/default-limit
+
+  - label: Size it
+    title: Measure, then add a margin.
+    text: You can simulate a transaction to see what it uses. Ours used seven hundred twenty four units. Add ten percent, and ask for seven hundred ninety seven. Ask for too few, say seven hundred, and it fails. You still pay.
+    figure: sol-fees/measure-margin
+
+  - label: Watch out
+    title: You pay for the limit, not the use.
+    text: At the same price, the default limit bids twenty thousand six hundred lamports. The measured limit bids just eighty. Both send the same money to Alice. The Solidity short on gas showed unused gas coming back. Here, unused units are not handed back.
+    figure: sol-fees/pay-for-limit
+
+  - label: The line
+    title: The line ranks pay against room.
+    text: The scheduler divides what a transaction pays by the room it asks for. With the same bid, the one asking for fewer units goes first. In our example, the tight one pays far less and still ranks higher.
+    figure: sol-fees/pay-per-room
+
+  - label: Local fees
+    title: A hot account gets expensive alone.
+    text: Each block has a budget, and each account being written gets only a share. At the time of writing, that is twenty million of fifty million units. So launch traders outbid each other for the pool's share. The rest of the block stays open. The Blockchain short on Solana showed why writers of one account queue.
+    figure: sol-fees/hot-share
+
+  - label: The walk
+    title: Why ours was left behind.
+    text: Watch one toy block. Launch traders bid high and fill their pool's share. Ordinary traffic takes the room left. Ours paid no tip and asked for two hundred three thousand units, so it ranked last. With a tight limit and a price, it gets in, without outbidding any launch trade.
+    figure: sol-fees/the-walk
+
+  - label: Pick a price
+    title: Ask about the accounts you write.
+    text: To pick a price, ask a node for recent priority fees, naming the accounts your transaction writes. For us, that is the hot wallet and Alice. Name the launch pool by mistake, and you would bid far too much. The node keeps up to one hundred fifty blocks.
+    figure: sol-fees/ask-accounts
+
+  - label: Watch out
+    title: Each sample is a floor.
+    text: Each answer is the cheapest price that got into one block, for those accounts. It is not a typical price. Bid the floor on a busy day, and others can go ahead of you. So start above it.
+    figure: sol-fees/floor-only
+
+  - label: Watch out
+    title: A new price is a new transaction.
+    text: Stuck, so raise the price and send again at once? The price is inside the signed message, so that is a second transaction. While the old blockhash lives, both can land, and Alice is paid twice. Wait for it to expire, check it did not land, then rebuild.
+    figure: sol-fees/new-price
+
+  - label: Watch out
+    title: The newest format counts differently.
+    text: All of this is for the legacy and version zero formats. At the time of writing, version one is live. There the bid is one total in lamports, not a price. And if you leave the compute limit out, it is zero.
+    figure: sol-fees/version-one
+
+  - quiz:
+      - q: The priority fee is charged on which number?
+        options: [The units you use, The units you ask for]
+        answer: 1
+        why: Unused units are not handed back.
+      - q: A launch makes one pool busy. What gets expensive?
+        options: [Every transaction equally, Mostly writes to that pool]
+        answer: 1
+        why: Each written account has its own share of a block.
+      - q: A withdrawal looks stuck. You raise its price and send at once. What can happen?
+        options: [It replaces the old one, Alice is paid twice]
+        answer: 1
+        why: A new price means a new signature. Both can land.
+
+  - recap:
+      points:
+        - title: A flat fee and a bid.
+          text: The bid is price times limit.
+        - title: Size your limit.
+          text: Simulate, then add a margin.
+        - title: A new price is new.
+          text: Let the old one expire first.
+      tagline: Crowded spots cost more.
