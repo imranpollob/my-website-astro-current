@@ -1,0 +1,9 @@
+mallory.ops 100
+shared.writes 1
+shared.broken 100
+shared.write_gas 5000
+own.writes_for_all 100
+own.write_gas 500000
+early.dropped 100
+fence.turned_away 100
+cap.verification_gas 500000

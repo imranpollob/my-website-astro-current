@@ -1,0 +1,6 @@
+  deadline.late_refused 1
+  clock.entrypoint_accepts 1
+  exact.trial_block 12345
+  exact.chain_block 12346
+  flip.ops 4
+  flip.burnt_gas 157289

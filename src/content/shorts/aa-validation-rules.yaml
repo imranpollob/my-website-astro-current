@@ -1,0 +1,119 @@
+title: Why must validation be cheap and predictable?
+summary: A bundler tries every operation for free and pays if the answer later changes. So validation may not read the clock or shared state, and shared helpers earn a reputation.
+draft: false
+music: lofi-house
+date: 2027-01-14T18:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 4 }
+cover:
+  figure: aa-validation-rules/cover
+  intro: A helper tests your operation for free. If the answer changes on the way to the chain, the helper pays.
+  size: 32
+sources:
+  - { title: "ERC-7562: Validation rules", url: "https://eips.ethereum.org/EIPS/eip-7562" }
+  - { title: "ERC-4337: Account abstraction", url: "https://eips.ethereum.org/EIPS/eip-4337" }
+  - { title: "EntryPoint v0.8.0 source", url: "https://github.com/eth-infinitism/account-abstraction/blob/v0.8.0/contracts/core/EntryPoint.sol" }
+  - { title: "Distributed Systems: backpressure", url: "https://imranpollob.com/shorts/ds-backpressure/" }
+  - { title: "System Design: block building", url: "https://imranpollob.com/shorts/sd-block-builder/" }
+
+cards:
+  - label: The puzzle
+    title: Passed the trial, failed on chain.
+    text: A bundler tries each operation before sending it. Mallory sends in several, and every one passes. The bundler packs them into one transaction. On the chain, a check fails, and the whole bundle is undone. The bundler still pays for the gas.
+    figure: aa-validation-rules/pass-then-fail
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The operations did not change. Why could they pass first and fail later?
+        options: [Their inputs changed, Signatures expired]
+        answer: 0
+        why: A check is code. If it looks at outside things, its answer can change.
+
+  - label: The general idea
+    title: A check must still hold later.
+    text: Picture a courier who phones a shop, hears that it is open, and drives over. That answer only helps if it cannot change on the way. If anyone can flip the sign during the drive, the trip is wasted.
+    figure: aa-validation-rules/shop-sign
+
+  - label: The general idea
+    title: Unpaid checks must stay short.
+    text: The courier is paid for deliveries, not for phone calls. A check that runs for ages is a weapon for anyone sending junk. So bundlers limit it. At the time of writing, each validation gas limit must stay below five hundred thousand.
+    figure: aa-validation-rules/short-checks
+
+  - label: ERC-7562, in review
+    title: Check first, run second.
+    text: Part three showed that every account is checked before anything runs. The new rules cover only that check. Their standard is still in review at the time of writing. Once an operation passes, it is bound to pay. So the action it runs can do anything.
+    figure: aa-validation-rules/two-phases
+
+  - label: The walk
+    title: One flip sinks the bundle.
+    text: Alice's operation pays Bob. Three of Mallory's all read one shared switch. With no rules yet, the trial passes all four. Then Mallory flips the switch, just before the bundle lands. In our EntryPoint test, the whole bundle was undone, Alice's payment too. The bundler burned over one hundred and fifty thousand gas for nothing.
+    figure: aa-validation-rules/one-flip
+
+  - label: Rule one
+    title: Read your own drawer.
+    text: So bundlers put a fence around what a check may read. The account's own storage is always allowed. So are slots elsewhere that are tied to its address, like its own token balance. Mallory's shared switch is outside the fence.
+    figure: aa-validation-rules/storage-fence
+
+  - label: Rule two
+    title: Do not look at the clock.
+    text: Nobody even has to flip anything. A check for one exact block number can pass in the trial and fail one block later. So the rules block instructions that read the surroundings, such as the block's number, time or base fee.
+    figure: aa-validation-rules/block-moved
+
+  - label: The allowed way
+    title: Hand back the deadline.
+    text: Some approvals still need to expire. So the check does not read the clock. It returns a time window, saying valid until then. The EntryPoint enforces that window on chain. The bundler reads it too, and drops an operation about to expire.
+    figure: aa-validation-rules/return-deadline
+
+  - label: A fair question
+    title: Why not just test again?
+    text: The bundler does. It checks an operation on arrival, again before bundling, and then the whole bundle. A failure caught there costs no gas. But Mallory can act after the last test and before the bundle lands. Testing alone cannot close that gap.
+    figure: aa-validation-rules/three-checks
+
+  - label: Why the fence works
+    title: One write must not break many.
+    text: In our toy, one write to a shared switch breaks a hundred operations. Now let each check read only its own account. Breaking a hundred takes a hundred writes, at five thousand gas or more each. The attack stops being cheap.
+    figure: aa-validation-rules/price-of-breaking
+
+  - label: Shared helpers
+    title: Shared contracts post a stake.
+    text: A factory serves many users. So does a paymaster, a contract that covers gas, which a later part explains. To use more shared storage, they lock a stake in the EntryPoint for at least a day. It is never taken as a fine. It makes throwaway identities costly.
+    figure: aa-validation-rules/locked-stake
+
+  - label: Reputation
+    title: A bad record gets throttled.
+    text: Each bundler counts how often it sees a helper, and how often its operations land. Say a paymaster's keep failing the second check. In today's draft, a hundred and ten sightings get it throttled. At five hundred and ten, it is banned. Sink a built bundle, and the ban is instant. This is backpressure, as in Distributed Systems.
+    figure: aa-validation-rules/score-bar
+
+  - label: Watch out
+    title: The chain will not stop you.
+    text: The EntryPoint does not enforce these rules. Bundlers do, off chain, by tracing each check. In our test, the EntryPoint accepted a check that reads the clock. A bundler that follows the rules drops it. A passing contract test is not enough.
+    figure: aa-validation-rules/who-enforces
+
+  - label: Watch out
+    title: Failure is still possible.
+    text: A change to Mallory's own account can still slip in just before the bundle lands, and sink it. The rules cannot stop that. They keep one change from breaking many. The bundle must land with nothing ahead that breaks it. The System Design short on block building tests on top of what is packed.
+    figure: aa-validation-rules/slipped-ahead
+
+  - quiz:
+      - q: Who enforces the validation rules?
+        options: [EntryPoint, Bundlers]
+        answer: 1
+        why: Bundlers trace each check. The contract on chain does not.
+      - q: Why can't an account's check read a switch that many accounts use?
+        options: [One write breaks all, It costs too much]
+        answer: 0
+        why: Mallory could sink a whole pile of operations for the price of one change.
+      - q: A check must stop working after a deadline. What should it do?
+        options: [Read a clock, Return a deadline]
+        answer: 1
+        why: The EntryPoint and the bundler both check the returned window.
+
+  - recap:
+      points:
+        - title: Check what stays put.
+          text: Own state, not the clock.
+        - title: Make breaking costly.
+          text: One change, one operation.
+        - title: Cap unpaid work.
+          text: Small checks, scored helpers.
+      tagline: A cheap check that cannot move.
