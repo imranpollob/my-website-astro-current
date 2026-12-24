@@ -160,7 +160,7 @@ def check_sol(d: Path, slug: str) -> list[str]:
     return errs, n
 
 
-def check_sims(d: Path) -> list[str]:
+def check_sims(d: Path, with_cmd: bool = True) -> list[str]:
     errs, n = [], 0
     env = dict(os.environ, PATH=f"{Path.home()}/.foundry/bin:{os.environ['PATH']}", PYTHONHASHSEED="0")
     py = str(Path.home() / ".cache/bc-venv/bin/python")
@@ -172,7 +172,7 @@ def check_sims(d: Path) -> list[str]:
         want = f.with_suffix(".out")
         if want.exists() and out != want.read_text():
             errs.append(f"sims/{f.name}: output differs.\n--- want\n{want.read_text()}--- got\n{out}")
-    for c in sorted((d / "cmd").glob("*.sh")) if (d / "cmd").exists() else []:
+    for c in sorted((d / "cmd").glob("*.sh")) if with_cmd and (d / "cmd").exists() else []:
         n += 1
         code, out, err = run(["bash", str(c.relative_to(d))], d, env)
         want = c.with_suffix(".out")
@@ -198,7 +198,7 @@ def main() -> int:
     elif (d / "foundry.toml").exists():
         errs, n = check_sol(d, slug)
         if (d / "sims").is_dir():
-            e2, n2 = check_sims(d)
+            e2, n2 = check_sims(d, with_cmd=False)  # check_sol already ran cmd/
             errs, n = errs + e2, n + n2
     elif (d / "sims").is_dir():
         errs, n = check_sims(d)
