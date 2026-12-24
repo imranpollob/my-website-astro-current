@@ -1,0 +1,133 @@
+title: How do you swap a security for cash with no settlement risk?
+summary: How a bond and the money for it move together or not at all. One transaction on one ledger, a hash lock or a coordinator across two.
+draft: false
+music: chillhop
+date: 2027-01-17T18:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 5 }
+cover:
+  figure: tk-dvp/cover
+  intro: An asset manager wants a bond from Bank B, and pays with Bank A's deposit tokens. So who sends first?
+  size: 30
+sources:
+  - { title: "BIS 1992: DvP report", url: "https://www.bis.org/publications/delivery-versus-payment-securities-settlement-systems.pdf" }
+  - { title: "BIS: market principles", url: "https://www.bis.org/publications/principles-financial-market-infrastructures.pdf" }
+  - { title: "Project Stella, phase 2", url: "https://www.ecb.europa.eu/pub/pdf/other/stella_project_report_march_2018.pdf" }
+  - { title: "EIP-20: token standard", url: "https://eips.ethereum.org/EIPS/eip-20" }
+  - { title: "Solidity: reverts", url: "https://docs.soliditylang.org/en/latest/control-structures.html" }
+  - { title: "OpenZeppelin: SafeERC20", url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20" }
+  - { title: "J.P. Morgan: DvP test", url: "https://www.jpmorgan.com/payments/newsroom/kinexys-chainlink-ondo-tokenized-asset-test" }
+  - { title: "Solidity: ERC-20", url: "https://imranpollob.com/shorts/solidity-erc20/" }
+  - { title: "Blockchain: Lightning", url: "https://imranpollob.com/shorts/bc-lightning/" }
+  - { title: "Distributed Systems: commits", url: "https://imranpollob.com/shorts/ds-distributed-transactions/" }
+
+cards:
+  - label: The puzzle
+    title: Someone has to go first.
+    text: An asset manager buys ten bonds from Bank B for ten million dollars. Pay first, and Bank B might fail before sending the bonds. Send the bonds first, and the money might never come. Either way, whoever goes first can lose it all.
+    figure: tk-dvp/someone-first
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The asset manager pays at ten. Bank B fails before sending the bonds. What is at risk?
+        options: [The whole payment, Only a price change]
+        answer: 0
+        why: The money left, and nothing came back.
+      - q: Two separate programs send both at the same moment. Is that safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: One can still fail while the other goes through.
+
+  - label: The general idea
+    title: Tie the two moves together.
+    text: Part one named that danger principal risk. It also named the fix, delivery versus payment. One side moves if and only if the other moves. Either both happen, or nothing does. It cannot force a trade to happen. It only stops half of one.
+    figure: tk-dvp/tie-legs
+    links: [{ text: "Part one", to: tk-why }]
+
+  - label: One ledger
+    title: One book, one step.
+    text: Say one ledger holds both the money and the bonds. One transaction can change all four balances at once. If any change fails, none of them is kept. Nobody ever sees half a trade.
+    figure: tk-dvp/one-book
+
+  - label: The worked example
+    title: Two tokens and a go-between.
+    text: The bond is a token that only verified investors may hold, as in part four. The money is Bank A's deposit token, as in part two. Bank B also has an account at Bank A, so it may receive it. Between them sits a small contract. It never holds either token.
+    figure: tk-dvp/two-tokens
+    links: [{ text: "part four", to: tk-transfer-rules }, { text: "part two", to: tk-deposits-vs-stablecoins }]
+
+  - label: Step one
+    title: Bank B posts the terms.
+    text: Bank B writes the deal into the contract. Ten bonds, for ten million dollars, to this asset manager, before a deadline. Whoever posts a trade is its seller, so nobody else can offer Bank B's bonds. Once posted, the terms cannot be edited.
+    figure: tk-dvp/post-terms
+
+  - label: Step two
+    title: Each side gives permission.
+    text: Next, both sides approve the contract. Bank B lets it move ten bonds. The asset manager lets it move ten million dollars. As in the Solidity short on ERC-20, approving moves nothing. Permission is not payment.
+    figure: tk-dvp/two-approvals
+    links: [{ text: "the Solidity short on ERC-20", to: solidity-erc20 }]
+
+  - label: The walk
+    title: One call moves both.
+    text: The asset manager reads the terms, then calls settle. The contract checks who is calling, and the deadline. Then it moves the bonds. Then it moves the money. Both lines run inside one transaction, so the ledger records them together.
+    figure: tk-dvp/one-call
+
+  - label: The walk
+    title: Cash short? The bonds stay.
+    text: Now the asset manager has only eight million. Inside the transaction, the bonds move first. Then the money move fails. The failure reverts the whole transaction, so the first move is undone. Bank B keeps the bonds. The asset manager keeps the eight million.
+    figure: tk-dvp/short-cash
+
+  - label: The walk
+    title: Either token can refuse.
+    text: Token rules can stop a leg too. If the asset manager is not on the bond's investor list, the bond refuses, and no money moves. If Bank B has no account at Bank A, the deposit token refuses, and the bond move is undone. Every rule guards the whole trade.
+    figure: tk-dvp/either-refuses
+
+  - label: Watch out
+    title: A quiet no slips through.
+    text: Some tokens do not revert when a transfer fails. They just answer false. In our toy, a careless contract never reads that answer. The bonds move, the money does not, and the transaction still succeeds. Check every answer, as OpenZeppelin's SafeERC20 wrapper does.
+    figure: tk-dvp/quiet-false
+
+  - label: Two ledgers
+    title: Two ledgers, no shared step.
+    text: Now the money and the bonds sit on two ledgers. No one transaction can change both. You need a lock with a deadline on each side, or a trusted coordinator. In two thousand eighteen, Europe's and Japan's central banks tested the lock.
+    figure: tk-dvp/two-ledgers
+
+  - label: The walk
+    title: One secret links two locks.
+    text: Bank B picks a secret. It locks the bonds for two hours under the secret's hash. The manager locks the money for one hour under that hash. Bank B shows the secret and takes the money. Now the manager takes the bonds. The Blockchain short on Lightning shows the trick.
+    figure: tk-dvp/one-secret
+    links: [{ text: "The Blockchain short on Lightning", to: bc-lightning }]
+
+  - label: Watch out
+    title: Miss the window, lose the money.
+    text: If Bank B never shows the secret, both sides get refunds. But say Bank B takes the money, and the asset manager stays offline past two hours. Bank B gets the bonds back too. Principal risk is back. In our toy, an awake manager always has over an hour to act.
+    figure: tk-dvp/miss-window
+
+  - label: Two ledgers
+    title: Or trust a coordinator.
+    text: Or a coordinator drives both legs. At the time of writing, J.P. Morgan describes a test from May two thousand twenty five. It swapped dollar deposits for tokenized United States Treasuries. A coordinator can fail, as the Distributed Systems short on transactions shows.
+    figure: tk-dvp/coordinator
+    links: [{ text: "the Distributed Systems short on transactions", to: ds-distributed-transactions }]
+
+  - quiz:
+      - q: The cash leg fails after the bond leg ran. What happens to the bonds?
+        options: [Buyer keeps them, The move is undone]
+        answer: 1
+        why: A revert undoes the whole transaction.
+      - q: A token returns false, and the contract ignores it. What then?
+        options: [One leg moves, Nothing moves]
+        answer: 0
+        why: The transaction still succeeds.
+      - q: Bank B takes the money, and the manager sleeps past the deadline. What is lost?
+        options: [Only time, The money]
+        answer: 1
+        why: The bonds go back to Bank B too.
+
+  - recap:
+      points:
+        - title: Tie the two legs.
+          text: Both move, or neither.
+        - title: One ledger, one step.
+          text: A revert undoes it all.
+        - title: Across two ledgers.
+          text: Mind deadlines, or trust.
+      tagline: Give only as you get.

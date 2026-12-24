@@ -1,0 +1,9 @@
+lock minutes bond 120 cash 60
+amounts cash 10000000 bonds 10
+both bond to asset manager cash to bank B
+late case reveal 20 away 15 back 135
+case both claim in time: both legs moved
+case seller never claims: both refunded
+case buyer offline until late: buyer lost the cash
+shortest window after the reveal 61
+outcomes both_legs_moved both_refunded buyer_lost_the_cash

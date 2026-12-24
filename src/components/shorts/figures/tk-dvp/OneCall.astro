@@ -1,0 +1,18 @@
+<rect x="8" y="8" width="344" height="156" rx="12" fill="#003a32"/>
+<circle cx="22" cy="20" r="4" fill="#0f5a4d"/><circle cx="34" cy="20" r="4" fill="#0f5a4d"/><circle cx="46" cy="20" r="4" fill="#0f5a4d"/>
+<g class="out" style="--d:6.81s"><g class="fade" style="--d:4.51s"><rect x="14" y="29" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:7.74s"><g class="fade" style="--d:6.81s"><rect x="14" y="51" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:9.12s"><g class="fade" style="--d:7.74s"><rect x="14" y="71" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:10.75s"><g class="fade" style="--d:9.12s"><rect x="14" y="95" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="out" style="--d:13.70s"><g class="fade" style="--d:10.75s"><rect x="14" y="117" width="332" height="21" rx="4" fill="#0f5a4d"/></g></g>
+<g class="fade" style="--d:13.70s"><rect x="16" y="94" width="328" height="45" rx="6" fill="none" stroke="#b9e769" stroke-width="2"/></g>
+<text class="code" x="20" y="44" text-anchor="start" font-size="12" fill="#e6f5c8">function settle(uint id) external &#123;</text>
+<text class="code" x="36" y="66" text-anchor="start" font-size="12" fill="#e6f5c8">require(msg.sender == buyer);</text>
+<text class="code" x="36" y="86" text-anchor="start" font-size="12" fill="#e6f5c8">require(block.timestamp &lt;= deadline);</text>
+<text class="code" x="36" y="110" text-anchor="start" font-size="12" fill="#e6f5c8">bond.safeTransferFrom(seller, buyer, n);</text>
+<text class="code" x="36" y="132" text-anchor="start" font-size="12" fill="#e6f5c8">cash.safeTransferFrom(buyer, seller, p);</text>
+<text class="code" x="20" y="152" text-anchor="start" font-size="12" fill="#e6f5c8">&#125;</text>
+<rect x="12" y="184" width="164" height="54" rx="8" fill="#003a32"/><text x="94" y="203" text-anchor="middle" font-size="13" fill="#c4d8cc">asset manager: bonds</text><g class="out" style="--d:15.50s"><text x="94" y="227" text-anchor="middle" font-size="17" font-weight="600" fill="#e6f5c8">0</text></g><g class="fade" style="--d:15.80s"><text x="94" y="227" text-anchor="middle" font-size="17" font-weight="600" fill="#b9e769">10</text></g>
+<rect x="184" y="184" width="164" height="54" rx="8" fill="#003a32"/><text x="266" y="203" text-anchor="middle" font-size="13" fill="#c4d8cc">Bank B: money</text><g class="out" style="--d:15.50s"><text x="266" y="227" text-anchor="middle" font-size="17" font-weight="600" fill="#e6f5c8">$0</text></g><g class="fade" style="--d:15.80s"><text x="266" y="227" text-anchor="middle" font-size="17" font-weight="600" fill="#b9e769">$10m</text></g>
+<g class="fade" style="--d:13.70s"><text x="180" y="260" text-anchor="middle" font-size="14" font-weight="600" fill="#b9e769">one transaction</text></g>
+<g class="fade" style="--d:16.00s"><text x="180" y="288" text-anchor="middle" font-size="15" font-weight="600" fill="#b9e769">Both change at the same moment.</text></g>

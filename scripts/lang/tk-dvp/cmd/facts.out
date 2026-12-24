@@ -1,0 +1,7 @@
+  settle.bonds_bought 10
+  settle.cash_paid 10000000
+  short.cash_held 8000000
+  short.bonds_moved 0
+  naive.buyer_bonds 10
+  naive.seller_paid 0
+  safe.seller_bonds 10
