@@ -32,3 +32,5 @@ __pycache__/
 
 # Solidity snippet projects link lib/ to ~/.cache/sol-libs
 scripts/lang/*/lib
+scripts/lang/*/out/
+scripts/lang/*/cache/
