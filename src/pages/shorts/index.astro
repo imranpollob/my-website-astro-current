@@ -8,10 +8,23 @@ import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
 import { SHORTS } from "@consts";
 import { getPlaylists, getShorts } from "@lib/shorts";
+import { PLAYLIST_GROUPS } from "@lib/playlists";
 
 const shorts = await getShorts();
 const playlists = getPlaylists(shorts);
-const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
+const latest = shorts.slice(0, 8);
+
+// Playlists shown in their groups. Every published playlist must sit in exactly one group,
+// so a new playlist cannot silently vanish from this page.
+const grouped = PLAYLIST_GROUPS.map(group => ({
+  title: group.title,
+  playlists: group.ids.flatMap(id => playlists.filter(p => p.id === id)),
+})).filter(group => group.playlists.length > 0);
+const placed = grouped.flatMap(group => group.playlists.map(p => p.id));
+const missing = playlists.filter(p => !placed.includes(p.id));
+if (missing.length || new Set(placed).size !== placed.length) {
+  throw new Error(`PLAYLIST_GROUPS must list each playlist once; check: ${missing.map(p => p.id).join(", ") || "duplicates"}`);
+}
 ---
 
 <PageLayout title={SHORTS.SEO_TITLE} description={SHORTS.DESCRIPTION}>
@@ -21,111 +34,160 @@ const tags = [...new Set(shorts.flatMap(short => short.data.tags))].sort();
     <Container size="xl">
       <h1 class="page-heading text-4xl">Shorts</h1>
       <p class="mt-5 max-w-3xl leading-relaxed text-slate-600 dark:text-slate-300">
-        Security and Go ideas explained in a few taps. Each short is a set of animated, narrated cards, with a quick quiz at the end and the sources it is based on.
+        Blockchain, systems and coding ideas explained in a few taps. Each short is a set of animated, narrated cards, with a quick quiz at the end and the sources it is based on.
       </p>
       <p class="mt-3 text-sm">
         <a class="text-link" href="/shorts/rss.xml">RSS feed</a>
       </p>
-      <ShortSearch label="Search shorts" placeholder="Search shorts, e.g. binary search, OAuth, Rust" />
+      <ShortSearch label="Search shorts" placeholder="Search shorts, e.g. binary search, ERC-4337, Raft" />
+      <ol class="search-results mt-6 max-w-3xl" data-results hidden></ol>
     </Container>
   </section>
 
-  {
-    playlists.length > 0 && (
-      <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="playlists-heading" data-playlists>
-        <Container size="xl">
-          <h2 id="playlists-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">Playlists</h2>
-          <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-            {playlists.map(playlist => <PlaylistThumb playlist={playlist} />)}
-          </ul>
-        </Container>
-      </section>
-    )
-  }
+  <div data-browse>
+    <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="latest-heading">
+      <Container size="xl">
+        <h2 id="latest-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">Latest</h2>
+        <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+          {latest.map(short => <ShortThumb short={short} />)}
+        </ul>
+      </Container>
+    </section>
 
-  <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="shorts-heading">
-    <Container size="xl">
-      <h2 id="shorts-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">Shorts</h2>
-      {
-        tags.length > 1 && (
-          <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter shorts by topic" data-tag-filter>
-            {["all", ...tags].map(tag => (
-              <button
-                type="button"
-                data-tag={tag}
-                aria-pressed={tag === "all" ? "true" : "false"}
-                class="rounded-full border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 aria-pressed:border-brand-700 aria-pressed:bg-brand-700 aria-pressed:text-white dark:border-slate-700 dark:text-slate-300 dark:aria-pressed:border-brand-400 dark:aria-pressed:bg-brand-400 dark:aria-pressed:text-slate-950"
-              >
-                {tag === "all" ? "All" : tag}
-              </button>
-            ))}
-          </div>
-        )
-      }
-      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4" data-shorts>
-        {shorts.map(short => <ShortThumb short={short} />)}
-      </ul>
-    </Container>
-  </section>
+    {
+      grouped.map((group, i) => (
+        <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby={`group-${i}`}>
+          <Container size="xl">
+            <h2 id={`group-${i}`} class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+              {group.title}
+            </h2>
+            <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+              {group.playlists.map(playlist => (
+                <PlaylistThumb playlist={playlist} />
+              ))}
+            </ul>
+          </Container>
+        </section>
+      ))
+    }
+  </div>
 
-  <!-- Opens over the page when a cover is clicked. -->
+  <!-- Opens over the page when a cover or a search result is clicked. -->
   <ShortsViewer />
 </PageLayout>
 
-<script>
-  // Search box and tag filter. The tag is kept in the URL (?tag=algorithms) so a filtered list can
-  // be shared; the search is not, so it starts empty on every visit and refresh. A tile shows when
-  // it has the chosen tag and matches the search; matches are ranked as src/lib/short-search.ts
-  // explains, newest first within each rank.
-  import { foundText, queryWords, rankTile } from "@lib/short-search";
+<style>
+  .search-results :global(li) {
+    border-bottom: 1px solid rgb(226 232 240);
+  }
+  :global(.dark) .search-results :global(li) {
+    border-bottom-color: rgb(30 41 59);
+  }
+  .search-results :global(a) {
+    display: block;
+    padding: 0.75rem 0.25rem;
+  }
+  .search-results :global(.t) {
+    display: block;
+    font-weight: 600;
+  }
+  .search-results :global(.p) {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    opacity: 0.7;
+  }
+</style>
 
-  const filter = document.querySelector<HTMLElement>("[data-tag-filter]");
+<script>
+  // Search over every short. The index (/shorts/search.json) is fetched on first use, so the page
+  // itself stays light. Matches are ranked as src/lib/short-search.ts explains, newest first within
+  // each rank, and listed as links that open the short in the viewer. The search is not kept in the
+  // URL, so it starts empty on every visit and refresh.
+  import { foundText, queryWords, rankText } from "@lib/short-search";
+
+  type Row = [slug: string, title: string, part: string, other: string];
+
   const search = document.querySelector<HTMLInputElement>("[data-short-search]");
   const status = document.querySelector<HTMLElement>("[data-search-status]");
-  const playlistsSection = document.querySelector<HTMLElement>("[data-playlists]");
-  const tiles = [...document.querySelectorAll<HTMLElement>("[data-shorts] > li")];
-  const buttons = filter ? [...filter.querySelectorAll<HTMLButtonElement>("button")] : [];
-  const params = new URLSearchParams(location.search);
-  let tag = params.get("tag") ?? "all";
-  if (!buttons.some(b => b.dataset.tag === tag)) tag = "all";
-  if (search) search.value = "";
+  const results = document.querySelector<HTMLOListElement>("[data-results]")!;
+  const browse = document.querySelector<HTMLElement>("[data-browse]")!;
+  const titleWords = (t: string) => [...new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean))].join(" ");
 
-  const apply = () => {
-    const words = queryWords(search?.value ?? "");
-    buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tag === tag)));
-    let shown = 0;
-    tiles.forEach(tile => {
-      const tagOk = tag === "all" || tile.dataset.tags!.split(" ").includes(tag);
-      const rank = rankTile(tile, words);
-      tile.hidden = !(tagOk && rank >= 0);
-      tile.style.order = rank > 0 ? String(rank) : ""; // grid order; feed order within each group
-      if (!tile.hidden) shown++;
-    });
-    // While searching, hide the playlists so the results sit right under the box.
-    if (playlistsSection) playlistsSection.hidden = words.length > 0;
-    if (status) {
-      status.textContent = words.length === 0 && tag === "all" ? "" : foundText(shown);
+  type Indexed = { row: Row; title: string }; // title: the title's lowercased search words
+  let rows: Indexed[] | undefined;
+  let loading: Promise<void> | undefined;
+  const load = () =>
+    (loading ??= fetch("/shorts/search.json")
+      .then(r => r.json())
+      .then((data: Row[]) => {
+        rows = data.map(row => ({ row, title: titleWords(row[1]) }));
+      })
+      .catch(() => {
+        loading = undefined; // try again on the next keystroke
+      }));
+
+  const item = ([slug, title, part]: Row) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = `/shorts/${slug}/`;
+    a.dataset.openShort = "";
+    const t = document.createElement("span");
+    t.className = "t";
+    t.textContent = title;
+    a.append(t);
+    if (part) {
+      const p = document.createElement("span");
+      p.className = "p";
+      p.textContent = part;
+      a.append(p);
     }
-    const url = new URL(location.href);
-    if (tag === "all") url.searchParams.delete("tag");
-    else url.searchParams.set("tag", tag);
-    url.searchParams.delete("q"); // older links carried the search
-    history.replaceState(history.state, "", url);
+    li.append(a);
+    return li;
   };
 
-  buttons.forEach(b =>
-    b.addEventListener("click", () => {
-      tag = b.dataset.tag!;
-      apply();
-    }),
-  );
-  search?.addEventListener("input", apply);
+  const apply = async () => {
+    const words = queryWords(search?.value ?? "");
+    browse.hidden = words.length > 0;
+    if (words.length === 0) {
+      results.hidden = true;
+      results.replaceChildren();
+      if (status) status.textContent = "";
+      return;
+    }
+    if (!rows) {
+      if (status) status.textContent = "Searching…";
+      await load();
+      if (!rows) {
+        if (status) status.textContent = "Search is not available right now.";
+        return;
+      }
+    }
+    if (queryWords(search?.value ?? "").join(" ") !== words.join(" ")) return; // a newer search took over
+    const hits = rows
+      .map(({ row, title }, i) => ({ row, i, rank: rankText(title, row[3], words) }))
+      .filter(h => h.rank >= 0)
+      .sort((a, b) => a.rank - b.rank || a.i - b.i);
+    results.replaceChildren(...hits.map(h => item(h.row)));
+    results.hidden = hits.length === 0;
+    if (status) status.textContent = foundText(hits.length);
+  };
+
+  if (search) search.value = "";
+  search?.addEventListener("focus", () => void load(), { once: true });
+  search?.addEventListener("input", () => void apply());
+  // Older links carried a search or a topic filter in the URL; drop them.
+  const url = new URL(location.href);
+  if (url.searchParams.has("q") || url.searchParams.has("tag")) {
+    url.searchParams.delete("q");
+    url.searchParams.delete("tag");
+    history.replaceState(history.state, "", url);
+  }
   // Coming back with the Back button can restore the page as it was left; start the search over.
   window.addEventListener("pageshow", e => {
     if (e.persisted && search?.value) {
       search.value = "";
-      apply();
+      void apply();
     }
   });
-  apply();
 </script>

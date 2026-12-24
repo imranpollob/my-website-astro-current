@@ -1,4 +1,4 @@
-// Ranking for the shorts search boxes (/shorts/ and each playlist page). A tile carries
+// Ranking for the shorts search boxes (/shorts/ and each playlist page). A playlist tile carries
 // data-search-title (its title) and data-search (summary, tags, playlist and card title words),
 // both lowercased.
 // A tile matches when every typed word appears in it. Rank, lower first:
@@ -11,8 +11,13 @@
 export const queryWords = (query: string): string[] => query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
 export function rankTile(tile: HTMLElement, words: string[]): number {
-  const title = ` ${tile.dataset.searchTitle ?? ""}`;
-  const rest = ` ${tile.dataset.search ?? ""}`;
+  return rankText(tile.dataset.searchTitle ?? "", tile.dataset.search ?? "", words);
+}
+
+/** The same ranking for plain text: `title` and `other` are lowercased search words. */
+export function rankText(titleWords: string, otherWords: string, words: string[]): number {
+  const title = ` ${titleWords}`;
+  const rest = ` ${otherWords}`;
   const starts = (text: string) => words.every(w => text.includes(` ${w}`));
   const inside = (text: string) => words.every(w => text.includes(w));
   return starts(title) ? 0 : inside(title) ? 1 : starts(rest) ? 2 : inside(`${title} ${rest}`) ? 3 : -1;

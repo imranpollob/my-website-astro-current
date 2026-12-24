@@ -88,3 +88,12 @@ export const PLAYLISTS = {
 
 export type PlaylistId = keyof typeof PLAYLISTS
 export const PLAYLIST_IDS = Object.keys(PLAYLISTS) as [PlaylistId, ...PlaylistId[]]
+
+/** How /shorts/ groups the playlists, in display order. Every playlist id appears exactly once. */
+export const PLAYLIST_GROUPS: { title: string; ids: PlaylistId[] }[] = [
+  { title: "Blockchain and Web3", ids: ["blockchain", "solidity", "smart-accounts", "solana", "tokenization"] },
+  { title: "Systems", ids: ["system-design", "distributed-systems", "databases", "systems-performance"] },
+  { title: "Security and Cryptography", ids: ["cryptography", "identity", "web"] },
+  { title: "Languages", ids: ["go", "rust"] },
+  { title: "Coding interviews", ids: ["patterns", "neetcode-150"] },
+]

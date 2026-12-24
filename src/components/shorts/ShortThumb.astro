@@ -20,7 +20,7 @@ const rest = [summary, ...tags, part ?? ""].join(" ");
 const search = searchWords(`${rest} ${cardTitleWords(short, `${title} ${rest}`)}`);
 ---
 
-<li class="short-thumb" data-tags={tags.join(" ")} data-search-title={searchTitle} data-search={search}>
+<li class="short-thumb" data-search-title={searchTitle} data-search={search}>
   <a href={shortUrl(short)} data-open-short>
     <Figure name={cover.figure} />
     <div class="meta">
