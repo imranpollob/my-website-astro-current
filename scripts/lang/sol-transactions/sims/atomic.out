@@ -1,0 +1,3 @@
+withdrawal ok hot 97999995000 alice 2000000000 logged wd-7421 fee 5000
+batch of 3 with 5 SOL paid 0 logged 0 hot 4999995000
+same id twice: signatures differ yes, alice 4000000000 memos 2

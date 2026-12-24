@@ -1,0 +1,16 @@
+keys hot alice system memo
+header 1 0 2
+groups 1 0 1 2
+instruction 0 program 2 accounts [0, 1] data 12 bytes
+instruction 1 program 3 accounts [] data 7 bytes
+transfer data action 2 amount 2000000000
+memo data wd-7421
+size signatures 65
+size header 3
+size accounts 129
+size blockhash 32
+size instructions 28
+size total 257
+signature bytes 64 verifies yes after amount change no
+txid prefix f2UC3u
+short hot DCrL alice FPP2

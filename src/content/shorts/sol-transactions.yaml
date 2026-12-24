@@ -1,0 +1,124 @@
+title: What is inside a Solana transaction?
+summary: Signatures, an ordered account list, a recent blockhash and instructions that point by number, then the size limit and the formats that stretch it.
+draft: false
+music: focus
+date: 2027-01-11T18:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 2 }
+cover:
+  figure: sol-transactions/cover
+  intro: The exchange pays Alice. One small package of bytes says who pays, what happens, and who agreed.
+  size: 34
+sources:
+  - { title: "Solana: transactions", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/transactions/index.mdx" }
+  - { title: "Solana: transaction structure", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/transactions/transaction-structure.mdx" }
+  - { title: "Solana: versioned transactions", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/transactions/versioned-transactions.mdx" }
+  - { title: "Solana: instructions", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/instructions/instruction-structure.mdx" }
+  - { title: "Solana: payment with memo", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/payments/send-payments/payment-with-memo.mdx" }
+  - { title: "Memo program", url: "https://github.com/solana-program/memo" }
+  - { title: "solana-sdk: packet size", url: "https://github.com/anza-xyz/solana-sdk/blob/clock%40v2.2.3/packet/src/lib.rs" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+  - { title: "Cryptography: signatures", url: "https://imranpollob.com/shorts/cr-signature-schemes/" }
+  - { title: "System Design: withdrawals", url: "https://imranpollob.com/shorts/sd-withdrawals/" }
+
+cards:
+  - label: The puzzle
+    title: One payout, two jobs.
+    text: Alice asks the exchange for two SOL, the coin of Solana. The exchange must pay, and must write its withdrawal number on the chain too. Sent apart, one could land without the other. How do you tie them together?
+    figure: sol-transactions/two-jobs
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One transaction pays Alice, then writes a note. The note step fails. What happens to the payment?
+        options: [It is undone, It stays paid]
+        answer: 0
+        why: Every step succeeds, or every change is reverted.
+
+  - label: The idea
+    title: A signed order with steps.
+    text: Think of an order form. It names who is involved, then lists the steps. You sign the finished form. On Solana that is a transaction. It is signatures plus a message of instructions.
+    figure: sol-transactions/order-form
+
+  - label: Atomic
+    title: All steps, or none.
+    text: Each instruction asks one program to do one thing. They run as one unit. If any step fails, every change is undone. The fee is still taken.
+    figure: sol-transactions/all-or-none
+
+  - label: The withdrawal
+    title: Signatures cover the message.
+    text: The exchange's hot wallet signs the whole message with its private key. Change one byte, such as the amount, and the signature no longer matches. Each required signer adds a sixty four byte signature. The Cryptography short on signatures shows how signing works.
+    figure: sol-transactions/signed-message
+
+  - label: The message
+    title: The message has four parts.
+    text: In the classic format, first comes a header with three counts. Then every account the steps will use. Then a recent blockhash, which a later part explains. Last, the instructions. Our withdrawal has four accounts and two instructions.
+    figure: sol-transactions/four-parts
+
+  - label: Permissions
+    title: Position gives permission.
+    text: The Blockchain short on Solana showed why accounts are listed up front. They go in a fixed order. Signers who write. Signers who only read. Others who are written. Others only read. The header counts mark the borders. Our hot wallet comes first, then Alice, then the two programs.
+    figure: sol-transactions/account-order
+
+  - label: Instructions
+    title: Instructions point by number.
+    text: An instruction never repeats an address. It holds its program's position in the list, the positions of its accounts, and some data. The transfer points to program two, accounts zero and one. Its data says transfer two SOL. The memo, a short note, points to program three. Its data is just the withdrawal number.
+    figure: sol-transactions/by-number
+
+  - label: The walk
+    title: Build, sign, save, send.
+    text: The exchange fetches a recent blockhash and builds the message. It signs. The first signer pays the fee, and that first signature is also the transaction's ID. Save the ID, then send. The transfer and the memo land together.
+    figure: sol-transactions/send-walk
+
+  - label: The limit
+    title: A transaction has a size limit.
+    text: At the time of writing, the classic formats allow one thousand two hundred thirty two bytes. Our withdrawal takes two hundred fifty seven. A batch payout adds forty nine bytes for each new person. Twenty people fit. The twenty first does not.
+    figure: sol-transactions/size-bar
+
+  - label: Lookup tables
+    title: A table swaps addresses for numbers.
+    text: Version zero adds lookup tables. A table is an account holding many addresses, filled earlier. The transaction then names a person with one byte instead of thirty two. Twenty one payouts now take six hundred twenty two bytes. The limit stays, and signers cannot come from a table.
+    figure: sol-transactions/lookup-table
+
+  - label: New format
+    title: Version one raises the bar.
+    text: A newer format, version one, allows four thousand ninety six bytes. It writes every address in full and drops lookup tables. At the time of writing, Solana's docs say it is active on mainnet, with at most sixty four accounts. In our batch, accounts run out before bytes do.
+    figure: sol-transactions/version-one
+
+  - label: Watch out
+    title: Old readers choke on it.
+    text: The exchange's watcher reads blocks. Unless it says it accepts version one, a single such transaction makes the whole block request fail. Every deposit in that block goes unread. So tell every read call that you accept it.
+    figure: sol-transactions/old-reader
+
+  - label: Watch out
+    title: Check where the money goes.
+    text: A plain SOL transfer can add money to any account. Nothing checks that the receiver can ever send it out. Part one showed that only an account's owner program can take money out. Send it to a token's mint or a program, and it may be stuck there. Check the address before you sign.
+    figure: sol-transactions/check-target
+
+  - label: Watch out
+    title: A memo is a label, not a lock.
+    text: Sign the same withdrawal number twice, with two blockhashes, and both transactions can pay. The memo program never checks for repeats. Your service must, as the System Design short on withdrawals shows. And the memo is public, so never put a name in it.
+    figure: sol-transactions/memo-label
+
+  - quiz:
+      - q: How does an instruction name an account?
+        options: [By its full address, By its position in the list]
+        answer: 1
+        why: The message lists each address once. Instructions point into that list.
+      - q: A batch is too big. What does a lookup table do?
+        options: [Shrinks each address, Raises the byte limit]
+        answer: 0
+        why: One byte replaces thirty two. The limit stays where it was.
+      - q: Two signed transactions carry the same withdrawal number. Does the memo stop the second?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The memo is only logged. Your service has to stop repeats.
+
+  - recap:
+      points:
+        - title: One signed order.
+          text: All steps, or none.
+        - title: Order gives rights.
+          text: Steps use numbers.
+        - title: Space is a budget.
+          text: Names cost bytes.
+      tagline: Sign it, and it lands whole.

@@ -1,0 +1,9 @@
+packet limit 1232
+one payout legacy 257
+each extra payee legacy 49 address 32 instruction 17
+legacy fits 20 size 1188
+legacy next 21 size 1237 over by 5
+table same payout 21 size 622 static keys 3
+each extra payee table 18 index 1 instruction 17
+table fits 54 size 1216
+v1 limit 4096 fits 61 size 3271 accounts 64 cap 64
