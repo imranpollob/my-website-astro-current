@@ -95,7 +95,7 @@ These are the same as the Distributed Systems plan (`docs/distributed-systems-sh
 
 **Teach.** Encrypting every secret directly with one master key means the master key touches everything, and rotating it means re-encrypting everything. **Envelope encryption** uses a fresh data key per secret, encrypts the data with it, then encrypts (wraps) the data key with a master key held in a **KMS** or HSM that never releases it. Rotation rewraps small data keys, not the data. Access to unwrap is logged and can be limited by policy.
 
-**Blockchain case.** A custody service stores millions of encrypted key shares. Each share has its own data key, wrapped by a master key in a cloud KMS or an HSM. Stealing the database gives only wrapped keys. Rotating the master key rewraps them without touching any share. Unwrapping requires a call the KMS logs and can deny.
+**Blockchain case.** A custody service stores millions of encrypted key shares. Each share has its own data key, wrapped by a master key in a cloud KMS or an HSM. Stealing the database gives only wrapped keys. Rotating the master key adds a new key version but does not rewrap anything by itself (AWS and Google KMS docs); a separate job rewraps each data key under the new version without touching any share, and only then may the old version be destroyed. Unwrapping requires a call the KMS logs and can deny.
 
 **Animate.** A letter (the share) in an envelope sealed with a small key; that small key in a second envelope sealed by the master key in a vault. A thief carrying off a box of double envelopes that open nothing. Rotation: only the outer envelopes swapped.
 
