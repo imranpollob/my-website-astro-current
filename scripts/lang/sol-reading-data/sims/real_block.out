@@ -1,0 +1,13 @@
+response_bytes 1300601
+transactions 338
+failed 58
+usdc_transactions 19
+usdc_failed 6
+failed_that_paid_a_fee 58
+failed_that_moved_a_token 0
+new_token_accounts 1
+lookup_position message_accounts all_accounts 25 21 39
+deposit 3hVztn 1.452555
+deposit BRgjgF 177.875309
+deposit 14VAHG 100.721111
+failed_only_account_deposits 0

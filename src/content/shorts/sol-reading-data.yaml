@@ -1,0 +1,132 @@
+title: How do you read Solana data at scale?
+summary: Why asking about each address stops working, how to read block by block or stream, and how to find deposits from before and after balances.
+draft: false
+music: space-star-sequencer
+date: 2027-01-13T12:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 7 }
+cover:
+  figure: sol-reading-data/cover
+  intro: Twenty thousand addresses to watch. Do you ask about each one, or read every block once?
+  size: 34
+sources:
+  - { title: "Exchange guide", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/defi/exchange.mdx" }
+  - { title: "getSignaturesForAddress", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/http/getsignaturesforaddress.mdx" }
+  - { title: "getBlocks", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/http/getblocks.mdx" }
+  - { title: "getBlock", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/http/getblock.mdx" }
+  - { title: "Commitment", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/index.mdx" }
+  - { title: "Finality", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/defi/finality.mdx" }
+  - { title: "Transactions", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/transactions/index.mdx" }
+  - { title: "Payment indexing", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/payments/accept-payments/indexing.mdx" }
+  - { title: "Geyser plugins", url: "https://docs.anza.xyz/validator/geyser" }
+  - { title: "Yellowstone gRPC", url: "https://github.com/rpcpool/yellowstone-grpc" }
+  - { title: "Helius delivery", url: "https://www.helius.dev/docs/laserstream/delivery-guarantees" }
+  - { title: "System Design: streaming", url: "https://imranpollob.com/shorts/sd-chain-streaming/" }
+  - { title: "System Design: indexing", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+  - { title: "System Design: gateways", url: "https://imranpollob.com/shorts/sd-rpc-gateway/" }
+
+cards:
+  - label: The puzzle
+    title: The watcher that cannot keep up.
+    text: An exchange gives each user a wallet address and a USDC token account. Part one showed why it must watch both. So its watcher asks about each one, again and again. Anything new? With ten thousand users, that is twenty thousand addresses. The calls pile up, and the node starts saying slow down. Is there a better way?
+    figure: sol-reading-data/too-many-calls
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The exchange doubles its users. What happens to the number of calls?
+        options: [It stays the same, It doubles]
+        answer: 1
+        why: Each new address needs its own questions.
+      - q: Where are many users' deposits already written down together?
+        options: [In each block, In your database]
+        answer: 0
+        why: A block lists all the transactions of its slot.
+
+  - label: The idea
+    title: Read the list once.
+    text: Think of a mail room. You could ring every flat and ask if a parcel came. Or you could read today's delivery list once, and mark your names. Many systems face this choice. Asking grows with the number of names. Reading grows with the news itself.
+    figure: sol-reading-data/mail-room
+
+  - label: By address
+    title: Address history walks backwards.
+    text: A node can list the transactions that touched one address, newest first, at most a thousand a call. To catch up, you page back to the last one you saw. Then you fetch each one to learn what it did. Here, two thousand five hundred new ones cost two thousand five hundred and three calls. Solana's exchange guide says this suits only a few accounts.
+    figure: sol-reading-data/walk-back
+
+  - label: Block by block
+    title: Read each block once.
+    text: The better way starts at your bookmark, the last slot you finished. Ask which slots from there have a block. Then fetch those blocks, one at a time. Part five showed that some slots stay empty. Those are simply not on the list. One block holds every user's transactions. Tell the node you accept the newest format, as part two showed.
+    figure: sol-reading-data/block-by-block
+
+  - label: The cost
+    title: Work follows the chain.
+    text: At the time of writing, a slot aims at two hundred milliseconds. So at most five blocks a second, for ten users or a million. Asking twenty thousand addresses every ten seconds is two thousand calls a second, in our made up case. The System Design short on gateways showed how calls get capped. The price is size. One real block was one point three megabytes.
+    figure: sol-reading-data/chain-pace
+
+  - label: A real block
+    title: Everything is in there.
+    text: We saved one real mainnet block. It held three hundred and thirty eight transactions. Nineteen of them touched USDC token accounts. Fifty eight had failed, including six of those nineteen. Failed ones are not thrown away. They sit in the block, with the error written on them.
+    figure: sol-reading-data/real-block
+
+  - label: Failed ones
+    title: A failed transfer still pays a fee.
+    text: Say Bob tries to send the exchange twenty five USDC, but holds only ten. The transaction fails, and every change is undone. Yet it lands in a block, and Bob pays the fee. All fifty eight failed ones in our saved block paid a fee, and no token balance moved. A watcher that reads only instructions would credit Bob. Check the error first.
+    figure: sol-reading-data/failed-fee
+
+  - label: The deposit
+    title: Believe the balances, not the orders.
+    text: Each transaction records token balances before and after it ran. Each entry gives the account, mint, amount, and usually the owner. For your USDC token accounts, take after minus before. That is the net change, however many transfers happened inside. Some tokens take a fee, as part six showed. The balance shows what really arrived.
+    figure: sol-reading-data/before-after
+
+  - label: First deposit
+    title: A new account has no before.
+    text: Bob's first deposit can create the token account in the same transaction. Before it ran, that account did not exist. So it shows up only in the after list, holding twenty USDC. Treat a missing before as zero. A watcher that demands both entries skips Bob's first deposit.
+    figure: sol-reading-data/new-account
+
+  - label: Lookup tables
+    title: Positions count the whole list.
+    text: Balances point to accounts by position, counting from zero. Part two showed that some accounts come from a lookup table. In the plain response, those are listed apart. In our saved block, one USDC account sat at position twenty five, but the message listed only twenty one. Ask for the parsed form, which lists them all.
+    figure: sol-reading-data/full-list
+
+  - label: Streaming
+    title: Or let the node push.
+    text: Reading blocks gives only settled data. At the time of writing, those calls refuse processed, the level part five showed. For an early pending, stream instead. A Geyser plugin runs inside a validator and hands out transactions as they happen. Yellowstone, one such plugin, can send only those that use your token accounts.
+    figure: sol-reading-data/push-stream
+
+  - label: Both together
+    title: Stream for speed, blocks for truth.
+    text: A stream connection can drop. Some services replay a recent window, not forever. And a processed update can still be skipped. So let the stream show pending, and let the block reader credit the money. It reads from your bookmark, so a gap in the stream loses nothing. The System Design short on streaming covers the rest.
+    figure: sol-reading-data/stream-gap
+
+  - label: A walk
+    title: Follow Bob's deposit.
+    text: The Solana adapter offers the same interface as the Ethereum one. The stream reports Bob's twenty USDC at processed, so the exchange shows pending. Then the block reader reaches that slot. There is no error, and Bob's token account goes from nothing to twenty. It credits Bob as finalized. An Ethereum adapter reads token logs. This one compares balances.
+    figure: sol-reading-data/follow-deposit
+
+  - label: Watch out
+    title: Move the bookmark last.
+    text: Move the bookmark first, then crash, and that slot is never read again. Bob's money arrived, and you never noticed. So save the deposits and the bookmark in one database transaction. After a restart you may see a slot twice. Key each deposit by its signature and token account, so repeats do nothing. The System Design short on block indexing handles repeats too.
+    figure: sol-reading-data/bookmark-last
+
+  - quiz:
+      - q: A block shows a USDC transfer with an error. What moved?
+        options: [Only the fee, The fee and the USDC]
+        answer: 0
+        why: Every change is undone, but the fee is paid.
+      - q: Your token account appears only in the after list. What did it hold before?
+        options: [Unknown so skip it, Nothing]
+        answer: 1
+        why: It was just created, so treat the before as zero.
+      - q: A stream showed a pending deposit. What should credit the money?
+        options: [The stream update, The finalized block]
+        answer: 1
+        why: A processed update can still be skipped.
+
+  - recap:
+      points:
+        - title: Read the news once.
+          text: Not one name at a time.
+        - title: Trust balances.
+          text: After minus before.
+        - title: Credit at final.
+          text: Move the bookmark last.
+      tagline: Count what changed.

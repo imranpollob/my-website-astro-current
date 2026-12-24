@@ -1,0 +1,4 @@
+slots_with_blocks 100 101 103 104 106
+bookmark_first lost 1 rows 2 repeats_ignored 0
+rows_then_bookmark lost 0 rows 3 repeats_ignored 2
+one_transaction lost 0 rows 3 repeats_ignored 1

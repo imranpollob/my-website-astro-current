@@ -1,0 +1,12 @@
+addresses 20000
+poll_calls_per_second 2000
+most_block_reads_per_second 5
+toy_call_limit 1600 polling_is_over_it True
+users 1000 polls 200 block_reads 5
+users 5000 polls 1000 block_reads 5
+users 10000 polls 2000 block_reads 5
+users 20000 polls 4000 block_reads 5
+new_signatures 2500
+history_pages 3
+detail_calls 2500
+all_calls 2503

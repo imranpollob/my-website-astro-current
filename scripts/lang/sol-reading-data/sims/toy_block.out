@@ -1,0 +1,7 @@
+credit sigAlice AliceUSDC 40
+credit sigBobNew BobUSDC 20
+fee_token_sent 100 arrived 99
+instruction_reader_credits_extra 25
+before_and_after_reader_misses 1
+failed_fee_lamports 5000
+static_list_lookup_of_position 25 fails_with 21 keys
