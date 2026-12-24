@@ -40,6 +40,7 @@ cards:
     title: The clerk keeps a copy.
     text: The kernel is the clerk between programs and the disk. N1 asks for one page of a file. Part two showed that memory is handled in pages, and so are files. The clerk walks to the shelf, fetches the page, and leaves a copy on the desk. These copies are the page cache.
     figure: os-page-cache/keep-copy
+    links: [{ text: "Part two", to: os-virtual-memory }]
 
   - label: The second read
     title: Next time, the shelf is skipped.
@@ -70,6 +71,7 @@ cards:
     title: Reboot the machine, lose the cache.
     text: Now Alice reboots the whole machine instead. Memory is wiped, cache and all. N1 comes back healthy, but most of its first reads walk to the shelf. It speeds up only as the desk fills again. The Databases short on the buffer pool watched that warm up.
     figure: os-page-cache/reboot
+    links: [{ text: "The Databases short on the buffer pool", to: db-buffer-pool }]
 
   - label: The walk
     title: Count the trips to disk.
@@ -80,6 +82,7 @@ cards:
     title: Some nodes live in this cache.
     text: Part two showed that a file can be mapped into memory. Erigon, an Ethereum node, reads its database through such a map. Its docs say to leave memory free for the page cache. For a node like this, a full cache may be the database, hard at work.
     figure: os-page-cache/mapped-node
+    links: [{ text: "Part two", to: os-virtual-memory }]
 
   - label: Writes
     title: A write stops at the desk too.
@@ -90,6 +93,7 @@ cards:
     title: Written does not mean saved.
     text: The write call returned, so it looks done. Cut the power before writeback, and the new balance is gone. To be sure, N1 calls fsync, which waits until the disk reports it has the data. A program crash alone is different. The kernel still holds the page, and writes it out. The Databases short on what saved really means goes further.
     figure: os-page-cache/not-saved
+    links: [{ text: "The Databases short on what saved really means", to: db-crash-recovery }]
 
   - label: Watch out
     title: Your disk test may time memory.

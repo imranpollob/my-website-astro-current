@@ -41,6 +41,7 @@ cards:
     title: A writer locks the row.
     text: Part ten showed that readers need not wait for writers. Two writers of one row are different. The first one to change Alice's row locks it, like taking the only key to a room. The second waits at the door. The key comes back when the first one commits or rolls back.
     figure: db-locks/row-lock
+    links: [{ text: "Part ten", to: db-mvcc }]
 
   - label: The general idea
     title: Each holds what the other needs.
@@ -66,6 +67,7 @@ cards:
     title: Retry the whole transfer.
     text: Your code gets an error for the cancelled transfer. Run all of it again, from the first step, as the Distributed Systems short on transactions showed. This time nothing is in the way. Account three ends at ninety five, and account eight at fifty five. Together, they still hold one hundred and fifty.
     figure: db-locks/retry-whole
+    links: [{ text: "the Distributed Systems short on transactions", to: ds-transactions }]
 
   - label: The fix
     title: Always lock the lower number first.
@@ -91,11 +93,13 @@ cards:
     title: Or take every lock at once.
     text: A Solana transaction names its accounts before it runs. At the time of writing, the Agave validator client locks all of them together, or none. So nothing holds one account while waiting for another. The Blockchain short on Solana goes further.
     figure: db-locks/all-or-none
+    links: [{ text: "The Blockchain short on Solana", to: bc-solana }]
 
   - label: Watch out
     title: A held lock makes a queue.
     text: A lock lasts until the transaction ends. Hold account three while you wait on a slow node, and every transfer that needs it lines up behind you. There is no loop, so the deadlock check will not step in. Finish the slow work before you lock, as the Go short on storing data advises.
     figure: db-locks/long-hold
+    links: [{ text: "the Go short on storing data", to: go-postgres }]
 
   - quiz:
       - q: Two transfers run in opposite directions. Which rule prevents a deadlock?

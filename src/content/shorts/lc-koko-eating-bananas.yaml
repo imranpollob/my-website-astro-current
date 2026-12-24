@@ -63,6 +63,7 @@ cards:
     title: Search the speeds, not the piles.
     text: This is the modified binary search pattern, part twelve of Coding Patterns. Line up every speed. First they are all too slow, then they are all fast enough, and the answer flips only once. So check the middle speed, and drop the half that cannot hold the first fast one.
     figure: lc-koko-eating-bananas/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: Why it works
     title: A faster speed never needs more hours.

@@ -67,6 +67,7 @@ cards:
     title: Keep only the newest rot.
     text: Only last minute's new rot can spoil anything now. So keep just those in a queue, and start it with every rotten orange at once. It is the island flood from Coding Patterns, part two, run from many starts. This is multi source breadth first search.
     figure: lc-rotting-oranges/key-idea
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: Why it works
     title: The nearest rot always arrives first.

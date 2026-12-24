@@ -42,6 +42,7 @@ cards:
     title: First, the bank only holds it.
     text: This step is called authorization. Alice's bank checks that the card is valid, and that she has the money. If all is well, it says approved, and sets forty dollars aside. Nothing has moved yet. It works like the hold in part twelve.
     figure: sd-payment-flow/bank-holds
+    links: [{ text: "part twelve", to: sd-ledger }]
 
   - label: Capture and settle
     title: The money moves later.
@@ -78,6 +79,7 @@ cards:
     title: Every call carries one key.
     text: Part eight's idempotency key comes next. The shop saves the order and its key first, then calls. The reply is lost, so it asks again with the same key. The processor knows the key, and returns the first answer. One hold, however many tries. In our toy, a new key on every try held two hundred payments twice or more.
     figure: sd-payment-flow/one-key
+    links: [{ text: "Part eight", to: sd-api-design }]
 
   - label: Change three
     title: News comes later, maybe twice.
@@ -93,6 +95,7 @@ cards:
     title: Some messages never arrive.
     text: Stripe retries a failed webhook for up to three days, in live mode. Your server can be down longer, or your own code can drop one. So every day, match your records with the processor's report, as part twelve did with a bank. Order forty two shows a capture you never saw. Feed it through the same state machine. Orders in the payout become settled.
     figure: sd-payment-flow/match-report
+    links: [{ text: "part twelve", to: sd-ledger }]
 
   - label: The walk
     title: Alice's order, end to end.
@@ -108,6 +111,7 @@ cards:
     title: A transfer replaces the hold.
     text: Alice could pay with a stablecoin, as in the Blockchain short on stablecoins. Her wallet sends it on a chain. At the time of writing, Stripe offers no hold and later capture for these, and no chargebacks. A refund is a new transfer back to her wallet. Take the coins yourself, and you must wait for the chain, as the Blockchain short on exchange deposits shows.
     figure: sd-payment-flow/stable-transfer
+    links: [{ text: "the Blockchain short on stablecoins", to: bc-stablecoins }, { text: "the Blockchain short on exchange deposits", to: bc-exchange-deposits }]
 
   - quiz:
       - q: A payment is authorized but never captured. Has Bob been paid?

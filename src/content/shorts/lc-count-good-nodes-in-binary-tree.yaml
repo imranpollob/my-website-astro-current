@@ -58,6 +58,7 @@ cards:
     title: "Carry one number down: the biggest so far."
     text: This is the tree depth first search pattern, part nine of Coding Patterns. Ask what each call passes down. Pass down the biggest number above. A node is good if it is at least that big. Its children then get the bigger of the two.
     figure: lc-count-good-nodes-in-binary-tree/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Only the biggest number above matters.

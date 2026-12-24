@@ -52,16 +52,19 @@ cards:
     title: A chain is a clock everyone shares.
     text: A chain gives every event the same address on every node. First the block height. Then the transaction's place inside the block. Then the log number, for each note a contract records. Compare height first, then place, then log. Part five ordered writes this way, with no clock.
     figure: ds-logical-clocks/chain-clock
+    links: [{ text: "Part five", to: ds-clocks }]
 
   - label: Before the block
     title: Waiting payments have no one order.
     text: A waiting payment has no height or place. As the Blockchain short on nodes showed, each node keeps its own list, the mempool. Alice, Bob and Carol send to different nodes, unaware of each other. So their payments are concurrent. Gossip travels at different speeds, and each node lists them differently.
     figure: ds-logical-clocks/own-lists
+    links: [{ text: "the Blockchain short on nodes", to: bc-nodes }]
 
   - label: A walk
     title: The block picks one order.
     text: Say node two proposes block one hundred and one, using its own list. Bob first, then Alice, then Carol. The block reaches the other nodes. Node one heard Alice first, but takes the block's order. Everyone stamps the same positions. The System Design short on rollup sequencers gives that job to one service.
     figure: ds-logical-clocks/block-picks
+    links: [{ text: "The System Design short on rollup sequencers", to: sd-rollup-sequencer }]
 
   - label: Watch out
     title: Until final, a position can move.

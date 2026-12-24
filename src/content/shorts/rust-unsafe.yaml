@@ -25,6 +25,7 @@ cards:
     title: Does unsafe switch the rules off?
     text: Part four showed a mistake. We borrow the first item of a list, push a new item, then use the borrow. The compiler refused. Now we wrap the same lines in an unsafe block. Does it compile?
     figure: rust-unsafe/same-mistake
+    links: [{ text: "Part four", to: rust-borrowing }]
 
   - prompt: Think before you tap.
     quiz:
@@ -68,6 +69,7 @@ cards:
   - title: Unsafe impl is a signed promise.
     text: Part twenty two showed Send, the marker for crossing threads. A type that holds a raw pointer does not get it, so sending it fails to build. Write unsafe impl Send, and it builds. The compiler checked nothing new. It took your word. Here the slot is the only owner, so the promise is true. A false one can cause a data race.
     figure: rust-unsafe/signed-promise
+    links: [{ text: "Part twenty two", to: rust-threads }]
 
   - label: Watch out
     title: It ran fine, and it is still wrong.

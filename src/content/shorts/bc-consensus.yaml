@@ -24,6 +24,7 @@ cards:
     title: Five computers, two answers.
     text: Mallory sends one coin to Bob and also to Carol. Part one showed the fix, one agreed order. Three of these five computers heard Bob first. Two heard Carol first. Nobody is in charge, so who decides?
     figure: bc-consensus/five-two-answers
+    links: [{ text: "Part one", to: bc-why-blockchain }]
 
   - prompt: Think before you tap.
     quiz:
@@ -93,6 +94,7 @@ cards:
   - title: Two families of answers.
     text: The first family follows the chain with the most work, often called the longest chain. Bitcoin does this, and Part five showed how that work guards old blocks. The second family votes on each block until enough nodes agree. It is called Byzantine fault tolerant voting. Later parts take each in turn.
     figure: bc-consensus/two-families
+    links: [{ text: "Part five", to: bc-chained-blocks }]
 
   - label: The walk
     title: Cut the network in two.

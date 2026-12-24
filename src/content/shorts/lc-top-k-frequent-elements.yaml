@@ -64,6 +64,7 @@ cards:
     title: Keep only the best k, not everything.
     text: We never needed the whole ranking. Keep only k values, and let each new value fight for a place. This is the top k elements pattern, part fourteen of Coding Patterns. A min heap of size k keeps the weakest keeper on top. A new value only has to beat it.
     figure: lc-top-k-frequent-elements/keep-k
+    links: [{ text: "part fourteen", to: top-k-elements }]
 
   - label: The walk
     title: Five values fight for two places.

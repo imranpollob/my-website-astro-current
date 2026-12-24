@@ -86,6 +86,7 @@ cards:
     title: Replicas add reads, not writes.
     text: A replica is a copy that replays the main database's changes. With made-up numbers, nine hundred reads a second over three copies is three hundred each. But every copy still replays every write. And a copy runs a little behind, so a read just after a write can be stale, like the cache in part four.
     figure: sd-databases/replicas
+    links: [{ text: "part four", to: sd-caching }]
 
   - label: More writes
     title: Shards add writes, but split transactions.
@@ -101,6 +102,7 @@ cards:
     title: Do the arithmetic before you shard.
     text: Ten thousand users making twenty writes a day is about two writes a second. Those numbers are made up, but the habit is real. Sharding that load would add cross-shard work for a problem you do not have. Run the estimates from part two first.
     figure: sd-databases/do-the-math
+    links: [{ text: "part two", to: sd-estimates }]
 
   - label: Watch out
     title: With only get and set, both requests win.

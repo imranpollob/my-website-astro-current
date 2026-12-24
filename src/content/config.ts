@@ -21,6 +21,8 @@ const conceptCard = z
     title: z.string(),
     text: z.string(),
     figure,
+    // Phrases in `text` that link to another short: `to` is its slug. See components/shorts/links.ts.
+    links: z.array(z.object({ text: z.string(), to: z.string().regex(/^[a-z0-9-]+$/) }).strict()).optional(),
   })
   .strict()
 

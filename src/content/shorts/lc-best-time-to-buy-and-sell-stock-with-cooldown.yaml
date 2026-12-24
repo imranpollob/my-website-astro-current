@@ -63,6 +63,7 @@ cards:
     title: Keep only the richest way into each spot.
     text: A day ends in only three spots. So for each day, keep three numbers, the most money you can have when holding, just sold, or free. Build each day from the day before. This is the dynamic programming pattern, part twenty four of Coding Patterns.
     figure: lc-best-time-to-buy-and-sell-stock-with-cooldown/keep-richest
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: A poorer plan in the same spot never wins.

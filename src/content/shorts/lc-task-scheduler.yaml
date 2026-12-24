@@ -61,6 +61,7 @@ cards:
     title: Run the ready letter with the most copies left.
     text: There is no need to try every choice. Keep the counts of ready letters in a max heap, with the biggest on top. This is the top K elements pattern, part fourteen of Coding Patterns. A letter that just ran waits in a queue until its rest is over.
     figure: lc-task-scheduler/most-left
+    links: [{ text: "part fourteen", to: top-k-elements }]
 
   - label: Why it works
     title: A busy letter saved for last waits alone.

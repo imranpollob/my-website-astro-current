@@ -68,6 +68,7 @@ cards:
     title: Drop the rows that overshoot, then merge the rest.
     text: A row with any number above the target can never help, so drop it once. Every other row is safe, so merge all of them. This is the greedy pattern, part twenty two of Coding Patterns. Take each safe row, and never undo it.
     figure: lc-merge-triplets-to-form-target-triplet/key-idea
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: A number that is too big stays too big.

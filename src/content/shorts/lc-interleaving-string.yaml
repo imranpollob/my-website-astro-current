@@ -77,6 +77,7 @@ cards:
     title: Only the two counts matter.
     text: How you shared out the letters so far does not change what is left. So a spot is just two numbers, the letters used from dog and from door. Mark each spot once in a grid, only twenty spots here. This is dynamic programming, part twenty four of Coding Patterns.
     figure: lc-interleaving-string/two-counts
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: The grid
     title: Each cell answers yes or no.

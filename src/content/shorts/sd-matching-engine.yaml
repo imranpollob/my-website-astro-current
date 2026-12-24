@@ -92,6 +92,7 @@ cards:
     title: Check the money before the line.
     text: The engine never stops to ask about balances. A risk check runs first, and holds the money in part twelve's ledger. So the same money cannot back two orders. After matching, the ledger and the price feed read the engine's numbered events. On Coinbase's public feed, a skipped number means a message was dropped.
     figure: sd-matching-engine/around-engine
+    links: [{ text: "part twelve", to: sd-ledger }]
 
   - label: The walk
     title: Alice's eight coins, end to end.

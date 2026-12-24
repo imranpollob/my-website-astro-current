@@ -58,6 +58,7 @@ cards:
     title: Only the heaviest needs to be on top.
     text: A turn asks for just two stones, the heaviest and the next. The rest can wait in a loose order. A max heap does this, with the heaviest on top, and each change takes about log n steps. This is the top k elements pattern, part fourteen of Coding Patterns.
     figure: lc-last-stone-weight/key-idea
+    links: [{ text: "part fourteen", to: top-k-elements }]
 
   - label: The walk
     title: Pop twice, then push the difference.

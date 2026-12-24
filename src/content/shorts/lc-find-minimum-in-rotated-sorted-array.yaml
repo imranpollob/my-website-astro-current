@@ -72,6 +72,7 @@ cards:
     title: Compare the middle with the last number.
     text: This is the modified binary search pattern, part twelve of Coding Patterns. That short searched a rotated list for a target. Here there is no target, so we hunt for the drop. One look at the middle says which piece it is in, and half the list can go.
     figure: lc-find-minimum-in-rotated-sorted-array/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: Why it works
     title: Bigger than the last means the drop is ahead.

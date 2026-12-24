@@ -62,10 +62,12 @@ cards:
   - title: Make zero mean unknown.
     text: Part three showed that every variable starts at zero. Suppose placed came first, as zero. Then a brand new order would look placed, though nobody placed it. Put unknown first instead. Now an unset order says so.
     figure: go-enums-switch/unknown-first
+    links: [{ text: "Part three", to: go-types }]
 
   - title: Give each state a name to print.
     text: Printing a state shows only its number. So attach a function called String to the type. The print line calls it and shows the name. Part eight explains these attached functions.
     figure: go-enums-switch/string-method
+    links: [{ text: "Part eight", to: go-functions-methods }]
 
   - title: A tool can write that function.
     text: Typing every name again invites mistakes. The stringer tool does it for you. Install it once, add one comment line, and run go generate. It writes a new Go file with the names. Run it again after you add a state.

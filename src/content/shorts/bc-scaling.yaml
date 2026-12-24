@@ -39,6 +39,7 @@ cards:
   - title: Every node redoes every payment.
     text: Part eleven showed that a full node runs each payment itself. A thousand payments are not split between a thousand computers. Every computer does all thousand. So adding computers adds no room. The limit is what one ordinary computer can do.
     figure: bc-scaling/redo-everything
+    links: [{ text: "Part eleven", to: bc-nodes }]
 
   - title: A bigger block sends three bills.
     text: Each node must download the block, run it, and keep it. That costs bandwidth, processing power and disk. Take one megabyte every twelve seconds. Keep every byte, and that is two point six terabytes a year. At ten megabytes, it is twenty six.
@@ -64,6 +65,7 @@ cards:
   - title: Faster blocks waste work.
     text: So shorten the time between blocks instead. News still takes time to spread, and part eight showed two miners winning at once. In a toy mining chain, news takes two seconds. With a block every ten minutes, under one in a hundred goes stale. Every twelve seconds, thirteen. Every four seconds, thirty.
     figure: bc-scaling/faster-waste
+    links: [{ text: "part eight", to: bc-forks }]
 
   - title: Stale blocks favor the big.
     text: A big mining pool hears its own blocks at once. So it wastes less than a small one. With a block every four seconds in our toy, a pool with thirty percent of the power earns almost thirty five percent of the chain's blocks. That pulls miners into big pools. Proof of stake can avoid this race, but not the other costs.

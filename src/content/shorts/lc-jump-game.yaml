@@ -68,6 +68,7 @@ cards:
     title: Keep one number, how far you can reach.
     text: Walk left to right. At each cell, work out the farthest cell you could land on from there. Keep the biggest, and never undo it. This is the greedy pattern, part twenty two of Coding Patterns. Take the best looking choice now, and never go back.
     figure: lc-jump-game/reach-number
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: Everything up to the reach can be reached.

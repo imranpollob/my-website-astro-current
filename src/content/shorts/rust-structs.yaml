@@ -62,6 +62,7 @@ cards:
   - title: A shared self only looks.
     text: Write self with an ampersand, and the method borrows the value. It is the shared borrow from part four. You do not write the ampersand when you call. Rust adds it for you. Both of these lines do the same thing. The wallet is still yours.
     figure: rust-structs/shared-self
+    links: [{ text: "part four", to: rust-borrowing }]
 
   - title: A mutable self can change it.
     text: Add mut, and the method borrows the value exclusively and may change it. Deposit adds thirty, and fifty becomes eighty. The wallet itself must be declared mutable. Without that, the build fails.
@@ -70,6 +71,7 @@ cards:
   - title: Plain self takes the value.
     text: With no ampersand, the method owns the value. This is a move, like in part three. Close takes the wallet, hands back the cash, and the wallet is dropped. Use it when the value is finished.
     figure: rust-structs/plain-self
+    links: [{ text: "part three", to: rust-ownership }]
 
   - label: Watch out
     title: After that call, the wallet is gone.
@@ -83,6 +85,7 @@ cards:
   - title: Derive Debug to print a struct.
     text: Printing a struct fails at first, because Rust does not guess a format. Put derive Debug above it. Then a colon and question mark in the braces prints every field. Traits like Debug get their own part, part fifteen.
     figure: rust-structs/derive-debug
+    links: [{ text: "part fifteen", to: rust-traits }]
 
   - title: Follow one wallet from start to close.
     text: New makes a wallet for Ana with zero. Deposit changes it to thirty. Can pay looks, and says true. Debug printing shows every field. Then close takes the wallet and returns thirty. After that, only the cash remains.

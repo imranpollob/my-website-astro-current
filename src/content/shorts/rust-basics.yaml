@@ -50,6 +50,7 @@ cards:
   - title: Every value has one type.
     text: A scalar type holds one value, like a whole number, a decimal, true or false, or a character. Often the compiler works the type out. With no other clue, whole numbers get thirty two bits and decimals sixty four. Each number type has a fixed size, and part fourteen shows what happens past it.
     figure: rust-basics/scalar-types
+    links: [{ text: "part fourteen", to: rust-integers }]
 
   - label: Watch out
     title: Rust never mixes number types for you.

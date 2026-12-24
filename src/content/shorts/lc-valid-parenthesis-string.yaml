@@ -73,6 +73,7 @@ cards:
     title: There are no gaps, so keep two ends.
     text: Every set was an unbroken run of numbers. So keep just the lowest count and the highest. This is the greedy pattern, part twenty two of Coding Patterns. The low end reads a star as a close bracket, the high end reads it as an open one, and neither looks back.
     figure: lc-valid-parenthesis-string/two-ends
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: A star cannot tear a gap.

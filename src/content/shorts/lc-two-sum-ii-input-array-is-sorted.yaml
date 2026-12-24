@@ -77,6 +77,7 @@ cards:
     title: Add both ends, then drop one.
     text: This is the two pointers pattern, part one of Coding Patterns. Put one pointer on the smallest number and one on the largest. Add them. If the sum is too big, move the right pointer in. If it is too small, move the left pointer in. Nothing learned is thrown away.
     figure: lc-two-sum-ii-input-array-is-sorted/key-idea
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: Why it works
     title: Too big finishes the largest number.

@@ -72,6 +72,7 @@ cards:
     title: Choose the last pop, not the first.
     text: The last balloon always knows its neighbours. They are the two walls. And while it hangs there, it keeps the two sides apart. So each side is a smaller row of its own. This is dynamic programming, part twenty four of Coding Patterns.
     figure: lc-burst-balloons/last-pop
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: The last balloon acts like a wall.

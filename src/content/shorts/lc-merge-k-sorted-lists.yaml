@@ -22,6 +22,7 @@ cards:
     title: Join four sorted chains into one.
     text: Each list is a chain of nodes, smallest first. Here there are four. Join every node into a single chain, smallest first. As in part one, make no new nodes. Only change where the arrows point.
     figure: lc-merge-k-sorted-lists/the-problem
+    links: [{ text: "part one", to: lc-merge-two-sorted-lists }]
 
   - label: The rules
     title: Up to ten thousand lists and nodes.
@@ -44,6 +45,7 @@ cards:
     title: Merge the lists in, one at a time.
     text: Part one merged two sorted lists. So merge list one with list two. Then merge that result with list three, and then with list four. Each merge gives one sorted list, so the last one is the answer.
     figure: lc-merge-k-sorted-lists/one-by-one
+    links: [{ text: "Part one", to: lc-merge-two-sorted-lists }]
 
   - label: The cost
     title: The result is walked again in every merge.
@@ -54,6 +56,7 @@ cards:
     title: Keep every front in a min-heap.
     text: This is the k way merge pattern, part fifteen of Coding Patterns. There it merged numbers. Here the heap holds nodes. Push each list's front, and the smallest sits on top. Pop it, link it, and push the next node from its list.
     figure: lc-merge-k-sorted-lists/key-idea
+    links: [{ text: "part fifteen", to: k-way-merge }]
 
   - label: The walk
     title: Eight pops link the whole chain.

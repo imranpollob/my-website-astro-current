@@ -53,6 +53,7 @@ cards:
     title: Use the order to drop half at a time.
     text: This is the modified binary search pattern, part twelve of Coding Patterns. That short already searched a turned list in one pass, so here we build it up step by step. One look at the middle of a sorted range drops half of it. A turned list is two sorted pieces, so the question is which piece we are in.
     figure: lc-search-in-rotated-sorted-array/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: A shortcut that fails
     title: Halving by size alone gets lost.
@@ -63,6 +64,7 @@ cards:
     title: Find the turn first.
     text: Part four found the smallest number, where the order turns. Do that first. It takes three looks here. The smallest is six, at spot five.
     figure: lc-search-in-rotated-sorted-array/find-turn
+    links: [{ text: "Part four", to: lc-find-minimum-in-rotated-sorted-array }]
 
   - label: A better rung
     title: Then search the piece that can hold it.

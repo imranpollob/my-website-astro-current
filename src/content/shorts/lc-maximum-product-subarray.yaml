@@ -68,6 +68,7 @@ cards:
     title: Keep the biggest and the smallest.
     text: This is dynamic programming, part twenty four of Coding Patterns. The answer for each number is built from the one before. Here, save two values for each number. The biggest product of a run ending there, and the smallest. The smallest is the one a negative can flip.
     figure: lc-maximum-product-subarray/key-idea
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: A negative turns the smallest into the biggest.

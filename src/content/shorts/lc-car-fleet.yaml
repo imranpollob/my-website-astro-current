@@ -62,6 +62,7 @@ cards:
     title: Start at the finish, stack fleet times.
     text: Sort the cars so the one nearest the finish comes first. Keep one arrival time for each fleet on a stack. The next car only needs the top one. This is the monotonic stack pattern, part nineteen of Coding Patterns, in its simplest form.
     figure: lc-car-fleet/key-idea
+    links: [{ text: "part nineteen", to: monotonic-stack }]
 
   - label: Why it works
     title: A fleet arrives with its front car.

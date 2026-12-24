@@ -36,6 +36,7 @@ cards:
   - title: A string is a locked row of bytes.
     text: A byte is a small number, from zero to two hundred fifty-five. A string is a row of them, like the lockers in Part 4, but behind glass. You can read any box. You cannot change one, and the compiler stops you. Its length is just the number of boxes.
     figure: go-strings/locked-row
+    links: [{ text: "Part 4", to: go-slices }]
 
   - title: UTF-8 gives some letters more boxes.
     text: UTF-8 is the rule that turns symbols into bytes. A plain English letter takes one byte. The i with two dots takes two. The euro sign takes three, and the globe emoji takes four. So five letters can fill six boxes.
@@ -53,6 +54,7 @@ cards:
     title: Range reads one whole rune at a time.
     text: Part 5 showed the range loop. On a string, it gives you each rune and where it starts. Box zero gives the first letter, box one the second. At box two, it reads both bytes and hands you the whole i. Then it jumps to box four, skipping three. Box five ends the word.
     figure: go-strings/range-walk
+    links: [{ text: "Part 5", to: go-maps-loops }]
 
   - title: A slice can cut a letter in half.
     text: Slicing a string also counts in bytes. Stop after three boxes, and the cut lands inside the i. You get two good letters and a broken byte. Stop after four, and the cut is clean. Go will not warn you, so cut only where a rune begins.

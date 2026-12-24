@@ -53,6 +53,7 @@ cards:
     title: Five sequencers, one in charge.
     text: A rollup team runs five sequencer machines that trust each other. S1 leads and makes the blocks. The other four follow and keep copies. S1 sends a steady heartbeat, and followers that hear it stay put. Raft picks which machine leads. The Blockchain short on sequencers explains the job itself.
     figure: ds-raft/five-sequencers
+    links: [{ text: "The Blockchain short on sequencers", to: bc-sequencers }]
 
   - label: The walk
     title: The timers start counting.
@@ -78,11 +79,13 @@ cards:
     title: A bigger term ends the argument.
     text: The cable heals. S3 sends a heartbeat marked term two. S2 answers with term three. S3 sees the bigger number and steps down. Then S2 overwrites S3's unfinished block with its own. Nobody outside ever saw that block. The term works like the fencing token of Part twelve.
     figure: ds-raft/old-leader
+    links: [{ text: "Part twelve", to: ds-leases-fencing }]
 
   - label: The safety rule
     title: A stale server cannot win.
     text: Could a server that missed blocks take over and erase them? No. A server refuses to vote for a log older than its own. A committed block sits on three servers, and a winner needs three votes. As Part ten showed, such groups share a server. In our toy, three hundred runs had random crashes and cuts. Without this rule, two hundred and sixty two lost a committed block. With it, none did.
     figure: ds-raft/stale-vote
+    links: [{ text: "Part ten", to: ds-quorums }]
 
   - label: Watch out
     title: Three copies can still lose.
@@ -93,11 +96,13 @@ cards:
     title: Optimism's tool uses Raft.
     text: At the time of writing, Optimism's conductor tool uses Raft to choose the active sequencer. It records each new block in Raft first, so a sequencer that is not leader cannot send one out. It trusts its machines, and a three server setup rides out one failure. The etcd database runs Raft too. The System Design short on rollup sequencers draws the whole design.
     figure: ds-raft/conductor
+    links: [{ text: "The System Design short on rollup sequencers", to: sd-rollup-sequencer }]
 
   - label: Compare
     title: Raft or Tendermint?
     text: Raft expects crashes, not lies. It needs a majority, three of five. Tendermint, the algorithm inside CometBFT, expects some validators to lie. It needs more than two thirds of the voting power, and votes twice. Use Raft when one team runs every machine. Use the other when they may not trust each other. The Blockchain short on BFT voting shows how.
     figure: ds-raft/two-kinds
+    links: [{ text: "The Blockchain short on BFT voting", to: bc-bft-voting }]
 
   - quiz:
       - q: A leader is cut off with one other server, out of five. Can it commit?

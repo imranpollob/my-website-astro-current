@@ -47,6 +47,7 @@ cards:
     title: Both, or neither.
     text: Part fifteen kept steps whole inside one database. Now a change spans two. One database must take four units, and a second must add them. Both must happen, or neither. Neither one can commit for the other. This is called atomic commitment.
     figure: ds-distributed-transactions/both-or-neither
+    links: [{ text: "Part fifteen", to: ds-transactions }]
 
   - label: Two-phase commit
     title: Ask first, then tell.
@@ -57,6 +58,7 @@ cards:
     title: The coordinator dies, and they wait.
     text: Now the coordinator dies after both say yes. Neither database hears the decision, and neither may guess. So both wait, holding their locks, until it returns. That is why two phase commit is called blocking. One fix lets several coordinators agree, using consensus, as in part thirteen.
     figure: ds-distributed-transactions/coordinator-dies
+    links: [{ text: "part thirteen", to: ds-raft }]
 
   - label: On a chain
     title: A chain will not prepare.
@@ -77,6 +79,7 @@ cards:
     title: The relay may send twice.
     text: The relay signs once, saves that signed transaction in the row, and sends it. Say it crashes before marking the row sent. On restart, it sends the very same bytes. As in parts three and four, one nonce runs only once. In our toy, signing afresh each time paid eight hundred forty seven withdrawals twice or more.
     figure: ds-distributed-transactions/relay-twice
+    links: [{ text: "parts three", to: ds-retries-idempotency }]
 
   - label: A walk
     title: When it goes right.
@@ -102,11 +105,13 @@ cards:
     title: No coordinator at all.
     text: A swap between chains has no one to run a vote. A hashed time lock helps. Alice locks coins for Bob behind the hash of a secret. Bob locks his on the other chain behind that hash. Alice takes Bob's by showing the secret, and Bob then takes hers. The Blockchain short on bridges and the System Design short on relayers go further.
     figure: ds-distributed-transactions/secret-swap
+    links: [{ text: "The Blockchain short on bridges", to: bc-bridges }, { text: "the System Design short on relayers", to: sd-cross-chain-relayer }]
 
   - label: Watch out
     title: Two deadlines, in the right order.
     text: Each lock also refunds its owner after a deadline. But Bob's lock must expire first, so he can still use a secret Alice shows late. He must also be awake. In our toy, equal deadlines cost Bob his coins fourteen hundred twelve times in ten thousand. The Blockchain short on Lightning goes further.
     figure: ds-distributed-transactions/two-deadlines
+    links: [{ text: "The Blockchain short on Lightning", to: bc-lightning }]
 
   - quiz:
       - q: Both databases voted yes, and the coordinator dies. What can a database safely do?

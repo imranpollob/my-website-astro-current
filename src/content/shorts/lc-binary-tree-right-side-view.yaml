@@ -64,6 +64,7 @@ cards:
     title: Go level by level, and keep the last one out.
     text: This is the tree breadth first search pattern, part eight of Coding Patterns, which introduced this problem. Hold one level at a time in a queue, left to right. The last node of a level to leave the queue is the rightmost one. Its children make the next level, so no walk starts at the top again.
     figure: lc-binary-tree-right-side-view/key-idea
+    links: [{ text: "part eight", to: tree-bfs }]
 
   - label: Why it works
     title: The queue keeps left to right order.

@@ -70,6 +70,7 @@ cards:
     title: Allow one more flight at a time.
     text: First, find the cheapest price to every city with at most one flight. Then with at most two, then at most three. Each round builds on the round before. This is the Bellman Ford method, a form of dynamic programming, part twenty four of Coding Patterns.
     figure: lc-cheapest-flights-within-k-stops/round-by-round
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: A round only needs the round before.

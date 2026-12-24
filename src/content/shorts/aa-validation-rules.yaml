@@ -43,6 +43,7 @@ cards:
     title: Check first, run second.
     text: Part three showed that every account is checked before anything runs. The new rules cover only that check. Their standard is still in review at the time of writing. Once an operation passes, it is bound to pay. So the action it runs can do anything.
     figure: aa-validation-rules/two-phases
+    links: [{ text: "Part three", to: aa-erc4337 }]
 
   - label: The walk
     title: One flip sinks the bundle.
@@ -93,6 +94,7 @@ cards:
     title: Failure is still possible.
     text: A change to Mallory's own account can still slip in just before the bundle lands, and sink it. The rules cannot stop that. They keep one change from breaking many. The bundle must land with nothing ahead that breaks it. The System Design short on block building tests on top of what is packed.
     figure: aa-validation-rules/slipped-ahead
+    links: [{ text: "The System Design short on block building", to: sd-block-builder }]
 
   - quiz:
       - q: Who enforces the validation rules?

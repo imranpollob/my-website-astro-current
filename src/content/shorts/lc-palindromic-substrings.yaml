@@ -64,6 +64,7 @@ cards:
     title: A stretch counts when its ends match and its inside counts.
     text: This is dynamic programming, part twenty four of Coding Patterns. Peep counts, because its ends match and its inside, ee, counts. Eepe does not, because its inside, ep, does not. So save a yes or no for every stretch, shortest first. The answer is the number of yeses.
     figure: lc-palindromic-substrings/key-idea
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Short stretches count without a look inside.
@@ -94,6 +95,7 @@ cards:
     title: Grow outward from each middle, and count every step.
     text: Peep grew from ee, with a letter added on each side. So pick a middle, and step outward while the ends match. Each match is one more palindrome, so add one. A middle is a letter, or a gap between two letters. This is two pointers, part one, moving apart.
     figure: lc-palindromic-substrings/from-middle
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: The walk
     title: Grow from a middle, and count each step.

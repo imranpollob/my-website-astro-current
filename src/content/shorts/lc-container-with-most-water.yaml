@@ -62,6 +62,7 @@ cards:
     title: Start wide, then move the shorter line in.
     text: This is the two pointers pattern, part one of Coding Patterns. Put one pointer on each end line, the widest container. Measure it. Then move the pointer on the shorter line one step inward, and measure again.
     figure: lc-container-with-most-water/key-idea
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: Why it works
     title: The shorter line has nothing better left.

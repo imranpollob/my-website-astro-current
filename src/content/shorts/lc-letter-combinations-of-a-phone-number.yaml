@@ -74,6 +74,7 @@ cards:
     title: One call per key, one shared path.
     text: Write the step for one key only. It tries each letter, and calls itself for the next key. Keep one path, the letters picked so far. Add a letter going down, and take it off coming back. This is the backtracking pattern, part eighteen of Coding Patterns.
     figure: lc-letter-combinations-of-a-phone-number/key-idea
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: Why it works
     title: Every path down the tree is one answer.

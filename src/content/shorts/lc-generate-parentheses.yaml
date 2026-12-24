@@ -59,6 +59,7 @@ cards:
     title: Check while you write, not after.
     text: Add one bracket at a time. If a bracket would break the string, do not write it. Then nothing that would follow it is ever built. This is the backtracking pattern, part eighteen of Coding Patterns.
     figure: lc-generate-parentheses/check-early
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: The key idea
     title: Two counts decide the next bracket.

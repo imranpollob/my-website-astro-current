@@ -26,6 +26,7 @@ cards:
     title: Every batch needs a proof.
     text: Part eighteen's sequencer sends the main chain one batch after another. The Blockchain short on rollup proofs showed the zero knowledge kind. There, the main chain accepts a new state only after a proof checks out. So Alice's withdrawal waits. Someone must prove every batch, day and night.
     figure: sd-prover-network/problem
+    links: [{ text: "Part eighteen", to: sd-rollup-sequencer }, { text: "The Blockchain short on rollup proofs", to: bc-rollup-proofs }]
 
   - label: Requirements
     title: Keep up, and be on time.
@@ -41,6 +42,7 @@ cards:
     title: One queue, one GPU.
     text: Start simple. Each sealed batch goes into a queue, as in part six. A GPU takes the oldest one, proves it from start to finish, and sends the proof to the main chain. There is nothing to coordinate, and proofs come out in order.
     figure: sd-prover-network/first-design
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: What breaks
     title: The line only grows.
@@ -97,6 +99,7 @@ cards:
     title: Scale on the backlog.
     text: Now batches double in size for ten minutes. With thirty two GPUs, the worst proof takes over nine minutes. So watch the age of the oldest unproven batch, as in part six, and add GPUs. Our pool grows to sixty four. In our toy run, late proofs fall from thirty three to eight. Not to none, since new machines take two minutes to start.
     figure: sd-prover-network/grow-pool
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: Open network
     title: Strangers can run the GPUs.

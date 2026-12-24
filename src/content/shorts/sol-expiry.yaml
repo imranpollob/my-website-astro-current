@@ -51,6 +51,7 @@ cards:
     title: The blockhash is the use-by date.
     text: Part two showed that each message carries a recent blockhash, a hash from a recent block. Solana has no account nonce. Instead, that blockhash must stay recent, within about one hundred fifty blocks. At the time of writing, that is about thirty seconds. After that, the transaction can never run.
     figure: sol-expiry/use-by-hash
+    links: [{ text: "Part two", to: sol-transactions }]
 
   - label: Replay
     title: The same bytes land once.
@@ -61,6 +62,7 @@ cards:
     title: Resend the same bytes.
     text: Save the signed bytes and their last valid block height. Then send. Silence? Send those very bytes again. Copies cannot pay twice. The Distributed Systems short on retries and the System Design short on withdrawals teach this. On Solana, the resending has an end.
     figure: sol-expiry/resend-same
+    links: [{ text: "The Distributed Systems short on retries", to: ds-retries-idempotency }, { text: "the System Design short on withdrawals", to: sd-withdrawals }]
 
   - label: Watch out
     title: A new blockhash is a new payment.

@@ -54,6 +54,7 @@ cards:
     title: Mark an empty spot once, and nothing below it.
     text: This is the tree depth first search pattern, part nine of Coding Patterns. Write the node, then its whole left side, then its whole right side. That order is called pre-order. An empty spot gets one hash mark, and the walk turns back.
     figure: lc-serialize-and-deserialize-binary-tree/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: A number opens two spots. A mark opens none.
@@ -94,6 +95,7 @@ cards:
     title: The problem's own format goes row by row.
     text: The examples in this problem write trees row by row, with a queue, like the tree breadth first search short, part eight. It is the numbered spots, with no room kept below an empty spot. It stays short too, and needs no deep calls.
     figure: lc-serialize-and-deserialize-binary-tree/row-by-row
+    links: [{ text: "part eight", to: tree-bfs }]
 
   - quiz:
       - q: Why do numbered spots blow up on a thin tree?

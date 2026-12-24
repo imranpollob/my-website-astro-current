@@ -54,6 +54,7 @@ cards:
     title: The log fills the pages back in.
     text: Part four showed why the log is written before the pages. So after a crash, the pages can be behind. The database replays the log and redoes each change. Alice's and Bob's rows catch up. A change that never reached the disk stays lost.
     figure: db-crash-recovery/replay-log
+    links: [{ text: "Part four", to: db-wal }]
 
   - label: Checkpoints
     title: A checkpoint sets the start.
@@ -84,11 +85,13 @@ cards:
     title: Ask if you can rebuild it.
     text: Choose how strict to be for each kind of data. A node's state can be rebuilt from the chain, and so can an indexer's tables. A ledger or a withdrawal record has no other source. Be strict there. The System Design short on withdrawals saves each signed payment before sending it.
     figure: db-crash-recovery/rebuild-rule
+    links: [{ text: "The System Design short on withdrawals", to: sd-withdrawals }]
 
   - label: Watch out
     title: Never just retry a failed flush.
     text: Calling fsync again after an error looks sensible. But Linux may already have marked that data clean, so the next call succeeds and the disk never gets it. Postgres now panics and replays its log. The Distributed Systems short on retries covers safe repeats, and this is not one.
     figure: db-crash-recovery/flush-failed
+    links: [{ text: "The Distributed Systems short on retries", to: ds-retries-idempotency }]
 
   - label: Watch out
     title: A drive can say done too soon.

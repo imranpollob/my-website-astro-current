@@ -44,6 +44,7 @@ cards:
     title: Use the key without handing it out.
     text: Picture a locked room with one slot. Inside is Alice's stamp. Bob pushes a paper in, and it comes back stamped. Nobody outside ever holds the stamp. Secure hardware does this with a key. The Blockchain short on key custody showed a device doing it. Now ask who each kind of box keeps out.
     figure: cr-secure-hardware/locked-room
+    links: [{ text: "The Blockchain short on key custody", to: bc-key-custody }]
 
   - label: Box one
     title: An HSM guards keys for servers.
@@ -64,6 +65,7 @@ cards:
     title: All three stop copying, not asking.
     text: Try to pull the key out, and each box is built to say no. Now send a bad payment through the slot. If no rule inside checks it, the box signs. The key never moved, and the money still does. The System Design short on signing services deals with that.
     figure: cr-secure-hardware/three-doors
+    links: [{ text: "The System Design short on signing services", to: sd-signing-service }]
 
   - label: Rules inside
     title: Put the rule where Mallory cannot edit it.
@@ -89,6 +91,7 @@ cards:
     title: No matching report, no key.
     text: Part four kept each key share locked, with a vault holding the master key. The vault can ask for a report before it opens anything. Amazon's key service does this for Nitro Enclaves. It locks its answer to the public key in the report. The server carries it, but cannot read it. With the right rule, Mallory's copy gets nothing.
     figure: cr-secure-hardware/key-release
+    links: [{ text: "Part four", to: cr-envelope-encryption }]
 
   - label: Watch out
     title: A true report can hide a bug.

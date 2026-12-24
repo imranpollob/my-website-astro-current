@@ -70,6 +70,7 @@ cards:
     title: Build a group one pick at a time.
     text: Sort first. Pick a number, then pick the next only from the numbers after it. Stop when one is too big. This is the backtracking pattern, part eighteen of Coding Patterns. In Combination Sum, you could pick the same number again. Here you move past it.
     figure: lc-combination-sum-ii/move-past
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: One problem left
     title: Equal numbers grow twin branches.

@@ -49,21 +49,25 @@ cards:
     title: First, Alice signs it.
     text: Alice's wallet fills in a form. Who receives it, how much, how much work it may use, and the most she will pay. It adds the nonce from part nine. Then her private key, from part four, signs it. Change one digit, and the signature no longer matches her.
     figure: bc-transaction-life/signed-form
+    links: [{ text: "part nine", to: bc-utxo-accounts }, { text: "part four", to: bc-keys-addresses }]
 
   - label: Send
     title: A node takes it and spreads it.
     text: The wallet hands the signed transaction to a node. The node checks the signature and the balance, then passes it to its peers. The hash it returns is only a name for tracking. The Go short on talking to a node shows this call.
     figure: bc-transaction-life/node-spreads
+    links: [{ text: "The Go short", to: go-json-rpc }]
 
   - label: Wait
     title: It waits in the mempool.
     text: Now it sits in the mempool, the waiting room from part eleven. There is no receipt yet. Nothing has moved. And other people can read it while it waits. The Solidity short on who sees your transaction first shows what they can do.
     figure: bc-transaction-life/waiting-room
+    links: [{ text: "part eleven", to: bc-nodes }, { text: "The Solidity short on who", to: solidity-mev }]
 
   - label: The fee
     title: Two prices ride on it.
     text: Each unit of work, called gas, has a price in two parts. The base fee is set by the network and burned. The tip goes to whoever produces the block. Alice's maximum fee is a ceiling. She never pays more than that per unit. The Solidity short on gas shows how units add up.
     figure: bc-transaction-life/two-prices
+    links: [{ text: "The Solidity short on gas", to: solidity-gas }]
 
   - label: Pick
     title: The block producer picks.
@@ -89,6 +93,7 @@ cards:
     title: Blocks pile on top.
     text: Each new block built on top is one more confirmation. But a reorg, from part eight, can still drop her block. Then her payment can return to the mempool. So a deeper payment is safer, but not yet final.
     figure: bc-transaction-life/piling-blocks
+    links: [{ text: "part eight", to: bc-forks }]
 
   - label: Final
     title: Finality makes it stick.

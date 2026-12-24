@@ -64,6 +64,7 @@ cards:
     title: Give each source its own lane.
     text: Each exchange gets its own reader. It holds a live connection open, and writes the newest price into a small table. If one reader stalls, the others carry on. That is part six's lesson, that each side should fail alone. Coinbase numbers its messages, so a gap shows that one was lost.
     figure: sd-price-feed/own-lane
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: Change two
     title: Turn every message into one shape.
@@ -94,11 +95,13 @@ cards:
     title: Publish once, copy many times.
     text: The service publishes each new price once, on a topic for that coin. Gateway servers subscribe, and push it to their clients, as in part seventeen. One difference. A new price replaces the old one, so a slow client can skip to the newest. Each message carries the time, and how many sources made it.
     figure: sd-price-feed/fan-out
+    links: [{ text: "part seventeen", to: sd-chain-streaming }]
 
   - label: The walk
     title: One bad second, handled.
     text: Exchange D jumps to one hundred fifty. Exchange E has been silent too long, so it drops out. Part ten's alerts tell someone. Four fresh sources remain. Their median is one hundred dollars and twenty cents. The last price sent was one hundred, so the move is big enough. Out it goes, marked four sources.
     figure: sd-price-feed/one-second
+    links: [{ text: "Part ten", to: sd-observability }]
 
   - label: Trade-off
     title: Every number is a trade.

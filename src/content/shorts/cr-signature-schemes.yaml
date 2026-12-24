@@ -46,6 +46,7 @@ cards:
     title: A signature names one signer.
     text: Alice signs a message with a private key that only Alice holds. Anyone with the public key can check it, the pair from the Blockchain short on keys. Change one word, and the check fails. Part two's tag used a shared secret, so either side could have made it.
     figure: cr-signature-schemes/one-signer
+    links: [{ text: "the Blockchain short on keys", to: bc-keys-addresses }, { text: "Part two", to: cr-macs }]
 
   - label: The nonce
     title: Each one uses a number once.
@@ -76,6 +77,7 @@ cards:
     title: Two finished signatures will not add.
     text: Say Alice and Bob sign separately. Each hashed its own nonce point and key, so the two challenges differ. Their sum does not check out. Signers must agree on one challenge while signing. Real schemes also block rogue keys, as the Blockchain short on BLS showed.
     figure: cr-signature-schemes/finished-sums
+    links: [{ text: "the Blockchain short on BLS", to: bc-bls }]
 
   - label: Watch out
     title: ECDSA will not add like that.
@@ -86,11 +88,13 @@ cards:
     title: Taproot lets a group look like one.
     text: Since the Taproot upgrade, Bitcoin accepts Schnorr signatures too. Signers who cooperate can produce one signature for one combined key. With a threshold setup, two of three can do it. On chain, it looks like a single signer. The Blockchain short on key custody compared this with multisig.
     figure: cr-signature-schemes/taproot-one
+    links: [{ text: "The Blockchain short on key custody", to: bc-key-custody }]
 
   - label: Ethereum
     title: Ethereum works out who sent it.
     text: An Ethereum transaction has a signature, but no sender field. The node runs it backwards, with the message hash. Out comes the public key, and its hash gives the address. One extra value picks the right key. Change the message, and you get a stranger, as the Solidity short on signatures showed.
     figure: cr-signature-schemes/recover-sender
+    links: [{ text: "the Solidity short on signatures", to: solidity-signatures }]
 
   - label: The walk
     title: One withdrawal, three paths.
@@ -106,6 +110,7 @@ cards:
     title: Shared signing needs fresh nonces.
     text: A derived nonce suits one signer, not several. Say Alice makes it from the key and message. Mallory, the other signer, asks twice with new nonce points. The challenge changes, but Alice's nonce does not. The Blockchain short on zero knowledge showed what that leaks. So draw a fresh one every session.
     figure: cr-signature-schemes/shared-danger
+    links: [{ text: "The Blockchain short on zero knowledge", to: bc-zero-knowledge }]
 
   - quiz:
       - q: Which gives the same signature every time for one message?

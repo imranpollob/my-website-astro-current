@@ -30,6 +30,7 @@ cards:
     title: A dollar in a bank, a token on a chain.
     text: Alice's shop pays suppliers abroad. She wants to send dollars on a chain, day or night. An issuer offers one token for each dollar. The dollar stays in a bank. The token lives on the chain. The Blockchain short on stablecoins showed why swapping back matters. Our job is to keep both sides in step.
     figure: sd-token-issuer/two-worlds
+    links: [{ text: "The Blockchain short on stablecoins", to: bc-stablecoins }]
 
   - label: Requirements
     title: Safe first, fast second.
@@ -71,11 +72,13 @@ cards:
     title: One wire, one entry, one mint.
     text: Part twelve stored money as entries in a ledger. Each wire gets one entry, named by the bank's reference. It starts as pending, and pending cannot mint. Once the money lands, it mints once. A repeated message, like part twenty six's duplicate webhook, finds that entry and does nothing. In our toy, one wire now gives exactly one hundred.
     figure: sd-token-issuer/one-wire-entry
+    links: [{ text: "Part twelve", to: sd-ledger }, { text: "part twenty six", to: sd-payment-flow }]
 
   - label: Change three
     title: Give the mint key a budget.
     text: The mint key lives in part twenty two's signing service. Circle's token contract gives each minter an allowance, and every mint lowers it. In our toy, a thief with a key that has five million left can mint five million at most. Pausing and blocking are separate roles.
     figure: sd-token-issuer/mint-budget
+    links: [{ text: "part twenty two", to: sd-signing-service }]
 
   - label: Change four
     title: Redeem. Burn first, then pay.
@@ -91,6 +94,7 @@ cards:
     title: Burn here, mint there.
     text: Alice wants tokens on another chain. The Blockchain short on bridges showed wrapped copies. An issuer can burn on the first chain and mint on the second. In its standard mode, Circle's transfer protocol signs a proof once the burn is final. Each proof works once, so the total never grows.
     figure: sd-token-issuer/one-supply
+    links: [{ text: "The Blockchain short on bridges", to: bc-bridges }]
 
   - label: Controls
     title: The issuer can freeze an address.

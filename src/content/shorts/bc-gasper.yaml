@@ -39,6 +39,7 @@ cards:
     title: One vote does two jobs.
     text: Validators sign votes called attestations, as Part fifteen showed. Each one carries two things. It names the block at the tip of the chain, called the head. And it links an older checkpoint to a newer one. A rule called LMD GHOST reads the head. A rule called Casper FFG reads the link. Together they are Gasper.
     figure: bc-gasper/two-jobs
+    links: [{ text: "Part fifteen", to: bc-proof-of-stake }]
 
   - label: GHOST
     title: A block counts its whole family.
@@ -69,6 +70,7 @@ cards:
     title: Two thirds make it justified.
     text: A finality vote is a link from a justified checkpoint to a newer one. When at least two thirds of the stake signs the same link, the newer one becomes justified. It is a bit like the first vote in Part eighteen. Promising, but not yet final.
     figure: bc-gasper/two-thirds-stamp
+    links: [{ text: "Part eighteen", to: bc-bft-voting }]
 
   - label: The walk
     title: The next link finalizes.
@@ -89,6 +91,7 @@ cards:
     title: The surround rule closes a gap.
     text: Checkpoint two is justified, and V1 to V4 link it to three. That finalizes two. V3 to V6 link one to four on a rival chain, heading for a second final. V3 and V4 signed both, the overlap Part seventeen described. The targets differ, so this is no double vote. Only the surround rule catches them. That is a third of the stake, and it can be slashed.
     figure: bc-gasper/surround-catch
+    links: [{ text: "Part seventeen", to: bc-bft-quorums }]
 
   - label: Where they meet
     title: The walk starts at a checkpoint.
@@ -99,6 +102,7 @@ cards:
     title: Blocks come while finality waits.
     text: Say only six in ten of the stake is voting. No link reaches two thirds, so nothing new is final. But the head rule needs no quorum, so blocks keep coming. A chain that votes on every block, as in Part sixteen, would stop. Ethereum keeps moving, and finality can catch up later.
     figure: bc-gasper/stall-grows
+    links: [{ text: "Part sixteen", to: bc-finality }]
 
   - quiz:
       - q: At a fork, how does Ethereum pick a side?

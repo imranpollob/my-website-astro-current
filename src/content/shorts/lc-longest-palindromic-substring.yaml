@@ -59,6 +59,7 @@ cards:
     title: Matching ends around a palindrome make a palindrome.
     text: This is dynamic programming, part twenty four of Coding Patterns. A stretch is a palindrome when its first and last letters match, and the stretch inside is a palindrome. Level works, because l matches l, and eve is already a palindrome. So save yes or no for every stretch, shortest first.
     figure: lc-longest-palindromic-substring/key-idea
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: The shortest stretches have nothing inside.
@@ -89,6 +90,7 @@ cards:
     title: Grow each palindrome outward from its middle.
     text: Abba came from bb, with a letter added on each side. So pick a middle, then step outward while the two ends match. A middle is a letter, or the gap between two letters. This is two pointers, part one, moving apart instead of together.
     figure: lc-longest-palindromic-substring/from-middle
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: The walk
     title: Grow from the gap between the two bs.

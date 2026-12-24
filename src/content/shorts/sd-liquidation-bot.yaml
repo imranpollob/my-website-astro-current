@@ -31,6 +31,7 @@ cards:
     title: A loan with nobody to call.
     text: Alice locks ten ether, worth twenty thousand dollars, and borrows twelve thousand. The market does not know her name. If ether falls far enough, her coins are worth less than the loan, and the lenders lose. The Blockchain short on stablecoins showed a vault facing this.
     figure: sd-liquidation-bot/locked-ether
+    links: [{ text: "The Blockchain short on stablecoins", to: bc-stablecoins }]
 
   - label: One number
     title: Health says how safe.
@@ -77,11 +78,13 @@ cards:
     title: Keep your own list, sorted.
     text: Like part sixteen's indexer, the bot reads each block once and keeps a table of loans. With one kind of collateral and a dollar debt, you can work out the price that breaks each loan. Sort by that price. When the price falls, take the loans whose price it passed. Interest adds to each debt, so keep these prices fresh.
     figure: sd-liquidation-bot/sorted-triggers
+    links: [{ text: "part sixteen", to: sd-block-indexer }]
 
   - label: Change two
     title: Only the contract's price counts.
     text: The market judges health on its own price feed. Say exchanges show fourteen fifty, but the contract still reads fifteen twenty. Alice's health there is just above one, so a liquidation sent now reverts. A feed like part twenty nine's only warns you early. Test the call on the latest state before you send it.
     figure: sd-liquidation-bot/two-prices
+    links: [{ text: "part twenty nine", to: sd-price-feed }]
 
   - label: Change three
     title: Borrow, repay and sell at once.
@@ -92,11 +95,13 @@ cards:
     title: Send it where copiers cannot see.
     text: In the mempool, a bot can copy your transaction and pay to run first, as the Solidity short on who sees your transaction first showed. So send it through a private relay. Some relays also leave out a transaction that would revert, so a lost race costs no gas. Now you trust the relay.
     figure: sd-liquidation-bot/private-send
+    links: [{ text: "the Solidity short on who", to: solidity-mev }]
 
   - label: The walk
     title: One price drop, one winner.
     text: The contract's price drops to fourteen fifty. The table hands back Alice's loan. The test call passes. Five bots send one for her. In our toy, part twenty's block builder puts the highest payer first, and it lands. Her health climbs to one point zero nine, so the other four revert.
     figure: sd-liquidation-bot/one-winner
+    links: [{ text: "part twenty", to: sd-block-builder }]
 
   - label: Trade-off
     title: The bonus is a dial.

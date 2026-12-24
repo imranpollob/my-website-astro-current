@@ -59,6 +59,7 @@ cards:
     title: Let each node report its height on the way up.
     text: This is the tree depth-first search pattern, part nine of Coding Patterns. A node asks its left child and its right child first. Each one hands back its height. The node compares the two, then passes its own height up. One visit does both jobs.
     figure: lc-balanced-binary-tree/report-height
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Minus one means already broken.

@@ -54,6 +54,7 @@ cards:
     title: Sort by start, then hand out rooms.
     text: This is the merge intervals pattern, part five of Coding Patterns. Sort the meetings by start. Take them in order. If a room is free, use it. If every room is busy, open a new one. The rooms you opened are the answer.
     figure: lc-meeting-rooms-ii/key-idea
+    links: [{ text: "part five", to: merge-intervals }]
 
   - label: Why it works
     title: A new room opens only at a crowd.

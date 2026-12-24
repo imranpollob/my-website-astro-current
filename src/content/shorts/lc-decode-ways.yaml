@@ -57,6 +57,7 @@ cards:
     title: Fill in each prefix once, shortest first.
     text: Ways of n reads only two smaller answers. So start with no digits, and fill each count once, going up. A shut gate just skips its cell. This is the dynamic programming pattern, part twenty four of Coding Patterns. It is climbing stairs, with a gate on each move.
     figure: lc-decode-ways/fill-once
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Every decoding ends one way or the other.

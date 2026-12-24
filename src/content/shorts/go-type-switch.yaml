@@ -33,6 +33,7 @@ cards:
   - title: Any holds every kind of value.
     text: Part ten showed that an interface value keeps a type and a value. The any type asks for no methods, so every value fits. But you may only do what the interface promises. Any promises nothing, so adding one is out.
     figure: go-type-switch/any-box
+    links: [{ text: "Part ten", to: go-interfaces }]
 
   - title: An assertion hands the value back.
     text: A type assertion names the type you expect, after a dot. Go checks the type inside the box. If it is an integer, you get the value back as a real integer. Now you can add one, and it prints six.
@@ -62,6 +63,7 @@ cards:
   - title: A String method changes how a value prints.
     text: The print functions know an interface called Stringer, with one method named String. Before printing, they check whether your value has it. If it does, they print what it returns. Part seven used this for enum names. Under the hood, it is a type check.
     figure: go-type-switch/stringer-check
+    links: [{ text: "Part seven", to: go-enums-switch }]
 
   - title: Verbs show different views.
     text: A verb picks the view. The v verb prints the values. Plus v adds the field names. Hash v writes it like Go code. Capital T names the type, and q adds quotes. A String method changes v and plus v, not hash v.

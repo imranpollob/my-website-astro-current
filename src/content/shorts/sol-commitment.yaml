@@ -31,6 +31,7 @@ cards:
     title: The deposit that disappeared.
     text: Alice sends the exchange fifty USDC. Part one showed that such money sits in a token account. The watcher sees the transfer in a new block, and adds fifty to Alice's balance. Moments later, that block is not part of the chain. No error ever said the transfer failed. What happened?
     figure: sol-commitment/vanished-deposit
+    links: [{ text: "Part one", to: sol-accounts }]
 
   - prompt: Think before you tap.
     quiz:
@@ -57,11 +58,13 @@ cards:
     title: Some slots stay empty.
     text: A slot can end with no block. The leader may be offline, or its block is not accepted. The slot number still moves on. The block height, which counts blocks, does not. In our toy run, twelve slots gave only nine blocks. Part three's expiry counts blocks, so an empty slot does not use it up.
     figure: sol-commitment/empty-slots
+    links: [{ text: "Part three", to: sol-expiry }]
 
   - label: Commitment
     title: Every read says how sure.
     text: When you ask a node about a payment, you also pick a commitment level. Processed means this node has run the block. It is the newest view, but the block can still be skipped. Finalized means the validators have certified it. For a short moment, the two can answer differently. The System Design short on streaming tags every update with its level.
     figure: sol-commitment/commitment-levels
+    links: [{ text: "The System Design short on streaming", to: sd-chain-streaming }]
 
   - label: Finalized
     title: A certificate makes it final.
@@ -77,6 +80,7 @@ cards:
     title: A processed block can fold away.
     text: Here is the puzzle solved. Slot one hundred and three got a block, and our node ran it. Alice's transfer was inside. But the block got no certificate, and the slot was skipped. The next block builds on slot one hundred and two instead. That branch folds away, and the transfer goes with it. The Blockchain short on forks showed blocks competing like this.
     figure: sol-commitment/folding-fork
+    links: [{ text: "The Blockchain short on forks", to: bc-forks }]
 
   - label: A walk
     title: Watch Bob's deposit land.
@@ -92,6 +96,7 @@ cards:
     title: Waiting costs a blink.
     text: So show pending at processed, and credit at finalized. The extra wait is a fraction of a second. We ran ten thousand deposits in a toy model, with a made up skip rate. Crediting at processed booked one hundred and seventy six deposits that never happened. Crediting at finalized booked none. The Blockchain short on exchange deposits covers the other checks.
     figure: sol-commitment/credit-policy
+    links: [{ text: "The Blockchain short on exchange deposits", to: bc-exchange-deposits }]
 
   - label: Watch out
     title: Not ready is not empty.
@@ -102,11 +107,13 @@ cards:
     title: Check the gap with the next block.
     text: A node can also say skipped when it simply lacks the block. So prove the gap. Every block names its parent slot. Block one hundred and four names one hundred and two, so one hundred and three is truly empty. If it named one hundred and three, your node has a hole. The System Design short on block indexing checks parents too.
     figure: sol-commitment/parent-gap
+    links: [{ text: "The System Design short on block indexing", to: sd-block-indexer }]
 
   - label: Watch out
     title: Ask for final. Do not count it.
     text: The Blockchain short on finality counted blocks on top of a payment. Solana's old design did that too. At the time of writing, a certificate is enough, with nothing on top. Slot time has also been cut in half, to two hundred milliseconds, so a slot count is a poor clock. Ask for finalized, and let the certificate decide.
     figure: sol-commitment/no-counting
+    links: [{ text: "The Blockchain short on finality", to: bc-finality }]
 
   - quiz:
       - q: A deposit shows up at processed. What should the exchange do?

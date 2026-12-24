@@ -112,6 +112,7 @@ cards:
     title: Many problems fill a table like this.
     text: Longest common subsequence fills a grid with one word along each side. Edit distance counts the fewest changes between two words. A grid with blocked cells puts zero in them. And Part twenty's knapsack is dynamic programming too.
     figure: dynamic-programming/variants
+    links: [{ text: "Part twenty", to: knapsack }]
 
   - label: Spot it
     title: Ask what smaller question builds this one.

@@ -44,6 +44,7 @@ cards:
     title: One request, four stories.
     text: Part one showed that some parts fail while others keep going. Now server one asks server two to save a record. The request may get lost on the way. Server two may be slow. It may crash before doing the work. Or it does the work, and the reply gets lost.
     figure: ds-partial-failure/four-stories
+    links: [{ text: "Part one", to: ds-why-distributed }]
 
   - title: From here, they look the same.
     text: Server one cannot look inside server two. It only sees what arrives, and nothing arrives. In two stories the record gets saved. In the other two it never does. Silence cannot say which. Amazon's engineers call that result unknown.
@@ -58,11 +59,13 @@ cards:
     title: Pick how often to be wrong.
     text: So which number? Inside one cloud region, Amazon first picks an acceptable share of false timeouts, such as one in a thousand. Then it sets the wait to match the measured replies. In our toy model, that is about one point six seconds. Over the public internet, leave extra room. Real networks promise no limit on delay, as the Blockchain short on consensus explores.
     figure: ds-partial-failure/pick-rate
+    links: [{ text: "the Blockchain short on consensus", to: bc-consensus }]
 
   - label: Watch out
     title: Giving up does not stop it.
     text: When your timer fires, only your waiting ends. Amazon warns that a timeout does not mean nothing happened. The server may still be working. In Go, a context carries your deadline, as the Go short on stopping code on time shows. The System Design short on reliability explains why you still need one.
     figure: ds-partial-failure/still-working
+    links: [{ text: "the Go short on stopping code on time", to: go-context-select }, { text: "The System Design short on reliability", to: sd-reliability }]
 
   - label: Two generals
     title: Two generals and lossy runners.
@@ -82,6 +85,7 @@ cards:
     title: Guessing hurts both ways.
     text: Guess it failed, make a fresh payment, and Bob may get paid twice. Guess it worked, and if it never arrived, Bob waits for money that will not come. So do not guess. Find out. The System Design short on withdrawals puts it plainly. A timeout is not a no.
     figure: ds-partial-failure/two-guesses
+    links: [{ text: "The System Design short on withdrawals", to: sd-withdrawals }]
 
   - label: Find out
     title: Ask another node by hash.
@@ -97,6 +101,7 @@ cards:
     title: Alice asks, and asks again.
     text: Node one is slow. Alice asks node two, and gets nothing. The payment has not reached node two yet. She asks again. Now node two says it is waiting. She asks once more, and it is in block one hundred and one. The spinner can stop, though final takes longer. The Blockchain short on the life of a transaction follows that path.
     figure: ds-partial-failure/walk-asks
+    links: [{ text: "The Blockchain short on the life of a transaction", to: bc-transaction-life }]
 
   - label: Watch out
     title: Nothing found is not a no.

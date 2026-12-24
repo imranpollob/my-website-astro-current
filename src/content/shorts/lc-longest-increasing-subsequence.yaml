@@ -64,6 +64,7 @@ cards:
     title: Answer each number once, and keep it in a row.
     text: The same questions keep coming back, so answer each one once and write it down. This is the dynamic programming pattern, part twenty four of Coding Patterns. Here the question is, what is the best climb ending at this number? Keep one cell for each number.
     figure: lc-longest-increasing-subsequence/save-it
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Stand on the best earlier climb.
@@ -104,6 +105,7 @@ cards:
     title: Halving finds the place in the row.
     text: Each ending is bigger than the one before, so the row is always in order. To place the four in one, five, seven, check the middle, the five. The four is not bigger, so look left. The one is smaller, so the four takes the place of the five. This is Modified Binary Search, part twelve. Twelve looks cover twenty five hundred numbers.
     figure: lc-longest-increasing-subsequence/halving
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: The code
     title: A search and a short loop.

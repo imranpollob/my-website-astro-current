@@ -67,6 +67,7 @@ cards:
     title: Spare room is what saves you.
     text: Raise the rush to twenty four deposits a second. Three servers can still manage thirty. But lose one, and two manage only twenty. Four deposits pile up every second. A spare only helps if the others can carry its load. The System Design short on reliability shows how to size that room.
     figure: ds-why-distributed/spare-room
+    links: [{ text: "The System Design short on reliability", to: sd-reliability }]
 
   - label: The catch
     title: Now who credits Alice?
@@ -82,6 +83,7 @@ cards:
     title: A chain is the extreme case.
     text: A blockchain goes much further. Ethereum runs on thousands of independent computers around the world, called nodes. No single person or company runs it. The network keeps going when some nodes drop offline. The Blockchain short on why blockchains exist explains why anyone would pay this price.
     figure: ds-why-distributed/chain-world
+    links: [{ text: "The Blockchain short on why blockchains exist", to: bc-why-blockchain }]
 
   - label: Distance
     title: Messages take real time.
@@ -97,11 +99,13 @@ cards:
     title: Four more traps to unlearn.
     text: The layout never changes. There is one administrator. Moving data costs nothing. Every machine is alike. All false, and a chain shows it, with many operators and several client programs. Some nodes can even lie, but this series assumes they only crash, pause or lose messages. The Blockchain short on BFT quorums covers liars.
     figure: ds-why-distributed/fallacies-rest
+    links: [{ text: "The Blockchain short on BFT quorums", to: bc-bft-quorums }]
 
   - label: Watch out
     title: Do not split before you must.
     text: If one machine can carry your load with room to spare, keep it simple, and add a backup. Every extra machine adds new ways to fail in part. But the backup still has to learn that the main one died, and that is the hard part. The System Design short on answering design questions also starts simple.
     figure: ds-why-distributed/one-plus-backup
+    links: [{ text: "The System Design short on answering design questions", to: sd-approach }]
 
   - quiz:
       - q: Which is a good reason to split a service across machines?

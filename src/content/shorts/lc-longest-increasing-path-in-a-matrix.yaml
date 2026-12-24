@@ -70,6 +70,7 @@ cards:
     title: Work each cell out once, and save it.
     text: Thirty, seventy and fifty all ask the eighty the same thing. So work out the eighty once, and write its answer down. After that, just read it. This is dynamic programming, part twenty four of Coding Patterns. What we save is the longest path that starts at each cell.
     figure: lc-longest-increasing-path-in-a-matrix/save-it
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: The way in never changes the way ahead.
@@ -105,6 +106,7 @@ cards:
     title: Sort once, then run one loop.
     text: Sort the cells from high to low. For each cell, read its higher neighbours. Those answers are always there, because bigger numbers came first. Add one, and save. An order like this, where what you need comes first, is a topological order, from part sixteen.
     figure: lc-longest-increasing-path-in-a-matrix/code-fill
+    links: [{ text: "part sixteen", to: topological-sort }]
 
   - label: The cost
     title: Thousands of visits become thirty six.

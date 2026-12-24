@@ -29,6 +29,7 @@ cards:
     title: A root with nothing behind it.
     text: Part twenty two showed a rollup posting its data with a new state root. Now Mallory runs one, and posts only the root. Carol wants to take five ether out. The balance hides behind that one fingerprint. Can Carol prove it?
     figure: bc-data-availability/root-alone
+    links: [{ text: "Part twenty two", to: bc-rollups }]
 
   - prompt: Think before you tap.
     quiz:
@@ -44,10 +45,12 @@ cards:
   - title: A fingerprint, not a copy.
     text: Part two showed that a hash runs one way. Here four balances squeeze into one short root. Change one balance, and the root changes. But the root cannot be unpacked into the list. A real chain has far too many accounts to guess.
     figure: bc-data-availability/fingerprint
+    links: [{ text: "Part two", to: bc-hash-functions }]
 
   - title: No data, no way to check.
     text: Without the payments, nobody can replay them, so there is no fraud proof. Without the balances, Carol cannot build the Merkle proof from part three. A false root may slip through. Even a true one can leave money stuck.
     figure: bc-data-availability/no-check
+    links: [{ text: "part three", to: bc-merkle-trees }]
 
   - title: Available means published.
     text: Data availability means a block's data was published, so anyone could download it. Think of a notice on a public board. Anyone may copy it while it hangs. It says nothing about keeping it forever.
@@ -64,10 +67,12 @@ cards:
   - title: Then the data expires.
     text: At the time of writing, Ethereum nodes only have to serve blob data for four thousand and ninety six epochs, about eighteen days. Then they may delete it. The commitment stays on chain. Part twenty three showed challenge windows of about a week. That fits, with room to spare.
     figure: bc-data-availability/blob-expiry
+    links: [{ text: "Part twenty three", to: bc-rollup-proofs }]
 
   - title: Must every node take it all?
     text: If every node downloads every blob, blobs must stay few, or home computers drop out, as part twenty one showed. Could a node check a few random pieces instead? Here is the catch. Mallory hides one piece of sixty four. Eight random looks miss it seven times in eight.
     figure: bc-data-availability/hidden-piece
+    links: [{ text: "part twenty one", to: bc-scaling }]
 
   - title: Make any half enough.
     text: The fix is erasure coding. Say the data is two numbers, three and five. Draw a line through them, and read off two more, seven and nine. Now any two of the four give back the whole line. So any half of the pieces rebuilds everything.

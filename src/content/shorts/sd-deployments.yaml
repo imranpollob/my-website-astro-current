@@ -43,11 +43,13 @@ cards:
     title: Change is the usual cause.
     text: Google's reliability book says roughly seventy percent of outages come from changes to a live system. New code counts, and so do new settings. You cannot stop changing. So make each change small, let it out slowly, and keep a way back. Part nine's error budget says how much risk you can take.
     figure: sd-deployments/change-cause
+    links: [{ text: "Part nine", to: sd-reliability }]
 
   - label: Rolling
     title: Replace a few at a time.
     text: A rolling deploy changes copies in small batches. Take two of the ten away from part three's load balancer, install the new version, and check their health. Only a copy that passes gets traffic. Then do the next two. In our toy run, that is five steps, and at least eight copies are always serving.
     figure: sd-deployments/two-by-two
+    links: [{ text: "part three", to: sd-load-balancing }]
 
   - label: Health checks
     title: A health check is not proof.
@@ -68,6 +70,7 @@ cards:
     title: Split the chart by version.
     text: In our toy model, the old version fails one request in a hundred, and the new build fails three. With five percent on the canary, the total only moves from one percent to one point one. That is easy to miss. On part ten's dashboard, chart each version on its own, and the canary stands three times as high.
     figure: sd-deployments/version-lines
+    links: [{ text: "part ten", to: sd-observability }]
 
   - label: The walk
     title: Catch it, then snap back.

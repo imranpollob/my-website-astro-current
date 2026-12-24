@@ -80,6 +80,7 @@ cards:
   - title: Derive writes a whole impl block.
     text: Part fifteen showed that derive writes common traits. Here is what that means. The compiler reads your struct's fields. Then it writes an impl block beside it. For debug printing, that means one line per field. The serde crate's derive does the same kind of job, for saving and loading data.
     figure: rust-macros/derive-impl
+    links: [{ text: "Part fifteen", to: rust-traits }]
 
   - title: An attribute macro can wrap a function.
     text: Some macros sit above an item, as attributes. The test attribute turns a function into a test. Tokio's main attribute goes on an async main. It writes an ordinary main that starts a runtime, then runs your code inside it. The async parts come later.

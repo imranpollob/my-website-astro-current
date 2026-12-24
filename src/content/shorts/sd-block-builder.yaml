@@ -29,6 +29,7 @@ cards:
     title: Seconds to fill one block.
     text: Alice and Bob are searchers, whose bots spot trades. Each sends your builder a bundle, transactions that must run together, in order. Ordinary payments wait too, spread by part fourteen's gossip, as the Blockchain short on a transaction's life showed. This slot's validator, the proposer, takes the highest bid, in the auction from the short on proposer builder separation.
     figure: sd-block-builder/two-searchers
+    links: [{ text: "part fourteen", to: sd-node-p2p }, { text: "the Blockchain short on a transaction's life", to: bc-transaction-life }]
 
   - label: Requirements
     title: On time, all or nothing, and secret.
@@ -44,6 +45,7 @@ cards:
     title: Test each one, then pack the best.
     text: Start simple. Collect bundles and waiting transactions. Simulate each on the latest state, from your own node, not a shared gateway like part fifteen's. Sort by what each pays, and pack from the top while there is room and no clash. Send the block and bid to a relay, which shows the proposer your offer. An open source builder from Flashbots sorts much like this.
     figure: sd-block-builder/first-pipe
+    links: [{ text: "part fifteen", to: sd-rpc-gateway }]
 
   - label: What breaks it
     title: One big bundle blocks a better pair.
@@ -100,6 +102,7 @@ cards:
     title: A leaked bundle is a stolen trade.
     text: Searchers send bundles privately, not through the public mempool. A losing bundle should never show up anywhere. So keep each searcher's data away from other searchers, your logs and curious staff. Say Mallory reads Alice's bundle and copies it. Alice stops sending, and your blocks get poorer. The Solidity short on front-running showed that copy.
     figure: sd-block-builder/leaked-bundle
+    links: [{ text: "The Solidity short on front-running", to: solidity-mev }]
 
   - label: Watch out
     title: Cancelling does not recall a bid.

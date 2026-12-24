@@ -57,6 +57,7 @@ cards:
     title: Send two walkers at different speeds.
     text: This is the fast and slow pointers pattern, part three of Coding Patterns. Slow moves one arrow per step. Fast moves two. If fast reaches the end, there is no loop. If fast lands on slow, there is one.
     figure: lc-linked-list-cycle/key-idea
+    links: [{ text: "part three", to: fast-slow-pointers }]
 
   - label: The walk
     title: Fast laps slow inside the loop.

@@ -65,6 +65,7 @@ cards:
     title: Let each pair cancel itself.
     text: XOR compares two numbers bit by bit, and gives a one only where the bits differ. So a number XOR itself is zero, and a number XOR zero stays the same. Combine the whole list this way, and every pair disappears. This is the bitwise XOR pattern, part thirteen of Coding Patterns, which introduced this very puzzle. Here we look closer at why one number of memory is enough.
     figure: lc-single-number/key-idea
+    links: [{ text: "part thirteen", to: bitwise-xor }]
 
   - label: Why it works
     title: Four switches, one for each bit.

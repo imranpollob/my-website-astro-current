@@ -53,6 +53,7 @@ cards:
   - title: Your public key is where you land.
     text: Add G to itself as many times as your private key says. Each hop jumps to a new dot with no visible pattern. Here the secret is thirteen. The dot you land on is your public key. The Web short on public key encryption shows why sharing it helps.
     figure: bc-keys-addresses/hop-to-key
+    links: [{ text: "The Web short on public key encryption", to: public-key-encryption }]
 
   - title: Forwards, you take a shortcut.
     text: Nobody could make that many hops one by one. Instead, you double a dot, then double again. Thirteen is eight, plus four, plus one. So five steps do the work of twelve hops. A real key takes a few hundred steps.
@@ -66,6 +67,7 @@ cards:
     title: Keep the last twenty bytes.
     text: Ethereum runs the public key through Keccak, a hash like the ones in part two. Out come thirty two bytes. The first twelve are thrown away. The last twenty bytes are your address.
     figure: bc-keys-addresses/last-twenty
+    links: [{ text: "part two", to: bc-hash-functions }]
 
   - label: The walk
     title: Watch key one become an address.
@@ -80,6 +82,7 @@ cards:
   - title: Why hash the public key at all?
     text: The address is shorter, so it is easier to copy. The hash also hides your public key. Your first spend reveals it, along with your signature. Until then, a future weakness in the curve has no key to attack. The Solidity short on signatures shows a contract checking one.
     figure: bc-keys-addresses/why-hash
+    links: [{ text: "The Solidity short on signatures", to: solidity-signatures }]
 
   - label: Ethereum
     title: Capital letters are a checksum.

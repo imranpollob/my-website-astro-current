@@ -61,6 +61,7 @@ cards:
     title: The smallest card has to start a group.
     text: Look at the smallest card left. Nothing lower is there, so it cannot be second or third. It must be first. So its group is decided. Take it, the next number, and the next. No guessing, and no backing up. This is the greedy pattern, part twenty two of Coding Patterns.
     figure: lc-hand-of-straights/must-start
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: Every answer contains that group.

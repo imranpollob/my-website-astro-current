@@ -37,6 +37,7 @@ cards:
   - title: Every block has a header.
     text: A block is a list of payments with a short header on top. The header holds the Merkle root, which commits to the whole list, as part three showed. Put the header through a hash function, as in part two, and you get the block hash.
     figure: bc-chained-blocks/block-header
+    links: [{ text: "part three", to: bc-merkle-trees }, { text: "part two", to: bc-hash-functions }]
 
   - title: Each header names the one before.
     text: Every header also stores the hash of the header before it, called the parent hash. Picture a notebook where each new page copies a fingerprint of the last page. Those copies tie the pages into one chain. Bitcoin and Ethereum both work this way.

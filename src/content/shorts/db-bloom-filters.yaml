@@ -27,6 +27,7 @@ cards:
     title: Six files read, just to hear no.
     text: Part six ended on the slowest read. A node asks its store for a key that no file holds. With six files on disk, the read checks all six, only to learn the key is not there. Could the store know that before it reads a file?
     figure: db-bloom-filters/the-puzzle
+    links: [{ text: "Part six", to: db-lsm }]
 
   - prompt: Think before you tap.
     quiz:
@@ -43,6 +44,7 @@ cards:
     title: A row of bits, all switched off.
     text: Beside each file, keep a short row of bits in memory. To add Alice, run the name through a hash, and let it pick three bits to switch on. The Blockchain short on hash functions explains hashes. Dave and Judy go in the same way. This is a Bloom filter, and names are not stored in it.
     figure: db-bloom-filters/bit-row
+    links: [{ text: "The Blockchain short on hash functions", to: bc-hash-functions }]
 
   - label: The general idea
     title: One dark bit means no.
@@ -68,6 +70,7 @@ cards:
     title: Every block header has one.
     text: Ethereum puts a Bloom filter in each block header, called the logs bloom. It is two thousand and forty eight bits. It covers every log in the block, taking the contract that wrote the log and its topics. For a token transfer, the topics name the event, the sender and the receiver, as the Solidity short on events showed.
     figure: db-bloom-filters/in-header
+    links: [{ text: "the Solidity short on events", to: solidity-events }]
 
   - label: Inside the header
     title: One hash, three bits.
@@ -93,11 +96,13 @@ cards:
     title: Real blocks are very full.
     text: We checked one hundred recent Ethereum blocks. On average, eighty one percent of bits were on, and nine blocks had every bit on. A made up address gets a maybe from about sixty two of them. A proposal, EIP-7668, marked stagnant, would empty the field. It says most apps use outside services instead. The System Design short on indexing a chain builds one.
     figure: db-bloom-filters/real-blocks
+    links: [{ text: "The System Design short on indexing a chain", to: sd-block-indexer }]
 
   - label: Watch out
     title: You cannot rub a key out.
     text: Say Dave closes the account. Switch those bits back off, and one of Alice's goes dark with them, because the two share it. Now the filter tells Alice's read no. So plain Bloom filters never delete. When compaction, from part seven, writes a new file, it builds a new filter from scratch.
     figure: db-bloom-filters/no-erase
+    links: [{ text: "part seven", to: db-compaction }]
 
   - label: Watch out
     title: It answers one exact key.

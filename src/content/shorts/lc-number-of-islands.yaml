@@ -66,6 +66,7 @@ cards:
     title: Flood the island once, and remember it.
     text: This is the island pattern, part two of Coding Patterns, which counted islands first. From one land cell, flood out to every touching land cell. Remember each cell you reach as seen. Scan the grid, flood only from unseen land, and count the floods.
     figure: lc-number-of-islands/key-idea
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: Why it works
     title: One flood covers one whole island.

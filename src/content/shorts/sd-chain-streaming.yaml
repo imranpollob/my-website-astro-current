@@ -40,6 +40,7 @@ cards:
     title: One server in the middle.
     text: Part fifteen's gateway subscribed once and pushed each new block to everyone. Do the same here. One server takes every update from the node. It checks each client's filter, and writes to each match, one after another. With a few healthy clients, that works.
     figure: sd-chain-streaming/first-design
+    links: [{ text: "Part fifteen", to: sd-rpc-gateway }]
 
   - label: What breaks
     title: One slow client stalls them all.
@@ -61,6 +62,7 @@ cards:
     title: Write every update into a log.
     text: One reader takes updates from the node, through Solana's Geyser plugin or an Ethereum subscription. It writes each into a log, a numbered list that only grows at the end. That number is the offset. Unlike part six's queue, reading removes nothing. Each reader remembers its own place. We keep the last hour.
     figure: sd-chain-streaming/update-log
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: Change two
     title: Look up who cares.
@@ -71,6 +73,7 @@ cards:
     title: Share the clients among servers.
     text: Say one server can push thirty thousand messages a second. We need a hundred thousand, so four servers. Each reads the same log on its own, and holds a quarter of the clients. Part three's load balancer places each new connection. Run a fifth, in case one dies.
     figure: sd-chain-streaming/many-servers
+    links: [{ text: "Part three", to: sd-load-balancing }]
 
   - label: Change four
     title: Give each client a small buffer.
@@ -86,6 +89,7 @@ cards:
     title: Every update says how final it is.
     text: Solana can send an update as processed, from a block that may still be skipped. Later that block is finalized. The Blockchain short on Solana introduced the Alpenglow upgrade. Since then, confirmed means the same as finalized. So our service tags each update, and sends a short notice when its slot is final. A wallet shows pending. A shop waits.
     figure: sd-chain-streaming/how-final
+    links: [{ text: "The Blockchain short on Solana", to: bc-solana }]
 
   - label: The walk
     title: From the chain to Alice's screen.
@@ -101,6 +105,7 @@ cards:
     title: Nobody sends an undo.
     text: Alice sees five coins arrive in a processed block. Then the chain skips it. Part sixteen's indexer could delete its rows, but we have already sent ours. Solana's Geyser sends no undo. So watch the slots, and tell Alice. On logs, Ethereum's Geth does more. It sends the old ones again, marked removed.
     figure: sd-chain-streaming/no-undo
+    links: [{ text: "Part sixteen", to: sd-block-indexer }]
 
   - label: Watch out
     title: One node is a single point of failure.

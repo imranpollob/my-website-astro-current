@@ -33,6 +33,7 @@ cards:
     title: The reply never came.
     text: Alice asks an exchange to send Bob one ether. The exchange sends it and waits for a reply. None comes. Part two showed that a timeout is not an answer. The payment may have gone out, or not. The natural move is to try again.
     figure: ds-retries-idempotency/no-reply
+    links: [{ text: "Part two", to: ds-partial-failure }]
 
   - prompt: Think before you tap.
     quiz:
@@ -64,11 +65,13 @@ cards:
     title: A new nonce is a new payment.
     text: Every Ethereum account counts its transactions with a number called the nonce. The Blockchain short on the life of a transaction shows it being checked. The exchange sends one ether with nonce seven, and the reply is lost. So it builds a new transaction with nonce eight. The chain sees two valid payments. Bob gets two ether.
     figure: ds-retries-idempotency/new-nonce
+    links: [{ text: "The Blockchain short on the life of a transaction", to: bc-transaction-life }]
 
   - label: The fix
     title: Same nonce, same payment.
     text: The fix is to sign once, save the signed bytes, and send those again. Only one transaction with a given nonce can ever run for an account. So the chain itself gives you the key. Ten copies still pay once. The System Design short on withdrawals builds this in full.
     figure: ds-retries-idempotency/same-nonce
+    links: [{ text: "The System Design short on withdrawals", to: sd-withdrawals }]
 
   - label: The walk
     title: What the node says back.
@@ -99,6 +102,7 @@ cards:
     title: Wait longer after each failure.
     text: Exponential backoff doubles the wait each time, up to a limit. One second, two, four, eight, and so on. That means fewer calls. But these wallets failed together, so they return together. In our toy model, a thousand arrive in each wave, and nobody is served. The Go short on reorg-safe code backs off too.
     figure: ds-retries-idempotency/backoff-waves
+    links: [{ text: "The Go short on reorg-safe code", to: go-reorg-safe }]
 
   - label: Jitter
     title: Jitter spreads them out.
@@ -109,6 +113,7 @@ cards:
     title: Cap the tries, too.
     text: Give every client a limit on tries. With ten tries, one second apart, our storm sends ten thousand requests instead of one hundred twenty thousand in two minutes. But nobody is served. So a cap limits the damage, and jitter gets people through. The System Design short on reliability adds more.
     figure: ds-retries-idempotency/cap-tries
+    links: [{ text: "The System Design short on reliability", to: sd-reliability }]
 
   - quiz:
       - q: Which operation is safe to repeat without a key?

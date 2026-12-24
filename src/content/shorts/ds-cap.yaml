@@ -54,6 +54,7 @@ cards:
     title: Each letter means one strict thing.
     text: Consistency means linearizable, as in Part eight. Availability means something strict too. Every working node must answer each request, and not with an error. Partition tolerance means living with a network cut, where messages get lost. Gilbert and Lynch proved you cannot promise all three.
     figure: ds-cap/strict-words
+    links: [{ text: "Part eight", to: ds-consistency-models }]
 
   - label: The proof
     title: One late read proves it.
@@ -84,21 +85,25 @@ cards:
     title: Healing drops one branch.
     text: When the cable is fixed, nodes follow the chain with the most work. In our toy, the small side rewinds sixty nine blocks. A payment with sixty nine confirmations there leaves the chain. It can be mined again, unless a rival spend won. The Blockchain short on forks shows this reorg.
     figure: ds-cap/heal-drop
+    links: [{ text: "The Blockchain short on forks", to: bc-forks }]
 
   - label: Voting chain
     title: A voting chain stops instead.
     text: A Tendermint chain commits a block only when more than two thirds of the voting power votes for it. Sixty is not enough, and forty is not enough. So both sides stop, and no blocks can conflict. New payments wait. With a seventy thirty cut, only the big side carries on. The Blockchain short on BFT quorums explains why two thirds.
     figure: ds-cap/voting-stops
+    links: [{ text: "The Blockchain short on BFT quorums", to: bc-bft-quorums }]
 
   - label: Ethereum
     title: Ethereum does both.
     text: Ethereum keeps proposing blocks on both sides. But finality needs two thirds of all the stake, and neither side has it. So the finalized line stops moving. Part eight showed the block tags. Asking for latest favours an answer. Asking for finalized favours agreement.
     figure: ds-cap/eth-both
+    links: [{ text: "Part eight", to: ds-consistency-models }]
 
   - label: Healing
     title: The unfinalized tip can vanish.
     text: When the cable is fixed, the branch with more stake behind it wins. In our toy, the small side loses thirty four blocks. Everything finalized before the cut stays put. So Ethereum has not beaten the theorem. Only its finalized part stays consistent. The Blockchain short on Ethereum's consensus shows the rules.
     figure: ds-cap/tip-dropped
+    links: [{ text: "The Blockchain short on Ethereum's consensus", to: bc-gasper }]
 
   - label: Watch out
     title: A very long cut can split finality.
@@ -109,6 +114,7 @@ cards:
     title: No cut? You still pay.
     text: The theorem only speaks about a cut. A later paper added the everyday half, and called it PACELC. If there is a partition, choose availability or consistency. Else, choose latency or consistency. Waiting for far copies is slower. Waiting for more confirmations is surer, but later. The System Design short on databases shows copies running behind.
     figure: ds-cap/else-trade
+    links: [{ text: "The System Design short on databases", to: sd-databases }]
 
   - quiz:
       - q: The cable is cut, and one side rejects every write. What did it give up?

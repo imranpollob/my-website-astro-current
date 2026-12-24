@@ -63,6 +63,7 @@ cards:
     title: Line them up by start, then sweep.
     text: This is the merge intervals pattern, part five of Coding Patterns. It merged meetings there, and here we go deeper. Sort the ranges by their start. Now a range can only join the block before it, so one pass is enough.
     figure: lc-merge-intervals/key-idea
+    links: [{ text: "part five", to: merge-intervals }]
 
   - label: Why it works
     title: A gap is final.

@@ -58,6 +58,7 @@ cards:
     title: Find each stair's cheapest total just once.
     text: Here are two ways to reach stair three. One costs seven, the other thirteen. The climb after it is the same, so only seven matters. Work out each stair once, lowest first. This is dynamic programming, part twenty four of Coding Patterns.
     figure: lc-min-cost-climbing-stairs/each-once
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: The walk
     title: Stairs zero and one cost nothing to reach.

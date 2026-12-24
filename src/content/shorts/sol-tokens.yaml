@@ -56,6 +56,7 @@ cards:
     title: One balance, one account.
     text: Part one showed that tokens sit in accounts of their own. Each one records a mint, an owner and an amount. So Alice with two kinds of token needs two accounts. The Solidity short on ERC-20 shows another design, where one contract holds every balance.
     figure: sol-tokens/token-accounts
+    links: [{ text: "Part one", to: sol-accounts }, { text: "The Solidity short on ERC-20", to: solidity-erc20 }]
 
   - label: The usual account
     title: Three inputs give one address.
@@ -76,11 +77,13 @@ cards:
     title: An address is not an account.
     text: Working out an address creates nothing. Until someone creates the account, the locker is empty. Creating it needs a storage deposit, as part one described. For a token account that is about seven hundred fifty thousand lamports, at the time of writing. Whoever creates it pays.
     figure: sol-tokens/empty-address
+    links: [{ text: "part one", to: sol-accounts }]
 
   - label: A walk
     title: Bob's first deposit lands.
     text: Bob's wallet works out the same address the watcher stored. It sends one transaction with two steps. Create the account if it is missing. Then move twenty five USDC into it. Part two showed the steps succeed or fail together. The watcher sees its stored address, and credits Bob once finalized, as part five showed.
     figure: sol-tokens/first-deposit
+    links: [{ text: "Part two", to: sol-transactions }, { text: "part five", to: sol-commitment }]
 
   - label: Withdrawals
     title: Send to the token account.
@@ -101,6 +104,7 @@ cards:
     title: Some tokens keep a slice.
     text: Token-2022 lets a mint add features. One takes a fee on every transfer. With a one percent fee on our toy token, you send one hundred, and only ninety nine arrive. Another feature runs extra code that can block a transfer. So credit the change in your balance, never the amount sent. The Blockchain short on exchange deposits says the same.
     figure: sol-tokens/fee-slice
+    links: [{ text: "The Blockchain short on exchange deposits", to: bc-exchange-deposits }]
 
   - quiz:
       - q: A user has no USDC account yet. Where will a deposit land?

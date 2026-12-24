@@ -65,6 +65,7 @@ cards:
     title: Hold one level, and build the next from its children.
     text: This is the tree breadth first search pattern, part eight of Coding Patterns, which introduced this problem. Hold the current level in a queue. Take its nodes in order, and add their children at the back. Those children are the next level. No walk starts at the top again.
     figure: lc-binary-tree-level-order-traversal/key-idea
+    links: [{ text: "part eight", to: tree-bfs }]
 
   - label: Why it works
     title: Left to right stays left to right.

@@ -64,6 +64,7 @@ cards:
     title: Let each node hand its best chain up.
     text: This is the tree depth first search pattern, part nine of Coding Patterns. Visit the children first. Each child hands up its best chain going down. The node then does two jobs. As a top, it adds both chains to itself, and keeps the best so far. To its parent, it hands up itself plus the larger chain.
     figure: lc-binary-tree-maximum-path-sum/hand-it-up
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Hand up one side, never both.

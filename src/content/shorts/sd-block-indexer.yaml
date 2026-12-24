@@ -34,6 +34,7 @@ cards:
     title: Alice asks for her history.
     text: Alice opens her wallet and asks for every token she ever received. Part fifteen put many nodes behind one door. But a node stores the chain block by block, not by address. An indexer reads each block once and writes rows into tables. It is like the index at the back of a book.
     figure: sd-block-indexer/the-problem
+    links: [{ text: "Part fifteen", to: sd-rpc-gateway }]
 
   - label: Requirements
     title: Correct first, then fresh.
@@ -54,6 +55,7 @@ cards:
     title: The chain replaces a block.
     text: This is called a reorg, as the Blockchain short on forks showed. A new block one hundred and one wins. It keeps Bob's two, drops Mallory's nine, and adds Bob paying Mallory four. Then block one hundred and two arrives. The indexer only knows a number, so it just fetches the next one. Alice still sees nine coins that never arrived.
     figure: sd-block-indexer/what-breaks
+    links: [{ text: "the Blockchain short on forks", to: bc-forks }]
 
   - prompt: Think before you tap.
     quiz:
@@ -70,6 +72,7 @@ cards:
     title: Check every new block's parent.
     text: Store each block's hash, a kind of fingerprint, and its parent's hash. A new block must name your newest one as its parent. Block one hundred and two names a hash you have never seen. So stop, and insert nothing yet. The Go short on surviving a reorg shows this in code.
     figure: sd-block-indexer/check-parent
+    links: [{ text: "The Go short on surviving a reorg", to: go-reorg-safe }]
 
   - label: Better design
     title: Walk back to the common ancestor.
@@ -85,6 +88,7 @@ cards:
     title: Key every row by its block hash.
     text: Restarts and repeats can hand you the same block twice. So key each row by its block's hash and its position inside the block. A second insert finds the key taken and does nothing. Writing twice equals writing once, which part six called idempotent. Bob's two coins sit in both versions of the block, under two different keys.
     figure: sd-block-indexer/hash-keys
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: Watch out
     title: Ask for logs by hash, not number.
@@ -95,11 +99,13 @@ cards:
     title: Draw a line where data settles.
     text: Ethereum marks older blocks as finalized, as the Blockchain short on finality explains. Rows below that line stay. Rows above it may still change. At the time of writing, the line trails the newest block by about fifteen minutes. Readers choose. Take every row, fresh but able to change, or only final rows.
     figure: sd-block-indexer/watermark
+    links: [{ text: "the Blockchain short on finality", to: bc-finality }]
 
   - label: Two modes
     title: Load history in parallel.
     text: The indexer has two jobs. One follows the newest block, in order. The other loads history, called backfill. Cut it into ranges and give each to a worker, like the Go short on fetching a million blocks. Stop them at the finalized block. Those numbers will not change. With thirty two workers, four days become about three and a half hours.
     figure: sd-block-indexer/backfill
+    links: [{ text: "the Go short on fetching a million blocks", to: go-worker-pool }]
 
   - label: Tell the others
     title: Publish every change on a log.

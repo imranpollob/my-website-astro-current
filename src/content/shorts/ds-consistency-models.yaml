@@ -62,16 +62,19 @@ cards:
     title: "Causal: no answer before its question."
     text: Part six showed which events can cause which. Causal consistency keeps that order for every reader. Alice asks about lunch. Bob says yes, and a friend says no. Nobody sees a reply before the question. But the two replies can show up in either order.
     figure: ds-consistency-models/lunch-chat
+    links: [{ text: "Part six", to: ds-logical-clocks }]
 
   - label: Weak
     title: "Eventual: the copies agree later."
     text: Eventual consistency lets a read be old, and a later read even older. Its promise is only this. If writes stop, the copies end up the same. The internet's name system, DNS, is a well known example. The System Design short on caching shows an old copy in action.
     figure: ds-consistency-models/agree-later
+    links: [{ text: "The System Design short on caching", to: sd-caching }]
 
   - label: The blockchain case
     title: Time must not run backwards.
     text: Back to the pool. N1 and N2 have block one thousand. N3 is still at nine hundred and ninety seven, like a lagging copy in Part seven. Call one reaches N1. Call two reaches N3. Each answer was true for its node. But the promise called monotonic reads forbids it. Your later reads never go back.
     figure: ds-consistency-models/monotonic-pool
+    links: [{ text: "Part seven", to: ds-replication }]
 
   - label: A walk
     title: Alice sends, and it is missing.
@@ -92,11 +95,13 @@ cards:
     title: Remember the highest block seen.
     text: The second fix lives in the app. Keep the highest block you have seen. Ask for the balance at that block, not at latest. A node without that block should answer with an error, so you try another. In our toy run it never went back. The System Design short on RPC gateways picks such nodes for you.
     figure: ds-consistency-models/at-block
+    links: [{ text: "The System Design short on RPC gateways", to: sd-rpc-gateway }]
 
   - label: Another ladder
     title: Block tags promise something else.
     text: Ethereum lets you ask for latest, safe or finalized. These say how hard a block is to undo. A reorg can drop latest. Safe holds if most validators are honest and messages arrive in time. Finalized stays, unless people step in by hand. The Blockchain short on finality explains why. But a tag does not choose your node.
     figure: ds-consistency-models/tag-ladder
+    links: [{ text: "The Blockchain short on finality", to: bc-finality }]
 
   - label: Choose
     title: Pick the weakest you can live with.

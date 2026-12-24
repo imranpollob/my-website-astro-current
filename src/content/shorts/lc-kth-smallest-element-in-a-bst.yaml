@@ -59,6 +59,7 @@ cards:
     title: Read left, node, right, and it comes out sorted.
     text: This is the tree depth first search pattern, part nine of Coding Patterns. It showed that reading a search tree in order lists it from smallest to biggest. Read the left side, then the node, then the right side. No sort is needed.
     figure: lc-kth-smallest-element-in-a-bst/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Everything on the left comes first.

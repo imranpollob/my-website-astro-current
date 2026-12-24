@@ -48,6 +48,7 @@ cards:
     title: Same number, different board.
     text: Part five compared signature schemes. A scheme is the rules of a game, and the curve is the board. It fixes the dots, the starting dot and how two dots add. The Blockchain short on keys showed these hops. Take the secret number thirteen. On this toy board, thirteen hops land here. On another board, they land somewhere else.
     figure: cr-curves/two-boards
+    links: [{ text: "Part five", to: cr-signature-schemes }, { text: "The Blockchain short on keys", to: bc-keys-addresses }]
 
   - label: The rule
     title: A key stays on its own curve.
@@ -88,6 +89,7 @@ cards:
     title: Without support, the key comes out.
     text: A chip can still help. It can hold a wrapping key, as Part four showed, that locks up your Ethereum key. But to sign, software must unlock it. For that moment, the real key sits in ordinary memory, where a hacked app could reach it.
     figure: cr-curves/key-comes-out
+    links: [{ text: "Part four", to: cr-envelope-encryption }]
 
   - label: Passkeys
     title: A passkey can drive a smart wallet.

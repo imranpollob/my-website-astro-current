@@ -44,6 +44,7 @@ cards:
     title: Write down the move, not just the total.
     text: Part five stopped that race inside the database. But even a safe update throws the old number away. So keep a list instead, like a bank statement. Alice adds one hundred, sends Bob five, and gets twenty back. Each line is an entry. Her balance is their sum, one hundred fifteen.
     figure: sd-ledger/ledger-lines
+    links: [{ text: "Part five", to: sd-databases }]
 
   - label: Double entry
     title: Every move has two sides.
@@ -84,6 +85,7 @@ cards:
     title: A retry must not post twice.
     text: Replies get lost and requests come again, as in part eight. So the ledger saves the idempotency key with the transaction, and no key can be used twice. The second copy finds the key and gets the first result. Without it, Alice's five coin payment is taken twice.
     figure: sd-ledger/posted-once
+    links: [{ text: "part eight", to: sd-api-design }]
 
   - label: Reconciliation
     title: Check your books against the world.

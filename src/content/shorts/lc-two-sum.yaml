@@ -52,6 +52,7 @@ cards:
     title: Remember each number as you pass it.
     text: Keep a hash map from each number to its position. Looking one up takes constant time on average. Walk the list once. Look up the partner, then store the number. Part one of Coding Patterns, Two Pointers, solves the sorted version of this problem. This list is not sorted, and sorting would scramble the positions we must return.
     figure: lc-two-sum/key-idea
+    links: [{ text: "Part one", to: two-pointers }]
 
   - label: Why it works
     title: Every pair is caught by its later number.

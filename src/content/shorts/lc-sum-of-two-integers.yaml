@@ -53,6 +53,7 @@ cards:
     title: Add the digits, then add the carries.
     text: This is bit manipulation, from the bitwise XOR pattern, part thirteen of Coding Patterns. XOR gives the digit of every column at once. AND finds every column that makes a carry. Shift the carries one column left. The sum is the digits plus the carries.
     figure: lc-sum-of-two-integers/key-idea
+    links: [{ text: "part thirteen", to: bitwise-xor }]
 
   - label: Why it works
     title: Shifting puts each carry in the next column.

@@ -50,6 +50,7 @@ cards:
     title: There is no way back.
     text: Given only a fingerprint, you should not be able to find any input that makes it. This is preimage resistance. A hash is not encryption. There is no key that opens it. Keys are covered in the Web short on public key encryption.
     figure: bc-hash-functions/no-way-back
+    links: [{ text: "the Web short on public key encryption", to: public-key-encryption }]
 
   - label: Rule two
     title: There is no stand-in.

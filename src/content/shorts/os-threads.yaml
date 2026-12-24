@@ -47,6 +47,7 @@ cards:
     title: A core does one thing at a time.
     text: Part one showed the kernel handing out the cores. Here a core means one the kernel can run a thread on. Picture it as a worker with one small desk. Only one thread's work fits on it at once. With more threads than cores, the rest wait in line and take turns.
     figure: os-threads/desks
+    links: [{ text: "Part one", to: os-processes }]
 
   - label: The switch
     title: Taking turns is not free.
@@ -62,6 +63,7 @@ cards:
     title: Each signature stands alone.
     text: A block carries many transactions, each with its own signature. Checking one does not depend on any other. So the work splits cleanly across cores. Geth, an Ethereum client, uses one goroutine per CPU to recover who sent each one. Validator votes can even share one check, as the Blockchain short on BLS signatures shows.
     figure: os-threads/split
+    links: [{ text: "the Blockchain short on BLS signatures", to: bc-bls }]
 
   - label: The curve
     title: Speed climbs, then stops.
@@ -97,6 +99,7 @@ cards:
     title: One block through the pool.
     text: Now N1, using the Bitcoin Core design, receives a block. Its main thread puts every check on the queue. Each worker locks, grabs a batch, unlocks and checks. Then the main thread joins in too. If one check fails, the whole block fails. The Go short on worker pools shows this shape in code.
     figure: os-threads/walk
+    links: [{ text: "The Go short on worker pools", to: go-worker-pool }]
 
   - label: Waiting is different
     title: Waiting work can use many more.

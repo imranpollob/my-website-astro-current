@@ -53,11 +53,13 @@ cards:
     title: Two clocks, two jobs.
     text: A wall clock tells the time of day, and it can jump. A monotonic clock only moves forward, and it is for measuring. Say a request takes two hundred milliseconds, and the wall clock jumps back half a second meanwhile. The wall clock reads minus three hundred. The monotonic clock reads two hundred. Use that one for timeouts, like the one in Part two.
     figure: ds-clocks/two-clocks
+    links: [{ text: "Part two", to: ds-partial-failure }]
 
   - label: The blockchain case
     title: Two servers, one row.
     text: An indexer copies chain data into a database. Part four made each deposit count once. Now two indexer servers write Alice's balance into a replicated database. Each write carries a time from a clock. When two writes meet, the database keeps the newest time. That rule is called last write wins. Apache Cassandra works this way.
     figure: ds-clocks/two-writers
+    links: [{ text: "Part four", to: ds-delivery-semantics }]
 
   - label: A walk
     title: The older balance wins.
@@ -98,6 +100,7 @@ cards:
     title: Order by block, then place.
     text: So never order by a clock. Order by block number, then by the place inside the block. Every transaction in a block shares one time, but each has its own place. So the database keeps the write from the higher block, and Alice's eight coins stay. A reorg can still replace a recent block. The System Design short on indexing keys rows by block hash and place, with no clock at all.
     figure: ds-clocks/by-position
+    links: [{ text: "The System Design short on indexing", to: sd-block-indexer }]
 
   - label: When time is needed
     title: Spanner waits out the doubt.

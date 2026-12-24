@@ -63,6 +63,7 @@ cards:
     title: Keep the spare already running.
     text: Run copies in separate zones, parts of a cloud region with their own power. Part three's balancer moves traffic off a dead one. But the others need room now. With three zones, run each at two thirds of its tested load. Lose one, and the other two can just carry it all. Amazon calls this static stability.
     figure: sd-reliability/three-zones
+    links: [{ text: "Part three", to: sd-load-balancing }]
 
   - label: Timeouts
     title: Never wait forever.
@@ -78,6 +79,7 @@ cards:
     title: Wait, spread out, and give up.
     text: Wait longer after each failure, with a random delay called jitter, so clients do not return together. Allow about one retry for every ten requests. In our toy model of a dead service, this cuts three times the traffic to one point one. Only retry what is safe, using Part eight's idempotency keys.
     figure: sd-reliability/retry-budget
+    links: [{ text: "Part eight", to: sd-api-design }]
 
   - label: Circuit breaker
     title: Stop calling what is broken.
@@ -93,6 +95,7 @@ cards:
     title: Show something, not nothing.
     text: When prices fail, show the last saved price, marked as delayed. The balance still loads. This is graceful degradation. But never approve a withdrawal from a saved number, as Part four warned. And run this fallback now and then, because code that never runs often breaks.
     figure: sd-reliability/delayed-page
+    links: [{ text: "Part four", to: sd-caching }]
 
   - label: The walk
     title: One outage, step by step.

@@ -59,6 +59,7 @@ cards:
     title: Count what each course needs.
     text: Do not read everything again. Give each course one number, the courses it still waits for. A take lowers only the numbers it points to. This is topological sort, part sixteen of Coding Patterns. Here the order is the answer.
     figure: lc-course-schedule-ii/count-needs
+    links: [{ text: "part sixteen", to: topological-sort }]
 
   - label: The walk
     title: Start with the courses at zero.

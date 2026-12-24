@@ -48,6 +48,7 @@ cards:
   - title: Now the pages can wait.
     text: The pages can be updated later, because the note is already safe. So changed pages wait in memory, on the desk from part three. Writing the log is one run at the end of a file. The pages are spread all over the disk. The Distributed Systems short on logs takes the log further.
     figure: db-wal/pages-wait
+    links: [{ text: "part three", to: db-buffer-pool }, { text: "The Distributed Systems short on logs", to: ds-logs }]
 
   - title: A page never gets ahead.
     text: One rule holds this together. A changed page may not go to disk until its note is there. Break it, and a crash can leave a change that no note explains. We broke it on purpose in our toy model. The books went wrong, even after recovery.
@@ -57,6 +58,7 @@ cards:
     title: A deposit is two changes.
     text: Now an exchange credits Alice's deposit of five coins. It adds a row to its ledger, and raises her balance from ten to fifteen. Both notes go into the log, then the commit mark. The System Design short on ledgers shows why money is kept this way.
     figure: db-wal/two-changes
+    links: [{ text: "The System Design short on ledgers", to: sd-ledger }]
 
   - label: The walk
     title: Power dies before the mark.
@@ -66,6 +68,7 @@ cards:
   - title: Power dies after the mark.
     text: Now the mark is on disk, but neither page was written. On restart, the database reads the log. It sees the mark, and redoes both changes. Alice has fifteen, and the ledger has her row. A committed deposit is never half there. The Distributed Systems short on transactions promised that.
     figure: db-wal/cut-after
+    links: [{ text: "The Distributed Systems short on transactions", to: ds-transactions }]
 
   - label: Count it
     title: Ten thousand power cuts.
@@ -86,6 +89,7 @@ cards:
     title: A replay must be safe twice.
     text: Say Alice's page reached disk before the cut. Replay a note that says add five, and she gets twenty. So log the new value, fifteen. Or number each note, and stamp the page with the last number it holds. The Distributed Systems short on retries calls this idempotent.
     figure: db-wal/safe-twice
+    links: [{ text: "The Distributed Systems short on retries", to: ds-retries-idempotency }]
 
   - label: Watch out
     title: A page can tear in half.

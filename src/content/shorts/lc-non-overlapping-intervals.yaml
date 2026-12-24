@@ -75,6 +75,7 @@ cards:
     title: Keep what ends first, and skip what clashes.
     text: Only one fact about a group matters. When does it end? So sort by end. Keep the booking that ends first, then skip every booking that starts before that end. Repeat. This idea closed the merge intervals pattern, part five of Coding Patterns, and it is the greedy pattern, part twenty two.
     figure: lc-non-overlapping-intervals/key-idea
+    links: [{ text: "part five", to: merge-intervals }, { text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: Ending first never leaves less room.

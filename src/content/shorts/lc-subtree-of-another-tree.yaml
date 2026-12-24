@@ -58,6 +58,7 @@ cards:
     title: "Ask at every node: is it the same?"
     text: This is the tree depth first search pattern, part nine of Coding Patterns. The small tree is inside the big one when the big tree is the same as it, or the left side holds it, or the right side holds it. Same Tree answers the first question.
     figure: lc-subtree-of-another-tree/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: The walk
     title: Check each spot, and stop at the first yes.

@@ -46,6 +46,7 @@ cards:
     title: A process with walls and a budget.
     text: Part one showed a process, a program alive on the desk. A container is that same ordinary process, with two kernel features around it. Walls limit what it can see. A budget limits what it can use. That is the heart of it.
     figure: os-containers/walls-budget
+    links: [{ text: "Part one", to: os-processes }]
 
   - label: Not a virtual machine
     title: It shares the one clerk.
@@ -61,6 +62,7 @@ cards:
     title: Control groups limit what it uses.
     text: The budget is a control group. The kernel counts what the group uses, and enforces a limit. Part eight showed the memory limit, where the kernel may kill a process. The processor limit is different. Use it up, and nothing dies. The process just waits.
     figure: os-containers/use-budget
+    links: [{ text: "Part eight", to: os-memory-pressure }]
 
   - label: The files
     title: An image is a stack of layers.
@@ -106,6 +108,7 @@ cards:
     title: A new container forgets.
     text: Files written inside a container live in its top layer. Start a fresh container, and they are gone. For a validator, that can mean losing the record of what it has signed. Keep that record on a persistent volume, outside the container. The System Design short on validator fleets shows why it matters.
     figure: os-containers/lost-record
+    links: [{ text: "The System Design short on validator fleets", to: sd-validator-fleet }]
 
   - quiz:
       - q: A program sees only its own processes and ports. Which kernel feature does that?

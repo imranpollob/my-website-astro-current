@@ -275,6 +275,13 @@
   color: #d8e8dd;
   font-size: 16px;
 }
+.short-player .txt a.ref {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
 .short-player .lbl {
   color: var(--lime) !important;
   font-weight: 600;

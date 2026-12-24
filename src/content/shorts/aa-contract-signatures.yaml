@@ -39,6 +39,7 @@ cards:
     title: A contract holds no private key.
     text: Part one showed an account that is itself a contract. Alice's smart wallet is one. A contract is code and stored data at an address. It has no private key, so it cannot produce a signature. A key that it trusts can sign for it.
     figure: aa-contract-signatures/no-key
+    links: [{ text: "Part one", to: aa-why }]
 
   - label: Why it fails
     title: Recovery finds the key, not the wallet.

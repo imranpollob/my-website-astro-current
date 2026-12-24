@@ -63,6 +63,7 @@ cards:
     title: Match the roots, then ask the same of both sides.
     text: This is the tree depth first search pattern, part nine of Coding Patterns. Two trees are the same when the roots match, the two left subtrees are the same, and the two right subtrees are the same. A subtree is a node with everything below it.
     figure: lc-same-tree/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Four cases decide every pair.

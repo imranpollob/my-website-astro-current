@@ -49,6 +49,7 @@ cards:
     title: A plain account is that first vault.
     text: Ethereum calls it an externally owned account. It is a key pair, one secret number that signs and one public one. On its own it holds no code, so it holds no rules. The Blockchain short on keys and addresses shows how the pair is made.
     figure: aa-why/plain-account
+    links: [{ text: "The Blockchain short on keys and addresses", to: bc-keys-addresses }]
 
   - label: The problem
     title: The key can do anything.
@@ -59,6 +60,7 @@ cards:
     title: Two owners want two signatures.
     text: Bob and Alice run a shop. Any payment over one ether should need both of them. A plain account checks one signature, from one key. Share that key, and each of them holds the whole vault. Splitting a key happens off the chain. The Blockchain short on key custody shows how.
     figure: aa-why/two-signatures
+    links: [{ text: "The Blockchain short on key custody", to: bc-key-custody }]
 
   - label: More limits
     title: It cannot bundle steps, or skip ether.
@@ -89,6 +91,7 @@ cards:
     title: Let the account decide.
     text: Account abstraction makes your account itself a contract. Its code decides what counts as a valid signature, and which actions are allowed. One address can hold limits, approvals and recovery. The Solidity short on signatures shows a contract checking one.
     figure: aa-why/let-it-decide
+    links: [{ text: "The Solidity short on signatures", to: solidity-signatures }]
 
   - label: Two paths
     title: Someone still has to carry it in.

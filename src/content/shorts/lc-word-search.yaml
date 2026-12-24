@@ -61,6 +61,7 @@ cards:
     title: Stop a path at its first wrong letter.
     text: Check each letter as you step. A wrong one means no path through it can work, so drop it at once. This is the backtracking pattern, part eighteen of Coding Patterns. Choose a cell, explore its neighbours, and undo the choice.
     figure: lc-word-search/cut-it
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: Why it works
     title: Backing up frees the cell.

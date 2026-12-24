@@ -48,6 +48,7 @@ cards:
     title: The sender cannot tell which.
     text: Server one sends a message and waits for a reply that says got it. Nothing comes. Was the message lost, or only the reply? Part two showed that silence cannot say. Send again, and it may arrive twice. Stop, and it may never arrive. So exactly once delivery is impossible in general.
     figure: ds-delivery-semantics/cannot-tell
+    links: [{ text: "Part two", to: ds-partial-failure }]
 
   - label: The blockchain case
     title: The queue waits to hear done.
@@ -68,6 +69,7 @@ cards:
     title: Stamp each deposit as paid.
     text: Think of a ticket clerk who stamps every ticket used. Show it again, and you do not get in. The credit service keeps a list of stamps. If a deposit already has one, it adds nothing, and just says done. The System Design short on streaming chain data skips repeats too.
     figure: ds-delivery-semantics/stamp-book
+    links: [{ text: "The System Design short on streaming chain data", to: sd-chain-streaming }]
 
   - label: The key
     title: The chain names each transfer.
@@ -88,6 +90,7 @@ cards:
     title: A crash before saying done.
     text: Now the worst moment. Stamp and coins are committed, and then the service crashes. The queue never heard, so the transfer comes back. The service finds the stamp, adds nothing, and says done. Part three called that idempotent. The System Design short on queues does this with a job ID.
     figure: ds-delivery-semantics/crash-late
+    links: [{ text: "Part three", to: ds-retries-idempotency }, { text: "The System Design short on queues", to: sd-queues }]
 
   - label: The name for it
     title: This is effectively once.
@@ -103,6 +106,7 @@ cards:
     title: A reorg can rename a deposit.
     text: The tempting key is transaction hash plus log index. But the log index counts across the whole block. A reorg can move the transaction, and change that number. In our toy model, the old stamp misses, and Alice is paid twice. See the Blockchain short on exchange deposits.
     figure: ds-delivery-semantics/moved-key
+    links: [{ text: "the Blockchain short on exchange deposits", to: bc-exchange-deposits }]
 
   - label: Watch out
     title: Read the fine print.

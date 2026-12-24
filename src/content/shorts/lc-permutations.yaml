@@ -64,6 +64,7 @@ cards:
     title: Slip each new number into every gap.
     text: Say you have every order of five and seven. A new number can go before, between, or after them. So copy each order once for every gap. This is the subsets pattern, part eleven of Coding Patterns, which mentioned this near the end.
     figure: lc-permutations/every-gap
+    links: [{ text: "part eleven", to: subsets }]
 
   - label: Why it works
     title: Every order has exactly one parent.
@@ -99,6 +100,7 @@ cards:
     title: Seven and eight get a turn.
     text: Now start with seven. Add five and eight, both ways. Then start with eight, and add five and seven. That makes all six orders. This is the backtracking pattern, part eighteen of Coding Patterns.
     figure: lc-permutations/walk-rest
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: The code
     title: Choose, explore, then take it back.

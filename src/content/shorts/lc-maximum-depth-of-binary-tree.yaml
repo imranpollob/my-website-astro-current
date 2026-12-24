@@ -53,6 +53,7 @@ cards:
     title: Ask each node how deep its own tree is.
     text: This is the tree depth-first search pattern, part nine of Coding Patterns. A node asks its left child and its right child how deep they are. It takes the larger answer and adds one for itself. An empty spot answers zero.
     figure: lc-maximum-depth-of-binary-tree/ask-children
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: The walk
     title: Go down the left side, and the answers climb back up.
@@ -68,6 +69,7 @@ cards:
     title: Or count the levels, one row at a time.
     text: Put the root alone in level one. Its children make level two. Their children make level three. Keep going until a level has no children. The number of levels is the depth. This is the tree breadth-first search pattern, part eight. It never nests calls, so a very long line cannot overflow the call stack.
     figure: lc-maximum-depth-of-binary-tree/by-levels
+    links: [{ text: "part eight", to: tree-bfs }]
 
   - label: The code
     title: One small function does it all.

@@ -64,6 +64,7 @@ cards:
     title: Look up the copy by its node.
     text: Keep a hash map from each original node to its copy. One lookup answers both questions at once, and it takes one step on average, however many nodes there are. This is the visited idea from the island pattern, part two of Coding Patterns, with a copy stored on each mark.
     figure: lc-clone-graph/key-idea
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: Why it works
     title: Record the copy before its neighbours.

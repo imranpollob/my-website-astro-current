@@ -41,6 +41,7 @@ cards:
     title: A tag only a key holder can make.
     text: Part one tagged encrypted data. Here the message stays readable. Alice and Bob share a secret key. Alice feeds message and key into a function, and gets a tag. Bob does the same with what arrived. A matching tag means it is genuine. This is a message authentication code, or MAC.
     figure: cr-macs/shared-key
+    links: [{ text: "Part one", to: cr-authenticated-encryption }]
 
   - label: The limit
     title: Both sides can make the tag.
@@ -51,6 +52,7 @@ cards:
     title: HMAC builds a MAC from a hash.
     text: A hash turns data into a short fingerprint, as the Blockchain short on hashes showed. HMAC hashes twice. First the key, mixed with one pattern, goes in with the message. Then the key, mixed with a second pattern, goes in with that result. Use a library for it.
     figure: cr-macs/two-hashes
+    links: [{ text: "the Blockchain short", to: bc-hash-functions }]
 
   - label: The blockchain case
     title: The secret never travels.
@@ -66,6 +68,7 @@ cards:
     title: An exact copy still passes.
     text: Now Mallory sends the copy unchanged. Every byte is the same, so the tag matches. Without another rule, the exchange sends one coin again, for every copy. This is a replay attack. The Distributed Systems short on retries covers honest repeats.
     figure: cr-macs/exact-copy
+    links: [{ text: "The Distributed Systems short on retries", to: ds-retries-idempotency }]
 
   - label: Replay
     title: Each request needs a higher number.
@@ -101,6 +104,7 @@ cards:
     title: A webhook can carry the time.
     text: A payment provider also calls your server, in a webhook. Check that tag the same way. Stripe tags the time too. At the time of writing, its libraries refuse anything over five minutes old, by default. A quick copy still passes, so save each event ID. The System Design short on APIs covers repeats.
     figure: cr-macs/time-inside
+    links: [{ text: "The System Design short on APIs", to: sd-api-design }]
 
   - quiz:
       - q: Why is hashing a secret followed by the message unsafe with SHA-256?

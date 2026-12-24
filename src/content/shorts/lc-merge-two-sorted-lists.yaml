@@ -53,6 +53,7 @@ cards:
     title: Compare the two fronts. Take the smaller.
     text: This is the k way merge pattern, part fifteen of Coding Patterns, with k equal to two. With two lists there are only two fronts, so no heap is needed. Take the smaller front, and move that list forward.
     figure: lc-merge-two-sorted-lists/key-idea
+    links: [{ text: "part fifteen", to: k-way-merge }]
 
   - label: Why it works
     title: Nothing behind a front can be smaller.

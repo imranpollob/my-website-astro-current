@@ -52,6 +52,7 @@ cards:
     title: Compare the ends where they stand.
     text: This is the two pointers pattern, part one of Coding Patterns. Left starts at the first character, and right at the last. Skip anything that is not a letter or a digit. Compare the rest ignoring case, then move both in. No copy is made.
     figure: lc-valid-palindrome/key-idea
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: The walk
     title: Skip, compare, move in.

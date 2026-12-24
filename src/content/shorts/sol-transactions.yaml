@@ -48,6 +48,7 @@ cards:
     title: Signatures cover the message.
     text: The exchange's hot wallet signs the whole message with its private key. Change one byte, such as the amount, and the signature no longer matches. Each required signer adds a sixty four byte signature. The Cryptography short on signatures shows how signing works.
     figure: sol-transactions/signed-message
+    links: [{ text: "The Cryptography short on signatures", to: cr-signature-schemes }]
 
   - label: The message
     title: The message has four parts.
@@ -58,6 +59,7 @@ cards:
     title: Position gives permission.
     text: The Blockchain short on Solana showed why accounts are listed up front. They go in a fixed order. Signers who write. Signers who only read. Others who are written. Others only read. The header counts mark the borders. Our hot wallet comes first, then Alice, then the two programs.
     figure: sol-transactions/account-order
+    links: [{ text: "The Blockchain short on Solana", to: bc-solana }]
 
   - label: Instructions
     title: Instructions point by number.
@@ -93,11 +95,13 @@ cards:
     title: Check where the money goes.
     text: A plain SOL transfer can add money to any account. Nothing checks that the receiver can ever send it out. Part one showed that only an account's owner program can take money out. Send it to a token's mint or a program, and it may be stuck there. Check the address before you sign.
     figure: sol-transactions/check-target
+    links: [{ text: "Part one", to: sol-accounts }]
 
   - label: Watch out
     title: A memo is a label, not a lock.
     text: Sign the same withdrawal number twice, with two blockhashes, and both transactions can pay. The memo program never checks for repeats. Your service must, as the System Design short on withdrawals shows. And the memo is public, so never put a name in it.
     figure: sol-transactions/memo-label
+    links: [{ text: "the System Design short on withdrawals", to: sd-withdrawals }]
 
   - quiz:
       - q: How does an instruction name an account?

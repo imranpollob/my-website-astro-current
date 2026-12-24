@@ -64,6 +64,7 @@ cards:
     title: "Ask each number once: in, or out?"
     text: Go through the numbers in one fixed order. For each one, ask a single question. In, or out? This is the subsets pattern, part eleven of Coding Patterns. That short solved this by copying. Here we follow each choice.
     figure: lc-subsets/ask-each
+    links: [{ text: "part eleven", to: subsets }]
 
   - label: Why it works
     title: Each subset has one set of answers.

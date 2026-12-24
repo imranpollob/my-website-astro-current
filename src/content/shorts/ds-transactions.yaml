@@ -47,6 +47,7 @@ cards:
     title: Four promises in one word.
     text: A transaction is a group of steps the database treats as one. Its promises spell ACID. Atomic, consistent, isolated, and durable. Consistent here means your own rules still hold, such as no balance below zero. Part eight used that word for reads, which is a different meaning.
     figure: ds-transactions/four-promises
+    links: [{ text: "Part eight", to: ds-consistency-models }]
 
   - label: When things fail
     title: All of it, and it stays.
@@ -72,6 +73,7 @@ cards:
     title: Keep entries, and both get through.
     text: Many ledgers only add entries, and the balance is their sum. Server one adds minus four. Server two adds minus four. These are two new rows, so nothing clashes. Both commit, and Alice is at minus three. Each check was true when made. That is write skew. The System Design short on ledgers keeps money this way.
     figure: ds-transactions/write-skew
+    links: [{ text: "The System Design short on ledgers", to: sd-ledger }]
 
   - label: Fix one
     title: "Serializable: as if one at a time."
@@ -82,6 +84,7 @@ cards:
     title: Or make them take turns.
     text: This works even at read committed. Before checking, lock Alice's account row. Server two asks for the same lock, and waits. Server one checks, writes and commits. Then server two reads one, and refuses. But every withdrawal must take that lock. The System Design short on withdrawals holds money before it sends.
     figure: ds-transactions/lock-row
+    links: [{ text: "The System Design short on withdrawals", to: sd-withdrawals }]
 
   - label: Count it
     title: We tried every order.
@@ -97,6 +100,7 @@ cards:
     title: Solana locks the listed accounts.
     text: Solana can run many transactions at once. Each lists the accounts it will write. Both of Alice's withdrawals would write her account, so they take turns. Bob paying Carol writes other accounts, and runs beside them. The Blockchain short on Solana goes further.
     figure: ds-transactions/solana-locks
+    links: [{ text: "The Blockchain short on Solana", to: bc-solana }]
 
   - label: Watch out
     title: A rule on a row can miss it.
@@ -107,6 +111,7 @@ cards:
     title: Retry the whole transaction.
     text: An aborted transaction must start again from the first read. Redo only the write, and you reuse the old five. Eight goes out again. And send no coins from inside it, because a rollback cannot call them back. A later part connects a database to a chain. The Go short on storing data safely shows transactions in code.
     figure: ds-transactions/retry-all
+    links: [{ text: "The Go short on storing data safely", to: go-postgres }]
 
   - quiz:
       - q: Both withdrawals add a new entry at snapshot isolation. Both checks passed. What happens?

@@ -70,6 +70,7 @@ cards:
     title: Drop numbers that cannot win.
     text: This is the sliding window pattern, part four of Coding Patterns. Keep a line of numbers that could still win. A seven arrives at the back. The two is older and smaller, so it goes. So does the four. Then the seven joins. A line that changes at both ends is a double ended queue.
     figure: lc-sliding-window-maximum/key-idea
+    links: [{ text: "part four", to: sliding-window }]
 
   - label: Why it works
     title: A beaten number leaves first anyway.
@@ -80,6 +81,7 @@ cards:
     title: The line falls, so the front wins.
     text: The line falls from front to back, so the front is the biggest. No searching. Say a four arrives. It beats the three. Then it meets the five, and stops. Everything ahead of the five is at least as big. The monotonic stack, part nineteen, keeps the same falling order.
     figure: lc-sliding-window-maximum/falling-line
+    links: [{ text: "part nineteen", to: monotonic-stack }]
 
   - label: The walk
     title: Seven clears the line.

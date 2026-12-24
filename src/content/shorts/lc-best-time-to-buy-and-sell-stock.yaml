@@ -57,6 +57,7 @@ cards:
     title: A window from the buy day to today.
     text: This is the sliding window pattern, part four of Coding Patterns. The left edge is the buy day. The right edge is today, the sell day. Each day, the right edge steps forward. If today is cheaper, the left edge jumps to today. Otherwise, measure the profit.
     figure: lc-best-time-to-buy-and-sell-stock/key-idea
+    links: [{ text: "part four", to: sliding-window }]
 
   - label: Why it works
     title: A cheaper day is a better buy from then on.

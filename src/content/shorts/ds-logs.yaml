@@ -50,6 +50,7 @@ cards:
   - title: Each reader keeps its own place.
     text: Reading removes nothing. Each reader remembers the offset it has reached, like a bookmark. A fast reader runs ahead. A slow one catches up later. One can even go back and read again. A queue is different. There, a finished job is deleted, as the System Design short on queues shows.
     figure: ds-logs/own-place
+    links: [{ text: "the System Design short on queues", to: sd-queues }]
 
   - title: Replay it, and the state comes back.
     text: State is what you get after applying the entries. Here it is balances. Start from nothing. Alice gets ten. She pays Bob three. Bob pays a taxi one, and so on. At the end Alice has two, Bob five, the cafe two and the taxi one. Same entries, same order, same result.
@@ -58,6 +59,7 @@ cards:
   - title: The same list, again and again.
     text: A database writes each change to its write-ahead log before its data files. After a crash, it replays that log. Part thirteen showed Raft keeping one log on several servers. Apache Kafka offers a log as a service. Different tools, one idea.
     figure: ds-logs/same-list
+    links: [{ text: "Part thirteen", to: ds-raft }]
 
   - label: The blockchain case
     title: A chain is a replicated log.
@@ -67,16 +69,19 @@ cards:
   - title: The indexer keeps a bookmark.
     text: An indexer reads blocks and writes balances. Its offset is the last block it processed, saved with the rows in one transaction, as part four explained. Say it stops for an hour. Ethereum adds up to three hundred blocks in that time, at the time of writing. At ten a second, in our toy model, it catches up in thirty seconds.
     figure: ds-logs/indexer-offset
+    links: [{ text: "part four", to: ds-delivery-semantics }]
 
   - label: Watch out
     title: The newest blocks can change.
     text: In Raft, an unfinished entry can be overwritten, but nobody has acted on it. A chain shows you its newest blocks before they are final. A reorg swaps them for others, as the Blockchain short on forks showed. Same height, different block. So a block number alone is a risky bookmark.
     figure: ds-logs/newest-blocks
+    links: [{ text: "the Blockchain short on forks", to: bc-forks }]
 
   - label: The walk
     title: Step back, then replay.
     text: Our indexer saves each block's hash, like a fingerprint. It has reached block five. Then the chain replaces four and five, and adds six. It steps back until a hash matches, at block three. It undoes five and four, then applies the new blocks. The Go short on reorgs and the System Design short on indexing show how.
     figure: ds-logs/step-back
+    links: [{ text: "the System Design short on indexing", to: sd-block-indexer }, { text: "The Go short on reorgs", to: go-reorg-safe }]
 
   - label: Scaling the log
     title: Split a busy log into shards.
@@ -90,6 +95,7 @@ cards:
   - title: A group of readers shares the shards.
     text: Readers that share the work form a consumer group. Each shard goes to exactly one reader in the group. Two balance readers take two shards each. If one dies, the other takes over from the saved offsets. An alerts group reads everything again, with offsets of its own. The System Design short on streaming chain data reads like this.
     figure: ds-logs/reader-group
+    links: [{ text: "The System Design short on streaming chain data", to: sd-chain-streaming }]
 
   - label: Watch out
     title: More shards can break the order.

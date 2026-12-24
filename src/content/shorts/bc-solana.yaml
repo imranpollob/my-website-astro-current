@@ -44,10 +44,12 @@ cards:
   - title: Ethereum runs them one by one.
     text: The Solidity short on the EVM showed it taking one instruction at a time. A call can choose where to go as it runs. This contract reads a note to find whom to pay. An earlier transaction can change that note. So nobody knows what it touches until it runs. At the time of writing, Ethereum runs them one by one.
     figure: bc-solana/look-ahead
+    links: [{ text: "The Solidity short on the EVM", to: solidity-evm }]
 
   - title: Solana asks for the list first.
     text: Part nine showed a chain keeping balances in accounts. Solana keeps all its data in accounts, even program code. Every transaction lists each account it will use, before anything runs. Each one is marked, to be changed or only to be read.
     figure: bc-solana/list-first
+    links: [{ text: "Part nine", to: bc-utxo-accounts }]
 
   - title: The list is a rule.
     text: A program can only use what is listed. It may only change what is marked as changeable. Mallory marks the shop as read only, hoping to run beside others. Then the transaction tries to pay the shop. It fails, and the fee is still taken.
@@ -99,6 +101,7 @@ cards:
   - title: Speed asks for big machines.
     text: Part twenty one showed that more speed usually asks more of each computer. At the time of writing, Solana's guide asks validators for at least twelve cores and two hundred fifty six gigabytes of memory. Fewer people can afford to check the chain.
     figure: bc-solana/big-machines
+    links: [{ text: "Part twenty one", to: bc-scaling }]
 
   - quiz:
       - q: Which pair can run at the same time?

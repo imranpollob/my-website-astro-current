@@ -42,6 +42,7 @@ cards:
     title: A second key, with written rules.
     text: That is a session key. The bot makes a new key and keeps it, ideally in a locked keystore, as the Cryptography short showed. Alice's account is a contract, so the account itself limits this key. No single standard covers all of this yet.
     figure: aa-session-keys/second-key
+    links: [{ text: "the Cryptography short", to: cr-keystores }]
 
   - label: ERC-7579, a draft
     title: Rules plug into the account.
@@ -57,6 +58,7 @@ cards:
     title: The request must match the card.
     text: The bot signs an operation to trade sixty. Like the signer in the System Design short on signing services, our toy validator writes the allowed call itself. Then it compares, byte for byte. A request to send money elsewhere does not match.
     figure: aa-session-keys/match-check
+    links: [{ text: "the System Design short on signing services", to: sd-signing-service }]
 
   - label: Daily limits
     title: Each day has a meter.
@@ -67,6 +69,7 @@ cards:
     title: The EntryPoint holds the clock.
     text: Part four explains why validation may not read the time. So each operation names its day. The validator answers with that day's start and end. The EntryPoint compares them with the real time. A wrong day, or an expired key, is refused.
     figure: aa-session-keys/clock-window
+    links: [{ text: "Part four", to: aa-validation-rules }]
 
   - label: The walk
     title: The bot's server is breached.
@@ -82,11 +85,13 @@ cards:
     title: A daily cap is not a total.
     text: What if Alice had not noticed? One hundred a day for seven days is seven hundred. And two full caps can pass two minutes apart, where one day ends and the next begins. The System Design short on rate limiting calls this the seam.
     figure: aa-session-keys/week-total
+    links: [{ text: "The System Design short on rate limiting", to: sd-rate-limiting }]
 
   - label: Watch out
     title: Count where you check.
     text: Part three showed that every operation is checked before any of them runs. Suppose the validator reads a total that moves only when a trade runs. Two trades of one hundred, in one bundle, both read zero. Both pass. So check and count in one step.
     figure: aa-session-keys/count-check
+    links: [{ text: "Part three", to: aa-erc4337 }]
 
   - label: Watch out
     title: Gas fees are spending too.
@@ -97,6 +102,7 @@ cards:
     title: Close the side doors.
     text: A cap means little if the key can step around it. Ours may not approve another spender or change the account's modules. Nor may it sign messages for the account, which part two showed a contract can do.
     figure: aa-session-keys/side-doors
+    links: [{ text: "part two", to: aa-contract-signatures }]
 
   - quiz:
       - q: Why keep the limits in the account, not in the bot's code?

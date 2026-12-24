@@ -30,6 +30,7 @@ cards:
     title: Two failures pull opposite ways.
     text: Alice and Bob stake with a company that runs their validators. If a machine dies, its validators miss their votes, and lose a little. Start a copy in a hurry, and both copies may sign. Then those validators are slashed, as the Blockchain short on staking risks showed.
     figure: sd-validator-fleet/the-problem
+    links: [{ text: "the Blockchain short on staking risks", to: bc-staking-risks }]
 
   - label: Requirements
     title: Never sign twice. Then stay online.
@@ -45,6 +46,7 @@ cards:
     title: A standby with the same keys.
     text: Each machine runs an execution client, a consensus client and a validator client, which signs with the keys it holds. A standby waits with the same keys. If a monitor hears nothing, the standby takes over at once. Part nine kept spares ready like this, and for a web server it works.
     figure: sd-validator-fleet/first-design
+    links: [{ text: "Part nine", to: sd-reliability }]
 
   - label: What breaks
     title: Quiet is not the same as dead.
@@ -71,6 +73,7 @@ cards:
     title: Keys and record live in one signer.
     text: Take the keys off the machines and put them in one remote signer. Machines can only ask it to sign. It writes down what it signed, and checks every new request against that. That makes it a fence. A replaced machine can still ask, but it can never get a second, different signature. Part twenty two built a signer like this.
     figure: sd-validator-fleet/one-signer
+    links: [{ text: "Part twenty two", to: sd-signing-service }]
 
   - label: The rules
     title: The record refuses three things.

@@ -58,6 +58,7 @@ cards:
     title: Look in the middle, and drop half.
     text: This is binary search, and part twelve of Coding Patterns introduced it. Check the middle. If it is too small, drop it and everything on its left. If it is too big, drop it and everything on its right.
     figure: lc-binary-search/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: The walk
     title: Four looks find twenty seven.

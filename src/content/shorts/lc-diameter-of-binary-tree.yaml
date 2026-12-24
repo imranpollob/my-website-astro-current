@@ -63,6 +63,7 @@ cards:
     title: Check each turn while you measure.
     text: This is the tree depth-first search pattern, part nine of Coding Patterns. Measuring a depth already visits every node below. So measure once, children first. Each node adds its two depths, and keeps the best sum. Then it hands its own depth up.
     figure: lc-diameter-of-binary-tree/two-jobs
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Hand up one side, never both.

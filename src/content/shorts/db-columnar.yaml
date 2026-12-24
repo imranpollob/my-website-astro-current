@@ -30,6 +30,7 @@ cards:
     title: A simple sum drags everything along.
     text: The finance team asks for stablecoin volume, day by day, for a year. The indexer's table from part one holds every transfer. The sum only needs the block, the token and the amount. Yet the database reads the hashes and senders too. Why?
     figure: db-columnar/the-hook
+    links: [{ text: "part one", to: db-pages }]
 
   - prompt: Think before you tap.
     quiz:
@@ -46,6 +47,7 @@ cards:
     title: A row store keeps a row together.
     text: Take a table of accounts. Each row, its number, owner and balance, sits side by side in a page, as part one showed. Fetch Alice, and one page gives you everything. Add up every balance, and you still haul every number and owner.
     figure: db-columnar/row-store
+    links: [{ text: "part one", to: db-pages }]
 
   - label: The general idea
     title: A column store keeps a column together.
@@ -61,6 +63,7 @@ cards:
     title: The sum needs sixty bytes in two hundred.
     text: Our toy table holds a million transfers, two hundred bytes each. The sum wants every transfer of the year, so whatever part thirteen's planner picks, it visits them all. But it only needs the block, which gives the day, the token and the amount. That is sixty bytes of every two hundred.
     figure: db-columnar/the-query
+    links: [{ text: "part thirteen", to: db-query-planner }]
 
   - label: The walk
     title: A row store reads every page.
@@ -96,16 +99,19 @@ cards:
     title: One new row, many files.
     text: Writes pay for this. A new transfer must add to every column file, and changing old values can mean rewriting them. So column stores collect new rows first, then write big sorted batches, much like part six's memtable. They suit history that rarely changes.
     figure: db-columnar/writes
+    links: [{ text: "part six", to: db-lsm }]
 
   - label: Watch out
     title: A reorg breaks add-only history.
     text: A chain can replace its newest blocks, as the System Design short on indexing showed. Deleting from packed columns is costly. So load only final blocks, or add a cancelling row that a later merge removes.
     figure: db-columnar/reorg
+    links: [{ text: "the System Design short on indexing", to: sd-block-indexer }]
 
   - label: In practice
     title: Run both, fed by one log.
     text: Keep the live ledger in a row store, where balances change. Copy the same events through a log into a column store, for reports. The Distributed Systems short on logs, and the System Design short on streaming chain data, show how such a log works. AWS publishes Ethereum data as Parquet, a column format. Dune keeps its chain tables in columns too.
     figure: db-columnar/one-log
+    links: [{ text: "The Distributed Systems short on logs", to: ds-logs }, { text: "the System Design short on streaming chain data", to: sd-chain-streaming }]
 
   - quiz:
       - q: A report sums one column across a billion rows. Which store fits?

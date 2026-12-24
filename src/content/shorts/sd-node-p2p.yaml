@@ -79,6 +79,7 @@ cards:
     title: Or fetch the state, with proofs.
     text: Running every block since the start can take days or weeks. Part thirteen restarted from a snapshot, but a new node has none saved. So it fetches recent state in pieces. Each piece comes with a Merkle proof against a block header. A changed balance fails. The catch is that you trust that header.
     figure: sd-node-p2p/proven-state
+    links: [{ text: "Part thirteen", to: sd-node-storage }]
 
   - label: Finding peers
     title: Ask a few, learn many.
@@ -89,6 +90,7 @@ cards:
     title: Every peer earns a score.
     text: Cap what each peer may ask, with part seven's token bucket, one per peer and one overall. Here a node does not refuse. It answers more slowly. Also keep score. Useful news raises it, and junk sinks it. Below zero, a peer leaves the mesh. Far below, it is ignored, and someone new takes its place.
     figure: sd-node-p2p/peer-scores
+    links: [{ text: "part seven", to: sd-rate-limiting }]
 
   - label: The walk
     title: Alice's node joins.
@@ -99,6 +101,7 @@ cards:
     title: Open some doors yourself.
     text: The Blockchain short on nodes showed an eclipse, where every peer is Mallory's. Anyone can open a connection to you, so open some yourself. In our toy, Mallory holds four in five addresses, from four neighbourhoods. Picking at random gives Mallory all eight about one try in six. Bitcoin Core dials one per neighbourhood, so Mallory gets four at most.
     figure: sd-node-p2p/own-doors
+    links: [{ text: "The Blockchain short on nodes", to: bc-nodes }]
 
   - label: Watch out
     title: A restart can be the trap.

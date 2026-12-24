@@ -28,6 +28,7 @@ cards:
     title: One hash, a billion rows.
     text: Alice paid Bob and wants to check, and pastes the transaction hash into an explorer. Behind it, an indexer holds a billion transfers, on millions of pages. Part one showed that finding one row with no help means reading them all. Yet the answer appears at once.
     figure: db-btree/billion-rows
+    links: [{ text: "Part one", to: db-pages }]
 
   - prompt: Think before you tap.
     quiz:
@@ -40,6 +41,7 @@ cards:
     title: Keep keys sorted, with signposts.
     text: The System Design short on choosing a database showed that an index turns a scan into a jump. Here is the jump. Keep account numbers sorted in pages. Above them sits a page of signposts. To find Alice's account, fifty seven, follow the signpost for that range, and look in that one page. This is a B-tree.
     figure: db-btree/sorted-pages
+    links: [{ text: "The System Design short on choosing a database", to: sd-databases }]
 
   - label: Fan-out
     title: One step, hundreds of choices.
@@ -60,6 +62,7 @@ cards:
     title: Index the transaction hash.
     text: Our indexer adds an index on the transaction hash, thirty two bytes long. Each leaf entry holds one hash, and where its row lives, meaning which table page and which slot. The table itself stays unsorted. The Go short on Postgres leans on an index like this to stop duplicate rows.
     figure: db-btree/hash-index
+    links: [{ text: "The Go short on Postgres", to: go-postgres }]
 
   - label: The walk
     title: Walking down to Alice's payment.

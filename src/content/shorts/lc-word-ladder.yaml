@@ -65,6 +65,7 @@ cards:
     title: Grow all the ladders together.
     text: Do not finish one ladder before you start the next. First reach every word one change from lake. Then every new word one change from those. Stop when you reach pond. This is breadth first search, with the queue from part eight of Coding Patterns.
     figure: lc-word-ladder/key-idea
+    links: [{ text: "part eight", to: tree-bfs }]
 
   - label: Why it works
     title: The first number is always the smallest.

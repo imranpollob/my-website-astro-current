@@ -57,6 +57,7 @@ cards:
     title: Save the best for each length of street.
     text: Best of n needs only two smaller answers. So start with no houses, and grow the street one house at a time. Write each best down once, and never ask twice. This is the dynamic programming pattern, part twenty four of Coding Patterns.
     figure: lc-house-robber/keep-each-best
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Every plan robs the last house or skips it.

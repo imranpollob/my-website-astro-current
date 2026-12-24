@@ -62,6 +62,7 @@ cards:
     title: Keep one good stretch, and move its edges.
     text: This is the sliding window pattern, part four of Coding Patterns, which met this very problem first. Put a left edge and a right edge around a good stretch. Move the right edge one letter at a time. If the new letter repeats, move the left edge past the old copy.
     figure: lc-longest-substring-without-repeating-characters/key-idea
+    links: [{ text: "part four", to: sliding-window }]
 
   - label: Why it works
     title: The skipped starts were already measured.

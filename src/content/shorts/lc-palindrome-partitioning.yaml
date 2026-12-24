@@ -64,6 +64,7 @@ cards:
     title: Check each piece before you go on.
     text: Cut one piece. If it reads the same backwards, keep it, and cut the rest the same way. If not, drop it at once. Then take it back and try a longer one. This is the backtracking pattern, part eighteen of Coding Patterns.
     figure: lc-palindrome-partitioning/check-first
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: Why it works
     title: A bad piece can never be fixed.

@@ -62,6 +62,7 @@ cards:
     title: Multiply what is before by what is after.
     text: This is the prefix sum pattern, part twenty one of Coding Patterns, with products in place of sums. For one place, multiply everything before it. Multiply everything after it. Then multiply those two products.
     figure: lc-product-of-array-except-self/key-idea
+    links: [{ text: "part twenty one", to: prefix-sum }]
 
   - label: Why it works
     title: Products cannot be undone, so keep two sides.

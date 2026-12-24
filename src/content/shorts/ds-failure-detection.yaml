@@ -41,6 +41,7 @@ cards:
     title: A heartbeat only raises doubt.
     text: Servers one, two and three keep sending each other a small note that says, I am here. That is a heartbeat. Then server three goes quiet. Part two showed that a timeout is a guess. So silence cannot prove death. It can only raise suspicion. The System Design short on load balancing builds health checks on this.
     figure: ds-failure-detection/heartbeats
+    links: [{ text: "Part two", to: ds-partial-failure }, { text: "The System Design short on load balancing", to: sd-load-balancing }]
 
   - title: Everyone watching everyone does not scale.
     text: The simplest plan is that every server checks every other one. Ten servers send ninety heartbeats a round. A hundred send nine thousand nine hundred. A thousand send nearly a million. Ten times the servers, about a hundred times the messages.
@@ -50,6 +51,7 @@ cards:
     title: Tell a few, and they tell a few.
     text: News can travel like a rumour, which is called gossip. In our toy model, every node that has a new block tells three others, picked at random, each round. A hundred nodes typically all have it in six rounds. No node sends more than three copies in a round. The Blockchain short on nodes met this.
     figure: ds-failure-detection/rumour-grid
+    links: [{ text: "The Blockchain short on nodes", to: bc-nodes }]
 
   - title: Ten times the nodes, two more rounds.
     text: In our toy model, a thousand nodes take eight rounds, and ten thousand take ten. The network grows a hundred times, and the wait grows by four rounds. Our toy loses no messages. Real networks do, and the SWIM paper notes that gossip copes well with loss.
@@ -59,6 +61,7 @@ cards:
     title: A silent peer loses its place.
     text: Ethereum's consensus layer spreads blocks with gossipsub. Each node keeps a small mesh of peers, and scores each one itself. Gossipsub can mark down a peer that forwards too little. Below zero, that peer is cut. At the time of writing, a mesh that falls under six peers refills to eight. The System Design short on how a node talks to its peers draws this mesh.
     figure: ds-failure-detection/mesh-score
+    links: [{ text: "The System Design short on how a node talks to its peers", to: sd-node-p2p }]
 
   - label: A better signal
     title: Turn silence into a number.

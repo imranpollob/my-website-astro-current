@@ -31,6 +31,7 @@ cards:
     title: Two engineers, two answers.
     text: A node saves a thousand changed balances with every block, and answers reads all day. One engineer wants the B tree of part two, which finds a row in a few reads. Another wants the LSM tree of part six, which writes in one straight run. Who is right?
     figure: db-btree-vs-lsm/two-answers
+    links: [{ text: "part two", to: db-btree }, { text: "part six", to: db-lsm }]
 
   - prompt: Think before you tap.
     quiz:
@@ -57,6 +58,7 @@ cards:
     title: Hashed keys land anywhere.
     text: Ethereum's state tree files every account under a hash of its address, as the Blockchain short on the state root showed. So Alice and Bob, side by side in a list, land far apart. A block's changes arrive scattered across the whole store. Clients can keep a flat copy of state for reads, as the System Design short on node storage showed.
     figure: db-btree-vs-lsm/hashed-keys
+    links: [{ text: "the Blockchain short on the state root", to: bc-state-root }, { text: "the System Design short on node storage", to: sd-node-storage }]
 
   - title: The B tree rewrites many pages.
     text: Our toy holds two hundred thousand accounts, a hundred to a page. One block changes a thousand of them. The B tree has to rewrite eight hundred and forty one leaf pages, most of them for a single change. And they sit all over the disk.
@@ -65,6 +67,7 @@ cards:
   - title: The LSM tree writes far less.
     text: The LSM tree puts the same changes in a log and in memory, then writes them out as a sorted file. Merging rewrites them again later, as part seven showed. Count it all, and our toy writes one hundred and eighteen pages a block, about a seventh as much. That holds when the store dwarfs a block.
     figure: db-btree-vs-lsm/sorted-writes
+    links: [{ text: "part seven", to: db-compaction }]
 
   - label: The walk
     title: Finding Alice's balance.
@@ -75,6 +78,7 @@ cards:
     title: Filters close most of the gap.
     text: Part eight gave each file a Bloom filter. Ask the filter first. Three files say definitely not. The fourth says maybe, so only that one is opened. Our toy falls to about one page a lookup. But the filters live in memory. The read bill became a space bill.
     figure: db-btree-vs-lsm/filter-walk
+    links: [{ text: "Part eight", to: db-bloom-filters }]
 
   - title: A range still costs more.
     text: A filter answers for one exact key, so it cannot help with a range. Ask for a hundred keys in a row. Our B tree walks two or three leaves, side by side. The LSM tree reads every file that overlaps the range and merges them, about five pages.

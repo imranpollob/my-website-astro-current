@@ -63,6 +63,7 @@ cards:
     title: Merge equal totals, and keep a count.
     text: Only the total so far matters. So keep one count for each total, and add counts when paths meet. This is dynamic programming, a cousin of the knapsack pattern, part twenty of Coding Patterns. Here every number goes in, as a plus or a minus.
     figure: lc-target-sum/merge-counts
+    links: [{ text: "part twenty", to: knapsack }]
 
   - label: The walk
     title: Each count splits two ways.

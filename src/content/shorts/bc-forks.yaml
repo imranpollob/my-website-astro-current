@@ -24,6 +24,7 @@ cards:
     title: Two miners win at once.
     text: Alice sends Bob two coins, and the payment waits for a block. Miners race to make one, as part seven showed. Then two of them win, seconds apart. Both blocks are valid, and both follow the same block.
     figure: bc-forks/two-winners
+    links: [{ text: "part seven", to: bc-proof-of-work }]
 
   - prompt: Think before you tap.
     quiz:
@@ -47,11 +48,13 @@ cards:
   - title: One height, two blocks.
     text: Both blocks sit at height six. A height is like a page number, and now two pages carry it. Their block hashes still tell them apart, as part two showed. So software should remember the hash, not only the number.
     figure: bc-forks/same-height
+    links: [{ text: "part two", to: bc-hash-functions }]
 
   - label: The walk
     title: The next block breaks the tie.
     text: Miners on each side keep building on their own block. Then a miner on side A wins the next one. Side A now has more work. When that block reaches side B, those nodes see a heavier branch. Part seven showed why the most work wins.
     figure: bc-forks/next-block
+    links: [{ text: "Part seven", to: bc-proof-of-work }]
 
   - label: The walk
     title: Side B rewinds, then replays.
@@ -74,6 +77,7 @@ cards:
   - title: So Bob counts confirmations.
     text: Part five showed confirmations. The block holding Bob's payment is the first, and each block on top adds one. To undo the payment, all of those blocks would need replacing. So an exchange waits for several before it credits a deposit.
     figure: bc-forks/count-confirms
+    links: [{ text: "Part five", to: bc-chained-blocks }]
 
   - label: Watch out
     title: Six is a habit, not a law.
@@ -92,6 +96,7 @@ cards:
   - title: Code must be able to undo.
     text: Anything that reads a chain has to expect this. Remember each block by its hash. If a new block does not point to your newest one, walk back until the hashes match, then replay. The Go short on surviving a reorg shows how. The Solidity short on faking one lets you practise.
     figure: bc-forks/code-undo
+    links: [{ text: "The Go short on surviving a reorg", to: go-reorg-safe }, { text: "The Solidity short", to: solidity-anvil }]
 
   - quiz:
       - q: A node hears block B, then block A, at the same height. What does it build on?

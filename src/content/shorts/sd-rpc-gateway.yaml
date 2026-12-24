@@ -29,6 +29,7 @@ cards:
     title: Every app asks a node.
     text: Alice's wallet asks for a balance. Bob's exchange asks for each new block. Apps talk to a chain through a node, with calls in a format called JSON-RPC. The Go short on talking to a node shows the code. One node cannot serve everyone, so a node provider runs many behind one address.
     figure: sd-rpc-gateway/problem
+    links: [{ text: "The Go short on talking to a node", to: go-json-rpc }]
 
   - label: Requirements
     title: Correct first, then fast.
@@ -44,6 +45,7 @@ cards:
     title: A gateway and a pool of nodes.
     text: Start simple. A gateway is the front door. Behind it sit the nodes, and like part three's load balancer, it takes turns between them. If one node crashes, the others carry on. We draw five of our eighteen.
     figure: sd-rpc-gateway/first-design
+    links: [{ text: "part three", to: sd-load-balancing }]
 
   - label: What breaks
     title: A node falls behind, and still answers.
@@ -75,6 +77,7 @@ cards:
     title: Old state goes to archive nodes.
     text: The Blockchain short on nodes showed two kinds. A full node keeps state for recent blocks, typically the last hundred and twenty eight. An older balance it must rebuild by replaying, which is slow. An archive node has it ready, and needs far more disk. So the gateway checks which block each call asks about, and routes old state there.
     figure: sd-rpc-gateway/archive-route
+    links: [{ text: "The Blockchain short on nodes", to: bc-nodes }]
 
   - label: Sending
     title: Send a transaction to two nodes.
@@ -85,6 +88,7 @@ cards:
     title: A finalized answer can be kept.
     text: Part four showed that a cache can lie. The Blockchain short on finality showed the finalized block. Short of people stepping in by hand, it is never undone. So its answers can be cached for good. The latest block changes every twelve seconds, at the time of writing. In our toy mix, finalized calls hit the cache ninety three times in a hundred, latest ones sixty five.
     figure: sd-rpc-gateway/cache-final
+    links: [{ text: "Part four", to: sd-caching }, { text: "The Blockchain short on finality", to: bc-finality }]
 
   - label: Watch out
     title: A block number can change blocks.
@@ -95,6 +99,7 @@ cards:
     title: A call is not one unit.
     text: Each key gets a budget, as in part seven. But calls do not cost the same. Alchemy, for one, prices them in compute units. At the time of writing, a newest block number costs ten, and a log search sixty. So log searches drain a budget six times faster. Past the budget, the answer is four twenty nine.
     figure: sd-rpc-gateway/budgets
+    links: [{ text: "part seven", to: sd-rate-limiting }]
 
   - label: Live updates
     title: One subscription in, many out.

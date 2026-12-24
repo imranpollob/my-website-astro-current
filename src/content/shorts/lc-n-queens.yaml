@@ -59,6 +59,7 @@ cards:
     title: Check each queen as you place it.
     text: Do not wait for a full board. Skip a square that is attacked. If a row has no safe square, take back the last queen. If that one has nowhere else to go, take back the one before, and move it on. This is the backtracking pattern, part eighteen of Coding Patterns, which placed four queens.
     figure: lc-n-queens/check-early
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: The cost
     title: Every test looks back at the queens.

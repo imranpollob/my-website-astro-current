@@ -29,6 +29,7 @@ cards:
     title: Someone had to cut the key.
     text: An exchange keeps a wallet's key as three shares. Any two can sign, as the Blockchain short on key custody showed. But who cut the key? With a dealer, one machine makes the whole key, then splits it. If Mallory is inside that machine, splitting it changes nothing.
     figure: cr-mpc-signing/who-cut
+    links: [{ text: "the Blockchain short on key custody", to: bc-key-custody }]
 
   - prompt: Think before you tap.
     quiz:
@@ -61,11 +62,13 @@ cards:
     title: Nobody may go last.
     text: Say S three waits to see the other public points. Then it announces a point that cancels them. Now the wallet's key is one only S three knows. The Blockchain short on BLS called this a rogue key. So everyone first commits to a point, then reveals it, and proves knowledge of the secret behind it.
     figure: cr-mpc-signing/last-mover
+    links: [{ text: "The Blockchain short on BLS", to: bc-bls }]
 
   - label: The walk
     title: "Round one: fresh nonces."
     text: The System Design short on signing services split a key like this. FROST is a published way to sign with it. S one and S three will sign, while S two is switched off. Each draws a fresh nonce and sends only its point. The two points add into one. That sum, the public key and the message give one challenge. Full FROST sends two points each, to block a forgery trick.
     figure: cr-mpc-signing/nonce-round
+    links: [{ text: "The System Design short on signing services", to: sd-signing-service }]
 
   - label: The walk
     title: "Round two: the parts add."
@@ -91,6 +94,7 @@ cards:
     title: ECDSA needs a longer dance.
     text: Part five showed Schnorr halves add, and ECDSA halves do not. Bitcoin's Schnorr suits shared signing, but Ethereum uses ECDSA. It divides by a secret nonce and multiplies in the key. Split secrets do not multiply easily. Gennaro and Goldfeder's GG18 adds encryption and proofs, over five phases. FROST needs two rounds.
     figure: cr-mpc-signing/ecdsa-phases
+    links: [{ text: "Part five", to: cr-signature-schemes }]
 
   - label: Watch out
     title: A missing check could leak the key.

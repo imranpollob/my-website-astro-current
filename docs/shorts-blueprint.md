@@ -96,8 +96,9 @@ cards:
 
   - label: For developers            # optional small lime line above the title, not narrated
     title: Check the badge before trusting it.
-    text: Check the signature, so you know the issuer made it. If any check fails, reject it.
+    text: Check the signature, so you know the issuer made it. If any check fails, reject it. The Web short on TLS shows the same check.
     figure: openid-connect/check-it
+    links: [{ text: "The Web short on TLS", to: tls }]   # a reference to another short becomes a tappable link
 
   - prompt: Tap your answer.          # optional; this is the default
     quiz:
@@ -118,7 +119,8 @@ cards:
 - Optional: `updated`, `draft: true` (hides it from the live site; it still shows in `astro dev`).
 - Required: `music: <id>`, the background music. See **Music** below.
 - `cards`: concept cards, then a quiz card second to last, then a recap card last.
-- A concept card has exactly `title`, `text`, `figure`, and optionally `label`.
+- A concept card has exactly `title`, `text`, `figure`, and optionally `label` and `links`.
+- **Links to other shorts.** Whenever a card's text points to another short ("Part three showed ...", "the System Design short on withdrawals ..."), add `links:` so that phrase is underlined and tappable: `links: [{ text: "<the exact phrase in text>", to: <slug> }]`. The phrase must appear in `text` word for word, and the target must be a published short, or the build fails. Links never change the text, so the narration stays valid. `python3 scripts/lang/link-refs.py <slug>` finds such phrases and the shorts they mean (`--write` adds them); fix by hand any it lists with `?`.
 
 **Music:** there are **8 tracks**, and every short sets one. They rotate in feed order (oldest first), so shorts next to each other in the feed never share a track:
 

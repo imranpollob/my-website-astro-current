@@ -43,11 +43,13 @@ cards:
     title: Old values pile up.
     text: Part six showed that written files never change, so old balances stay on disk. Now load our toy store, update it a million times, and never clean up. That leaves about two thousand four hundred files. One read checked almost four hundred of them. And the disk held six times the live data.
     figure: db-compaction/old-values-pile
+    links: [{ text: "Part six", to: db-lsm }]
 
   - label: The general idea
     title: Merge, and keep the newest.
     text: Compaction is the cleanup, like copying a messy pile of notes into one clean list. It reads several files, keeps only the newest value of each key, and writes one new sorted file. Old balances drop out. All four files go in, so, as part six showed, Bob's tombstone can go too. Ten entries become six.
     figure: db-compaction/keep-newest
+    links: [{ text: "part six", to: db-lsm }]
 
   - label: The price
     title: Cleaning means writing again.
@@ -88,6 +90,7 @@ cards:
     title: Fall behind, and writes wait.
     text: Our toy disk has a fixed speed. While syncing, new files land faster than merges clear them. At twelve waiting files, the engine stops taking writes until a merge finishes. That is a write stall. In our run, N1 took only half the writes it was offered. It is backpressure, which the Distributed Systems short on backpressure explains.
     figure: db-compaction/writes-wait
+    links: [{ text: "the Distributed Systems short on backpressure", to: ds-backpressure }]
 
   - label: On a real node
     title: Geth says it out loud.

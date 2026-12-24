@@ -73,6 +73,7 @@ cards:
     title: Give every question its own cell.
     text: A question is just two numbers. How many letters of the word are in play, and how many letters of the target you need. Here that is seven rows and four columns, counting zero. Answer each cell once, from small to big. This is dynamic programming, part twenty four of Coding Patterns.
     figure: lc-distinct-subsequences/own-cell
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: The first cells
     title: An empty target has exactly one way.

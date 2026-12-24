@@ -51,6 +51,7 @@ cards:
     title: Everything is an account.
     text: The Blockchain short on coins and balances showed accounts holding money. Solana puts everything in them. Its state is one big table. Each thirty two byte address points to one account. A user's wallet is an account. A program is an account. A token's balance sits in an account too. Only the job differs.
     figure: sol-accounts/all-accounts
+    links: [{ text: "The Blockchain short on coins and balances", to: bc-utxo-accounts }]
 
   - label: The fields
     title: Each account has the same shape.
@@ -61,6 +62,7 @@ cards:
     title: Programs hold no data of their own.
     text: A program is an account marked executable. It carries code, not your balances. To do anything, it is handed other accounts. The Blockchain short on Solana showed why a transaction lists them up front. An Ethereum token contract stores every balance inside itself. A Solana token program stores none.
     figure: sol-accounts/no-storage
+    links: [{ text: "The Blockchain short on Solana", to: bc-solana }]
 
   - label: The rule
     title: Only the owner can change it.

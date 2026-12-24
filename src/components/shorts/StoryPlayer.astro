@@ -4,7 +4,8 @@
 // brings it to life with player.ts: navigation, the animation loop, narration and music.
 import "./player.css";
 import Figure from "./Figure.astro";
-import type { Short } from "@lib/shorts";
+import { getShorts, type Short } from "@lib/shorts";
+import { splitLinks } from "./links";
 
 interface Props {
   short: Short;
@@ -14,6 +15,7 @@ interface Props {
 const { short, next } = Astro.props;
 const { title, cover, cards, sources } = short.data;
 const total = cards.length + 1; // + cover
+const published = new Set((await getShorts()).map(s => s.id));
 const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
 ---
 
@@ -96,7 +98,11 @@ const cardLabel = (i: number) => `Card ${i + 1} of ${total}`;
             <div class="txt">
               {card.label && <p class="lbl">{card.label}</p>}
               <h2>{card.title}</h2>
-              <p>{card.text}</p>
+              <p>
+                {splitLinks(card.text, card.links, published, `${short.id}: ${card.title}`).map(seg =>
+                  seg.href ? <a class="ref" href={seg.href}>{seg.text}</a> : seg.text,
+                )}
+              </p>
             </div>
           </section>
         );

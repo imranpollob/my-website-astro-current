@@ -39,6 +39,7 @@ cards:
   - title: A miner changes one number.
     text: Part five showed that a block must be costly to make. Miners compete to make one, and the winner is paid in coins. The header has a spare field called the nonce. Change it, hash the header again, and you get a completely different block hash. If every nonce fails, the miner changes something else and starts over.
     figure: bc-proof-of-work/nonce-changes
+    links: [{ text: "Part five", to: bc-chained-blocks }]
 
   - title: The hash must be low enough.
     text: Read the block hash as a very large number. The block only counts if that number is at or below a limit, called the target. It is like rolling dice until the total comes in under a line.
@@ -79,6 +80,7 @@ cards:
   - title: Your power is your share of wins.
     text: Each guess is a lottery ticket. The fake names from part six get no extra tickets. Alice makes half of all the guesses, Bob three in ten, Carol two in ten. In a toy run of one thousand blocks, Alice found about half. Small miners still win, about as often as their share.
     figure: bc-proof-of-work/power-share
+    links: [{ text: "part six", to: bc-consensus }]
 
   - title: Most work wins, not most blocks.
     text: Back to the puzzle. Short forks usually share one target, so more blocks does mean more work. But across an adjustment, two branches can get different targets. Then four hard blocks can beat six easy ones. Nodes follow the most total work.

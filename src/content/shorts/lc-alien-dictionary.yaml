@@ -59,6 +59,7 @@ cards:
     title: Each pair of neighbours gives one arrow.
     text: Compare each pair of neighbours once, and write its rule as an arrow, from the earlier letter to the later one. Then find an order where every arrow points forward. This is the topological sort pattern, part sixteen of Coding Patterns.
     figure: lc-alien-dictionary/key-idea
+    links: [{ text: "part sixteen", to: topological-sort }]
 
   - label: Why it works
     title: Neighbours are enough.

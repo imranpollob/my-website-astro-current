@@ -53,6 +53,7 @@ cards:
     title: A long line is a long wait.
     text: Here is a rule worth knowing, called Little's law. In a steady system, the average number inside equals how fast they arrive, times how long each stays. Ten arrive a second, and each stays half a second, so five are inside. Turn it round. Fifty inside, at ten a second, means each stays five seconds. The Go short on fetching a million blocks caps how many run at once.
     figure: ds-backpressure/inside-count
+    links: [{ text: "The Go short on fetching a million blocks", to: go-worker-pool }]
 
   - label: The trap
     title: Waiting explodes near full.
@@ -63,6 +64,7 @@ cards:
     title: N1 works for people who left.
     text: Now N1, a chain node that answers wallets, gets the rush. Its line has no limit. Alice asks at sixty seconds. Her wallet gives up after five. N1 reaches her after twelve, and does the work anyway. Wallets that retry, as in Part three, make the line longer still. In our toy, only two hundred ninety five of one thousand four hundred and forty requests got an answer in time.
     figure: ds-backpressure/late-work
+    links: [{ text: "Part three", to: ds-retries-idempotency }]
 
   - label: Backpressure
     title: Cap the line, and push back.
@@ -73,6 +75,7 @@ cards:
     title: Choose what to drop first.
     text: Refusing work early and cheaply is called load shedding. Not all requests matter equally. N1 can turn away a long history report, and still serve Alice's payment. Google sorts requests into four levels, and an overloaded server refuses the lower ones sooner. Even a refusal costs a little, so keep it cheap. The System Design short on rate limiting caps each client.
     figure: ds-backpressure/drop-order
+    links: [{ text: "The System Design short on rate limiting", to: sd-rate-limiting }]
 
   - label: Circuit breaker
     title: Stop calling what is failing.
@@ -93,16 +96,19 @@ cards:
     title: Full blocks raise the price.
     text: Ethereum also pushes back with price. Each block aims to be half full. A full block raises the base fee by one eighth, and an empty one lowers it. In our toy run, ten full blocks take it from one hundred units to three hundred and twenty five. Then ten empty ones bring it to eighty five. The Blockchain short from send to final follows one payment.
     figure: ds-backpressure/base-fee
+    links: [{ text: "The Blockchain short", to: bc-transaction-life }]
 
   - label: Around the chain
     title: An indexer cannot drop events.
     text: An indexer copies chain events into a database. It must not lose one, so it cannot shed. It reads at its own pace, as Part seventeen showed, and the chain holds the backlog. In our toy busy minute, it falls twelve hundred events behind. With thirty a second to spare, it catches up in forty seconds. The System Design short on chain streaming handles slow readers.
     figure: ds-backpressure/indexer-backlog
+    links: [{ text: "Part seventeen", to: ds-logs }, { text: "The System Design short on chain streaming", to: sd-chain-streaming }]
 
   - label: Watch out
     title: A longer line is not a fix.
     text: Refusals look bad, so someone raises the limit to a thousand. Now nothing is refused. But only two hundred ninety five requests are answered in time, the same as with no limit. A queue stores work. It does not do it. Google's reliability book suggests short lines for steady traffic. The System Design short on queues shows how backlogs drain.
     figure: ds-backpressure/longer-line
+    links: [{ text: "The System Design short on queues", to: sd-queues }]
 
   - quiz:
       - q: Ten requests arrive a second, and each stays half a second. How many are inside, on average?

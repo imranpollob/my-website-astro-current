@@ -66,6 +66,7 @@ cards:
     title: Then it compares the state roots.
     text: Part ten showed that one state root commits to every account. The block header claims a root. Your node computes its own from the new balances. They match, so your node adds the block and passes it on.
     figure: bc-nodes/compare-roots
+    links: [{ text: "Part ten", to: bc-state-root }]
 
   - label: Caught
     title: Mallory's block fails the check.
@@ -76,6 +77,7 @@ cards:
     title: Apps ask through a window.
     text: Wallets and apps talk to a node in a format called JSON-RPC. Ask for a balance, and the answer comes from data your node checked. Send a signed payment, and your node passes it to its peers. The Go short on talking to a node shows the code.
     figure: bc-nodes/front-window
+    links: [{ text: "The Go short", to: go-json-rpc }]
 
   - label: Ethereum
     title: One node, two programs.
@@ -96,6 +98,7 @@ cards:
     title: A light client checks less.
     text: Part three showed a light client checking one payment. It keeps headers and asks full nodes for proofs, but never runs the transactions. On Ethereum, it trusts headers signed by at least two thirds of a committee of five hundred and twelve validators. At the time of writing, Ethereum's light clients are still maturing.
     figure: bc-nodes/light-headers
+    links: [{ text: "Part three", to: bc-merkle-trees }]
 
   - label: Watch out
     title: Fake peers can hide the real chain.

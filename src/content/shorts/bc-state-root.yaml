@@ -38,6 +38,7 @@ cards:
   - title: The state is every account.
     text: Ethereum keeps a record for every account. Part nine showed two of its fields, the balance and the nonce. The other two are a code hash and a storage root. All these records together are the state.
     figure: bc-state-root/account-record
+    links: [{ text: "Part nine", to: bc-utxo-accounts }]
 
   - title: A block holds only a fingerprint.
     text: The state is not written into the blocks. Full nodes keep it in their own databases. The block header carries only one hash of it, thirty-two bytes long, called the state root. You cannot read a balance out of that hash.
@@ -72,11 +73,13 @@ cards:
   - title: A contract has a tree of its own.
     text: A contract stores values in numbered slots, covered in the Solidity short on storage. They sit in a second tree. Its top hash is the storage root inside the contract's account. Write one slot, and the storage root changes. So the account changes, and then the state root.
     figure: bc-state-root/contract-tree
+    links: [{ text: "the Solidity short on storage", to: solidity-storage }]
 
   - label: The walk
     title: The phone checks a proof.
     text: The stranger sends the three nodes along Alice's path. Part three called this a Merkle proof. The phone hashes the top node and matches the header's state root. That node names the next one, and that one names Alice's leaf. It says five ether.
     figure: bc-state-root/proof-walk
+    links: [{ text: "Part three", to: bc-merkle-trees }]
 
   - label: The walk
     title: An edited number breaks it.

@@ -66,11 +66,13 @@ cards:
     title: Read each block once.
     text: Part sixteen built an indexer. It reads each new block once, and files every payment under the address that received it. Now Alice's history is one quick lookup. A stream, like part seventeen's, brings blocks in as they arrive. If the chain replaces a block, the indexer undoes its rows.
     figure: sd-wallet-backend/indexer
+    links: [{ text: "Part sixteen", to: sd-block-indexer }, { text: "part seventeen", to: sd-chain-streaming }]
 
   - label: "Better: balances"
     title: Read every balance at one block.
     text: Balances come through part fifteen's gateway. The trap is mixing blocks. History may stop at block one hundred, while a node is at one hundred and one. So ask the indexer where it is, and read each balance at that block's hash. Cache it under the hash, as part fifteen did.
     figure: sd-wallet-backend/one-block
+    links: [{ text: "part fifteen", to: sd-rpc-gateway }]
 
   - label: "Better: alerts"
     title: Match payments, not addresses.
@@ -81,11 +83,13 @@ cards:
     title: Each chain says sure differently.
     text: The Blockchain short on finality showed Ethereum's tags. Finalized takes about fifteen minutes, at the time of writing. Bitcoin counts confirmations, so we choose how many are enough. Solana has processed and finalized. Our app turns all of this into two words. Pending could still vanish. Final is settled.
     figure: sd-wallet-backend/how-sure
+    links: [{ text: "The Blockchain short on finality", to: bc-finality }]
 
   - label: Tokens
     title: Trust the address, not the name.
     text: A token picks its own name, as the Blockchain short on counting a deposit showed. Spam tokens also land in Alice's wallet unasked. So check each contract address against a token list you trust. Listed tokens get a name and a price from part twenty nine's feed. Hide the rest, and leave them out of the total.
     figure: sd-wallet-backend/tokens
+    links: [{ text: "part twenty nine", to: sd-price-feed }, { text: "the Blockchain short on counting a deposit", to: bc-exchange-deposits }]
 
   - label: The walk
     title: Bob pays Alice five.

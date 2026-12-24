@@ -67,6 +67,7 @@ cards:
     title: Run dry, and skip the whole stretch.
     text: This is the greedy pattern, part twenty two of Coding Patterns. Drive on from a start. When the tank drops below zero, give up that start, and every station you passed. Try the station right after the failure. Never go back.
     figure: lc-gas-station/skip-stretch
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: A later start only has less gas.

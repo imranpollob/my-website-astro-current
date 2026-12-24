@@ -45,6 +45,7 @@ cards:
     title: One table, overwritten in place.
     text: Start simple. Keep one table with a row per account. Run each new block, and overwrite the balances it changes. An index, as in part five, finds each row fast, and nothing piles up. On a chain that never forks, this is enough.
     figure: sd-node-storage/one-table
+    links: [{ text: "part five", to: sd-databases }]
 
   - label: What breaks
     title: The old balance is gone.
@@ -86,11 +87,13 @@ cards:
     title: Prune them, or keep them all.
     text: Throwing old versions away is called pruning. A full node prunes, and keeps only recent states. An archive node keeps every past state. Ask for Alice's balance long ago, and the archive just looks it up. A full node must rebuild it. The Blockchain short on nodes compared them.
     figure: sd-node-storage/full-archive
+    links: [{ text: "The Blockchain short on nodes", to: bc-nodes }]
 
   - label: Another design
     title: A trie gives every block a root.
     text: Ethereum keeps its state in a Merkle trie, so each block commits to one state root. The Blockchain short on the state root shows how. The price is reading. One balance means walking down node after node, and each step can be a database lookup.
     figure: sd-node-storage/trie-walk
+    links: [{ text: "The Blockchain short on the state root", to: bc-state-root }]
 
   - label: The fix
     title: A flat copy beside the trie.

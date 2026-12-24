@@ -43,6 +43,7 @@ cards:
     title: Whoever orders the block can profit.
     text: Three transactions wait. Alice buys coins from a pool, and Mallory buys and sells. With Alice first, Mallory makes nothing. Put Alice between, and Mallory makes thirty six ether. The money that ordering can make is called maximal extractable value. The Solidity short on front-running showed the trick.
     figure: bc-pbs/order-pays
+    links: [{ text: "The Solidity short", to: solidity-mev }]
 
   - label: Builders
     title: Finding the best block is a job.
@@ -78,6 +79,7 @@ cards:
     title: A signature cannot be taken back.
     text: Before signing, V2 may drop the relay and build its own block. After signing, it must not. Part fifteen showed what a second block for one slot means. V2 can be slashed. So stealing now means signing twice, and racing the relay's block.
     figure: bc-pbs/no-second
+    links: [{ text: "Part fifteen", to: bc-proof-of-stake }]
 
   - label: Real incident
     title: April 2023, the envelope opened.

@@ -68,6 +68,7 @@ cards:
     title: Give each group one root.
     text: This is the union-find pattern, part twenty three of Coding Patterns. Each town points to a parent, and the root of each tree names its group. For every road, find the roots of both towns. The same root means a loop. Different roots mean the road joins two groups.
     figure: lc-graph-valid-tree/key-idea
+    links: [{ text: "part twenty three", to: union-find }]
 
   - label: Why it works
     title: Count the roads first.

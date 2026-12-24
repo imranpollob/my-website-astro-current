@@ -71,6 +71,7 @@ cards:
     title: Keep the waiting numbers in a stack.
     text: Read each token once. A number has to wait, so add it on top of a pile. An operator takes the two newest, and puts its result back. This pile is called a stack. The monotonic stack pattern, part nineteen of Coding Patterns, uses one too, with an extra rule that keeps it in order.
     figure: lc-evaluate-reverse-polish-notation/key-idea
+    links: [{ text: "part nineteen", to: monotonic-stack }]
 
   - label: Why it works
     title: Each part shrinks to one value first.

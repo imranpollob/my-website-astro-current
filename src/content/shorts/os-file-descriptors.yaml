@@ -47,6 +47,7 @@ cards:
     title: Every open thing gets a number.
     text: N1 asks the kernel to open a file. Part one showed that is a system call. The kernel hands back a small number, called a file descriptor. Think of a coat check ticket. Later N1 shows the ticket, not the coat. Files, sockets to peers and pipes all get one.
     figure: os-file-descriptors/coat-tickets
+    links: [{ text: "Part one", to: os-processes }]
 
   - label: The table
     title: The number is a row in a table.
@@ -67,6 +68,7 @@ cards:
     title: Every wallet takes a row.
     text: Wallets connect, one after another, and each takes a row. In the System Design short on RPC gateways, each app holds a WebSocket open. Each one is a row in the gateway's table. The thirteenth wallet takes the last one. Now N1 has nothing left to hand out.
     figure: os-file-descriptors/wallets-arrive
+    links: [{ text: "the System Design short on RPC gateways", to: sd-rpc-gateway }]
 
   - label: The walk
     title: A new peer gets no answer.
@@ -92,6 +94,7 @@ cards:
     title: Close what you open.
     text: Close on every path, errors included. The Go short on readers and writers shows the habit. But N1 cannot trust every app. So it also closes connections that sit idle too long. In our toy, closing after five quiet calls means the table never fills.
     figure: os-file-descriptors/idle-close
+    links: [{ text: "The Go short on readers", to: go-io }]
 
   - label: Watch out
     title: A bigger table only buys time.

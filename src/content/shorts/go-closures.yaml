@@ -62,6 +62,7 @@ cards:
     title: A spread slice is shared, not copied.
     text: With three dots, Go makes no new slice. The function looks at your row of lockers, as in Part four. Reset writes a zero into the first locker. Back in main, your first score is now zero. To keep yours safe, pass a clone.
     figure: go-closures/spread-shares
+    links: [{ text: "Part four", to: go-slices }]
 
   - title: A method can be a value too.
     text: Name a method without calling it, and you get a function. It remembers which counter it came from. This method uses a pointer receiver. Call the saved function twice, and the real counter reaches two.

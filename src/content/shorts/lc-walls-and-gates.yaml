@@ -68,6 +68,7 @@ cards:
     title: Start from every gate at once.
     text: Put all the gates in one queue before you begin. Then spread out from all of them together. This is breadth first search with many starting points. It is the island pattern, part two of Coding Patterns, where a queue made a flood grow in rings.
     figure: lc-walls-and-gates/all-at-once
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: Why it works
     title: The first wave to arrive is the nearest.

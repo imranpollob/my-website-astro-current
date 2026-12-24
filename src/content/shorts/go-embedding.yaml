@@ -40,6 +40,7 @@ cards:
   - title: Inner methods come along too.
     text: The admin never wrote a badge method, yet it has one. Think of a front desk. You ask there, and your request goes to the person in the back. Part ten showed that having the methods is enough. So an admin fits anything that asks for a badge.
     figure: go-embedding/promoted-methods
+    links: [{ text: "Part ten", to: go-interfaces }]
 
   - title: An admin has a user. It is not one.
     text: This is composition, which means building a thing out of parts. It is not inheritance. A function that wants a user will not take an admin. The program does not compile. Pass the user inside it instead, and it works.

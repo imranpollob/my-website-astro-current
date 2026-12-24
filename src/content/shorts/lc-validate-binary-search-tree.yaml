@@ -64,6 +64,7 @@ cards:
     title: Pass down the range each node must fit.
     text: This is the tree depth first search pattern, part nine of Coding Patterns. Ask what each call passes down. Pass down a low and a high. A node must sit strictly between them. Going left, the node becomes the new high. Going right, it becomes the new low.
     figure: lc-validate-binary-search-tree/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Two numbers remember every node above.

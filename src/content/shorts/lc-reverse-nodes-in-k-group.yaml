@@ -64,6 +64,7 @@ cards:
     title: Flip the group in place, then fix its edges.
     text: This is the in place reversal pattern, part seven of Coding Patterns, which touched on groups. Turn the arrows inside the group, and no pile is needed. The new work is at the edges. The node before the group needs a new arrow, and so does the group's old first node.
     figure: lc-reverse-nodes-in-k-group/key-idea
+    links: [{ text: "part seven", to: linked-list-reversal }]
 
   - label: Group by group
     title: Let a new call fix the rest.
@@ -114,6 +115,7 @@ cards:
     title: Two small helpers do the rest.
     text: Step ahead follows k arrows, and gives back none if the chain ends early. That is the full group check. Flip is the loop from part seven with one change. Previous starts at after, and the loop ends when current gets there.
     figure: lc-reverse-nodes-in-k-group/code-helpers
+    links: [{ text: "part seven", to: linked-list-reversal }]
 
   - label: The cost
     title: The loop stays small for any k.

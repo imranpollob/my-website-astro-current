@@ -69,6 +69,7 @@ cards:
     title: Leave one copy, leave them all.
     text: Sort first, so copies touch. At each number, take it and move on, or leave it. If you leave it, jump past all of its copies too. This is the subsets pattern, part eleven of Coding Patterns. That short fixed repeats while copying lists. Here the fix goes inside the in or out search.
     figure: lc-subsets-ii/jump-copies
+    links: [{ text: "part eleven", to: subsets }]
 
   - label: Why it works
     title: Only the count of each number matters.

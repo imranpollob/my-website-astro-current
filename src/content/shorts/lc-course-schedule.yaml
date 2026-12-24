@@ -64,6 +64,7 @@ cards:
     title: Count what each course still waits for.
     text: Instead of chasing trails, count. Each course holds how many courses it still waits for. A course at zero can be taken now. This is the topological sort pattern, part sixteen of Coding Patterns, which also used courses. Here the question is just yes or no.
     figure: lc-course-schedule/count-needs
+    links: [{ text: "part sixteen", to: topological-sort }]
 
   - label: Why it works
     title: If the courses run out early, there is a loop.

@@ -41,11 +41,13 @@ cards:
     title: Each signature uses two secrets.
     text: This is ECDSA, from part five. One secret is your private key, kept for years. The other is the nonce, made fresh for one signature. The first half of the signature comes from the nonce alone. The second half mixes the message, the first half, the key and the nonce.
     figure: cr-nonce-reuse/two-secrets
+    links: [{ text: "part five", to: cr-signature-schemes }]
 
   - label: One signature
     title: One signature keeps the key hidden.
     text: The two halves obey one equation. Mallory knows the signature and the message, but not the key or the nonce. Working back from the first half to the nonce is the hard problem from the Blockchain short on keys. That leaves two unknowns. In our toy, twenty nine pairs fit.
     figure: cr-nonce-reuse/one-equation
+    links: [{ text: "the Blockchain short on keys", to: bc-keys-addresses }]
 
   - label: Two signatures
     title: The same nonce gives a second clue.
@@ -61,6 +63,7 @@ cards:
     title: Subtract, and only the nonce remains.
     text: The Blockchain short on zero knowledge showed this trap for another scheme. Here are toy numbers for ECDSA. Each signature gives an equation. The key's part is the same in both, so subtract one equation from the other. One unknown is left. Divide, and out comes the nonce, five.
     figure: cr-nonce-reuse/cancel-key
+    links: [{ text: "The Blockchain short on zero knowledge", to: bc-zero-knowledge }]
 
   - label: Solved
     title: Then the private key falls out.
@@ -71,6 +74,7 @@ cards:
     title: A weak random generator did this.
     text: The Blockchain short on keys met this flaw. In twenty thirteen, Android's random number generator was not set up properly, leaving its Bitcoin wallets open to theft. The study from earlier named it a leading cause of bad nonces. It also found one address that appears to have taken coins from ten exposed keys.
     figure: cr-nonce-reuse/weak-generator
+    links: [{ text: "The Blockchain short on keys", to: bc-keys-addresses }]
 
   - label: Beyond coins
     title: One console used one number forever.
@@ -81,6 +85,7 @@ cards:
     title: Make the nonce from what you sign.
     text: The fix needs no random number when signing. A published method, RFC sixty nine seventy nine, builds the nonce from the private key and the message, using a keyed hash. A new message gets a new nonce. EdDSA, from part five, derives its nonce too.
     figure: cr-nonce-reuse/derived-nonce
+    links: [{ text: "part five", to: cr-signature-schemes }]
 
   - label: Same message twice
     title: Signing twice is now harmless.

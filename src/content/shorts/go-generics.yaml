@@ -23,6 +23,7 @@ cards:
   - title: Two copies, one difference.
     text: This function finds the biggest whole number in a list. Now we need the same for decimals. So we copy it and change only the type. Every other line stays the same. Part ten showed that generics can fix this. Let us go further.
     figure: go-generics/two-copies
+    links: [{ text: "Part ten", to: go-interfaces }]
 
   - title: Now make the biggest number generic.
     text: Here is the same function, with T in place of the number type. We let T be any type at all. It reads well. But it does not build. Why?

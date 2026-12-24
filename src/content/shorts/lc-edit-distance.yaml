@@ -75,6 +75,7 @@ cards:
     title: Solve each pair once, in a grid.
     text: A question is just two counts, how many letters of each word are in play. Counting zero, that is six by six, thirty six pairs. Give each pair one cell, and fill it once. This is dynamic programming, part twenty four of Coding Patterns, on two words.
     figure: lc-edit-distance/save-it
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: A faster try
     title: Saving helps, but calls run deep.

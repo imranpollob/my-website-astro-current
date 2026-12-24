@@ -56,15 +56,18 @@ cards:
     title: TLS adds a trip of its own.
     text: For HTTPS, the two sides must then set up encryption. The Web Security short on TLS shows why. With TLS one point three, a new full handshake costs one more round trip. A full handshake in the older TLS one point two takes two. Only then can the balance request go out.
     figure: os-tcp/secure-trip
+    links: [{ text: "The Web Security short on TLS", to: tls }]
 
   - label: The walk
     title: A pool keeps the line open.
     text: Say hello once. The backend keeps a few connections open, called a pool. A call borrows one, sends, gets the answer, and puts it back. No handshake, so one round trip, fifty eight milliseconds here. HTTP one point one keeps connections open by default. In Go, read and close each reply, as the Go short on talking to a node shows.
     figure: os-tcp/pooled-line
+    links: [{ text: "the Go short on talking to a node", to: go-json-rpc }]
 
   - title: A hundred calls add up.
     text: New connection each call, and each pays three round trips. Pooled, only the first one does, and the rest pay one. For a hundred calls, one after another, our toy takes seventeen seconds against about six. The System Design short on RPC gateways shows the provider's side.
     figure: os-tcp/hundred-calls
+    links: [{ text: "The System Design short on RPC gateways", to: sd-rpc-gateway }]
 
   - label: A second cost
     title: A new connection starts small.
@@ -100,6 +103,7 @@ cards:
     title: A small pool keeps redialing.
     text: With HTTP one point one, each call in flight needs its own connection. Go's standard client, for one, keeps just two idle connections per host by default. In our toy, twenty bursts of ten calls then pay a hundred and sixty two handshakes instead of ten. Size the pool to your busiest moments. Part four showed each one also takes a row.
     figure: os-tcp/small-pool
+    links: [{ text: "Part four", to: os-file-descriptors }]
 
   - quiz:
       - q: Each call opens a new connection to a far server. What first?

@@ -68,6 +68,7 @@ cards:
     title: Flip the back half, and the back comes to you.
     text: This combines two patterns from Coding Patterns. Fast and slow pointers, part three, find the middle. In place reversal, part seven, flips the back half. Then the last node comes first, and you can weave the halves together.
     figure: lc-reorder-list/key-idea
+    links: [{ text: "part three", to: fast-slow-pointers }, { text: "part seven", to: linked-list-reversal }]
 
   - label: Why it works
     title: The flipped half lines up with the front.
@@ -83,6 +84,7 @@ cards:
     title: Flip the back half.
     text: Flip the back half with the same loop as part seven. Six points at none. Nine points at six. Three points at nine. Then cut the front half, so two points at none. The back half now starts on three.
     figure: lc-reorder-list/walk-flip
+    links: [{ text: "part seven", to: linked-list-reversal }]
 
   - label: The walk
     title: Weave the halves together.

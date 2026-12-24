@@ -45,6 +45,7 @@ cards:
     title: Bitcoin keeps notes, not balances.
     text: Each payment creates outputs, locked to addresses like the ones in part four. Until spent, one is called an unspent transaction output, or UTXO. Think of banknotes. Alice holds five, two and one, which makes eight.
     figure: bc-utxo-accounts/notes-pool
+    links: [{ text: "part four", to: bc-keys-addresses }]
 
   - label: Spending
     title: A note is spent whole.
@@ -64,6 +65,7 @@ cards:
     title: Every node checks the notes.
     text: A node asks three things. Is each note still unspent? Does the signature unlock it? Do the outputs stay within the inputs? Then it crosses out the old notes and adds the new ones. That blocks the double spend from part one.
     figure: bc-utxo-accounts/node-checks
+    links: [{ text: "part one", to: bc-why-blockchain }]
 
   - label: Watch out
     title: Forget the change, and lose it.
@@ -88,6 +90,7 @@ cards:
     title: A nonce counts on one chain.
     text: Alice may use the same address on two chains, each with its own counter. A payment signed for one could also run on the other. So Ethereum can sign a chain ID into each transaction. The Solidity short on signatures shows replay inside a contract.
     figure: bc-utxo-accounts/two-chains
+    links: [{ text: "The Solidity short on signatures", to: solidity-signatures }]
 
   - label: Trade-off
     title: Separate notes check together.

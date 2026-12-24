@@ -29,6 +29,7 @@ cards:
     title: One key on everything is a trap.
     text: A custody service holds a share of each wallet's key, say a million of them. Part one locked and tagged a record. Part three made a key from a password, but nobody types one here. The easy plan is one master key for every share. Then each server that opens shares must hold that key. Steal it once, and every share opens.
     figure: cr-envelope-encryption/one-key
+    links: [{ text: "Part one", to: cr-authenticated-encryption }, { text: "Part three", to: cr-keystores }]
 
   - prompt: Think before you tap.
     quiz:
@@ -46,6 +47,7 @@ cards:
     title: The master key never comes out.
     text: The master key lives in a vault built for keys. Clouds call it a key management service. You send in a locked data key, and get back an open one. Google says the master key never leaves its key service. The Identity short on secrets management put secrets in a vault. This one keeps its key in and does the work there.
     figure: cr-envelope-encryption/the-vault
+    links: [{ text: "The Identity short on secrets management", to: secrets-management }]
 
   - label: The blockchain case
     title: Each share sits beside its locked key.
@@ -71,11 +73,13 @@ cards:
     title: A broken-in server can still ask.
     text: Now Mallory takes over the signer itself. The signer is allowed to open shares, so the requests look right, and the vault answers them. Its rules and its log are what you have left. The System Design short on signing services met the same limit.
     figure: cr-envelope-encryption/inside-server
+    links: [{ text: "The System Design short on signing services", to: sd-signing-service }]
 
   - label: Bind it
     title: Tie the locked key to its wallet.
     text: Part one bound a wallet id to a tag. Do the same when you lock a data key. Amazon calls this an encryption context. Move wallet three's locked key into wallet two's row, and the vault refuses to open it. The id is not secret, so rules and logs can see it.
     figure: cr-envelope-encryption/bound-key
+    links: [{ text: "Part one", to: cr-authenticated-encryption }]
 
   - label: Rotation
     title: New master key, same locked shares.

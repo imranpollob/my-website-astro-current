@@ -74,6 +74,7 @@ cards:
     title: Hold the money, and write it down.
     text: Part twelve's ledger holds the thirty coins, so they cannot be spent twice. The same step opens one record for this withdrawal, under part eight's idempotency key. Each later step updates it. After a crash, the service reads it and carries on. If her app retries, the key finds the record, and nothing new starts.
     figure: sd-withdrawals/hold-record
+    links: [{ text: "Part twelve", to: sd-ledger }, { text: "part eight", to: sd-api-design }]
 
   - label: Change three
     title: One counter hands out nonces.
@@ -89,6 +90,7 @@ cards:
     title: One cheap fee stops the line.
     text: Fees jump past what number five offered, so no block can take it. Six and seven pay enough, but must wait too. At our peak, one minute stuck leaves about three hundred and fifty waiting. The Blockchain short on the life of a transaction shows why fees matter.
     figure: sd-withdrawals/stuck-line
+    links: [{ text: "The Blockchain short on the life of a transaction", to: bc-transaction-life }]
 
   - label: The fix
     title: Replace it, at the same nonce.
@@ -99,6 +101,7 @@ cards:
     title: Only the chain closes the hold.
     text: The service watches for any of those hashes. In a block is not done, because a reorg can drop that block. Once it is final and succeeded, the hold becomes posted, and the thirty is gone. If it failed, release the hold. The Blockchain short on exchange deposits counts from the other side.
     figure: sd-withdrawals/close-hold
+    links: [{ text: "The Blockchain short on exchange deposits", to: bc-exchange-deposits }]
 
   - label: Watch out
     title: A timeout is not a no.

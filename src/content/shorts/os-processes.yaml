@@ -60,6 +60,7 @@ cards:
     title: One command starts it.
     text: Now start a node, N1. Your shell is a program too. It makes a copy of itself, with a call named fork. Then the copy swaps itself for the node program, with another call, named exec. A real Ethereum node is two such programs, as the Blockchain short on what a node does shows.
     figure: os-processes/fork-exec
+    links: [{ text: "the Blockchain short on what a node", to: bc-nodes }]
 
   - label: Inside
     title: One process, many threads.

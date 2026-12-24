@@ -57,6 +57,7 @@ cards:
     title: Cut the circle into two straight streets.
     text: The first and last houses are never both robbed. So drop one of them. Street one drops the first house. Street two drops the last. Solve each as a plain street, and keep the better answer. Each street is a dynamic programming problem, part twenty four of Coding Patterns.
     figure: lc-house-robber-ii/cut-open
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Every safe plan fits on one of the two streets.

@@ -73,6 +73,7 @@ cards:
     title: Walk down once, and stop where they part.
     text: This is the tree depth-first search pattern, part nine of Coding Patterns, with a twist. The order lets you follow one branch, so you never back up. If both nodes are smaller than this one, go left. If both are bigger, go right. Otherwise, this node is the answer.
     figure: lc-lowest-common-ancestor-of-a-binary-search-tree/split-rule
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: No lower node can hold both.

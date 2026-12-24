@@ -53,6 +53,7 @@ cards:
     title: Keep the waiting days on a stack.
     text: Read each day once, and keep the unanswered days on a stack. A warmer day answers them from the top. This is the monotonic stack pattern, part nineteen of Coding Patterns, which first showed this problem.
     figure: lc-daily-temperatures/key-idea
+    links: [{ text: "part nineteen", to: monotonic-stack }]
 
   - label: Why it works
     title: Only the top needs a look.

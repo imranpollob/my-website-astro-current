@@ -65,6 +65,7 @@ cards:
     title: Walk the grid and a trie together.
     text: Put every word into one trie, so words that start the same share a path. Each step on the grid is then one step down the trie. If the trie has no child for a letter, no word starts that way, so step back. This is the trie pattern, part seventeen of Coding Patterns, plus backtracking, part eighteen. The trie short named this use.
     figure: lc-word-search-ii/key-idea
+    links: [{ text: "part seventeen", to: trie }, { text: "part eighteen", to: backtracking }]
 
   - label: Why it works
     title: A missing child rules out every word below.

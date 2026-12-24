@@ -36,6 +36,7 @@ cards:
   - title: Every whole number has a fixed size.
     text: Part two met the whole number types. The number in the name is how many bits it gets. A byte without a sign holds zero to two hundred and fifty five. A byte with a sign gives up half of that range to negatives. Think of a meter with a fixed number of wheels.
     figure: rust-integers/fixed-sizes
+    links: [{ text: "Part two", to: rust-basics }]
 
   - title: Two builds give two answers.
     text: A normal cargo run is a debug build. At the subtraction it panics, with the message attempt to subtract with overflow. A release build skips that check. Going below zero lands on the largest number instead. So the empty balance now holds over four billion.
@@ -52,6 +53,7 @@ cards:
   - title: Checked math gives you an Option.
     text: Do not leave it to the build. Say what you want with a method. Checked add returns an Option, from part ten. Two hundred plus fifty five still fits, so you get Some. Two hundred plus one hundred does not, so you get None.
     figure: rust-integers/checked-add
+    links: [{ text: "part ten", to: rust-option }]
 
   - title: Or stop at the edge, or go round.
     text: A saturating add stops at the maximum, like a volume knob at its end. Here it gives two hundred and fifty five. A wrapping add goes round on purpose and gives forty four. An overflowing add gives forty four and a true flag, to say it went past.
@@ -69,6 +71,7 @@ cards:
   - title: Try from says when it cannot fit.
     text: Try from is the careful conversion. It returns a Result, from part thirteen. Forty fits in a byte, so you get Ok. Three hundred does not, so you get Err, and you decide what to do. The method try into does the same job.
     figure: rust-integers/try-from-slot
+    links: [{ text: "part thirteen", to: rust-errors }]
 
   - label: Watch out
     title: Division drops the fraction.

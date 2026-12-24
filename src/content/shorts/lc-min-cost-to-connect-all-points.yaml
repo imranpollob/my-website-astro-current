@@ -108,6 +108,7 @@ cards:
     title: Or sort every link first.
     text: Take links from cheapest up, and skip any that would close a loop. Here P to Q is skipped. This is Kruskal's algorithm, and the union-find pattern, part twenty three of Coding Patterns, spots the loops fast. But it must sort half a million links.
     figure: lc-min-cost-to-connect-all-points/sorted-view
+    links: [{ text: "part twenty three", to: union-find }]
 
   - label: Watch out
     title: Keep the smaller number.

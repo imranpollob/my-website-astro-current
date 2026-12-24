@@ -78,6 +78,7 @@ cards:
     title: Answer each question once, and keep it in a grid.
     text: A question is just two counts, how many letters and how many pieces are in play. For tree, that is five by five, counting zero. Give each question one cell, and fill it once with yes or no. This is dynamic programming, part twenty four of Coding Patterns.
     figure: lc-regular-expression-matching/save-it
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Bottom up
     title: A plain piece looks diagonally.

@@ -39,6 +39,7 @@ cards:
     title: Hash them in pairs.
     text: Part two showed that a hash is a fingerprint of data. First fingerprint each payment. Then join two fingerprints and hash them together. Do that pair by pair, like a knockout tournament, until one is left.
     figure: bc-merkle-trees/pairs-up
+    links: [{ text: "Part two", to: bc-hash-functions }]
 
   - title: One root stands for the list.
     text: That last fingerprint is the Merkle root. Here, eight payments climb through three rounds to reach it. The block header keeps only this root, thirty two bytes, however long the list is. Change any item, and the root changes.

@@ -24,6 +24,7 @@ cards:
     title: A thousand changes, scattered.
     text: In our toy node, every block changes a thousand accounts. Part two showed that random hashes land all over a B tree. So each block means hopping from page to page, rewriting old ones. A disk is much faster writing one straight run. Could the node save these changes without visiting a single old page?
     figure: db-lsm/thousand-changes
+    links: [{ text: "Part two", to: db-btree }]
 
   - prompt: Think before you tap.
     quiz:
@@ -44,6 +45,7 @@ cards:
   - title: A copy goes in a log.
     text: Memory is lost when the power fails. So each change also goes onto the end of a log on disk, as part four showed. The log keeps arrival order. After a crash, replay it, and the notepad comes back.
     figure: db-lsm/log-copy
+    links: [{ text: "part four", to: db-wal }]
 
   - title: A full notepad becomes a file.
     text: When the memtable fills up, the engine writes it out in one straight run, as a sorted file called an SSTable. Then the old log can go, because the file holds it all. A fresh, empty memtable takes new writes. In RocksDB, a memtable is sixty four megabytes by default, at the time of writing.
@@ -52,6 +54,7 @@ cards:
   - title: A written file is never changed.
     text: Now Alice's balance drops to six. The engine does not open the old file. It writes the new value into the fresh memtable. File one still says seven. Newer beats older. The System Design short on node storage adds versions instead of overwriting too.
     figure: db-lsm/never-changed
+    links: [{ text: "The System Design short on node storage", to: sd-node-storage }]
 
   - label: The blockchain case
     title: A block lands in memory.

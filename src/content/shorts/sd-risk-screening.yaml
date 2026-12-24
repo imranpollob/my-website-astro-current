@@ -42,6 +42,7 @@ cards:
     title: First, look the address up.
     text: Keep a table of labels, saying who is behind an address. Some come from the sanctions list, where the US Treasury includes crypto addresses. Others mark known hacks and known services. When a deposit arrives, look up the sender. No match, so credit it in the ledger from part twelve.
     figure: sd-risk-screening/list-lookup
+    links: [{ text: "part twelve", to: sd-ledger }]
 
   - label: What breaks
     title: One hop walks around it.
@@ -73,16 +74,19 @@ cards:
     title: Carry the score forward.
     text: So do the work as blocks arrive. The indexer from part sixteen reads every payment. When money moves, its tainted share moves with it, like dye in water. A check is then one lookup. If the chain replaces a block, undo that block's scores too.
     figure: sd-risk-screening/carry-score
+    links: [{ text: "part sixteen", to: sd-block-indexer }]
 
   - label: Better design
     title: Money pools, and the trail stops.
     text: Say a tainted coin enters a big exchange wallet. Bob later withdraws from it. It is one mixed balance, as in the Blockchain short on coins and balances, so nobody can say which money is his. Tracing usually stops at known services. Otherwise every customer would look tainted.
     figure: sd-risk-screening/pooled-money
+    links: [{ text: "the Blockchain short on coins and balances", to: bc-utxo-accounts }]
 
   - label: Better design
     title: Allow, review, or block.
     text: A rule turns the score into one of three answers. A listed address, sending or receiving, is blocked. That covers part twenty one's withdrawals too. A large share, or a large sum, goes to a person. Everything else is allowed. Check both, because one percent of a huge deposit is still a lot.
     figure: sd-risk-screening/three-answers
+    links: [{ text: "part twenty one", to: sd-withdrawals }]
 
   - label: The walk
     title: Alice's four coins, step by step.
@@ -93,6 +97,7 @@ cards:
     title: A label can arrive weeks late.
     text: In March twenty twenty two, the Ronin bridge was robbed, as the Blockchain short on bridge hacks showed. The US Treasury listed the thief's address twenty two days later. Deposits screened in between could have passed. So when a new label lands, follow that money forward and reopen what it reached.
     figure: sd-risk-screening/late-label
+    links: [{ text: "the Blockchain short on bridge hacks", to: bc-bridge-hacks }]
 
   - label: The trade off
     title: Look further, hold more people.

@@ -50,6 +50,7 @@ cards:
     title: Block first cannot find Alice.
     text: Back to the indexer from the System Design short on indexing a chain. Walking the block index backward gives newest first for free. But it cannot tell where Alice's transfers are. So it reads all ten thousand entries, and fetches every row to look. A real database would more likely just read the whole table and sort.
     figure: db-index-design/block-index
+    links: [{ text: "the System Design short on indexing a chain", to: sd-block-indexer }]
 
   - label: Second try
     title: Right columns, wrong order.
@@ -60,11 +61,13 @@ cards:
     title: Matched column first, sorted column next.
     text: Swap them. Receiver, then block. Now all of Alice's entries sit in one run, already in block order. The database walks down the tree from part two, reads twenty entries backward, and it is done. No sorting, and nothing extra.
     figure: db-index-design/right-order
+    links: [{ text: "part two", to: db-btree }]
 
   - label: The walk
     title: Walking Alice's newest transfers.
     text: One request. The tree leads to the end of Alice's run, her newest entry, at block four hundred and ninety six. It holds the row's address, so fetch that table page. Step back one entry, to block four hundred and seventy nine, and fetch again. Twenty entries in all, on nineteen table pages, scattered as part one showed.
     figure: db-index-design/newest-walk
+    links: [{ text: "part one", to: db-pages }]
 
   - label: Only a few
     title: Ask for five, and stop at five.
@@ -85,6 +88,7 @@ cards:
     title: Every index is paid on every block.
     text: A new block brings two hundred transfers in our toy. With no index, that is two hundred writes. Each index adds two hundred entries. Hash, receiver and sender indexes make it eight hundred writes. The System Design short on choosing a database showed this cost. So add only the indexes your queries prove they need.
     figure: db-index-design/write-cost
+    links: [{ text: "The System Design short on choosing a database", to: sd-databases }]
 
   - label: Watch out
     title: A common value needs no index.
@@ -95,6 +99,7 @@ cards:
     title: Covering is not always table free.
     text: Part ten showed that a row can have several versions. In Postgres, the index does not say which version you may see. Unless the table page is marked as visible to everyone, the database checks the row anyway. An indexer writes all the time, so its newest rows often need that visit.
     figure: db-index-design/visible-check
+    links: [{ text: "Part ten", to: db-mvcc }]
 
   - quiz:
       - q: A query matches the receiver exactly and sorts by block. Which index?

@@ -78,6 +78,7 @@ cards:
     title: Note where each letter appears last.
     text: Read the string once, and note the last index of every letter. A piece only has to reach the last index of everything inside it. Cut at the first place that happens. This is the greedy pattern, part twenty two of Coding Patterns.
     figure: lc-partition-labels/last-spots
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: Cut only where no letter stretches across.

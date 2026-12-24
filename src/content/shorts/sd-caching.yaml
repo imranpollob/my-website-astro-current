@@ -37,6 +37,7 @@ cards:
     title: A cache keeps answers close.
     text: Part three put many copies of a service behind a load balancer. They all ask one slow database. A cache is a note on your desk, so you skip the walk to the archive. A hit answers at once. A miss goes to the database, and leaves a copy for next time.
     figure: sd-caching/hit-miss
+    links: [{ text: "Part three", to: sd-load-balancing }]
 
   - label: Hit rate
     title: The hit rate decides the gain.

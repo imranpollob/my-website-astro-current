@@ -62,6 +62,7 @@ cards:
     title: Keep the open bars on a rising stack.
     text: A bar stays open until a shorter one arrives. One, three and five are open, and their heights rise. Now two arrives. It is the right wall for five and for three, so both close. One stays open. This is the monotonic stack pattern, part nineteen of Coding Patterns, which introduced this problem.
     figure: lc-largest-rectangle-in-histogram/key-idea
+    links: [{ text: "part nineteen", to: monotonic-stack }]
 
   - label: Why it works
     title: The left wall is the next bar down.

@@ -59,6 +59,7 @@ cards:
     title: Store each shared start only once.
     text: Map and mop both start with m, so keep that m once. Map makes three nodes, one for each letter. Mop reuses the m and adds two. Tap makes three. Tip reuses the t and adds two. A lime node is where a word ends. Words that begin the same share nodes. This is the trie pattern, part seventeen of Coding Patterns.
     figure: lc-design-add-and-search-words-data-structure/key-idea
+    links: [{ text: "part seventeen", to: trie }]
 
   - label: The walk
     title: A dot tries every child.

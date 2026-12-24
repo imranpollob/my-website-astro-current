@@ -45,11 +45,13 @@ cards:
     title: Ask the node, pick one pool.
     text: Start simple. The app asks a router for a quote. The router asks a node how much each pool holds, then works out what each one would pay. It sends the whole trade to the best one. Part fifteen built the gateway to those nodes.
     figure: sd-swap-router/ask-node
+    links: [{ text: "Part fifteen", to: sd-rpc-gateway }]
 
   - label: What breaks
     title: One big trade tips the pool.
     text: A pool keeps the product of its two amounts from falling, as the Solidity short on who sees your transaction first showed. Each gold that goes in buys a little less silver than the one before. That is price impact. At the starting rate, a hundred gold would fetch ninety nine point seven silver. The big pool pays only ninety point seven.
     figure: sd-swap-router/pool-tips
+    links: [{ text: "the Solidity short on who", to: solidity-mev }]
 
   - prompt: Think before you tap.
     quiz:
@@ -66,6 +68,7 @@ cards:
     title: Keep the pools in memory.
     text: Do not ask the node for every quote. An indexer, like the one in part sixteen, reads each new block. A Uniswap version two pool announces its new amounts in an event after every change. The router keeps those in memory. In our toy, two thousand four hundred pools change per block, about two hundred updates a second. If a block is replaced, the indexer undoes it.
     figure: sd-swap-router/pool-memory
+    links: [{ text: "part sixteen", to: sd-block-indexer }]
 
   - label: Change two
     title: Split the trade into slices.
@@ -86,6 +89,7 @@ cards:
     title: Never accept less than this.
     text: Prices move while a swap waits. So the swap carries two limits. A minimum amount out, here ninety four point four nine, half a percent under the quote. Check it against an outside price too, like part twenty nine's feed. And a deadline, after which it cannot run. One router contract runs all three legs in one transaction. If the total falls short, everything is undone.
     figure: sd-swap-router/quote-floor
+    links: [{ text: "part twenty nine", to: sd-price-feed }]
 
   - label: The walk
     title: One swap, start to finish.
@@ -101,6 +105,7 @@ cards:
     title: A loose floor invites Mallory.
     text: With a five percent floor, Mallory buys first with fifty five gold, Alice gets only about ninety silver, and Mallory sells back nearly five gold ahead. With half a percent, Mallory can only buy about five. Push harder, and Alice's swap reverts. A small sandwich still fits, as the Solidity short showed, but in our toy it earns less than its gas.
     figure: sd-swap-router/loose-floor
+    links: [{ text: "the Solidity short", to: solidity-mev }]
 
   - label: Trade-off
     title: Every extra route has a cost.

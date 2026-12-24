@@ -61,6 +61,7 @@ cards:
     title: Throw away a total below zero.
     text: This is the greedy pattern, part twenty two of Coding Patterns. Walk the row once, and keep one running total. If the total is below zero, it can only hurt, so throw it away. Start fresh at this number.
     figure: lc-maximum-subarray/key-idea
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: A front below zero never belongs in a best run.

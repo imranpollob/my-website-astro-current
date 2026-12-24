@@ -47,6 +47,7 @@ cards:
     title: A hot key is one step from the net.
     text: Part four turned a key into an address. Part thirteen grew keys from a few words. A hot wallet keeps them on a phone or computer that is online. It is quick, like cash in your pocket. Malware there can reach them. Keep only small amounts.
     figure: bc-key-custody/hot-key
+    links: [{ text: "Part four", to: bc-keys-addresses }, { text: "Part thirteen", to: bc-hd-wallets }]
 
   - label: Cold storage
     title: A cold key never goes online.
@@ -105,6 +106,7 @@ cards:
     title: Never sign blind.
     text: Approving data you cannot read is called blind signing. A hacked screen can show one thing while your key signs another. So check the real action on a separate, trusted screen. The Solidity short on signatures shows typed data. Named fields help, but a hidden inner call still needs decoding.
     figure: bc-key-custody/second-screen
+    links: [{ text: "The Solidity short on signatures", to: solidity-signatures }]
 
   - quiz:
       - q: Which one shows on chain that several people signed?

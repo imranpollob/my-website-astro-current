@@ -59,6 +59,7 @@ cards:
     title: Only pick forward, never back.
     text: Keep a start position. After you pick a number, the next pick is that same number or a later one. This is the backtracking pattern, part eighteen of Coding Patterns, which first met this problem. Here we see why it is safe, and what it saves.
     figure: lc-combination-sum/forward-only
+    links: [{ text: "part eighteen", to: backtracking }]
 
   - label: Why it works
     title: Every group is built in exactly one order.

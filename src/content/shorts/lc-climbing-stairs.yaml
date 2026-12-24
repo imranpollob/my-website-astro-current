@@ -51,6 +51,7 @@ cards:
     title: Count each stair once, from the ground up.
     text: Stair six needs five and four, and those need smaller stairs. So start at the ground, and write each count down the first time. Never ask twice. This is the Fibonacci pattern from dynamic programming, part twenty four of Coding Patterns.
     figure: lc-climbing-stairs/count-once
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: The walk
     title: The counts climb the staircase.

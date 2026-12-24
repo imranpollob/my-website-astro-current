@@ -52,6 +52,7 @@ cards:
     title: Sort by start, then check neighbours.
     text: This is the merge intervals pattern, part five of Coding Patterns. Sort the meetings by start hour. Now a meeting can only clash with the one just before it. So check each start against the previous end.
     figure: lc-meeting-rooms/key-idea
+    links: [{ text: "part five", to: merge-intervals }]
 
   - label: Why it works
     title: A clash always reaches a neighbour.

@@ -45,6 +45,7 @@ cards:
   - title: Only reading? Then it only borrows.
     text: This closure just prints the names. So it takes a shared borrow, the look only kind from part four. Main can still read the list too. Our first print works, and then the closure prints the names.
     figure: rust-closures/read-borrow
+    links: [{ text: "part four", to: rust-borrowing }]
 
   - title: Changing means a mutable borrow.
     text: Now the puzzle makes sense. Push changes the list, so the closure takes a mutable borrow. It holds it from the line that makes the closure until its last call. So printing in between is refused. Move the print below the call, and it works. The closure's own variable must be marked mutable too.
@@ -78,6 +79,7 @@ cards:
   - title: Different closures need a box.
     text: Every closure has its own type, even two that look alike. So a plain list cannot hold both of these. Put each one in a box, behind dyn Fn, the trait object from part sixteen. Now one list holds a doubler and an adder. Ten goes in. Twenty and thirteen come out.
     figure: rust-closures/boxed-list
+    links: [{ text: "part sixteen", to: rust-generics }]
 
   - title: Sort by any key you like.
     text: Sort by key takes a closure, and uses it to get a key from each item. It asks for FnMut, since it calls it many times. Here the key is how far each bid is from a goal of ten. Nine is one away, so it comes first. Then twelve, three and twenty.

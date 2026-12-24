@@ -68,6 +68,7 @@ cards:
     title: Split the ranges into three groups.
     text: This is the merge intervals pattern, part five of Coding Patterns. It showed this shape at the end, and here we go deeper. Every range is before the new one, touched by it, or after it. Sorted order puts the groups in that order. So copy the first, absorb the second, copy the third.
     figure: lc-insert-interval/key-idea
+    links: [{ text: "part five", to: merge-intervals }]
 
   - label: Why it works
     title: Growing pulls in no extra ranges.

@@ -63,6 +63,7 @@ cards:
     title: Grow on the right, shrink on the left.
     text: This is the sliding window pattern, part four of Coding Patterns. Keep one window between a left edge and a right edge. Move the right edge until nothing is missing. Then move the left edge in while nothing is missing, and measure each time.
     figure: lc-minimum-window-substring/key-idea
+    links: [{ text: "part four", to: sliding-window }]
 
   - label: Why it works
     title: A later start never ends earlier.

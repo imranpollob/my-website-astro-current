@@ -23,6 +23,7 @@ cards:
     title: Your balance is only a row.
     text: Alice's app says thirty coins. That number is a row in the exchange's ledger, from part twelve. The coins sit in wallets that the exchange controls. Alice cannot see whether they are enough. Each time a big exchange collapses, customers ask for proof.
     figure: sd-proof-of-reserves/balance-row
+    links: [{ text: "part twelve", to: sd-ledger }]
 
   - label: Requirements
     title: Show that held covers owed.
@@ -59,6 +60,7 @@ cards:
     title: Put the balances in a tree of sums.
     text: The Blockchain short on Merkle trees folded a list into one hash. Here, each box also carries a sum. A leaf holds one balance and a hashed name. A parent adds its two children, and hashes both amounts with both hashes. The root is one hash and one number, the total owed, two hundred coins.
     figure: sd-proof-of-reserves/sum-tree
+    links: [{ text: "The Blockchain short on Merkle trees", to: bc-merkle-trees }]
 
   - label: The walk
     title: Alice checks her own line.
@@ -69,6 +71,7 @@ cards:
     title: Sign to prove a wallet is yours.
     text: Now the assets. For each wallet, the signer from part twenty two signs a short message with that wallet's private key. Anyone can check the signature, which shows the exchange can use that key. Then they read the balance on the chain, at one chosen block. Our toy exchange has two hundred and ten coins in three wallets.
     figure: sd-proof-of-reserves/signed-wallets
+    links: [{ text: "part twenty two", to: sd-signing-service }]
 
   - label: Compare
     title: Held must cover owed, coin by coin.
@@ -94,6 +97,7 @@ cards:
     title: Prove the whole tree at once.
     text: Relying on customers to check is weak. Instead, one zero knowledge proof can show that no account is below zero and that the sum is right, without revealing the balances. The Blockchain short on zero knowledge shows the idea. OKX says it publishes proofs like this. Alice still checks that her own line is in the tree.
     figure: sd-proof-of-reserves/whole-proof
+    links: [{ text: "The Blockchain short on zero knowledge", to: bc-zero-knowledge }]
 
   - label: Trade-off
     title: It is a photo, not a film.

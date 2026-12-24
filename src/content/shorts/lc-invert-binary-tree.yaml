@@ -54,6 +54,7 @@ cards:
     title: Swap the two sides of each node, in place.
     text: This is the tree depth-first search pattern, part nine of Coding Patterns. A mirror of a tree is its two sides, each mirrored, then swapped. So each call flips its left side, flips its right side, then swaps them. Nothing new is built.
     figure: lc-invert-binary-tree/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: The walk
     title: Flip the left side first.

@@ -69,6 +69,7 @@ cards:
     title: Only what is left matters, so save each answer.
     text: A question is two things, the next number and what is left. How you got there does not matter. So answer it once and save it. This is the knapsack pattern, part twenty of Coding Patterns. Half the total is the bag. That short showed this split. Here we build up to it.
     figure: lc-partition-equal-subset-sum/save-it
+    links: [{ text: "part twenty", to: knapsack }]
 
   - label: The walk
     title: The second time, the answer is already saved.

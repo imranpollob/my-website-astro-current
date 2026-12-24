@@ -27,6 +27,7 @@ cards:
     title: Bob pays Alice in digital dollars.
     text: Bob buys Alice's bike with one hundred coins, each meant to be worth a dollar. The chain only records balances, as the Solidity short on tokens shows. Part twenty nine showed that a wrapped coin is only as good as its bridge. So what stands behind these?
     figure: bc-stablecoins/bike-pay
+    links: [{ text: "Part twenty nine", to: bc-bridges }, { text: "the Solidity short on tokens", to: solidity-erc20 }]
 
   - prompt: Think before you tap.
     quiz:

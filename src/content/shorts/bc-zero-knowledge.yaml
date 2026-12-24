@@ -61,6 +61,7 @@ cards:
     title: Now swap the cave for numbers.
     text: Part four showed a secret number giving a public key, easy to make and hopeless to reverse. Here is a tiny toy version. Multiply together as many fours as the secret says, keeping only remainders. Peggy will prove knowing the secret behind the result. This is Schnorr's protocol.
     figure: bc-zero-knowledge/toy-numbers
+    links: [{ text: "Part four", to: bc-keys-addresses }]
 
   - label: The walk
     title: Commit, challenge, respond.
@@ -79,6 +80,7 @@ cards:
   - title: A hash can play Victor.
     text: Talking back and forth is slow, and convinces only Victor. The Fiat-Shamir trick drops the chat. Peggy hashes the public values and the commitment, and takes the result as the challenge. Part two showed that nobody can steer a hash. Now one message convinces anyone, at any time. A faker can retry in private, so real challenges are huge.
     figure: bc-zero-knowledge/hash-victor
+    links: [{ text: "Part two", to: bc-hash-functions }]
 
   - label: Watch out
     title: Leave something out, get forged.
@@ -89,6 +91,7 @@ cards:
     title: It can vouch for a whole program.
     text: The same idea stretches far past one secret. A prover can show that a long computation ran correctly. Validity rollups, from part twenty three, do this for whole batches of payments. Zcash uses it to check payments whose details stay encrypted. One use shrinks the checking. The other hides the data.
     figure: bc-zero-knowledge/whole-program
+    links: [{ text: "part twenty three", to: bc-rollup-proofs }]
 
   - title: SNARKs are tiny, but check the setup.
     text: A SNARK is a short proof, sent as one message and quick to check. Some SNARKs need a trusted setup first. It uses secret randomness, and whoever keeps it could forge proofs. So many people mix in their own, in a ceremony. If just one throws their share away, the system stays sound. Some newer ones need no setup.

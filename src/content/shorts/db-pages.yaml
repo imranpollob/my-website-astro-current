@@ -29,6 +29,7 @@ cards:
     title: One row, yet the whole table is read.
     text: An indexer copies a chain's transfers into a table you can search. This one holds ten thousand. Alice asks for one payment by its transaction hash, which the Blockchain short on sending a payment explained. One row is the answer, yet the database reads every single one. Why?
     figure: db-pages/the-hook
+    links: [{ text: "the Blockchain short", to: bc-transaction-life }]
 
   - prompt: Think before you tap.
     quiz:
@@ -75,6 +76,7 @@ cards:
     title: Megabytes read, one row returned.
     text: All two hundred and fifty pages came off the disk, about two megabytes, to return two hundred bytes. Double the transfers, and you double the pages. An index fixes this, as the System Design short on choosing a database showed. A later part builds one.
     figure: db-pages/the-cost
+    links: [{ text: "the System Design short on choosing a database", to: sd-databases }]
 
   - label: Wide rows
     title: Fatter rows mean more pages.
@@ -100,6 +102,7 @@ cards:
     title: Disk order is not a promise.
     text: A chain sometimes replaces a block, so the indexer deletes rows, as the System Design short on indexing a chain showed. That frees space, and a later row can fill the gap. A database may return rows in any order unless you ask. If your code needs block order, ask for it.
     figure: db-pages/not-promise
+    links: [{ text: "the System Design short on indexing a chain", to: sd-block-indexer }]
 
   - quiz:
       - q: Twenty rows on twenty pages, or twenty on one. Which reads more?

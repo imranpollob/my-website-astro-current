@@ -59,6 +59,7 @@ cards:
     title: Answer the queries from left to right.
     text: This is the merge intervals pattern, part five of Coding Patterns. Sort the intervals by start. Sort the queries too, because no answer depends on another. Then sweep once, from left to right. An interval opens when the sweep reaches its start. Once the sweep passes its end, it is closed for good.
     figure: lc-minimum-interval-to-include-each-query/key-idea
+    links: [{ text: "part five", to: merge-intervals }]
 
   - label: The walk
     title: Keep a list of the open intervals.

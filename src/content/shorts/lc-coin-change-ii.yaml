@@ -69,6 +69,7 @@ cards:
     title: Answer each question once, and save it.
     text: A question is just which coins are allowed, and how much is left. So each one has a place in a grid. This is the knapsack pattern, part twenty of Coding Patterns, solved with dynamic programming, part twenty four. Fill the grid from small to big, with no deep calls.
     figure: lc-coin-change-ii/save-grid
+    links: [{ text: "part twenty", to: knapsack }, { text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Each cell adds the cell above and one a coin back.

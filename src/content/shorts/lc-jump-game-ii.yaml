@@ -70,6 +70,7 @@ cards:
     title: Count runs of cells, not paths.
     text: The cells one jump away form one unbroken run. The cells two jumps away form the next run. So count runs until one holds the last cell. Each run ends at the farthest reach of the run before. This is the greedy pattern, part twenty two of Coding Patterns.
     figure: lc-jump-game-ii/count-runs
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: One run fixes exactly where the next one ends.

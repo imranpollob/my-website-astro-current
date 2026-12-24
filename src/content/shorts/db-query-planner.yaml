@@ -63,6 +63,7 @@ cards:
     title: It guesses from statistics.
     text: Back to the indexer and its receiver index from part twelve. The database cannot try each plan to see which is fast. It estimates, using statistics from a sample of the table. How many rows there are, and how common each value is. Fresh ones say Alice has about twenty of two hundred thousand transfers.
     figure: db-query-planner/sample-stats
+    links: [{ text: "part twelve", to: db-index-design }]
 
   - label: The walk
     title: Three plans, three price tags.
@@ -93,6 +94,7 @@ cards:
     title: Ask which plan it chose.
     text: Postgres's explain command shows the chosen plan and its guessed row counts, without running it. Explain analyze is a different thing. It runs the query for real, writes included, and shows the actual counts. A big gap is your first clue. The System Design short on observability finds the slow step. The plan shows why.
     figure: db-query-planner/guess-actual
+    links: [{ text: "The System Design short on observability", to: sd-observability }]
 
   - label: Watch out
     title: Fresh statistics can still mislead.

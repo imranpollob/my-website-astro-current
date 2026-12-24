@@ -70,6 +70,7 @@ cards:
     title: Keep only each person's newest post in a heap.
     text: This is the k way merge pattern, part fifteen of Coding Patterns. Here each sorted list is one person's posts, read from the newest end. A heap holds one post from each list, with the newest on top.
     figure: lc-design-twitter/key-idea
+    links: [{ text: "part fifteen", to: k-way-merge }]
 
   - label: Why it works
     title: The next post is always one of these.

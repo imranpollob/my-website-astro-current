@@ -71,6 +71,7 @@ cards:
     title: Put them in order, then fix one.
     text: This is the two pointers pattern, part one of Coding Patterns. Sort the list. Fix the first number, so the other two must add to its opposite. Put one pointer at each end of the rest, and walk them inward. Then fix the next number.
     figure: lc-3sum/key-idea
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: Why it works
     title: Only look right of the first number.

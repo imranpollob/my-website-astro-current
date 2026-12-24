@@ -59,6 +59,7 @@ cards:
     title: The latest open bracket must close first.
     text: Look at how brackets nest. The pair that opened last always closes first. So keep the open brackets in a pile, and add each new one on top. When a closer arrives, compare it with the top. This is a stack, and the monotonic stack pattern, part nineteen of Coding Patterns, uses the same pile.
     figure: lc-valid-parentheses/key-idea
+    links: [{ text: "part nineteen", to: monotonic-stack }]
 
   - label: Why it works
     title: Only the top can be the partner.

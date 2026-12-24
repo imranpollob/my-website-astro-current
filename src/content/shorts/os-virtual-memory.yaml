@@ -46,6 +46,7 @@ cards:
     title: Each program gets its own addresses.
     text: Part one showed a program running with its own memory. Each program sees a long, private row of numbered places, its virtual addresses. Behind them sits one real desk, the memory, shared by all. On a typical sixty four bit x86 Linux machine, each program has about one hundred and twenty eight terabytes of addresses.
     figure: os-virtual-memory/own-addresses
+    links: [{ text: "Part one", to: os-processes }]
 
   - label: Page tables
     title: A table maps each page.

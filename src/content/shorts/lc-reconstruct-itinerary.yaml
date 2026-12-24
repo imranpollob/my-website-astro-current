@@ -63,6 +63,7 @@ cards:
     title: Stuck means you found the last stop.
     text: So do not undo anything. The trip has to end in Amsterdam, so write that down as the last stop. Step back to Cairo, which still has a ticket, and fly a side trip from there. It slips in before Amsterdam. This is depth first search, from part nine of Coding Patterns, used to find an Euler path.
     figure: lc-reconstruct-itinerary/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Every side trip comes back.

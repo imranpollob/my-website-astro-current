@@ -74,6 +74,7 @@ cards:
     title: Start with nine groups, and let roads join them.
     text: Count differently. Start with every town alone, so nine groups. A road between two different groups joins them, and the count drops by one. A road inside one group changes nothing. This is the union-find pattern, part twenty-three of Coding Patterns, which counted networks the same way. Its roots tell us which group a town is in.
     figure: lc-number-of-connected-components-in-an-undirected-graph/count-joins
+    links: [{ text: "part twenty-three", to: union-find }]
 
   - label: Why it works
     title: Groups only ever join, never split.

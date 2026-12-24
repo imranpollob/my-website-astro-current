@@ -44,11 +44,13 @@ cards:
     title: The cheap memory goes first.
     text: Think of memory as a desk. Part three showed idle memory filling with copies of file pages. When programs ask for more, the kernel clears copies that match the disk. They can be read again, so dropping them is cheap. Our toy clears all it can. Real kernels also weigh moving other pages out.
     figure: os-memory-pressure/cheap-first
+    links: [{ text: "Part three", to: os-page-cache }]
 
   - label: Swap
     title: Swap buys room and costs speed.
     text: A program's heap has no file behind it. With swap set up, the kernel can write such pages to disk and reuse the room. Touch one again, and that is part two's major fault. The program waits for the disk. In our toy, a block that took a tenth of a second now takes half a second. Paging with little progress is thrashing.
     figure: os-memory-pressure/swap-out
+    links: [{ text: "part two", to: os-virtual-memory }]
 
   - label: The out of memory killer
     title: With nothing left, one process dies.
@@ -84,6 +86,7 @@ cards:
     title: Tell the runtime where the wall is.
     text: Give Go a soft memory limit below the container's. The Go short on performance covers this dial. Here we pick seven point two gigabytes, leaving ten percent spare. Near that line, the collector runs more often, more than twice as often in our toy. N1 stays under, and keeps syncing.
     figure: os-memory-pressure/soft-wall
+    links: [{ text: "The Go short on performance", to: go-performance }]
 
   - label: Cache size
     title: Or give the cache less room.

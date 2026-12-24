@@ -28,6 +28,7 @@ cards:
     title: Every forged request is refused.
     text: A signing service checks a tag on every request, as in part two. Mallory sends a request to pay Mallory, with a made up tag. Refused. Another tag, refused again. But Mallory holds a stopwatch, and some refusals take a little longer.
     figure: cr-constant-time/refused-slower
+    links: [{ text: "part two", to: cr-macs }]
 
   - prompt: Think before you tap.
     quiz:
@@ -85,6 +86,7 @@ cards:
     title: So does a secret table lookup.
     text: A processor keeps recently used data close, in a cache. Read a table at a secret position, and that part becomes fast. Another program on the same machine can notice which part. Constant time code reads every entry, whatever the secret. The Linux short on caches shows that speed gap.
     figure: cr-constant-time/table-cache
+    links: [{ text: "The Linux short on caches", to: os-cpu-caches }]
 
   - label: Real case
     title: "Minerva: a short nonce finishes early."
@@ -95,16 +97,19 @@ cards:
     title: The clock picks the weak nonces.
     text: How does timing help? In our toy, we time two thousand signatures and keep the twenty fastest. Every one of those nonces was at least five bits short. Part seven showed that weak nonces can give away the key. Here, lattice math does the solving.
     figure: cr-constant-time/pick-fastest
+    links: [{ text: "Part seven", to: cr-nonce-reuse }]
 
   - label: Watch out
     title: Fixed nonces do not stop this.
     text: Part seven made the nonce from the key and the message. That stops repeats and bias, not timing. The same message even gets the same nonce again, so timing it many times can average the noise away. The signing code itself must be constant time.
     figure: cr-constant-time/same-nonce
+    links: [{ text: "Part seven", to: cr-nonce-reuse }]
 
   - label: Put together
     title: A signer that keeps its time.
     text: Our signer does three things. It checks tags with the library's compare. It signs with an up to date library built to run in constant time. And only the withdrawal service can reach it, as in the System Design short on signing services. That limits who can time it, but the code still must not leak.
     figure: cr-constant-time/safe-signer
+    links: [{ text: "the System Design short on signing services", to: sd-signing-service }]
 
   - quiz:
       - q: Why is a compare that stops at the first mismatch dangerous for tags?

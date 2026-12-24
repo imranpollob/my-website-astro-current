@@ -69,6 +69,7 @@ cards:
     title: Keep only the best k.
     text: We only need k winners, so keep just k points. This is the top k elements pattern, part fourteen of Coding Patterns, which introduced this problem. Use a max heap, a small tree with the farthest keeper on top. A new point only has to beat that one.
     figure: lc-k-closest-points-to-origin/keep-best
+    links: [{ text: "part fourteen", to: top-k-elements }]
 
   - label: Why it works
     title: Beaten by three, out for good.

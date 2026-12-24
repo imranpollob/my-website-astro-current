@@ -46,6 +46,7 @@ cards:
     title: Two machines, two votes.
     text: Part nineteen gave the rule. Never sign two different votes for one epoch. Now two machines hold V1's key. Machine one has seen the newest block, Y. Machine two hears of it late, and still sees X. Each signs a vote. Anyone who collects both has proof, and V1 is slashed.
     figure: bc-staking-risks/two-votes
+    links: [{ text: "Part nineteen", to: bc-gasper }]
 
   - title: Each machine keeps its own diary.
     text: Validator software keeps a diary of everything it signed, and refuses anything that clashes. That protects one machine. A second machine has its own diary, or none. It cannot see the first one. So a spare that signs at the same time is not a backup. It is the danger.
@@ -60,6 +61,7 @@ cards:
     title: The cut comes in two parts.
     text: Part fifteen showed slashing in brief. Here is the timeline for thirty two ether. At once, V1 loses under one hundredth of an ether, and is forced to exit. Its balance slowly drains while it waits. About eighteen days later comes a second cut. After about thirty six days, what is left can be withdrawn.
     figure: bc-staking-risks/two-cuts
+    links: [{ text: "Part fifteen", to: bc-proof-of-stake }]
 
   - title: The second cut counts the crowd.
     text: It looks at all the stake slashed within about eighteen days either side. You lose three times that share of your deposit. Alone, that is almost nothing. With one in a hundred slashed together, you lose about one of your thirty two ether. With one in ten, about nine and a half. With a third, all of it.
@@ -73,6 +75,7 @@ cards:
     title: Offline during a stall costs far more.
     text: On a normal day, being offline costs a little. But when finality stalls for more than four epochs, the inactivity leak from Part sixteen starts, and each missed epoch costs more than the last. In our toy, one week offline takes about seven percent of your deposit. Two weeks takes about a quarter.
     figure: bc-staking-risks/leak-cost
+    links: [{ text: "Part sixteen", to: bc-finality }]
 
   - label: The walk
     title: The leak ends at two thirds.

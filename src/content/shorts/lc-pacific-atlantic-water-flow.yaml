@@ -65,6 +65,7 @@ cards:
     title: Flood uphill from each ocean.
     text: Turn the search around. This is the island pattern, part two of Coding Patterns, with a twist. Start with an ocean's edge cells. Flood to neighbours at least as high. Do it once per ocean. The cells both floods reach are the answer.
     figure: lc-pacific-atlantic-water-flow/flip
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: Why it works
     title: A downhill path, read backwards, climbs.

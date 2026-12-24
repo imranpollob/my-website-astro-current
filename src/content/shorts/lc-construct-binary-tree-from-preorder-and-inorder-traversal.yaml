@@ -71,6 +71,7 @@ cards:
     title: Look each place up once, and pass down a window.
     text: The in-order places never change, so write them all down once, in a lookup table. And do not copy lists. Pass down just two numbers, where the in-order window starts and stops. This is the tree depth first search pattern, part nine of Coding Patterns. Each call takes a window, and hands back the tree inside it.
     figure: lc-construct-binary-tree-from-preorder-and-inorder-traversal/key-idea
+    links: [{ text: "part nine", to: tree-dfs }]
 
   - label: Why it works
     title: Pre-order is read once, in step with the calls.

@@ -27,6 +27,7 @@ cards:
     title: The table outgrew its machine.
     text: An indexer reads a chain, block by block, and saves every token transfer in one table. The Go short on fetching a million blocks shows that reading. The table only grows. The writes never stop. One day, one machine cannot hold it all, or keep up. So you add machines. Which row goes on which?
     figure: ds-sharding/outgrown
+    links: [{ text: "The Go short on fetching a million blocks", to: go-worker-pool }]
 
   - prompt: Think before you tap.
     quiz:
@@ -43,6 +44,7 @@ cards:
     title: Each shard holds only a part.
     text: Splitting data across machines is called sharding, and each part is a shard. Part seven showed replicas, where every server holds everything. A shard is different. Server one has some rows, server two others, and server three the rest. One field, the shard key, decides where a row lives.
     figure: ds-sharding/shard-idea
+    links: [{ text: "Part seven", to: ds-replication }]
 
   - label: Two ways
     title: Split by range, or by hash.
@@ -93,11 +95,13 @@ cards:
     title: One transfer may touch two shards.
     text: One transfer is now two rows, under two addresses. In our toy model, two times in three they sit on different shards. Writing both, all or nothing, is harder across machines. A later part shows how. The System Design short on databases meets this with payments.
     figure: ds-sharding/two-shards
+    links: [{ text: "The System Design short on databases", to: sd-databases }]
 
   - label: Choose
     title: Let your main question pick the key.
     text: There is no best shard key, only the one that fits your questions. Histories by address? Hash the address. Scans by block number? Ranges help, but watch the newest one. And check for hot keys. The System Design short on indexing a chain builds tables like these.
     figure: ds-sharding/pick-key
+    links: [{ text: "The System Design short on indexing a chain", to: sd-block-indexer }]
 
   - quiz:
       - q: You shard by time, and one server takes all the writes. Why?

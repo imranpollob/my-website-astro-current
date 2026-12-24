@@ -27,6 +27,7 @@ cards:
     title: Launch day, and a stuck withdrawal.
     text: A new token launches, and traders flood Solana. The exchange sends Alice's withdrawal, paying only the minimum fee. Blocks keep filling without it. Then its blockhash expires, as part three showed.
     figure: sol-fees/launch-day
+    links: [{ text: "part three", to: sol-expiry }]
 
   - prompt: Think before you tap.
     quiz:
@@ -54,6 +55,7 @@ cards:
     title: Say nothing, and you get a big default.
     text: Part two built this withdrawal. Leave the limit out, and each instruction gets a default. The price setting and transfer are built in, three thousand units each. The memo program gets two hundred thousand. At one hundred thousand micro lamports a unit, that bid is twenty thousand six hundred lamports.
     figure: sol-fees/default-limit
+    links: [{ text: "Part two", to: sol-transactions }]
 
   - label: Size it
     title: Measure, then add a margin.
@@ -64,6 +66,7 @@ cards:
     title: You pay for the limit, not the use.
     text: At the same price, the default limit bids twenty thousand six hundred lamports. The measured limit bids just eighty. Both send the same money to Alice. The Solidity short on gas showed unused gas coming back. Here, unused units are not handed back.
     figure: sol-fees/pay-for-limit
+    links: [{ text: "The Solidity short on gas", to: solidity-gas }]
 
   - label: The line
     title: The line ranks pay against room.
@@ -74,6 +77,7 @@ cards:
     title: A hot account gets expensive alone.
     text: Each block has a budget, and each account being written gets only a share. At the time of writing, that is twenty million of fifty million units. So launch traders outbid each other for the pool's share. The rest of the block stays open. The Blockchain short on Solana showed why writers of one account queue.
     figure: sol-fees/hot-share
+    links: [{ text: "The Blockchain short on Solana", to: bc-solana }]
 
   - label: The walk
     title: Why ours was left behind.

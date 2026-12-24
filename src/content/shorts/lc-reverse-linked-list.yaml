@@ -53,6 +53,7 @@ cards:
     title: Leave the values. Turn the arrows.
     text: This is the in place reversal pattern, part seven of Coding Patterns, which turned a list around too. Every node keeps its value. Only its arrow changes, to point at the node behind it. A pointer called previous remembers that node.
     figure: lc-reverse-linked-list/key-idea
+    links: [{ text: "part seven", to: linked-list-reversal }]
 
   - label: The walk
     title: Four steps turn six, two, eight, four around.

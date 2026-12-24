@@ -36,6 +36,7 @@ cards:
   - title: A yes count called a quorum.
     text: Part six showed a liar who tells two stories. Voting that survives this is called Byzantine fault tolerant, or BFT. A block passes once it has enough yes votes, called a quorum. An honest validator says yes to only one block in each round.
     figure: bc-bft-quorums/quorum-line
+    links: [{ text: "Part six", to: bc-consensus }]
 
   - label: Too small
     title: Ask for two, and it splits.
@@ -70,6 +71,7 @@ cards:
     title: Two f plus one of three f plus one.
     text: The usual recipe is three f plus one validators, and a quorum of two f plus one. That is just over two thirds. Four need three. Seven need five. Ten need seven, the number Part six promised. Any two share f plus one, so one is honest.
     figure: bc-bft-quorums/recipe-bars
+    links: [{ text: "Part six", to: bc-consensus }]
 
   - label: Compare
     title: Crashes need fewer than lies.
@@ -90,6 +92,7 @@ cards:
     title: Too many silent, and it waits.
     text: Now let two of the four go silent instead. Only two votes arrive, one short. No block passes, so nothing can conflict. Voting waits, as Part six showed. Safety holds, and liveness pauses.
     figure: bc-bft-quorums/two-silent
+    links: [{ text: "Part six", to: bc-consensus }]
 
   - label: Watch out
     title: Signatures alone do not lower it.

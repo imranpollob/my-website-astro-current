@@ -62,6 +62,7 @@ cards:
     title: Slide a window, and keep a count.
     text: This is the sliding window pattern, part four of Coding Patterns. The window is a stretch that fits the budget. Grow it on the right, one letter at a time, and keep a count for each letter. When it needs too many changes, move the left edge in.
     figure: lc-longest-repeating-character-replacement/key-idea
+    links: [{ text: "part four", to: sliding-window }]
 
   - label: Why it works
     title: A stretch that fails never recovers.

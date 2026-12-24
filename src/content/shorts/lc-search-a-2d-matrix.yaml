@@ -61,6 +61,7 @@ cards:
     title: One look can drop half.
     text: This is the modified binary search pattern, part twelve of Coding Patterns. One look at the middle of a sorted range drops half of it. Our grid has order in two directions, down the rows and along each row.
     figure: lc-search-a-2d-matrix/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: A better rung
     title: First, halve the rows to find one.

@@ -60,6 +60,7 @@ cards:
     title: Count each cell once, row by row.
     text: A cell's paths are the cell above plus the cell to its left. So start with the cells that need nothing, and fill the grid in order. Write each count down once, and never ask twice. This is the dynamic programming pattern, part twenty four of Coding Patterns, which first met a grid like this.
     figure: lc-unique-paths/count-once
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Why it works
     title: Every path ends with a down move or a right move.

@@ -28,6 +28,7 @@ cards:
     title: Someone has to carry the news.
     text: Alice locks five coins on the home chain. A contract on the far chain should mint five. But the far chain cannot read the home chain, as the Blockchain short on bridges showed. So a program called a relayer watches, and delivers the message. Part twenty seven burned and minted across chains. Today we build the carrier.
     figure: sd-cross-chain-relayer/carry-news
+    links: [{ text: "the Blockchain short on bridges", to: bc-bridges }, { text: "Part twenty seven", to: sd-token-issuer }]
 
   - label: Requirements
     title: Once, final, and never fake.
@@ -64,6 +65,7 @@ cards:
     title: Wait until the block is final.
     text: So the relayer writes each message down, in a queue as in part six, and waits. Only when the home block is final does it move on. The Blockchain short on finality explains that word. In our toy, three blocks still let two bad ones through. Waiting for finality lets none.
     figure: sd-cross-chain-relayer/wait-final
+    links: [{ text: "part six", to: sd-queues }, { text: "The Blockchain short on finality", to: bc-finality }]
 
   - label: Change two
     title: The far chain checks a proof.
@@ -79,16 +81,19 @@ cards:
     title: Keep gas in the tank, and retry.
     text: Delivering costs gas on the far chain, paid from the relayer's own key, kept in a signer as in part twenty two. If the key runs dry, messages pile up. In our toy, gas for five hundred deliveries lasts about seven minutes. So watch the balance. Retry a failed send, waiting longer each time, and first check that nobody else delivered it.
     figure: sd-cross-chain-relayer/gas-tank
+    links: [{ text: "part twenty two", to: sd-signing-service }]
 
   - label: Order
     title: Keep order only where it matters.
     text: Some messages must arrive in order, like open an account, then fund it. Then the far contract takes only the next number. If number three is stuck, four and five wait behind it, like nonces in part twenty one. The IBC protocol offers ordered and unordered channels. Do not make everyone wait.
     figure: sd-cross-chain-relayer/keep-order
+    links: [{ text: "part twenty one", to: sd-withdrawals }]
 
   - label: Change five
     title: Cap what a forgery can take.
     text: The worst case is a forged message, signed with stolen keys. So add a rate limit and a pause, as in the Blockchain short on bridge hacks. In our toy, a bucket from part seven holds five hundred coins, and refills one hundred an hour. A forged ten thousand is refused. In pieces, Mallory gets seven hundred before a pause at hour two.
     figure: sd-cross-chain-relayer/cap-damage
+    links: [{ text: "part seven", to: sd-rate-limiting }, { text: "the Blockchain short on bridge hacks", to: bc-bridge-hacks }]
 
   - label: The walk
     title: Alice's five coins, end to end.

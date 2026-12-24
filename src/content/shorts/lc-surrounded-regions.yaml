@@ -66,6 +66,7 @@ cards:
     title: One region, one answer. Walk it once.
     text: This is the island pattern, part two of Coding Patterns. From one O, flood out to every touching O cell. While you go, note whether you meet an edge cell. Then the whole region gets that one answer.
     figure: lc-surrounded-regions/one-answer
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: One step better
     title: Stop hunting traps. Find the safe cells.

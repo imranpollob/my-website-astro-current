@@ -38,6 +38,7 @@ cards:
     title: Alice mixes in a secret stream.
     text: The Web Security short on public key encryption used a fast shared key for the message. Here is that step. Alice sends Bob the digit two. From the key and a one time number, called a nonce, she makes a secret stream of bits. Where the stream has a one, she flips the message bit. Bob makes the same stream and flips them back.
     figure: cr-authenticated-encryption/secret-stream
+    links: [{ text: "The Web Security short on public key encryption", to: public-key-encryption }]
 
   - title: Flip a locked bit, and that bit flips.
     text: This is called a stream cipher. Mallory cannot read the locked byte, but can change it. Flip the last bit on the way, and the same bit flips when Bob opens it. He gets a three instead of a two. Nothing reports an error.

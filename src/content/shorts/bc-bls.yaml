@@ -28,6 +28,7 @@ cards:
     title: Too many votes for one slot.
     text: Part fifteen showed validators signing votes, slot by slot. At the time of writing, a slot lasts twelve seconds. Picture five hundred thousand validators. Each slot brings over fifteen thousand votes. Checked one by one on a laptop, that is about forty seconds of work. How can a node keep up?
     figure: bc-bls/too-many
+    links: [{ text: "Part fifteen", to: bc-proof-of-stake }]
 
   - prompt: Think before you tap.
     quiz:
@@ -44,6 +45,7 @@ cards:
     title: Signatures you can add.
     text: Part four showed dots on a curve that can be added. Ethereum validators use BLS signatures, on a different curve. Each signature is a point, so you can add them. Many signatures on one message become one signature. It is no bigger than a single one.
     figure: bc-bls/fold-signatures
+    links: [{ text: "Part four", to: bc-keys-addresses }]
 
   - title: Public keys add up too.
     text: Each validator's public key is also a point. Add the keys of everyone who signed, and you get one key that acts like any other. Both sums can be done by anyone, even later. The signers do not need to be asked.
@@ -74,6 +76,7 @@ cards:
     title: Votes are merged along the way.
     text: Part nineteen showed how one vote does two jobs. Validators in a committee share their votes in one small group. About sixteen of them are chosen as aggregators. Each one adds up matching votes and passes the result on. The block proposer packs those results into the block.
     figure: bc-bls/merge-way
+    links: [{ text: "Part nineteen", to: bc-gasper }]
 
   - label: Watch out
     title: Only the same message merges cheaply.

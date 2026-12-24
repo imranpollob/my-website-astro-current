@@ -44,6 +44,7 @@ cards:
     title: Workers pull when they are free.
     text: The programs that do the jobs are called workers. Part three's load balancer pushed requests to servers. Here each worker pulls the next job when it is ready. In our toy model, after eight seconds, the fast worker has done eight jobs, the middle one four, and the slow one two. Nobody had to guess who was busy.
     figure: sd-queues/pull-workers
+    links: [{ text: "Part three", to: sd-load-balancing }]
 
   - label: Bursts
     title: A burst waits instead of failing.

@@ -57,6 +57,7 @@ cards:
     title: Checking first is not enough.
     text: So let S1 check its lease right before writing. It reads its own clock, and Part five showed how clocks disagree. Worse, a freeze can hit just after the check. Or the write can crawl through the network, and land late. In our toy, a thousand rounds with random freezes, the lease alone lost five hundred and thirty updates. Checking first still lost three hundred and thirty nine.
     figure: ds-leases-fencing/check-too-early
+    links: [{ text: "Part five", to: ds-clocks }]
 
   - label: The fix
     title: Give every lease a number.
@@ -77,6 +78,7 @@ cards:
     title: One key, two machines.
     text: A validator called V1 signs votes with one key, and only one machine should use it. A backup holding the same key is a second leader in waiting. And no storage stands in between to refuse the old holder. Once both votes are signed, anyone holding both has proof, and V1 is slashed, as the Blockchain short on staking risks showed.
     figure: ds-leases-fencing/one-key
+    links: [{ text: "the Blockchain short on staking risks", to: bc-staking-risks }]
 
   - label: The walk
     title: The main machine wakes late.
@@ -87,6 +89,7 @@ cards:
     title: Let the signer be the fence.
     text: Have both machines ask one signer, which holds the key and records every vote. The backup's vote goes in. Machine one's different vote is refused. It is fencing in spirit, because the protected thing says no. But the record favours whoever asks first, not the newest holder. The System Design short on validator fleets builds such a signer.
     figure: ds-leases-fencing/one-signer
+    links: [{ text: "The System Design short on validator fleets", to: sd-validator-fleet }]
 
   - label: Watch out
     title: A private record guards one machine.

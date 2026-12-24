@@ -22,6 +22,7 @@ cards:
     title: Mallory posts a false root.
     text: Part twenty two showed that a rollup posts its data and a new state root to layer one. Layer one never runs the payments. Now suppose Mallory runs the rollup, and posts a root that gives Mallory all ten ether. What stops that?
     figure: bc-rollup-proofs/false-root
+    links: [{ text: "Part twenty two", to: bc-rollups }]
 
   - prompt: Think before you tap.
     quiz:

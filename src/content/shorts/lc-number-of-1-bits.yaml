@@ -52,6 +52,7 @@ cards:
     title: Jump from one set bit to the next.
     text: This builds on the bitwise XOR pattern, part thirteen of Coding Patterns, which reads a number as columns of bits. The move is simple. Clear the lowest set bit, and count one. Repeat until the number is zero. Every turn removes exactly one set bit, so the number of turns is the answer.
     figure: lc-number-of-1-bits/key-idea
+    links: [{ text: "part thirteen", to: bitwise-xor }]
 
   - label: How to clear it
     title: Minus one flips the lowest set bit.

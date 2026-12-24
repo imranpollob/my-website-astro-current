@@ -41,6 +41,7 @@ cards:
     title: Lock the coins behind two keys.
     text: Alice moves ten coins into a shared output. Spending it needs both Alice and Bob. Part fourteen showed two of three keys. This is two of two, like a jar with two locks. This funding transaction goes on the chain.
     figure: bc-lightning/two-locks
+    links: [{ text: "Part fourteen", to: bc-key-custody }]
 
   - label: Before paying in
     title: Sign the way out first.

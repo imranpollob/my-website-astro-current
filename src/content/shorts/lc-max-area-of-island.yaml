@@ -65,6 +65,7 @@ cards:
     title: Measure each island once, and remember it.
     text: This is the island pattern, part two of Coding Patterns. Flood out from one land cell to all its linked land, counting as you go. Mark every cell seen. The scan then skips seen cells, so no island is measured twice.
     figure: lc-max-area-of-island/key-idea
+    links: [{ text: "part two", to: island-matrix }]
 
   - label: Why it works
     title: One measurement covers the whole island.

@@ -47,6 +47,7 @@ cards:
     title: No leader, many copies.
     text: Part seven had one leader taking every write. Some stores have none. This is leaderless replication. Say there are N copies of your data. A write goes to all of them, and counts as done once W of them say yes. With N five and W three, two copies can be down.
     figure: ds-quorums/no-leader
+    links: [{ text: "Part seven", to: ds-replication }]
 
   - label: Reading
     title: A read asks several.
@@ -62,26 +63,31 @@ cards:
     title: W plus R must beat N.
     text: If W plus R is greater than N, every read group meets every write group. We checked every choice for three and five copies. Dynamo's paper says several services keep three copies, write two, read two. Raise W or R, and that side waits longer. The System Design short on rollup sequencers uses majorities too.
     figure: ds-quorums/overlap-rule
+    links: [{ text: "The System Design short on rollup sequencers", to: sd-rollup-sequencer }]
 
   - label: Which is newest
     title: The newest wins, not the majority.
     text: Overlap only puts a fresh copy in your hands. You still have to spot it. So every value carries a version number. Your three answers say version two, one and one. Take version two, though it is outvoted. Then write it back to the stale copies. That is read repair. For writes that collide, Dynamo uses the vector clocks of Part six.
     figure: ds-quorums/newest-wins
+    links: [{ text: "Part six", to: ds-logical-clocks }]
 
   - label: The blockchain case
     title: Don't trust just one node.
     text: A deposit service that asks one node takes on its lag, its bugs and its provider's outages. So ask three, from three different providers, and act when two agree. Chain nodes get blocks by gossip, not from your write, as the Blockchain short on nodes shows. So this borrows only the read side of a quorum.
     figure: ds-quorums/three-providers
+    links: [{ text: "the Blockchain short on nodes", to: bc-nodes }]
 
   - label: Ask fairly
     title: Compare the same block.
     text: Nodes stand at different heights, so their latest answers can differ without anyone being wrong. For a balance, name one block by its hash. A node without it should answer with an error. A receipt call takes no block, so compare the block hash inside each receipt. The System Design short on RPC gateways tracks node heights.
     figure: ds-quorums/same-block
+    links: [{ text: "The System Design short on RPC gateways", to: sd-rpc-gateway }]
 
   - label: The walk
     title: Two say success.
     text: The checker asks for Alice's receipt. N1 returns success in block one thousand. N2 returns success with the same block hash. N3 has only reached block nine hundred and ninety nine, so it returns nothing. Two of three agree. Crediting her still waits for finality, as the Blockchain short on exchange deposits shows.
     figure: ds-quorums/walk-receipt
+    links: [{ text: "the Blockchain short on exchange deposits", to: bc-exchange-deposits }]
 
   - label: Watch out
     title: Silence is not a no.
@@ -102,11 +108,13 @@ cards:
     title: A failed write can still show.
     text: Overlap alone does not promise the linearizability of Part eight. Say a write reaches only S1, so it is reported as failed. Nothing undoes it. One read asks S1 and S2, and sees it. The next asks S2 and S3, and does not. At the time of writing, Cassandra by default repairs before it answers, to stop this.
     figure: ds-quorums/half-write
+    links: [{ text: "Part eight", to: ds-consistency-models }]
 
   - label: Watch out
     title: Copies can share a bug.
     text: Two out of three helps only if the nodes fail apart. Providers running the same node software share one bug, and can agree on the wrong answer. Ethereum's docs want a mix of clients for this reason. A node that lies is worse still. The Blockchain short on BFT quorums shows the bigger quorums it needs.
     figure: ds-quorums/shared-bug
+    links: [{ text: "The Blockchain short on BFT quorums", to: bc-bft-quorums }]
 
   - quiz:
       - q: Five copies, and writes wait for three. What is the smallest read that always overlaps?

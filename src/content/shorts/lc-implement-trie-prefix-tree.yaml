@@ -68,6 +68,7 @@ cards:
     title: Store each shared start once, as a path.
     text: Sea and seat begin the same, so let them share one path of letters. Each letter is a node, and a path from the top spells a start. This is the trie pattern, part seventeen of Coding Patterns. That short showed these three calls on another word list, so here we go deeper.
     figure: lc-implement-trie-prefix-tree/key-idea
+    links: [{ text: "part seventeen", to: trie }]
 
   - label: Why it works
     title: A path is a start. A mark makes it a word.

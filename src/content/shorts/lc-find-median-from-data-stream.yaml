@@ -64,11 +64,13 @@ cards:
     title: Keep only the two middles within reach.
     text: The median needs only the largest small number and the smallest large one. Keep the smaller half in a max heap, so its largest is on top. Keep the larger half in a min heap, so its smallest is on top. This is the two heaps pattern, part ten of Coding Patterns.
     figure: lc-find-median-from-data-stream/key-idea
+    links: [{ text: "part ten", to: two-heaps }]
 
   - label: Tighten it
     title: Let the left heap keep the extra number.
     text: Part ten already solved this problem. Here we tighten it. The left heap holds as many numbers as the right, or one more. Then an odd count reads the left top, and an even count averages the two tops. If an add breaks the rule, move one top across.
     figure: lc-find-median-from-data-stream/left-extra
+    links: [{ text: "Part ten", to: two-heaps }]
 
   - label: The walk
     title: Five calls, two moves.

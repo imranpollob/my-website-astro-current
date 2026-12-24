@@ -50,11 +50,13 @@ cards:
     title: A long tail hides the trouble.
     text: Sort a hundred thousand toy blocks into buckets by time taken. Nearly all bunch at three tenths of a second. A few stretch far to the right. Only one block in a hundred takes longer than the p99, here two and a half seconds. The System Design short on observability explains percentiles.
     figure: os-latency-spikes/tail
+    links: [{ text: "The System Design short on observability", to: sd-observability }]
 
   - label: The blockchain case
     title: A validator has a deadline.
     text: At the time of writing, Ethereum keeps time in slots of twelve seconds. Once every six minutes or so, V1 votes on the newest block it sees. It votes when its slot's block arrives and checks out, or, for now, four seconds in, whichever comes first. A planned upgrade moves that to three. The Blockchain short on proof of stake covers slots.
     figure: os-latency-spikes/slot-deadline
+    links: [{ text: "The Blockchain short on proof of stake", to: bc-proof-of-stake }]
 
   - label: The miss
     title: A slow block misses the vote.
@@ -65,21 +67,25 @@ cards:
     title: It waits inside your program.
     text: A garbage collector cleaning up memory can pause work, or take processor time from it. A thread can wait for a lock another thread holds. Or the block sits in a queue behind a burst of requests. The Distributed Systems short on backpressure shows how queues grow.
     figure: os-latency-spikes/inside-program
+    links: [{ text: "The Distributed Systems short on backpressure", to: ds-backpressure }]
 
   - label: Cause two
     title: A processor limit freezes it.
     text: Part ten showed a container with a processor limit. A burst of work spends the whole allowance for one period, and the threads stop until the next one. Spare cores may sit idle beside it. Nothing in the code is slow.
     figure: os-latency-spikes/frozen
+    links: [{ text: "Part ten", to: os-containers }]
 
   - label: Cause three
     title: The data is still on disk.
     text: The node's state lives in files. If a page it needs is not in the page cache, the thread waits for the disk. For a mapped file, that wait is a page fault, as Parts two and three showed. One block that touches old, cold state can wait many times.
     figure: os-latency-spikes/cold-page
+    links: [{ text: "Parts two", to: os-virtual-memory }]
 
   - label: Cause four
     title: Or the trouble is outside.
     text: Another program on the same machine can hog the disk, the processor caches or the network. People call it a noisy neighbour. Or a packet carrying the block is lost, and must be sent again. Part nine showed that one lost packet holds up everything behind it on that connection.
     figure: os-latency-spikes/outside
+    links: [{ text: "Part nine", to: os-tcp }]
 
   - label: The walk
     title: Line the slow ones up.
@@ -105,6 +111,7 @@ cards:
     title: Never hedge a signature.
     text: Reading a balance twice is harmless. Signing is not. If V1 runs on two machines, and each signs a different vote for the same turn, V1 can be slashed. The System Design short on validator fleets shows the fix. Hedge reads, not actions that change things.
     figure: os-latency-spikes/two-signers
+    links: [{ text: "The System Design short on validator fleets", to: sd-validator-fleet }]
 
   - quiz:
       - q: One request in fifty is very slow. What do you study first?

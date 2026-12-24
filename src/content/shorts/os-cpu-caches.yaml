@@ -38,6 +38,7 @@ cards:
     title: Memory is far, so keep a copy close.
     text: Part six said switching threads cools the caches. Picture a core as a worker, and memory as a desk across the room. The worker keeps a small tray close by, the cache. Ulrich Drepper quotes Intel on one older chip. About three clock cycles to the nearest cache, and about two hundred and forty to memory.
     figure: os-cpu-caches/near-far
+    links: [{ text: "Part six", to: os-threads }]
 
   - label: Cache lines
     title: Memory moves in lines.
@@ -58,6 +59,7 @@ cards:
     title: Hash order jumps all over memory.
     text: N1 keeps balances by account number. But its list of accounts is sorted by a hash of each address, the path Ethereum's state tree gives it. A hash scatters neighbours. So each step lands somewhere unrelated. The Databases short on B trees and LSM trees showed what that costs on disk.
     figure: os-cpu-caches/scattered-list
+    links: [{ text: "The Databases short", to: db-btree-vs-lsm }]
 
   - label: The walk
     title: Eight arrive, one is used.
@@ -93,6 +95,7 @@ cards:
     title: Counting steps misses the cache.
     text: Both passes do one step for each balance, so on paper they look equal. A test with a small set fits in the cache and shows no difference. Only data as big as the real thing shows the gap. The Go short on performance says measure first.
     figure: os-cpu-caches/small-test
+    links: [{ text: "The Go short on performance", to: go-performance }]
 
   - quiz:
       - q: N1 sums an array of balances in order. Why is it so fast?

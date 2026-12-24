@@ -37,6 +37,7 @@ cards:
   - title: A vector is a row that grows.
     text: Think of a row of lockers that can get longer. Push adds a value at the end. Pop takes the last one back. It returns an Option, because the row may be empty. Part four showed that a push can move the whole row.
     figure: rust-collections/grow-row
+    links: [{ text: "Part four", to: rust-borrowing }]
 
   - title: Brackets panic. Get asks first.
     text: The get method checks the position for you. Past the end, it returns None, and the program carries on. Square brackets expect the item to be there. Past the end, they panic. Use get when the position might be wrong.

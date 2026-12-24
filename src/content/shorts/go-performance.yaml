@@ -42,6 +42,7 @@ cards:
   - title: Measure before you change anything.
     text: Part twenty two showed how to write a benchmark. Add the memory flag, and each result also reports allocations. Now you get three numbers for one call. The time it took, the bytes it asked for, and how many times it asked.
     figure: go-performance/measure-first
+    links: [{ text: "Part twenty two", to: go-testing }]
 
   - title: A profile shows where time goes.
     text: A benchmark says how slow, not why. A processor profile samples the running program and notes where it is. Here our own function is only a small share. Clearing memory, copying it and collecting garbage fill much of the list.
@@ -63,6 +64,7 @@ cards:
   - title: Maps and builders take a hint too.
     text: A map also grows as you fill it. Pass make a size hint. For a thousand entries, allocations fell from twenty two to six here. Part six used a strings builder. Call its grow method first, and twelve allocations became one.
     figure: go-performance/size-hints
+    links: [{ text: "Part six", to: go-strings }]
 
   - title: The stack is cheap. The heap costs more.
     text: Think of your desk and a storeroom. The desk is the stack, cleared as soon as a function returns. The storeroom is the heap, and a garbage collector has to tidy it. A value goes to the heap when Go cannot prove it is done with after the return.

@@ -29,6 +29,7 @@ cards:
     title: Whoever makes it sign has the money.
     text: Alice taps Withdraw. The exchange checks her ledger and holds the coins. Then one service signs the payment with the exchange's key. Part twenty one walked that whole line. Today we open the signer. If Mallory can make it sign, Mallory can take the money.
     figure: sd-signing-service/the-problem
+    links: [{ text: "Part twenty one", to: sd-withdrawals }]
 
   - label: Requirements
     title: Safety first, speed second.
@@ -44,6 +45,7 @@ cards:
     title: A signer that signs what it gets.
     text: Start simple. A small signer holds the keys, perhaps grown from one seed, as the Blockchain short on HD wallets showed. The withdrawal service runs the checks, builds a transaction, and sends it over. The signer signs it. Few parts, quick, and easy to test.
     figure: sd-signing-service/first-design
+    links: [{ text: "the Blockchain short on HD wallets", to: bc-hd-wallets }]
 
   - label: What breaks
     title: One break-in empties the wallet.
@@ -65,11 +67,13 @@ cards:
     title: No server holds the whole key.
     text: The Identity short on secrets kept keys in a vault. Go further, and take the key off the ordinary server. A hardware security module stores keys and signs inside itself. Amazon says keys in its key service never leave it unencrypted. Or split the key into three shares, so any two can sign without joining them. The Blockchain short on key custody showed both.
     figure: sd-signing-service/locked-key
+    links: [{ text: "The Identity short on secrets", to: secrets-management }, { text: "The Blockchain short on key custody", to: bc-key-custody }]
 
   - label: Change two
     title: Give the signer one narrow door.
     text: Next, only the withdrawal service can reach the signer. The Identity short on least privilege had this idea. No raw transactions get in. Only a signed request with an id, a customer, an amount and an address. The signer builds the transaction itself, and signs each id only once.
     figure: sd-signing-service/narrow-door
+    links: [{ text: "The Identity short on least privilege", to: least-privilege }]
 
   - label: Change three
     title: The signer checks the rules itself.

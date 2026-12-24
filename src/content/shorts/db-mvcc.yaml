@@ -52,11 +52,13 @@ cards:
     title: A snapshot picks what you see.
     text: A query takes a snapshot, a note of which transactions have committed so far. For each row, it reads the version one of them made, and none of them replaced. Anything newer is invisible to it. The Distributed Systems short on transactions showed what that promises.
     figure: db-mvcc/snapshot
+    links: [{ text: "The Distributed Systems short on transactions", to: ds-transactions }]
 
   - label: The indexer
     title: The new block goes beside the old.
     text: Transaction seven wrote block one hundred. Now transaction eight starts block one hundred and one. It adds a version for Alice at twenty, and one for Bob at fifty, plus the transfer row. Nothing is committed yet, so no query can see it. The System Design short on indexing designs a chain indexer.
     figure: db-mvcc/new-block
+    links: [{ text: "The System Design short on indexing", to: sd-block-indexer }]
 
   - label: The walk
     title: A query lands mid write.
@@ -67,6 +69,7 @@ cards:
     title: Commit switches the view at once.
     text: Now the indexer commits, saved the way part five described. Query B starts just after, and sees twenty and fifty. Query A is still running, and still sees fifty and twenty. Two queries read different versions, and both add up to seventy.
     figure: db-mvcc/commit-switch
+    links: [{ text: "part five", to: db-crash-recovery }]
 
   - label: Count it
     title: Ten thousand tries, three designs.

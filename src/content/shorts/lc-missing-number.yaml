@@ -60,6 +60,7 @@ cards:
     title: Let matching numbers cancel.
     text: The full range is known, so combine it with the list using XOR. A number XOR itself is zero. So a number in both the range and the list cancels itself. Only the missing number is left. This is the bitwise XOR pattern, part thirteen of Coding Patterns. It introduced this trick, and here we take it further.
     figure: lc-missing-number/key-idea
+    links: [{ text: "part thirteen", to: bitwise-xor }]
 
   - label: Why it works
     title: Every number in the list has a twin.

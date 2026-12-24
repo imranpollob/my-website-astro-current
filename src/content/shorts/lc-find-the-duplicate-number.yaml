@@ -68,6 +68,7 @@ cards:
     title: Read each number as the next stop.
     text: This is the fast and slow pointers pattern, part three of Coding Patterns. Start at position zero. It holds five, so jump to position five. It holds two, so jump to two. Keep going, and the array acts like a linked list.
     figure: lc-find-the-duplicate-number/key-idea
+    links: [{ text: "part three", to: fast-slow-pointers }]
 
   - label: Why it works
     title: Straighten the arrows and see a loop.
@@ -88,6 +89,7 @@ cards:
     title: The gap between them is a whole lap.
     text: Part three showed this second walk. Here is why it works. Slow took four steps. Fast took eight. Those four extra steps are one full lap. So walkers from zero and from six, moving together, stay a lap apart. They meet at the start of the loop.
     figure: lc-find-the-duplicate-number/whole-lap
+    links: [{ text: "Part three", to: fast-slow-pointers }]
 
   - label: The walk
     title: Walk again, one step each.

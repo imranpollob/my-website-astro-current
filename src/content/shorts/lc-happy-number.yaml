@@ -57,6 +57,7 @@ cards:
     title: The numbers are a linked list.
     text: Every number points to exactly one next number. That is a linked list you never have to build. So use fast and slow pointers, part three of Coding Patterns. Slow takes one step at a time. Fast takes two.
     figure: lc-happy-number/key-idea
+    links: [{ text: "part three", to: fast-slow-pointers }]
 
   - label: Why it works
     title: Even one points back to itself.

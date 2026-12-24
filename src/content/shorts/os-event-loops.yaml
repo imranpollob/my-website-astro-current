@@ -46,6 +46,7 @@ cards:
     title: A plain read makes a thread wait.
     text: Think of a waiter standing beside one silent phone. Until it rings, that waiter can do nothing else. A plain read works like that. The thread sleeps until bytes arrive. As part one showed, it uses no core. But it is still there.
     figure: os-event-loops/waiting-call
+    links: [{ text: "part one", to: os-processes }]
 
   - label: The simple design
     title: One thread for every connection.
@@ -56,6 +57,7 @@ cards:
     title: Waiting threads still cost memory.
     text: On one machine we measured, ten thousand idle threads reserved about eighty gigabytes of addresses. Part two showed that reserved is not used. The real cost was about a quarter of a gigabyte, just to wait. A later part looks at switching between them.
     figure: os-event-loops/thread-cost
+    links: [{ text: "Part two", to: os-virtual-memory }]
 
   - label: Do not wait
     title: Or ask, and get an answer at once.
@@ -66,6 +68,7 @@ cards:
     title: Let the kernel keep the list.
     text: Linux has a tool for this, called epoll. You tell the kernel once which connections to watch. As part four showed, each one is just a number, a file descriptor. The kernel keeps that list, and a second, short list of the ready ones.
     figure: os-event-loops/two-lists
+    links: [{ text: "part four", to: os-file-descriptors }]
 
   - title: Ask once who is ready.
     text: Then one call, epoll wait, asks for the ready list. If it is empty, the thread sleeps. When bytes arrive, the kernel wakes it with only those connections. An older call, select, makes you hand over the whole list every time.
@@ -80,6 +83,7 @@ cards:
     title: A new block reaches everyone.
     text: The gateway's link to its node is just one more connection on the list. A block arrives there, and the loop wakes. It reads the block once, then writes it to every subscriber, Alice and Bob among them. The System Design short on chain streaming builds the whole service.
     figure: os-event-loops/new-block
+    links: [{ text: "The System Design short on chain streaming", to: sd-chain-streaming }]
 
   - label: Sending
     title: Writing must not wait either.
@@ -95,11 +99,13 @@ cards:
     title: One slow job stops everyone.
     text: Our loop has one pair of hands. Say one request needs two hundred milliseconds of work. Nothing else is read until it ends. In our toy run, about two hundred messages waited behind it. Hand slow work to another thread, as the Rust short on async showed.
     figure: os-event-loops/slow-job
+    links: [{ text: "the Rust short on async", to: rust-async }]
 
   - label: Watch out
     title: Disk files are not on the list.
     text: Epoll takes sockets, but it refuses ordinary files. So a disk read has no ready signal. If the data is not in the page cache from part three, the thread just stops. A page fault stops it too. Disk work also goes to other threads.
     figure: os-event-loops/disk-stall
+    links: [{ text: "part three", to: os-page-cache }]
 
   - label: Watch out
     title: Read until there is nothing left.

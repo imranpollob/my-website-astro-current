@@ -60,6 +60,7 @@ cards:
     title: Trust a group of signers.
     text: One kind of bridge picks a group of signers. They watch the home chain and sign what they see. The far chain counts signatures. Our toy has five signers, and three must agree, like the multisig in part fourteen. Two signatures are refused. The third one mints.
     figure: bc-bridges/signer-group
+    links: [{ text: "part fourteen", to: bc-key-custody }]
 
   - label: Watch out
     title: Three bad keys print money.
@@ -70,21 +71,25 @@ cards:
     title: Let the far chain check for itself.
     text: A light client follows another chain's headers without running all of it. Put one for the home chain inside the far chain. On a chain that votes, it accepts a header only when more than two thirds of the validators signed it, as in part seventeen. The carrier, called a relayer, can delay a header but cannot fake one.
     figure: bc-bridges/light-client
+    links: [{ text: "part seventeen", to: bc-bft-quorums }]
 
   - label: The walk
     title: Check the lock, hash by hash.
     text: The header holds a Merkle root, as in part three. The message brings Alice's lock record and two sibling hashes. The far chain hashes its way up. It lands on the signed root, so it mints five. Change five to fifty, and the root no longer matches.
     figure: bc-bridges/proof-walk
+    links: [{ text: "part three", to: bc-merkle-trees }]
 
   - label: "Way three: a rollup bridge"
     title: Layer one can check a rollup itself.
     text: Part twenty two showed a rollup's contract holding the money. That is a bridge too. Layer one checks the rollup's claims with fraud or validity proofs, as in part twenty three. With an optimistic rollup's own bridge, withdrawals wait out a challenge window, about a week at the time of writing.
     figure: bc-bridges/rollup-bridge
+    links: [{ text: "Part twenty two", to: bc-rollups }, { text: "part twenty three", to: bc-rollup-proofs }]
 
   - label: Watch out
     title: Wait until the lock is final.
     text: Say Mallory locks five ether, and the far chain mints after one new block. Then the home chain reorganises, as in part eight. The new branch spends those coins elsewhere, so the lock never happened. Mallory keeps the coins and the copies. So a careful bridge waits for finality, as in part sixteen.
     figure: bc-bridges/wait-final
+    links: [{ text: "part eight", to: bc-forks }, { text: "part sixteen", to: bc-finality }]
 
   - label: Watch out
     title: Use each message only once.
@@ -95,6 +100,7 @@ cards:
     title: Or swap with someone there.
     text: A liquidity network mints nothing. Carol already holds ether on the far chain. Alice pays Carol at home, and Carol pays Alice over there, for a fee. A hash lock, as in part twenty eight, can make both payments happen or both refund. The limit is how much Carol holds.
     figure: bc-bridges/swap-instead
+    links: [{ text: "part twenty eight", to: bc-lightning }]
 
   - label: Watch out
     title: Two bridges, two tokens.

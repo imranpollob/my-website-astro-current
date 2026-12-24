@@ -81,6 +81,7 @@ cards:
     title: Always work from the lower wall.
     text: This is the two pointers pattern, part one of Coding Patterns. Put a pointer on each end. Each one remembers its wall, the tallest bar it has passed. Here the left wall is two, and the right wall is three. Two is lower, so the left pointer steps in. The water there stands at two.
     figure: lc-trapping-rain-water/key-idea
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: Why it works
     title: Hidden bars cannot change the level.

@@ -58,6 +58,7 @@ cards:
     title: Each leftover has one answer, so save it.
     text: A leftover is just a place to start in the string. Its answer never changes, so work it out once and save it. Here that drops twenty calls to ten. For forty x's, over four hundred million drops to eighty. This is dynamic programming, part twenty four of Coding Patterns.
     figure: lc-word-break/save-it
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: Bottom up
     title: Fill the answers in order, from the end.

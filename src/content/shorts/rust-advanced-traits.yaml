@@ -32,6 +32,7 @@ cards:
     title: Can you add two of your own values?
     text: We wrap a number in our own type, called Coins. Part fifteen showed this newtype wrapper. We make two coins and three coins. Then we join them with a plain plus sign. What do you think happens?
     figure: rust-advanced-traits/two-coins
+    links: [{ text: "Part fifteen", to: rust-traits }]
 
   - prompt: Think before you tap.
     quiz:
@@ -64,10 +65,12 @@ cards:
   - title: Display is for users. Debug is for you.
     text: Plain braces in a print need a trait called Display. Rust will not write it for you. You say how the value should read. Debug is the developer view, and derive writes it, as part six showed.
     figure: rust-advanced-traits/display-debug
+    links: [{ text: "part six", to: rust-structs }]
 
   - title: Write From, and Into comes free.
     text: A From impl says how to build your type from another one. The standard library then writes the matching Into for you. So you can ask from either end. From must never fail. Part fourteen showed try from, for conversions that can.
     figure: rust-advanced-traits/from-into
+    links: [{ text: "Part fourteen", to: rust-integers }]
 
   - title: Default gives a starting value.
     text: Derive Default, and each field starts at its own default. Text starts empty, a number starts at zero, and a list starts with nothing. Then write only the boxes that differ, and let two dots fill the rest.

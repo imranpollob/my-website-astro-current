@@ -30,6 +30,7 @@ cards:
     title: The watcher that cannot keep up.
     text: An exchange gives each user a wallet address and a USDC token account. Part one showed why it must watch both. So its watcher asks about each one, again and again. Anything new? With ten thousand users, that is twenty thousand addresses. The calls pile up, and the node starts saying slow down. Is there a better way?
     figure: sol-reading-data/too-many-calls
+    links: [{ text: "Part one", to: sol-accounts }]
 
   - prompt: Think before you tap.
     quiz:
@@ -56,11 +57,13 @@ cards:
     title: Read each block once.
     text: The better way starts at your bookmark, the last slot you finished. Ask which slots from there have a block. Then fetch those blocks, one at a time. Part five showed that some slots stay empty. Those are simply not on the list. One block holds every user's transactions. Tell the node you accept the newest format, as part two showed.
     figure: sol-reading-data/block-by-block
+    links: [{ text: "Part five", to: sol-commitment }, { text: "part two", to: sol-transactions }]
 
   - label: The cost
     title: Work follows the chain.
     text: At the time of writing, a slot aims at two hundred milliseconds. So at most five blocks a second, for ten users or a million. Asking twenty thousand addresses every ten seconds is two thousand calls a second, in our made up case. The System Design short on gateways showed how calls get capped. The price is size. One real block was one point three megabytes.
     figure: sol-reading-data/chain-pace
+    links: [{ text: "The System Design short on gateways", to: sd-rpc-gateway }]
 
   - label: A real block
     title: Everything is in there.
@@ -76,6 +79,7 @@ cards:
     title: Believe the balances, not the orders.
     text: Each transaction records token balances before and after it ran. Each entry gives the account, mint, amount, and usually the owner. For your USDC token accounts, take after minus before. That is the net change, however many transfers happened inside. Some tokens take a fee, as part six showed. The balance shows what really arrived.
     figure: sol-reading-data/before-after
+    links: [{ text: "part six", to: sol-tokens }]
 
   - label: First deposit
     title: A new account has no before.
@@ -86,16 +90,19 @@ cards:
     title: Positions count the whole list.
     text: Balances point to accounts by position, counting from zero. Part two showed that some accounts come from a lookup table. In the plain response, those are listed apart. In our saved block, one USDC account sat at position twenty five, but the message listed only twenty one. Ask for the parsed form, which lists them all.
     figure: sol-reading-data/full-list
+    links: [{ text: "Part two", to: sol-transactions }]
 
   - label: Streaming
     title: Or let the node push.
     text: Reading blocks gives only settled data. At the time of writing, those calls refuse processed, the level part five showed. For an early pending, stream instead. A Geyser plugin runs inside a validator and hands out transactions as they happen. Yellowstone, one such plugin, can send only those that use your token accounts.
     figure: sol-reading-data/push-stream
+    links: [{ text: "part five", to: sol-commitment }]
 
   - label: Both together
     title: Stream for speed, blocks for truth.
     text: A stream connection can drop. Some services replay a recent window, not forever. And a processed update can still be skipped. So let the stream show pending, and let the block reader credit the money. It reads from your bookmark, so a gap in the stream loses nothing. The System Design short on streaming covers the rest.
     figure: sol-reading-data/stream-gap
+    links: [{ text: "The System Design short on streaming", to: sd-chain-streaming }]
 
   - label: A walk
     title: Follow Bob's deposit.
@@ -106,6 +113,7 @@ cards:
     title: Move the bookmark last.
     text: Move the bookmark first, then crash, and that slot is never read again. Bob's money arrived, and you never noticed. So save the deposits and the bookmark in one database transaction. After a restart you may see a slot twice. Key each deposit by its signature and token account, so repeats do nothing. The System Design short on block indexing handles repeats too.
     figure: sol-reading-data/bookmark-last
+    links: [{ text: "The System Design short on block indexing", to: sd-block-indexer }]
 
   - quiz:
       - q: A block shows a USDC transfer with an error. What moved?

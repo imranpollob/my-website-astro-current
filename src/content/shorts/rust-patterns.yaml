@@ -48,6 +48,7 @@ cards:
   - title: Patterns can nest.
     text: Part nine opened enum variants. Shapes can also sit inside shapes. The first arm wants a transaction with a zero fee, and two dots skip the rest. This fee is five, so the next arm pulls out the sender.
     figure: rust-patterns/nest-shapes
+    links: [{ text: "Part nine", to: rust-enums }]
 
   - title: One arm can cover many values.
     text: A bar means or. Two dots with an equals sign make a range that includes its end. A range with no end runs to the largest number. Together these arms cover every count, so no catch all is needed.
@@ -77,6 +78,7 @@ cards:
   - title: Let else takes a pattern that can miss.
     text: Part ten used let else with an option. It works with other shapes too, like one variant of an enum. If it fits, the name stays for the rest of the function. If not, the else block must leave. Here it returns zero.
     figure: rust-patterns/else-leaves
+    links: [{ text: "Part ten", to: rust-option }]
 
   - title: While let loops while the shape fits.
     text: The list holds three jobs. Pop takes the last one, wrapped in some. It fits, so we run three. Then two. Then one. Now pop gives none. The shape misses, and the loop ends. Nothing is left.

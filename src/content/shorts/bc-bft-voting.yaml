@@ -49,6 +49,7 @@ cards:
     title: Then everyone prevotes.
     text: Each validator tells all the others what it thinks. This first vote is called a prevote. A polka is prevotes for one block from more than two thirds of the voting power. Here that means three, the quorum from Part seventeen.
     figure: bc-bft-voting/prevote-polka
+    links: [{ text: "Part seventeen", to: bc-bft-quorums }]
 
   - label: Step three
     title: See a polka, then precommit.
@@ -59,6 +60,7 @@ cards:
     title: Three precommits make it final.
     text: A validator that collects three precommits for A commits the block. Committed means final. Nobody waits for more blocks on top. Part sixteen called this instant finality.
     figure: bc-bft-voting/commit-final
+    links: [{ text: "Part sixteen", to: bc-finality }]
 
   - label: Why twice
     title: With one vote, B can win.
@@ -94,6 +96,7 @@ cards:
     title: Two votes cannot stop two liars.
     text: Part seventeen showed two liars out of four breaking safety. A second vote and locks do not help. V1 gets three precommits for A, and V3 gets three for B. Both blocks are final. The liars signed both, and that is proof against them.
     figure: bc-bft-voting/two-liars
+    links: [{ text: "Part seventeen", to: bc-bft-quorums }]
 
   - label: The price
     title: Messages grow with the square.

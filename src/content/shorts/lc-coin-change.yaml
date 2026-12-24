@@ -66,6 +66,7 @@ cards:
     title: Solve each amount once, and save it.
     text: The amounts repeat, so save each answer the first time and look it up after. This is the knapsack pattern, part twenty of Coding Patterns, and dynamic programming, part twenty four. The amount is the bag, and each coin is an item you can reuse.
     figure: lc-coin-change/save-it
+    links: [{ text: "part twenty", to: knapsack }, { text: "part twenty four", to: dynamic-programming }]
 
   - label: The walk
     title: The memo fills from small to big.

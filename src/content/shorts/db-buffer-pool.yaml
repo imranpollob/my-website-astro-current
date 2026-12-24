@@ -41,11 +41,13 @@ cards:
     title: A desk beside a long shelf.
     text: Part one showed that a database reads disk one whole page at a time. Picture disk as a long shelf of numbered pages. Memory is a desk beside it, far quicker, but with only a few places. The database keeps copies of busy pages there. This is the buffer pool.
     figure: db-buffer-pool/desk-shelf
+    links: [{ text: "Part one", to: db-pages }]
 
   - label: Hit or miss
     title: On the desk, or off to the shelf.
     text: Alice's balance is on page twelve. The desk does not hold it, so the database fetches the page and keeps a copy. That is a miss. Bob's balance sits on the same page, so it comes straight from the desk. That is a hit. The System Design short on caching showed why misses set the speed.
     figure: db-buffer-pool/hit-miss
+    links: [{ text: "The System Design short on caching", to: sd-caching }]
 
   - label: Eviction
     title: A full desk must lose a page.
@@ -56,11 +58,13 @@ cards:
     title: The desk starts bare.
     text: N1 reads state for each block, as in the System Design short on node storage. Before the reboot, busy pages sat on the desk. Now most reads walk to the shelf. In our bigger toy, a thousand of ten thousand pages fit. The first block reads for seventeen milliseconds, not two.
     figure: db-buffer-pool/bare-desk
+    links: [{ text: "the System Design short on node storage", to: sd-node-storage }]
 
   - label: Hot and cold
     title: Popular pages settle on the desk.
     text: Reads are not spread evenly. Here, five hundred hot pages, think popular contracts, get nine reads in ten. Once warm, they hit almost every time. A read for some other, old account hits about five times in a hundred. The top pages of Part two's B-tree stay too, since every lookup uses them.
     figure: db-buffer-pool/hot-pages
+    links: [{ text: "Part two", to: db-btree }]
 
   - label: The walk
     title: Watch the node warm up.

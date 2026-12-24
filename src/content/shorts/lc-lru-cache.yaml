@@ -64,6 +64,7 @@ cards:
     title: Let the table point right at the key.
     text: Give each pair its own box, and let the table point at it. Chain the boxes from oldest use to newest, with arrows both ways. An empty guard box sits at each end. Now a box lifts out, its neighbors join, and nothing slides. This is a doubly linked list. Part seven of Coding Patterns, Linked List Reversal, rewires arrows too.
     figure: lc-lru-cache/key-idea
+    links: [{ text: "Part seven", to: linked-list-reversal }]
 
   - label: Why it works
     title: Two arrows let a box leave at once.

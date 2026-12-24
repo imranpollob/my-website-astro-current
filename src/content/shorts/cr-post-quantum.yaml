@@ -40,11 +40,13 @@ cards:
     title: Signing rests on a one way street.
     text: Alice keeps a private key and shows a public key. Getting the public key from the private one is easy. Going back is far out of reach for today's computers. Every signature from part five rests on that.
     figure: cr-post-quantum/one-way
+    links: [{ text: "part five", to: cr-signature-schemes }]
 
   - label: The threat
     title: A quantum computer could drive back.
     text: In nineteen ninety four, Peter Shor found a fast quantum method for the math puzzle underneath. On a large enough machine, it turns a public key into its private key. ECDSA, Schnorr and EdDSA all fall the same way. Switching curves, the topic of part six, does not help.
     figure: cr-post-quantum/shor-back
+    links: [{ text: "part six", to: cr-curves }]
 
   - label: The timeline
     title: Nobody knows when.
@@ -55,11 +57,13 @@ cards:
     title: Hashes bend, but hold.
     text: Hashes, from the Blockchain short on hash functions, face a different quantum trick, Grover's search. It needs about the square root of the guesses. Finding an input for a two hundred fifty six bit hash would still take about two to the power one hundred twenty eight steps. And Grover splits badly across many machines.
     figure: cr-post-quantum/hash-holds
+    links: [{ text: "the Blockchain short on hash functions", to: bc-hash-functions }]
 
   - label: Blockchain
     title: An address can hide the key.
     text: Here is some good news for wallets. Many addresses hold only a hash of the public key, as the Blockchain short on keys showed. Shor's algorithm needs the public key itself. A hash gives it nothing to work on.
     figure: cr-post-quantum/hidden-hash
+    links: [{ text: "the Blockchain short on keys", to: bc-keys-addresses }]
 
   - label: Spending
     title: Spending shows the key.
@@ -80,6 +84,7 @@ cards:
     title: Splitting the key does not help.
     text: Part nine locked a key in hardware. Part ten split it across servers. Both stop a thief from copying it. But the chain still sees one ordinary public key. Shor's algorithm would work backwards from that, without touching any device or share.
     figure: cr-post-quantum/split-no-help
+    links: [{ text: "Part nine", to: cr-secure-hardware }, { text: "Part ten", to: cr-mpc-signing }]
 
   - label: The fix
     title: New signatures are much bigger.

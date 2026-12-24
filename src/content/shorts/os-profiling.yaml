@@ -27,6 +27,7 @@ cards:
     title: Same node, blocks twice as slow.
     text: N1, a blockchain node, got an upgrade. In our toy model, each block now takes about two hundred and thirty six milliseconds to import, not one hundred and eleven. Same machine. Dashboards, as in the System Design short on observability, show the slowdown, not its cause. Alice suspects the new signature code. Should she start rewriting it?
     figure: os-profiling/twice-slow
+    links: [{ text: "the System Design short on observability", to: sd-observability }]
 
   - prompt: Think before you tap.
     quiz:
@@ -43,6 +44,7 @@ cards:
     title: Glance often, then count.
     text: Picture a worker at a desk. Now and then you glance over and note the task. After many glances, the task you saw most took most of the time. A sampling profiler does the same to a program, as in the Go short on performance. Many times a second, it looks at what is running.
     figure: os-profiling/glances
+    links: [{ text: "the Go short on performance", to: go-performance }]
 
   - label: The blockchain case
     title: Each look keeps the whole chain.
@@ -73,6 +75,7 @@ cards:
     title: A processor profile cannot see sleep.
     text: This graph samples threads while they run. A thread waiting for a disk, a lock or the network is asleep, like several of the waits in part eleven. It gets no samples, however long it waits. Go says its processor profile leaves out time spent sleeping or waiting for input and output.
     figure: os-profiling/blind-sleep
+    links: [{ text: "part eleven", to: os-latency-spikes }]
 
   - label: N1
     title: On the processor, nothing changed.
@@ -98,11 +101,13 @@ cards:
     title: The cache had shrunk.
     text: In our toy model, the upgrade changed one setting and made N1's database cache far smaller. Misses went from about one hundred to over thirteen hundred per block. Alice restores the size and measures again. Blocks take one hundred and eleven milliseconds. This is the database's buffer pool, from the Databases shorts, not the page cache of part three.
     figure: os-profiling/cache-shrunk
+    links: [{ text: "part three", to: os-page-cache }]
 
   - label: The next one
     title: Now signatures are the hot spot.
     text: With the cache fixed, the processor graph matters again. Its widest flat top is checking signatures. Part six spread that work across cores, so it finishes sooner. Another fix does less work. BLS signatures, from the Blockchain short on them, can be checked all together.
     figure: os-profiling/sig-plateau
+    links: [{ text: "Part six", to: os-threads }, { text: "the Blockchain short", to: bc-bls }]
 
   - label: Less work
     title: Batch them, but mix in randomness.

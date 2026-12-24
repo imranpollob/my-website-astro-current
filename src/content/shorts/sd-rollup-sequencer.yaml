@@ -35,6 +35,7 @@ cards:
     title: Fast, ordered, and never locked out.
     text: The Blockchain short on sequencers showed what one can do to you. Now we design it. It must answer in under a second. It must keep one strict order. It must not lose what it ticked. And users must get in if it refuses or dies. The last two matter most.
     figure: sd-rollup-sequencer/four-needs
+    links: [{ text: "The Blockchain short on sequencers", to: bc-sequencers }]
 
   - label: Estimates
     title: How much must it carry?
@@ -96,6 +97,7 @@ cards:
     title: Follow one payment.
     text: Alice pays Bob. The leader lines it up and runs it. It records the block with a standby, so two of three hold it. Alice gets her tick. Other nodes hear the block by gossip, as part fourteen showed. The batcher adds that block to a blob and posts it. Ethereum includes the blob, and later finalizes it.
     figure: sd-rollup-sequencer/one-payment
+    links: [{ text: "part fourteen", to: sd-node-p2p }]
 
   - label: The walk
     title: The leader dies mid line.

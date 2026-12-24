@@ -69,6 +69,7 @@ cards:
     title: The earliest waiting time is final.
     text: Of the nodes still waiting, take the one with the earliest time. Nothing can beat it, so lock it, and follow its links just once. This is a greedy choice, like part twenty two of Coding Patterns. It is called Dijkstra's algorithm.
     figure: lc-network-delay-time/earliest-wins
+    links: [{ text: "part twenty two", to: greedy }]
 
   - label: Why it works
     title: Every other way is already later.

@@ -21,6 +21,7 @@ cards:
     title: Money in, but no way to send it.
     text: Alice opens a new wallet in the exchange's app. Her account will be a contract that is not deployed yet. The exchange has already sent one ether to its address. Now she wants to pay Bob. Part one showed that a contract cannot start a transaction. And she has no plain account to start one.
     figure: aa-erc4337/stuck-money
+    links: [{ text: "Part one", to: aa-why }]
 
   - prompt: Think before you tap.
     quiz:
@@ -48,11 +49,13 @@ cards:
     title: A bundler collects the slips.
     text: UserOperations wait in their own pool, apart from the ordinary path in the Blockchain short on a transaction's life. A helper called a bundler picks up several. It packs them into one ordinary transaction, which calls the EntryPoint, and pays that transaction's gas up front.
     figure: aa-erc4337/bundler-packs
+    links: [{ text: "the Blockchain short on a transaction's life", to: bc-transaction-life }]
 
   - label: Loop one
     title: First, everyone is checked.
     text: The EntryPoint goes through the bundle twice. In the first loop, each account checks its own signature. As part two showed, a contract sets its own rules for that. The EntryPoint checks the nonce. Each account sets aside ether for the worst case. Nothing is paid out yet.
     figure: aa-erc4337/check-loop
+    links: [{ text: "part two", to: aa-contract-signatures }]
 
   - label: All or nothing
     title: One bad check stops them all.
@@ -68,6 +71,7 @@ cards:
     title: The address exists before the account.
     text: How did the exchange know where to send the money? A factory contract computes the address from the owner's key and a number called a salt. The Solidity short on deployment shows the trick. So anyone can work it out early, while nothing is there yet.
     figure: aa-erc4337/early-address
+    links: [{ text: "The Solidity short on deployment", to: solidity-deploy }]
 
   - label: Deployment
     title: The first operation builds it.

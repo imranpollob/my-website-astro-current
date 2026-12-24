@@ -70,6 +70,7 @@ cards:
     title: Look in the middle of the times.
     text: This is the modified binary search pattern, part twelve of Coding Patterns. Mia's times are already sorted. So look at the middle save. If it is not too late, everything to its left fits as well. If it is too late, so is everything to its right. Either way, one look settles about half the list.
     figure: lc-time-based-key-value-store/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: Why it works
     title: Saves that fit, then saves too late.

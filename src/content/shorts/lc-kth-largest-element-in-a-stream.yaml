@@ -63,6 +63,7 @@ cards:
     title: Only the lowest of the best matters.
     text: The answer is the smallest of your best three, and so is the score you drop. The others can be in any order. A min heap keeps the smallest on top, with about log k steps per change. Part fourteen of Coding Patterns introduced this as top k elements.
     figure: lc-kth-largest-element-in-a-stream/key-idea
+    links: [{ text: "Part fourteen", to: top-k-elements }]
 
   - label: The walk
     title: Build it from the starting scores.

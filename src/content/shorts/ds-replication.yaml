@@ -43,6 +43,7 @@ cards:
     title: Keep copies, called replicas.
     text: Part one showed why we use many machines. One can die. For data, that means copies, called replicas. If one machine dies, another still has the data. Copies can also share the reading, as the System Design short on databases shows. The hard part is that data keeps changing.
     figure: ds-replication/keep-copies
+    links: [{ text: "Part one", to: ds-why-distributed }, { text: "the System Design short on databases", to: sd-databases }]
 
   - title: One leader takes the writes.
     text: The common design makes one replica the leader. Every write goes to it. The leader lists each change in an ordered log, and streams it to the followers. They replay the changes in the same order. Postgres calls them the primary and the standbys.
@@ -81,16 +82,19 @@ cards:
     title: The chain remembers deposits.
     text: Entry four was Alice's deposit. The chain still has it, so the exchange can read the blocks again and credit it once. The Go short on storing data safely shows the unique key for that. Entry five was a trade inside the exchange. Only the database knew it. It is gone.
     figure: ds-replication/rebuild
+    links: [{ text: "The Go short on storing data safely", to: go-postgres }]
 
   - label: Watch out
     title: The old leader comes back.
     text: Part two showed that silence does not prove a server is dead. Say the leader was only cut off. A follower is promoted, and the old leader carries on. Now two leaders take writes. This is split brain. Alice has five coins, and each lets her take five. Shut the old one out first. A later part shows how.
     figure: ds-replication/split-brain
+    links: [{ text: "Part two", to: ds-partial-failure }]
 
   - label: The chain case
     title: Every node is a replica too.
     text: A chain is a log with many copies. Every full node builds its own, as the Blockchain short on nodes showed. There is no fixed leader. On Ethereum, a validator is picked for each slot to propose the block. Blocks reach nodes at different times, and some fall behind the newest one, the head.
     figure: ds-replication/chain-copies
+    links: [{ text: "the Blockchain short on nodes", to: bc-nodes }]
 
   - title: Alice's payment goes missing.
     text: Alice's payment is in block nine hundred and ninety nine. Nodes one and two are at block one thousand, and show its receipt. Node three is at nine hundred and ninety seven, so it has no receipt yet. At best it says still waiting. In our toy pool, one lookup in three comes back without it.
@@ -99,6 +103,7 @@ cards:
   - title: Compare block numbers first.
     text: So ask each node for its newest block number, and skip the ones that trail. Three blocks is at least thirty six seconds, with a slot every twelve at the time of writing. From a trailing node, not found only means it has not caught up. The System Design short on serving calls to nodes builds this check.
     figure: ds-replication/check-height
+    links: [{ text: "The System Design short on serving calls to nodes", to: sd-rpc-gateway }]
 
   - quiz:
       - q: Replication is synchronous. Can a follower read still be stale?

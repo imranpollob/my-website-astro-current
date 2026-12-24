@@ -43,11 +43,13 @@ cards:
     title: A deposit replaces the mining rig.
     text: Part seven showed miners guessing to win blocks, and that burns electricity. In September twenty twenty two, Ethereum stopped that. Its validators now lock ether as a deposit, like one on a rented flat. Energy use fell by more than ninety nine percent.
     figure: bc-proof-of-stake/deposit-not-rig
+    links: [{ text: "Part seven", to: bc-proof-of-work }]
 
   - label: The Sybil defence
     title: Names are free. Stake is not.
     text: A validator needs at least thirty two ether. Part six showed why votes must cost something. Here, a vote weighs as much as the stake behind it. One big deposit split over four names keeps the same weight.
     figure: bc-proof-of-stake/names-free
+    links: [{ text: "Part six", to: bc-consensus }]
 
   - title: Time runs on a fixed clock.
     text: Mining found blocks whenever luck struck. Proof of stake uses a clock instead. At the time of writing, every twelve seconds is one slot, one chance for one block. Thirty two slots make an epoch, about six minutes.
@@ -99,6 +101,7 @@ cards:
     title: Stake cannot forge a payment.
     text: Owning most of the stake is still dangerous. It can reorder blocks or censor payments. But it cannot create ether from nothing, or spend your coins without your signature. Every node still checks every transaction, as Part seven showed for miners.
     figure: bc-proof-of-stake/no-forge
+    links: [{ text: "Part seven", to: bc-proof-of-work }]
 
   - quiz:
       - q: Why can't Mallory win by making a million validators?

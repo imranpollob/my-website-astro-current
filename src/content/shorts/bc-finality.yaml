@@ -29,6 +29,7 @@ cards:
     title: Is the payment safe yet?
     text: Bob is selling a bike. Alice pays him, and the payment lands in a block. Part eight showed that a block can still be swapped out. So when can Bob safely let the bike go?
     figure: bc-finality/pay-for-bike
+    links: [{ text: "Part eight", to: bc-forks }]
 
   - prompt: Think before you tap.
     quiz:
@@ -50,6 +51,7 @@ cards:
     title: Each block shrinks the chance.
     text: Part seven gave Mallory's odds after five blocks. Now watch them block by block. Say Mallory holds a tenth of the mining power. With one block on top of Alice's payment, the chance of undoing it is about one in five. With two, about one in twenty. With three, about one in seventy five. With six, about one in four thousand. It never reaches zero.
     figure: bc-finality/odds-fall
+    links: [{ text: "Part seven", to: bc-proof-of-work }]
 
   - label: Watch out
     title: A bigger rival needs a longer wait.
@@ -60,10 +62,12 @@ cards:
     title: Ethereum puts a price on undoing.
     text: Part twelve showed the vote. Two thirds of the staked ether must back a checkpoint, then the next one. Then the first one is finalized. To undo it, someone must lose a fortune in deposits. This is called economic finality.
     figure: bc-finality/price-tag
+    links: [{ text: "Part twelve", to: bc-transaction-life }]
 
   - title: Undoing it burns a third.
     text: Say Mallory wants a rival history finalized too. That also needs two thirds. Two groups of two thirds must share at least one third. Those validators voted both ways. Part fifteen showed that conflicting votes get slashed. So at least a third of all staked ether would be destroyed.
     figure: bc-finality/burn-third
+    links: [{ text: "Part fifteen", to: bc-proof-of-stake }]
 
   - label: The walk
     title: From block to final takes minutes.
@@ -73,6 +77,7 @@ cards:
   - title: Three tags say how sure you are.
     text: You can ask an Ethereum node for a block by tag. Latest is the newest one, and a reorg can still drop it. Safe will not be reorged, if most validators are honest and messages arrive in time. Finalized is locked by the vote. Pick by what you stand to lose. The Go short on surviving a reorg shows the code.
     figure: bc-finality/three-tags
+    links: [{ text: "The Go short on surviving a reorg", to: go-reorg-safe }]
 
   - label: When it stalls
     title: Blocks can run ahead of finality.
@@ -92,6 +97,7 @@ cards:
     title: The price is that it can stop.
     text: The same rule has a cost. If a third or more of the voting power goes quiet, no block can pass. The whole chain waits. Part six showed voting stop rather than disagree. Ethereum would keep making blocks and delay finality instead.
     figure: bc-finality/chain-halts
+    links: [{ text: "Part six", to: bc-consensus }]
 
   - label: Watch out
     title: Every final has a condition.
@@ -102,6 +108,7 @@ cards:
     title: Final does not mean correct.
     text: A finalized block can still hold a failed payment, as part twelve showed. And if a bug in widely used software finalized a wrong block, people would have to step in and agree on a fix. Final tells you it will stay, not that it is right.
     figure: bc-finality/not-correct
+    links: [{ text: "part twelve", to: bc-transaction-life }]
 
   - quiz:
       - q: Ethereum blocks keep arriving, but the finalized block stops moving. Why?

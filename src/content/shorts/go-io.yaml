@@ -56,10 +56,12 @@ cards:
   - title: One function reads from anything.
     text: This function counts bytes from any reader. A strings reader, a bytes buffer and an open file all have the read method. So all three fit, as Part ten showed. A plain string has no read method, and the program does not compile. Wrap it in a strings reader first.
     figure: go-io/count-anything
+    links: [{ text: "Part ten", to: go-interfaces }]
 
   - title: Close what you open.
     text: An open file holds on to something from the operating system. Open it, check the error, then defer the close. The close runs when the function returns. Network replies need the same care, and Part twenty comes back to that.
     figure: go-io/close-file
+    links: [{ text: "Part twenty", to: go-json-rpc }]
 
   - title: Copy moves data in chunks.
     text: The copy function reads from a reader and writes to a writer until the end. It does not need the whole file in memory. Here a small writer prints the size of each write. A hundred thousand bytes arrive in four pieces. Three are the same size, and the last is the leftover.

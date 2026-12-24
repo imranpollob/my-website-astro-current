@@ -63,6 +63,7 @@ cards:
     title: Keep one window, and swap two letters.
     text: This is the sliding window pattern, part four of Coding Patterns. Make the window as long as the first string. Order does not matter, only how many of each letter it holds. When it moves, one letter comes in and one goes out.
     figure: lc-permutation-in-string/key-idea
+    links: [{ text: "part four", to: sliding-window }]
 
   - label: The tally
     title: Give each letter a score.

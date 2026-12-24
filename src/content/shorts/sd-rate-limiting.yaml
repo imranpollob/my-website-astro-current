@@ -46,6 +46,7 @@ cards:
     title: Give every client a cap.
     text: Part three's load balancer spreads requests over servers. Spreading alone stops nobody from sending too much. A rate limiter does. Think of a doorman with a tally for each guest. Under the limit, you walk in. Over it, you are turned away. One client cannot overload the service and spoil it for everyone.
     figure: sd-rate-limiting/cap-each-client
+    links: [{ text: "Part three", to: sd-load-balancing }]
 
   - label: Token bucket
     title: Tokens drip in, requests spend them.
@@ -106,6 +107,7 @@ cards:
     title: Count each call once for the bill.
     text: Some services charge by use. At the time of writing, the node provider Alchemy uses compute units for both price and speed limits. For the bill, each call becomes a usage event with an id. Like the jobs in part six, an event can arrive twice. So the meter skips any id it has seen. In our toy model, adding blindly gives Alice one thousand fifty calls. The true count is one thousand.
     figure: sd-rate-limiting/count-once
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: Watch out
     title: Limits can be rough. Bills cannot.

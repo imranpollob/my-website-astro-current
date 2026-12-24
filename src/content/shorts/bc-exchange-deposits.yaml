@@ -52,11 +52,13 @@ cards:
     title: Every customer gets an address.
     text: The address tells the exchange who paid. Part thirteen grew many keys from one seed. A web server can hold just the extended public key. It makes a fresh address for Alice or Bob, and cannot spend from any of them.
     figure: bc-exchange-deposits/user-addresses
+    links: [{ text: "Part thirteen", to: bc-hd-wallets }]
 
   - label: Detect
     title: Watch through your own node.
     text: Ask someone else's website, and you take their word. So read blocks from your own full node, which checks them, as part eleven showed. Take every block in order and save its hash. If a new block does not name your last one as parent, the chain has changed. The Go short on surviving a reorg shows how.
     figure: bc-exchange-deposits/own-node
+    links: [{ text: "part eleven", to: bc-nodes }, { text: "The Go short on surviving a reorg", to: go-reorg-safe }]
 
   - label: Wait
     title: Seen is not yet paid.
@@ -67,6 +69,7 @@ cards:
     title: A reorg pulls the block back.
     text: Now part eight's reorg. Alice's five coins sit in block six, with two confirmations. A longer branch replaces blocks six and seven. The watcher takes them off and removes the pending row. Alice's balance never moved, so there is nothing to claw back.
     figure: bc-exchange-deposits/reorg-pullback
+    links: [{ text: "part eight", to: bc-forks }]
 
   - label: The walk
     title: One payment gets one row.
@@ -87,11 +90,13 @@ cards:
     title: Or wait for finalized.
     text: Part sixteen showed the latest, safe and finalized tags. A reorg can still drop the latest block. Undoing a finalized one would burn a huge amount of stake. So credit a deposit once the finalized block covers it.
     figure: bc-exchange-deposits/finalized-line
+    links: [{ text: "Part sixteen", to: bc-finality }]
 
   - label: Check one
     title: A failed payment still shows up.
     text: Part twelve showed that a transaction can sit in a block and still fail. Nothing moves, yet it shows the amount it meant to send. So read its receipt, and credit only a status of success.
     figure: bc-exchange-deposits/failed-receipt
+    links: [{ text: "Part twelve", to: bc-transaction-life }]
 
   - label: Check two
     title: The symbol proves nothing.
@@ -102,6 +107,7 @@ cards:
     title: Count what really arrived.
     text: Some tokens keep a fee on each transfer. The event can say one hundred while you receive ninety eight. So compare your balance before and after. The Solidity short on Transfer events goes deeper.
     figure: bc-exchange-deposits/balance-change
+    links: [{ text: "The Solidity short on Transfer events", to: solidity-deposits }]
 
   - label: Check four
     title: A contract can pay you quietly.
@@ -112,6 +118,7 @@ cards:
     title: Then sweep the coins away.
     text: Part fourteen split keys into hot and cold. The exchange moves coins to a cold vault and keeps a little online. Only the coins move, not the customer's balance. A token address usually needs some ether first, to pay the gas.
     figure: bc-exchange-deposits/sweep-vault
+    links: [{ text: "Part fourteen", to: bc-key-custody }]
 
   - quiz:
       - q: A reorg drops a deposit with two confirmations. Your exchange waits for three. What happens?

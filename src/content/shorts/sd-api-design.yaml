@@ -48,6 +48,7 @@ cards:
     title: An API is a promise.
     text: Part one sketched the calls a service offers. Other engineers build on them, and they cannot see inside. Think of a wall socket. Anyone can plug in, so it must be hard to get a shock. Plan for lost replies, growing lists, change and fakes.
     figure: sd-api-design/socket-promise
+    links: [{ text: "Part one", to: sd-approach }]
 
   - label: Safe retries
     title: Give each payment one key.
@@ -58,6 +59,7 @@ cards:
     title: An error should say what to do next.
     text: Send a short code for programs and a sentence for people. Bad input? Fix it first, because it will fail again. Too many requests, as in part seven, or service unavailable? Wait, then retry. A timeout or a server error leaves you unsure. The payment may have happened, so retry only with the same key.
     figure: sd-api-design/error-bins
+    links: [{ text: "part seven", to: sd-rate-limiting }]
 
   - label: Pages
     title: A new row, and you see one twice.
@@ -83,6 +85,7 @@ cards:
     title: Slow jobs get a ticket, not a wait.
     text: Alice asks for a report of every payment, and it takes minutes. Do not keep her waiting on the line. Reply at once with a job ID, and put the work on a queue, as in part six. Her app asks about that job until it says done.
     figure: sd-api-design/job-ticket
+    links: [{ text: "part six", to: sd-queues }]
 
   - label: Webhooks
     title: Sign the messages you send out.

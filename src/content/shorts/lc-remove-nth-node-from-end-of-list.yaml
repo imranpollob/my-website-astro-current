@@ -63,6 +63,7 @@ cards:
     title: Keep two markers n steps apart.
     text: This is the two pointers pattern, part one of Coding Patterns. Here both pointers start together and walk the same way, with a gap of n between them. When the front one reaches the end, the back one is n behind it.
     figure: lc-remove-nth-node-from-end-of-list/key-idea
+    links: [{ text: "part one", to: two-pointers }]
 
   - label: The walk
     title: First, the front marker runs ahead.

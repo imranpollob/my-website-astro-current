@@ -40,6 +40,7 @@ cards:
   - title: One computer forms the line.
     text: Part twenty two showed a rollup posting batches to layer one. Someone must pick what goes in, and in what order. That is the sequencer. Think of one officer at a junction. At the time of writing, each chain built with Optimism's toolkit has one, and one company runs Arbitrum One's.
     figure: bc-sequencers/one-line
+    links: [{ text: "Part twenty two", to: bc-rollups }]
 
   - title: The order decides who wins.
     text: Our toy has one ticket left. Alice asks first, but Bob pays a bigger tip. If the rule is first come, Alice gets it. If the rule is highest tip, Bob gets it. Arbitrum's software offers rules like these, and the sequencer applies them.
@@ -48,15 +49,18 @@ cards:
   - title: A fast reply is a promise.
     text: The sequencer places Alice's payment and replies in under a second. That reply is a soft confirmation. Later the batch lands on layer one. Once layer one finalizes it, as in part sixteen, the order is settled. If the sequencer posts too late, what Alice saw can still change.
     figure: bc-sequencers/soft-promise
+    links: [{ text: "part sixteen", to: bc-finality }]
 
   - label: Watch out
     title: Proofs do not save your place.
     text: Part twenty three showed how a rollup catches a false state root. That stops wrong sums. It does not make the sequencer take your transaction, or put it where you wanted. Ordering is a separate power.
     figure: bc-sequencers/proofs-place
+    links: [{ text: "Part twenty three", to: bc-rollup-proofs }]
 
   - title: The order is worth money.
     text: Say Mallory runs the sequencer. Alice is buying at ten ether. Mallory slips a buy in front, so Alice pays eleven. Then Mallory sells at eleven. This is maximal extractable value. The Solidity short on who sees your transaction first shows the full trick.
     figure: bc-sequencers/order-money
+    links: [{ text: "The Solidity short on who", to: solidity-mev }]
 
   - title: It can go silent.
     text: A sequencer is a computer, and computers fail. If it stops, requests sent to it go nowhere, and the rollup looks stuck. Layer one keeps making blocks as usual.

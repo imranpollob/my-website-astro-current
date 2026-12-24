@@ -73,6 +73,7 @@ cards:
     title: Search for a cut, not for a number.
     text: This is the modified binary search pattern, part twelve of Coding Patterns. Cut the first list at some place. Then the second cut is set too, because the left side must hold six. Take one more from the first list, and you take one less from the second. So we search for just one cut, and halve the places it can be.
     figure: lc-median-of-two-sorted-arrays/key-idea
+    links: [{ text: "part twelve", to: binary-search }]
 
   - label: Why it works
     title: Four numbers tell you if a cut is right.

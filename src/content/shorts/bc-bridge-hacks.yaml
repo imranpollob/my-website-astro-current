@@ -27,6 +27,7 @@ cards:
     title: A safe wallet, and missing ether.
     text: Part twenty nine showed lock and mint. Alice locks four ether in a bridge and gets four wrapped ether. Nobody ever touches Alice's wallet. Yet when Alice comes back, the bridge cannot pay. Where did the ether go?
     figure: bc-bridge-hacks/vault-short
+    links: [{ text: "Part twenty nine", to: bc-bridges }]
 
   - prompt: Think before you tap.
     quiz:
@@ -72,6 +73,7 @@ cards:
     title: A zero made forged messages pass.
     text: Nomad accepted a message proven under a trusted root, like the Merkle roots of Part three. A message never proven reads as zero. At setup, zero had been marked trusted. A June twenty twenty two upgrade let the two meet. Then any new message passed.
     figure: bc-bridge-hacks/zero-root
+    links: [{ text: "Part three", to: bc-merkle-trees }]
 
   - label: The crowd
     title: Then a crowd copied the thief.
@@ -82,11 +84,13 @@ cards:
     title: An audit and a watcher missed it.
     text: The risky change went in while an audit was running. Nomad's Watchers guarded against a stolen signing key. This bug needed no signature, so they stayed quiet. The Solidity short on what breaks smart contracts shows more traps like this.
     figure: bc-bridge-hacks/missed-watch
+    links: [{ text: "The Solidity short on what breaks smart contracts", to: solidity-bugs }]
 
   - label: Defence
     title: Spread the keys across real owners.
     text: Part fourteen showed why several keys beat one. But count the owners, not just the keys. If one break in reaches five of nine, the rule protects nothing. Nine separate owners force five break ins. Ronin raised its bar to eight of nine and added validators.
     figure: bc-bridge-hacks/separate-hands
+    links: [{ text: "Part fourteen", to: bc-key-custody }]
 
   - label: Defence
     title: Check the chain, not a committee.

@@ -52,6 +52,7 @@ cards:
     title: Peel the lowest bit, push it on.
     text: This is bit manipulation, from the bitwise XOR pattern, part thirteen of Coding Patterns. That short used XOR. Here the tools are AND and shifts. Take the lowest bit of n, and push it onto the end of a new number. Repeat for every bit.
     figure: lc-reverse-bits/key-idea
+    links: [{ text: "part thirteen", to: bitwise-xor }]
 
   - label: The tools
     title: Three small operations do it.

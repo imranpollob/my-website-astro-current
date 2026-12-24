@@ -72,6 +72,7 @@ cards:
     title: Save each pair's answer in a grid.
     text: A question is just two counts, how many letters of each word are in play. With five letters each, there are only thirty six pairs, counting zero. Solve each pair once and save it in a grid, one cell per pair. This is dynamic programming, part twenty four of Coding Patterns, in its two word shape.
     figure: lc-longest-common-subsequence/save-it
+    links: [{ text: "part twenty four", to: dynamic-programming }]
 
   - label: A faster try
     title: Asking from the corner works, but goes too deep.

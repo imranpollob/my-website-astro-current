@@ -69,6 +69,7 @@ cards:
     title: Give each connected group one name.
     text: This is the union-find pattern, part twenty-three of Coding Patterns, which introduced this problem. Each computer points to a parent. One that points to itself is a root, and it names its group. Two computers with the same root are already connected.
     figure: lc-redundant-connection/key-idea
+    links: [{ text: "part twenty-three", to: union-find }]
 
   - label: Why it works
     title: The first repeat is the loop's last cable.

@@ -53,6 +53,7 @@ cards:
     title: The cut number is already counted.
     text: Count the ones in nine. Cut off its last bit, and four is left, already counted. Add the last bit, a one. So nine has the ones of four, plus one. A right shift by one cuts the last bit, and a bitwise and with one reads it. This is the bit view from the bitwise XOR pattern, part thirteen of Coding Patterns.
     figure: lc-counting-bits/reuse
+    links: [{ text: "part thirteen", to: bitwise-xor }]
 
   - label: Why it works
     title: Every number looks back to a smaller one.

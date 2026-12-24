@@ -59,6 +59,7 @@ cards:
     title: Keep only the best k.
     text: We never needed the full order, only the top four. Keep those four in a min heap, with the weakest on top. A new number only has to beat the top. This is the top k elements pattern, part fourteen of Coding Patterns.
     figure: lc-kth-largest-element-in-an-array/key-idea
+    links: [{ text: "part fourteen", to: top-k-elements }]
 
   - label: The walk
     title: Four keepers, and the weakest on top.

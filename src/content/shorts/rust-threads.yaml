@@ -38,6 +38,7 @@ cards:
   - title: Spawn starts a second worker.
     text: Spawn takes a closure, the function with a backpack from part eighteen, and runs it on a new thread. Main does not wait. Both run at once, in no fixed order. And when main ends, the whole program ends. So the helper's line may never show.
     figure: rust-threads/spawn-two
+    links: [{ text: "part eighteen", to: rust-closures }]
 
   - title: Join waits, and brings back the result.
     text: Spawn hands you a ticket, called a join handle. Main keeps working. Later, you join. Main stops there until the thread is done. Then you get back what the closure returned. It comes wrapped in a result, so we unwrap it. Six times seven arrives as forty two.
@@ -67,6 +68,7 @@ cards:
     title: The borrow rules hold inside a scope.
     text: A scope does not switch the rules off. Here two threads add to the same counter. That is two mutable borrows at once, so the build fails. Give each thread its own counter, and it works. To share one counter, lock it with a Mutex, from part eight.
     figure: rust-threads/scope-rules
+    links: [{ text: "part eight", to: rust-sharing }]
 
   - title: Or send values down a channel.
     text: A channel is a pipe with two ends. One end sends, the other receives. The thread takes the sending end and drops a note in. Main waits at the other end until it arrives. Sending moves the note, so the thread cannot use it again.
@@ -84,6 +86,7 @@ cards:
   - title: Send means safe to hand over.
     text: How does Rust know what may cross? Types carry a marker called Send. It has no methods. It just says this value may move to another thread. Rc, from part eight, does not have it, since two threads could change its count at once. So this build fails. Arc is the version that does.
     figure: rust-threads/send-gate
+    links: [{ text: "part eight", to: rust-sharing }]
 
   - title: Sync means safe to share a look.
     text: The second marker is Sync. It lets many threads look at one value through shared borrows. A number is fine. A Cell, which changes without a lock, is not. Rust works both markers out from a type's parts. So safe Rust has no data races. Deadlocks can still happen.

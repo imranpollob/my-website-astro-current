@@ -25,6 +25,7 @@ cards:
     title: Let someone else do the work.
     text: Part twenty one showed why the main chain cannot simply grow. So Bob has an idea. One fast computer runs everyone's payments, and reports the new balances. Alice asks, why would I trust it?
     figure: bc-rollups/someone-else
+    links: [{ text: "Part twenty one", to: bc-scaling }]
 
   - prompt: Think before you tap.
     quiz:
@@ -44,6 +45,7 @@ cards:
   - title: Two things go to layer one.
     text: Each batch carries data about its transactions, squeezed small. It also carries a new state root. Part ten showed that a state root is one hash of every account. Layer one records the data and keeps the root. It does not run each payment.
     figure: bc-rollups/two-things
+    links: [{ text: "Part ten", to: bc-state-root }]
 
   - title: A contract holds the money.
     text: On layer one, a rollup contract acts as a bridge. Alice locks four ether in it, and the rollup credits four on layer two. Bob, Carol and Mallory deposit too. The contract now holds ten ether, exactly what the rollup's balances add up to.
@@ -76,6 +78,7 @@ cards:
     title: The operator vanishes.
     text: Say the operator disappears. Carol rebuilds the balances from the data. Our toy contract has an escape hatch. Carol shows it a Merkle proof, as in part three, of owning five ether. It matches the stored root, so the contract pays out five. Five ether stay for the others.
     figure: bc-rollups/operator-gone
+    links: [{ text: "part three", to: bc-merkle-trees }]
 
   - label: Watch out
     title: Data alone is not an exit.
