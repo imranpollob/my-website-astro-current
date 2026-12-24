@@ -1,0 +1,13 @@
+A toy keeper that remembers message ids
+start                              locked   0   copies   0   unbacked   0
+Alice's 40 units are locked        locked  40   copies   0   unbacked   0
+40 copies are minted               locked  40   copies  40   unbacked   0
+Alice sends 15 back: burned first  locked  40   copies  25   unbacked   0
+then 15 units are unlocked         locked  25   copies  25   unbacked   0
+lock message delivered again: refused, message already used
+
+The same keeper with no used-id check
+start                              locked   0   copies   0   unbacked   0
+Alice's 40 units are locked        locked  40   copies   0   unbacked   0
+40 copies are minted               locked  40   copies  40   unbacked   0
+the lock message arrives again     locked  40   copies  80   unbacked  40

@@ -1,0 +1,124 @@
+title: How do bank ledgers reach public chains?
+summary: Issue the asset on a public chain, let a keeper mint a copy, or send instructions over a messaging network. What each way asks you to trust.
+draft: false
+music: space-star-sequencer
+date: 2027-01-18T12:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 7 }
+cover:
+  figure: tk-interop/cover
+  intro: A fund token sits on a bank's private ledger. A lender on Ethereum wants it as collateral. How does it get there?
+  size: 36
+sources:
+  - { title: "Swift: interoperability report", url: "https://pages.chain.link/hubfs/e/swift-chainlink-blockchain-interoperability-results.pdf" }
+  - { title: "Securitize: BUIDL launch", url: "https://securitize.io/learn/press/blackrock-launches-first-tokenized-fund-buidl-on-the-ethereum-network" }
+  - { title: "Securitize: BUIDL as collateral", url: "https://www.prnewswire.com/news-releases/blackrocks-buidl-tokenized-by-securitize-accepted-as-collateral-on-cryptocom-and-deribit-302484633.html" }
+  - { title: "ERC-3643: T-REX", url: "https://eips.ethereum.org/EIPS/eip-3643" }
+  - { title: "ethereum.org: bridges", url: "https://ethereum.org/developers/docs/bridges/" }
+  - { title: "Blockchain: bridges", url: "https://imranpollob.com/shorts/bc-bridges/" }
+  - { title: "Blockchain: bridge hacks", url: "https://imranpollob.com/shorts/bc-bridge-hacks/" }
+  - { title: "System Design: relayers", url: "https://imranpollob.com/shorts/sd-cross-chain-relayer/" }
+
+cards:
+  - label: The puzzle
+    title: The collateral is in the wrong place.
+    text: Alice holds one hundred fund units on Bank A's private ledger. A lending contract on Ethereum would lend Alice cash, if units are pledged to it as collateral. That means the lender may take them if the loan goes unpaid. But Ethereum cannot read Bank A's books.
+    figure: tk-interop/wrong-ledger
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice's units are copied to Ethereum, and the originals stay free. What can go wrong?
+        options: [They are used twice, Nothing]
+        answer: 0
+        why: One asset now has two usable copies.
+      - q: A token on Ethereum moves only to approved addresses. Can any lending contract take it?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The contract has to be approved first.
+
+  - label: The general idea
+    title: One asset, one usable copy.
+    text: Think of goods in a warehouse, and a receipt that travels in their place. The goods stay locked while the receipt is out. If both could be sold, two people would own the same thing. Linking two sets of books follows that rule. Only one copy can be used at a time.
+    figure: tk-interop/one-copy
+
+  - label: The options
+    title: Three ways across.
+    text: Issue the asset on the public chain from the start. Or keep it on the bank's ledger, and let a trusted keeper mint a copy. Or let a messaging network carry instructions between ledgers. Each way asks you to trust something different.
+    figure: tk-interop/three-ways
+
+  - label: Way one
+    title: Issue it where it will be used.
+    text: The first way needs no bridge. The asset manager records the units on a public chain from day one. BlackRock's tokenized fund, BUIDL, was issued on Ethereum. Its launch announcement, in March twenty twenty four, said investors could pass it to other preapproved investors at any hour.
+    figure: tk-interop/issue-there
+
+  - label: Way one
+    title: It can then serve as collateral.
+    text: In June twenty twenty five, Securitize announced that two crypto exchanges, Crypto.com and Deribit, would accept BUIDL as collateral. It said institutional clients could post it to back their trading. These are exchange services, separate from our toy lender.
+    figure: tk-interop/as-collateral
+
+  - label: Way one
+    title: Every holder needs approval.
+    text: Back to our toy. The token moves only to approved addresses, as in part four. So Alice's deposit bounces until the lending contract is approved. If Alice does not repay, the lender can sell only to an approved buyer. Arrange both before lending.
+    figure: tk-interop/approved-only
+    links: [{ text: "part four", to: tk-transfer-rules }]
+
+  - label: Way two
+    title: A keeper locks, then mints.
+    text: Now the units stay on Bank A's permissioned ledger, as in part three. In our toy, a keeper that both sides trust locks forty of them. Once the lock is final, it mints forty copies on Ethereum. Alice can pledge those. The Blockchain short on bridges shows this design.
+    figure: tk-interop/lock-mint
+    links: [{ text: "The Blockchain short on bridges", to: bc-bridges }, { text: "part three", to: tk-permissioned-chains }]
+
+  - label: The walk
+    title: Watch the two totals.
+    text: Coming back runs in reverse. Alice returns fifteen copies. The keeper burns them first, then unlocks fifteen units. In our toy, that leaves twenty five locked and twenty five copies. Copies never outnumber locked units. When nothing is in transit, the two match.
+    figure: tk-interop/two-totals
+
+  - label: Way three
+    title: A network carries the instruction.
+    text: Banks already send instructions over Swift, a messaging network. In a twenty twenty three experiment with Chainlink, Swift tested using it to move tokens on blockchains. Test tokens moved on public chains and a private one. Over a dozen institutions took part, and the whole setup was simulated.
+    figure: tk-interop/swift-test
+
+  - label: The walk
+    title: Follow one instruction.
+    text: In that experiment, each custodian sent its usual instruction. Swift's software built a blockchain message, signed with the custodian's key. A designated depository, the accountable bookkeeper, approved it. Chainlink's protocol submitted it on chain. The result came back as a Swift message, for the books.
+    figure: tk-interop/message-walk
+
+  - label: Watch out
+    title: A message can arrive twice.
+    text: A signed message can be sent again by anyone who holds it. The Swift report calls nonce handling critical. A nonce is a one time number. The contract stores it, and refuses it the second time. In our toy without that check, a repeated lock mints forty more copies, backed by nothing.
+    figure: tk-interop/sent-twice
+
+  - label: Watch out
+    title: A copy can drop the rules.
+    text: Rules live in a token's contract, on one ledger. A plain bridge carries units, not rules. In our toy, Bank A's ledger refuses Mallory, but a plain copy on Ethereum lets Mallory receive it. So the copy needs its own approved list, and a freeze must reach both sides.
+    figure: tk-interop/rules-stay
+
+  - label: The choice
+    title: Every way trusts something.
+    text: Way one trusts the chain and the issuer. Way two trusts whoever holds the originals. Way three trusts the message network. Swift's participants disagreed on how tokens should cross. The Blockchain short on bridge hacks shows what broken trust costs. The System Design short on relayers builds a carrier.
+    figure: tk-interop/trust-choice
+    links: [{ text: "The Blockchain short on bridge hacks", to: bc-bridge-hacks }, { text: "The System Design short on relayers", to: sd-cross-chain-relayer }]
+
+  - quiz:
+      - q: Twenty five units are locked, with none in transit. How many copies exist?
+        options: [Twenty five, Forty]
+        answer: 0
+        why: The two totals match.
+      - q: A lock message arrives twice. What stops a second mint?
+        options: [A faster chain, A stored nonce]
+        answer: 1
+        why: A used number is refused.
+      - q: Only approved wallets may hold a token. Who can receive a plain copy of it?
+        options: [Approved only, Anyone]
+        answer: 1
+        why: The rules did not travel.
+
+  - recap:
+      points:
+        - title: One usable copy.
+          text: Lock, mint. Burn, unlock.
+        - title: Rules stay put.
+          text: Each ledger checks them.
+        - title: Name your trust.
+          text: Take each message once.
+      tagline: Move the asset, keep its rules.

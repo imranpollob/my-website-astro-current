@@ -1,0 +1,15 @@
+Issued on the public chain, with a list of approved addresses (toy)
+Alice deposits 40 units into the lending contract    refused: receiver is not approved
+the issuer approves the lending contract, then retry allowed
+the lender sells to an unapproved buyer              refused: receiver is not approved
+the lender sells to an approved buyer                allowed
+
+A plain copy minted by a keeper (no list on the public side)
+Bank A ledger: Alice sends Mallory 10 units          refused: receiver is not approved
+public chain: Alice sends Mallory 10 copies          allowed
+Bank A freezes Alice; Alice moves units at home      refused: wallet is frozen
+Alice moves copies on the public chain               allowed
+
+The copy with its own list and its own freeze
+public chain: Alice sends Mallory 10 copies          refused: receiver is not approved
+freeze sent to both ledgers, Alice tries to move     refused: wallet is frozen
