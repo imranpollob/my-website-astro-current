@@ -1,0 +1,129 @@
+title: "Tokenized deposit or stablecoin: what's the difference?"
+summary: Two kinds of digital dollar. Who owes you, what stands behind each one, and what moves when you pay.
+draft: false
+music: focus
+date: 2027-01-16T18:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 2 }
+cover:
+  figure: tk-deposits-vs-stablecoins/cover
+  intro: Both can show up as digital dollars on a ledger. But who owes you the dollar, and what stands behind it?
+  size: 32
+sources:
+  - { title: "BIS Bulletin 73", url: "https://www.bis.org/publ/bisbull73.htm" }
+  - { title: "GENIUS Act (Public Law 119-27)", url: "https://www.govinfo.gov/content/pkg/PLAW-119publ27/html/PLAW-119publ27.htm" }
+  - { title: "FDIC: final GENIUS Act rule", url: "https://www.fdic.gov/news/press-releases/2026/fdic-board-approves-final-rule-implementing-genius-act" }
+  - { title: "FDIC: deposit insurance", url: "https://www.fdic.gov/resources/deposit-insurance" }
+  - { title: "US Code 12, section 1821", url: "https://www.law.cornell.edu/uscode/text/12/1821" }
+  - { title: "Bank of England: money creation", url: "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/2014/money-creation-in-the-modern-economy.pdf" }
+  - { title: "Blockchain: Stablecoins", url: "https://imranpollob.com/shorts/bc-stablecoins/" }
+  - { title: "System Design: token issuers", url: "https://imranpollob.com/shorts/sd-token-issuer/" }
+
+cards:
+  - label: The puzzle
+    title: Alice pays her supplier.
+    text: Part one showed why banks want money on a ledger. Now Alice's company owes Bob's company forty thousand dollars. She banks at Bank A. Bob banks at Bank B. She pays with tokens. But there are two kinds of dollar token, and they move very differently.
+    figure: tk-deposits-vs-stablecoins/alice-pays
+    links: [{ text: "Part one", to: tk-why }]
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice's token is Bank A's promise. Bob has no account there. If he just holds it, who owes him?
+        options: [Bank A, Bank B]
+        answer: 0
+        why: A token is a promise by whoever issued it. Bob would be trusting a bank he never chose.
+      - q: Alice's bank records her balance on a new ledger. Who owes her the money now?
+        options: [The ledger, Still her bank]
+        answer: 1
+        why: A new record does not change who owes the money.
+
+  - label: The idea
+    title: Your balance is a promise.
+    text: A bank's book has two sides. One lists what the bank owns. The other lists what it owes. Your balance is on the owes side. It is the bank's promise to pay you. So for any money, ask who owes you.
+    figure: tk-deposits-vs-stablecoins/balance-promise
+
+  - label: The idea
+    title: Some promises can be handed on.
+    text: Some promises stay with a name, like your bank account. Others travel with the paper, like a gift voucher. Whoever holds it can claim it, and the shop's books do not change when it moves. The money versions are deposits and stablecoins.
+    figure: tk-deposits-vs-stablecoins/voucher-hands
+
+  - label: "Model one: tokenized deposit"
+    title: A new record, the same promise.
+    text: A tokenized deposit is that same bank promise, written as a token on a ledger. Bank A still owes Alice. What the bank owns does not change. And the United States deposit insurer says a token that meets the legal definition of a deposit is insured like any other.
+    figure: tk-deposits-vs-stablecoins/same-promise
+
+  - label: "Model two: stablecoin"
+    title: An issuer makes a new promise.
+    text: A stablecoin comes from an issuer. Alice sends it one hundred thousand dollars, and it mints as many coins. Under the GENIUS Act, at the time of writing, it must hold at least one dollar of safe reserves per coin. In our toy, that is a deposit at Bank A. The Blockchain short on stablecoins covers the peg.
+    figure: tk-deposits-vs-stablecoins/issuer-promise
+    links: [{ text: The Blockchain short on stablecoins, to: bc-stablecoins }]
+
+  - label: The difference
+    title: Different things stand behind them.
+    text: Most deposits are created when banks make loans, says the Bank of England. So a deposit is a claim on the whole bank, not on a pile of cash. Under that law, behind a stablecoin is a set aside pile of safe assets. The issuer may not reuse it, apart from a few listed cases. If the issuer fails, holders come first for that pile.
+    figure: tk-deposits-vs-stablecoins/what-backs
+
+  - label: "Walk: the deposit payment"
+    title: Burn, issue, settle.
+    text: In a design from a Bank for International Settlements bulletin, Alice's payment works like this. Bank A destroys forty thousand of her tokens. Bank B creates forty thousand new ones for Bob. And in the same step, forty thousand of central bank money moves from Bank A to Bank B.
+    figure: tk-deposits-vs-stablecoins/burn-issue-settle
+
+  - label: Watch out
+    title: Skip settlement, and a bank is left owed.
+    text: Why the central bank step? Say Bank A burns and Bank B issues, but no central bank money moves. Bank B now owes Bob, with only Bank A's promise to show for it. That is one bank lending to another by accident. Settling in central bank money removes that loan.
+    figure: tk-deposits-vs-stablecoins/unsettled-trap
+
+  - label: "Walk: the stablecoin payment"
+    title: Only the holder changes.
+    text: Now the stablecoin. Alice sends forty thousand coins to Bob, without asking the issuer. No bank book changes. The issuer's book does not change either. It owes the same total, just to different holders. Bob now holds the issuer's promise, not a deposit at his bank.
+    figure: tk-deposits-vs-stablecoins/coin-moves
+
+  - label: "Walk: cashing out"
+    title: To get a deposit, Bob redeems.
+    text: Say the issuer accepts Bob as a customer. He sends the coins back. The issuer burns them and pays from its reserve. Only now, in our toy, does forty thousand of central bank money go from Bank A to Bank B, and Bob's deposit grows. The System Design short on token issuers builds this flow.
+    figure: tk-deposits-vs-stablecoins/redeem
+    links: [{ text: The System Design short on token issuers, to: sd-token-issuer }]
+
+  - label: The difference
+    title: A coin has a market price.
+    text: A coin that passes hand to hand has a price of its own. It can slip below one dollar. The Bank for International Settlements bulletin points to old American bank notes, discounted by up to twenty percent far from home. A deposit payment in that design lands as your own bank's money, at face value.
+    figure: tk-deposits-vs-stablecoins/par-or-not
+
+  - label: The difference
+    title: Who can receive it?
+    text: In that design, a deposit token never leaves the bank's checked customers. Bob gets Bank B's token, not Bank A's. A stablecoin can reach any wallet the token allows, even one the issuer never checked. The same bulletin calls that a weakness.
+    figure: tk-deposits-vs-stablecoins/who-holds
+
+  - label: Watch out
+    title: Insurance follows the deposit.
+    text: In the United States, a stablecoin has no federal deposit insurance. Even reserves kept in a bank give coin holders no cover. A deposit is insured, up to a limit. At the time of writing, the standard amount is two hundred fifty thousand dollars per depositor, per bank. Most of a company's million sits above it.
+    figure: tk-deposits-vs-stablecoins/insurance-line
+
+  - label: Watch out
+    title: A bank's stablecoin is not its deposit.
+    text: One bank group can offer both. The law lets a bank's subsidiary, once approved, issue a stablecoin. It also says a deposit on a ledger is not a stablecoin. Same brand, same dollar sign, different promise. At the time of writing, these rules take effect on January eighteenth, two thousand twenty seven.
+    figure: tk-deposits-vs-stablecoins/two-doors
+
+  - quiz:
+      - q: Both bank at Bank A. Alice pays Bob in deposit tokens. Does central bank money move?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Bank A only changes whom it owes.
+      - q: Bob receives a stablecoin. Whose promise is it?
+        options: [His bank's, The issuer's]
+        answer: 1
+        why: The coin carries the issuer's debt.
+      - q: Why settle between banks in central bank money?
+        options: [No bank is owed, It gets insured]
+        answer: 0
+        why: Otherwise Bank A still owes Bank B.
+
+  - recap:
+      points:
+        - title: Ask who owes you.
+          text: Your bank, or an issuer.
+        - title: Watch what moves.
+          text: Bank books, or just the coin.
+        - title: Check what backs it.
+          text: A whole bank, or a reserve.
+      tagline: Same dollar, different promise.

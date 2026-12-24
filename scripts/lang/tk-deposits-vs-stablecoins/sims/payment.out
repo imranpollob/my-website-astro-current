@@ -1,0 +1,10 @@
+pay 40
+equity A 20 B 20
+start: A cbm 50 loans 150 alice 100 | B cbm 50 loans 150 bob 10 | issuer reserve 0 coins 0 | holds alice 0 bob 0
+deposit paid: A cbm 10 loans 150 alice 60 | B cbm 90 loans 150 bob 50 | issuer reserve 0 coins 0 | holds alice 0 bob 0
+unsettled: B owes bob 50, B new cbm 0, B is owed 40 by A
+same bank: central bank unchanged
+coins bought: A cbm 50 loans 150 alice 0 | B cbm 50 loans 150 bob 10 | issuer reserve 100 coins 100 | holds alice 100 bob 0
+coin paid: A cbm 50 loans 150 alice 0 | B cbm 50 loans 150 bob 10 | issuer reserve 100 coins 100 | holds alice 60 bob 40
+redeemed: A cbm 10 loans 150 alice 0 | B cbm 90 loans 150 bob 50 | issuer reserve 60 coins 60 | holds alice 60 bob 0
+balance 1000 above the limit 750
