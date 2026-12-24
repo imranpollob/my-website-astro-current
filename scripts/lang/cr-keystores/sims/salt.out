@@ -1,0 +1,3 @@
+Alice: password sunshine, salt 38b4e652 -> key 4fe9982b
+Bob: password sunshine, salt 2b902f89 -> key 3c624bfa
+same password, same salt: same key again. Other salt: other key.

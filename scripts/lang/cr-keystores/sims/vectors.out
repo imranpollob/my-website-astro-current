@@ -1,0 +1,12 @@
+pbkdf2: MAC, secret and address match the published vector; re-sealing gives the same file
+scrypt: MAC, secret and address match the published vector; re-sealing gives the same file
+pbkdf2: derived key, cipher key, MAC body and MAC all match
+scrypt n=262144 r=1 p=8
+right password: derived key fac192ce cipher key half fac192ce mac half bb5cc242
+ciphertext d172bf74 stored mac 2103ac29 computed 2103ac29
+private key 7a28b5ba address 008aeeda
+file salt ab0c78 iv 83dbcc
+wrong password 'testpassword1': derived key e6bdf52c computed mac 70048dc0, stored 2103ac29: rejected before decrypting
+iv first byte 83 -> 82: MAC still matches
+key opens with no error: 7a28b5ba -> 972e7fa8, 120 of 256 bits differ
+address 008aeeda -> d6aef1d7: a check against the wanted address catches it

@@ -1,0 +1,8 @@
+{
+  "sha256_seconds": 6.463607699879504e-07,
+  "scrypt_standard_seconds": 0.4736310810003488,
+  "scrypt_light_seconds": 0.036951632999262074,
+  "python": "3.12.12",
+  "load_1min": 5.46044921875,
+  "cpus": 12
+}
