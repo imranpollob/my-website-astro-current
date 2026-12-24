@@ -1,0 +1,124 @@
+title: How does a smart account send a transaction?
+summary: A smart account cannot start a transaction. ERC-4337 has it sign a UserOperation, a bundler carries it in, and the EntryPoint checks everyone before it runs anything.
+draft: false
+music: focus
+date: 2027-01-14T12:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 3 }
+cover:
+  figure: aa-erc4337/cover
+  intro: A smart account is a contract, and a contract cannot start anything. So how does it pay?
+  size: 34
+sources:
+  - { title: "ERC-4337: Account abstraction", url: "https://eips.ethereum.org/EIPS/eip-4337" }
+  - { title: "EntryPoint v0.8.0 source", url: "https://github.com/eth-infinitism/account-abstraction/blob/v0.8.0/contracts/core/EntryPoint.sol" }
+  - { title: "OpenZeppelin: Smart accounts", url: "https://docs.openzeppelin.com/contracts/5.x/accounts" }
+  - { title: "Blockchain: a transaction's life", url: "https://imranpollob.com/shorts/bc-transaction-life/" }
+  - { title: "Solidity: deploying a contract", url: "https://imranpollob.com/shorts/solidity-deploy/" }
+
+cards:
+  - label: The puzzle
+    title: Money in, but no way to send it.
+    text: Alice opens a new wallet in the exchange's app. Her account will be a contract that is not deployed yet. The exchange has already sent one ether to its address. Now she wants to pay Bob. Part one showed that a contract cannot start a transaction. And she has no plain account to start one.
+    figure: aa-erc4337/stuck-money
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Who can put Alice's payment on the chain?
+        options: [A helper who is repaid, Her contract by itself]
+        answer: 0
+        why: Only a transaction starts things. Someone else sends it, and is paid back.
+
+  - label: The general idea
+    title: Sign a slip, and someone carries it.
+    text: Think of a courier. You sign a slip saying what you want done. The courier gathers many slips and makes one trip. At the counter, every signature is checked first. Then each slip is carried out. The courier's fare comes out of your money.
+    figure: aa-erc4337/courier-slip
+
+  - label: ERC-4337
+    title: The slip is called a UserOperation.
+    text: It is not a transaction. It says which account is acting and what it should do. It sets how much gas it may use, and the most it pays for each unit. It carries a signature and a number that stops replays. A new account also names a factory to build it.
+    figure: aa-erc4337/op-fields
+
+  - label: Signing
+    title: Her key signs a fingerprint of it.
+    text: The wallet hashes every field except the signature. The hash also covers the chain, and the contract that will process it, called the EntryPoint. So a signature cannot be reused on another chain. Change the amount, and it no longer matches.
+    figure: aa-erc4337/signed-hash
+
+  - label: Bundlers
+    title: A bundler collects the slips.
+    text: UserOperations wait in their own pool, apart from the ordinary path in the Blockchain short on a transaction's life. A helper called a bundler picks up several. It packs them into one ordinary transaction, which calls the EntryPoint, and pays that transaction's gas up front.
+    figure: aa-erc4337/bundler-packs
+
+  - label: Loop one
+    title: First, everyone is checked.
+    text: The EntryPoint goes through the bundle twice. In the first loop, each account checks its own signature. As part two showed, a contract sets its own rules for that. The EntryPoint checks the nonce. Each account sets aside ether for the worst case. Nothing is paid out yet.
+    figure: aa-erc4337/check-loop
+
+  - label: All or nothing
+    title: One bad check stops them all.
+    text: With the EntryPoint we tested, one failed check undoes the whole transaction, good operations included. So a bundler tries each operation before sending. A later part shows why that trial has to be predictable.
+    figure: aa-erc4337/bad-check
+
+  - label: Loop two
+    title: Only then does anything run.
+    text: After every check has passed, the second loop starts. It calls each account with the action its operation asked for. Alice's account pays Bob. At the end, the EntryPoint pays the bundler the fees it collected.
+    figure: aa-erc4337/run-loop
+
+  - label: Addresses
+    title: The address exists before the account.
+    text: How did the exchange know where to send the money? A factory contract computes the address from the owner's key and a number called a salt. The Solidity short on deployment shows the trick. So anyone can work it out early, while nothing is there yet.
+    figure: aa-erc4337/early-address
+
+  - label: Deployment
+    title: The first operation builds it.
+    text: A new account's operation names the factory. In the first loop, the EntryPoint has the factory create the account at the promised address. Then that new account checks the signature, like any other. Our factory refuses a call from anyone else.
+    figure: aa-erc4337/factory-builds
+
+  - label: The walk
+    title: Alice's first payment, start to finish.
+    text: One ether waits at an empty address. Alice signs. The bundler delivers. The factory builds her account. The account checks her signature and sets aside the gas. Then it pays Bob. One operation did it all.
+    figure: aa-erc4337/first-walk
+
+  - label: Gas
+    title: The bundler is paid back.
+    text: In our test, the account set aside about twelve thousandths of an ether, the worst case. The real cost was about two and a half thousandths. The EntryPoint paid that to the bundler. The rest stays there as Alice's deposit for next time.
+    figure: aa-erc4337/paid-back
+
+  - label: Nonces
+    title: Nonces run in lanes.
+    text: The nonce has two parts, a lane key and a count. Each lane counts on its own. So an operation in one lane does not wait for another lane. A used number is refused, so the same operation cannot run twice.
+    figure: aa-erc4337/nonce-lanes
+
+  - label: Watch out
+    title: The bundle succeeds, your payment fails.
+    text: Alice asks to pay five ether, far more than she has. Her signature is fine, so the check passes. The payment reverts, but the transaction still succeeds. She pays the gas, and that nonce is used. So read the result of your own operation.
+    figure: aa-erc4337/hidden-failure
+
+  - label: Watch out
+    title: Put the owner into the address.
+    text: Picture a factory that computes the address from the salt alone, and sets the owner afterwards. Money waits there. Mallory sends an operation first, naming Mallory's key. The account appears, Mallory owns it, and the money leaves. The address must depend on the owner.
+    figure: aa-erc4337/owner-address
+
+  - quiz:
+      - q: What does the EntryPoint do before it runs any call?
+        options: [Checks every operation, Runs them one at a time]
+        answer: 0
+        why: First all checks, then all calls.
+      - q: The bundle transaction succeeded. Was Alice's payment made?
+        options: [Not necessarily, "Yes, always"]
+        answer: 0
+        why: Her call can revert inside a successful bundle. Read her operation's result.
+      - q: Why can money arrive before the account exists?
+        options: [Its address can be computed early, The bundler holds it]
+        answer: 0
+        why: A factory derives it from the owner and a salt.
+
+  - recap:
+      points:
+        - title: Sign, then hand it in.
+          text: A bundler carries it for you.
+        - title: Check all, then act.
+          text: One bad check stops the bundle.
+        - title: Bind the address.
+          text: The owner is part of it.
+      tagline: Check first. Then act.
