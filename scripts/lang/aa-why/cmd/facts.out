@@ -1,0 +1,13 @@
+  walk.supplier_milli 5500
+  walk.big_milli 5000
+  walk.after_big_milli 4500
+  idle.days 365
+  idle.balance_milli 10000
+  split.payments 10
+  split.after_milli 0
+  plain.before_milli 3000
+  plain.after_milli 0
+  walk.start_milli 10000
+  walk.limit_milli 1000
+  walk.small_milli 500
+  walk.after_small_milli 9500

@@ -1,0 +1,125 @@
+title: Why is an Ethereum account just one key?
+summary: Why a plain Ethereum account obeys one key and nothing else, what rules it cannot hold, and how account abstraction puts them into a contract.
+draft: false
+music: zen-lullaby-gears
+date: 2027-01-13T18:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 1 }
+cover:
+  figure: aa-why/cover
+  intro: One secret number runs a whole account. Lose it, or leak it, and the account has no rules to fall back on.
+  size: 34
+sources:
+  - { title: "ethereum.org: Accounts", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "Account abstraction", url: "https://ethereum.org/roadmap/account-abstraction/" }
+  - { title: "ERC-4337", url: "https://eips.ethereum.org/EIPS/eip-4337" }
+  - { title: "EIP-7702", url: "https://eips.ethereum.org/EIPS/eip-7702" }
+  - { title: "Blockchain: keys and addresses", url: "https://imranpollob.com/shorts/bc-keys-addresses/" }
+  - { title: "Blockchain: key custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "Solidity: signatures", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: Her phone is gone. Her money is not.
+    text: Alice keeps three ether in a wallet app. The only copy of her key is on her phone, and the phone falls into a river. Her money is still on the chain. Can anyone move it back to her?
+    figure: aa-why/phone-river
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The only copy of Alice's key is gone. Who can move her money?
+        options: [The network, Nobody]
+        answer: 1
+        why: A plain account obeys only its key. No one holds a spare.
+      - q: Mallory gets a copy of the key instead. How much can Mallory take?
+        options: [All of it, A daily limit]
+        answer: 0
+        why: The key is the only check, so there is no limit to hit.
+
+  - label: The general idea
+    title: One lock, and nothing else.
+    text: Picture a vault with one lock. Whoever holds the key takes what they like. The lock never asks who you are, or how much you take. Lose the key, and the door stays shut.
+    figure: aa-why/one-lock
+
+  - label: The better way
+    title: A better vault has rules.
+    text: Now add a rule panel to the door. It can cap each payment, ask two people to approve a big one, or replace a lost key. The rules belong to the vault, not to whoever holds a key.
+    figure: aa-why/rule-panel
+
+  - label: Ethereum
+    title: A plain account is that first vault.
+    text: Ethereum calls it an externally owned account. It is a key pair, one secret number that signs and one public one. On its own it holds no code, so it holds no rules. The Blockchain short on keys and addresses shows how the pair is made.
+    figure: aa-why/plain-account
+
+  - label: The problem
+    title: The key can do anything.
+    text: With the key, you can do anything the chain allows. Without it, you can do nothing. In our test, with fees set aside, one transfer sends all three of Alice's ether at once. Nothing asks for a second opinion.
+    figure: aa-why/any-thing
+
+  - label: A second story
+    title: Two owners want two signatures.
+    text: Bob and Alice run a shop. Any payment over one ether should need both of them. A plain account checks one signature, from one key. Share that key, and each of them holds the whole vault. Splitting a key happens off the chain. The Blockchain short on key custody shows how.
+    figure: aa-why/two-signatures
+
+  - label: More limits
+    title: It cannot bundle steps, or skip ether.
+    text: Approving a token and then spending it usually takes two transactions from a plain account. And the fee must be paid in ether. Hold tokens but no ether, and you cannot send them yourself.
+    figure: aa-why/steps-fees
+
+  - label: Contracts
+    title: A contract can hold rules.
+    text: Ethereum's other kind of account is a contract. It has no private key. Its code decides what happens. So the shop moves the money into a contract. Up to one ether, one owner can pay. Above that, both must agree.
+    figure: aa-why/contract-rules
+
+  - label: The walk
+    title: Small ones pass. Big ones wait.
+    text: The contract holds ten ether. Bob asks to pay a supplier half an ether, under the limit, so it pays. Next, five ether. That is over the limit, so the contract refuses. Alice approves that exact payment. Bob asks again, and now it pays. Four and a half ether remain.
+    figure: aa-why/walk-payments
+
+  - label: Watch out
+    title: A payment limit is not a daily limit.
+    text: Our rule checks one payment at a time. So one owner sends ten payments of one ether each. Every one is within the limit. The vault empties with no second approval. A spending rule must add up what already went out.
+    figure: aa-why/split-trap
+
+  - label: The catch
+    title: A contract cannot start anything.
+    text: A contract runs only when something calls it. Leave our vault alone for a year, and not one ether moves. Here, Bob and Alice still need plain accounts with ether, to sign the call and pay the fee.
+    figure: aa-why/waits-caller
+
+  - label: Account abstraction
+    title: Let the account decide.
+    text: Account abstraction makes your account itself a contract. Its code decides what counts as a valid signature, and which actions are allowed. One address can hold limits, approvals and recovery. The Solidity short on signatures shows a contract checking one.
+    figure: aa-why/let-it-decide
+
+  - label: Two paths
+    title: Someone still has to carry it in.
+    text: Later parts show two paths. In one, a helper called a bundler wraps your signed request in a normal transaction. In the other, a plain account borrows contract code. Either way, a key holder still starts the transaction.
+    figure: aa-why/two-paths
+
+  - label: Watch out
+    title: New rules do not retire old keys.
+    text: Any key that can still move funds is still a way in. A plain account that borrows code keeps its original key. That key can still send transactions, and change or remove the code. So guard it as before.
+    figure: aa-why/old-keys
+
+  - quiz:
+      - q: Why can't a plain account require two approvals on chain?
+        options: [One signature, Gas too high]
+        answer: 0
+        why: It has one key and no code, so the rule has nowhere to live.
+      - q: A contract wallet holds rules. Can it start a transaction by itself?
+        options: ["Yes, on a timer", "No, never"]
+        answer: 1
+        why: It runs only when called, so a key holder has to start things.
+      - q: A wallet caps each payment at one ether. What can a stolen owner key do?
+        options: [Split payments, Take only one]
+        answer: 0
+        why: A cap on each payment does not add up what already went out.
+
+  - recap:
+      points:
+        - title: One key, one lock.
+          text: Lose or leak it, no rescue.
+        - title: Rules in the account.
+          text: Limits and approvals.
+        - title: Mind the gaps.
+          text: Add up caps, watch old keys.
+      tagline: Give the account rules.
