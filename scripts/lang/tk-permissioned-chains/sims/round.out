@@ -1,0 +1,9 @@
+validators 5 quorum 4 faulty 1
+down 0 prepares 5 commits 5 added yes
+down 1 prepares 4 commits 4 added yes
+down 2 prepares 3 commits 0 added no
+waits 1 2 4 8 16 32 64 128 256 512
+ten failed rounds 1023 seconds 17 minutes
+smallest overlap 3
+one liar: two rival blocks never both reach the quorum
+rival block after a commit: at most 2 signatures

@@ -1,0 +1,130 @@
+title: What changes when banks run their own chain?
+summary: Who may join and send on a permissioned chain, how known validators make a block final at once, and why every member can still read every payment.
+draft: false
+music: lofi-house
+date: 2027-01-17T06:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 3 }
+cover:
+  figure: tk-permissioned-chains/cover
+  intro: Five banks run a chain that only approved members can join. Blocks become final at once. But can each bank read the others' payments?
+  size: 34
+sources:
+  - { title: "Besu: permissioning", url: "https://docs.besu-eth.org/private-networks/concepts/permissioning" }
+  - { title: "Besu: local permissioning", url: "https://docs.besu-eth.org/private-networks/how-to/use-local-permissioning" }
+  - { title: "Besu: QBFT", url: "https://docs.besu-eth.org/private-networks/how-to/configure/consensus/qbft" }
+  - { title: "EEA: QBFT specification", url: "https://entethalliance.org/specs/qbft/v1/" }
+  - { title: "Besu: privacy with Paladin", url: "https://docs.besu-eth.org/private-networks/concepts/privacy-with-paladin" }
+  - { title: "Besu: changelog", url: "https://github.com/besu-eth/besu/blob/main/CHANGELOG.md" }
+  - { title: "Besu maintainers: sunsetting features", url: "https://www.lfdecentralizedtrust.org/blog/sunsetting-tessera-and-simplifying-hyperledger-besu" }
+  - { title: "Blockchain: BFT quorums", url: "https://imranpollob.com/shorts/bc-bft-quorums/" }
+  - { title: "Blockchain: BFT voting", url: "https://imranpollob.com/shorts/bc-bft-voting/" }
+  - { title: "Blockchain: finality", url: "https://imranpollob.com/shorts/bc-finality/" }
+
+cards:
+  - label: The puzzle
+    title: Five banks, one chain.
+    text: Part one put banks on one shared record. Now five banks run that record together, as a chain. Each runs a computer that keeps a full copy. Bank A pays Bank B. Who gets in, who decides, and who can see it?
+    figure: tk-permissioned-chains/five-banks
+    links: [{ text: "Part one", to: tk-why }]
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Bank A pays Bank B on this chain. Bank C helps run it. Can Bank C read the payment?
+        options: ["Yes, it can", "No, it cannot"]
+        answer: 0
+        why: Bank C checks every payment, so it holds them all.
+      - q: Five computers vote on blocks, and two go dark. Three are a majority. Do blocks continue?
+        options: ["Yes, they do", "No, they stop"]
+        answer: 1
+        why: This chain needs four of the five.
+
+  - label: The idea
+    title: A club, not a town square.
+    text: Anyone can walk into a town square. A members' club checks a list at the door. A public chain is like the square. A permissioned chain is like the club. Only approved members get in.
+    figure: tk-permissioned-chains/club-door
+
+  - label: The worked example
+    title: Same contracts, new rules.
+    text: Besu is one Ethereum client that can run such a private network. It runs the same kind of smart contracts as Ethereum. What changes is who may join, who may send, and how blocks are agreed.
+    figure: tk-permissioned-chains/same-contracts
+
+  - label: First door
+    title: Which computers may connect.
+    text: A computer running the chain is called a node. With node permissioning, it connects only to nodes on its list. Bank A lists the other four. A stranger's node knocks, and is turned away.
+    figure: tk-permissioned-chains/node-list
+
+  - label: Second door
+    title: Which accounts may send.
+    text: An account is what signs transactions. Account permissioning lists the accounts a node will accept. A bank can add a client it has checked, or suspend one. Alice is listed. An unknown account is refused.
+    figure: tk-permissioned-chains/account-list
+
+  - label: Agreement
+    title: Known voters take turns.
+    text: Validators are the nodes that sign blocks. Here each bank runs one. Everyone knows who they are. A place on the validator list is the ticket, not mining power or a deposit. They take turns to propose the next block. This design is called QBFT.
+    figure: tk-permissioned-chains/known-voters
+
+  - label: The walk
+    title: One round, three waves.
+    text: It is Bank A's turn. It sends a block to everyone. Each validator checks it and tells the rest, prepare. Once a validator sees four prepares, it signs and says commit. Four commits, and the block is added. The Blockchain short on BFT voting explains why there are two votes.
+    figure: tk-permissioned-chains/one-round
+    links: [{ text: "The Blockchain short on BFT voting", to: bc-bft-voting }]
+
+  - label: Finality
+    title: Signed once, final at once.
+    text: Four is at least two thirds of five. The block carries those four signatures. There are no forks, so a payment never waits for more blocks on top. This holds while at most one validator misbehaves. The Blockchain shorts on quorums and finality show why.
+    figure: tk-permissioned-chains/signed-final
+
+  - label: Failure
+    title: One dark bank is fine.
+    text: Bank E's computer goes down. Four validators still answer. Four is enough, so blocks keep coming, and payments keep moving.
+    figure: tk-permissioned-chains/one-dark
+
+  - label: Failure
+    title: Two dark banks stop the chain.
+    text: Now Bank D goes dark too. Three signatures are one short, so no block is added. Each new round waits twice as long. One second, two, four, eight. In our toy, ten failed rounds take seventeen minutes. Once they return, Besu's docs say restarting all validators is the quickest way back.
+    figure: tk-permissioned-chains/two-dark
+
+  - label: Growing
+    title: A new bank joins by vote.
+    text: Bank F wants to be a validator. In one Besu setup, each bank that agrees puts its yes vote in a block it proposes. Once more than half have voted, three of five, Bank F is in. With six validators, a block still needs four signatures. Bank F must also go on the node lists.
+    figure: tk-permissioned-chains/vote-in
+
+  - label: Watch out
+    title: Every member can read it.
+    text: Now the catch. To check a block, a validator runs every transaction in it. So Bank A's payment to Bank B is stored by all five banks. Bank C, a rival, can read it. The door only keeps outsiders out.
+    figure: tk-permissioned-chains/everyone-reads
+
+  - label: Watch out
+    title: Privacy takes another layer.
+    text: Besu dropped its built in private transactions in twenty twenty five. At the time of writing, its docs describe a separate layer, Paladin. Private data stays with chosen members. The shared chain holds only a fingerprint. A separate network also works. A later part shows a ledger built around who sees what.
+    figure: tk-permissioned-chains/privacy-layer
+
+  - label: Watch out
+    title: Your list guards only your node.
+    text: Each node keeps its own account list. Bank A blocks Mallory's account, but Bank C has not updated its list. Mallory pays through Bank C. When Bank C proposes, every node accepts that block. Put shared rules where every node runs them, like the token contract. A later part shows how.
+    figure: tk-permissioned-chains/list-trap
+
+  - quiz:
+      - q: Why is a committed QBFT block final at once?
+        options: [Miners bury it deeper, Two thirds signed it]
+        answer: 1
+        why: With few enough liars, no rival block can gather as many.
+      - q: Bank A removes an account from its own node's list. Is it now blocked on the chain?
+        options: ["No, only at Bank A", "Yes, on every node"]
+        answer: 0
+        why: Another node can still put it in a block.
+      - q: Members must not see each other's payments. Is node permissioning enough?
+        options: ["Yes, it gates entry", "No, add privacy"]
+        answer: 1
+        why: It keeps outsiders out, not insiders.
+
+  - recap:
+      points:
+        - title: Lists guard entry.
+          text: For nodes and accounts.
+        - title: Signed is final.
+          text: By two thirds of known voters.
+        - title: Members see all.
+          text: Privacy needs another layer.
+      tagline: Permission to join is not privacy.

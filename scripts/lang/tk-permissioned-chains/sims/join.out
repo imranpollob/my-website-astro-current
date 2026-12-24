@@ -1,0 +1,4 @@
+block 1 proposer A votes 1 of 5 waits
+block 2 proposer B votes 2 of 5 waits
+block 3 proposer C votes 3 of 5 joins
+validators 6 quorum 4 faulty 1

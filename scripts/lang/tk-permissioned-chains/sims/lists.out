@@ -1,0 +1,3 @@
+payment A to B 5m stored by A B C D E
+node list: refused at A yes, accepted at C yes, moved on 5 of 5 nodes
+contract rule: moved on 0 of 5 nodes
