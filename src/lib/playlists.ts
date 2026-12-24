@@ -52,6 +52,21 @@ export const PLAYLISTS = {
     seoTitle: "Applied Cryptography for Wallet and Custody Engineers",
     description: "The cryptography wallets, exchanges and custody services use every day, from authenticated encryption to MPC signing.",
   },
+  solana: {
+    title: "Solana for Backend Engineers",
+    seoTitle: "Solana for Backend Engineers: Accounts, Fees and Finality",
+    description: "What a backend engineer must do differently to watch deposits, send payments and read data on Solana.",
+  },
+  "smart-accounts": {
+    title: "Wallets and Smart Accounts",
+    seoTitle: "Account Abstraction for Wallet Engineers: ERC-4337 and EIP-7702",
+    description: "How smart accounts work, from contracts that sign to ERC-4337, paymasters, session keys, EIP-7702 and recovery.",
+  },
+  tokenization: {
+    title: "Tokenization at Banks",
+    seoTitle: "Tokenization for Engineers: Tokenized Deposits, DvP and Private Ledgers",
+    description: "How banks put money and securities on ledgers, from tokenized deposits and transfer rules to atomic settlement.",
+  },
   solidity: {
     title: "Solidity",
     seoTitle: "Learn Solidity for Smart Contracts and Security",

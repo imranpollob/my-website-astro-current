@@ -1,4 +1,10 @@
 [
+  { "match": "^Besu\\b", "flags": "", "say": "bay soo" },
+  { "match": "^Daml\\b", "flags": "", "say": "dammel" },
+  { "match": "^UserOperation", "flags": "", "say": "user operation" },
+  { "match": "^Kinexys\\b", "flags": "", "say": "kin ex iss" },
+  { "match": "^BUIDL\\b", "flags": "", "say": "build" },
+  { "match": "^Token-2022\\b", "flags": "", "say": "token twenty twenty two" },
   { "match": "^Revm\\b", "flags": "", "say": "rev em" },
   { "match": "^Miri\\b", "flags": "", "say": "Meery" },
   { "match": "^FnMut\\b", "flags": "", "say": "F N mut" },

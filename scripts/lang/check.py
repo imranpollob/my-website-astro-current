@@ -19,14 +19,15 @@ Rust (Cargo.toml at the top, edition 2024, no dependencies):
   fail/<name>.rs         code that must NOT compile; fail/<name>.err holds text the error must contain
 
 Solidity (foundry.toml at the top, solc 0.8.39; lib/ is linked to ~/.cache/sol-libs, which holds
-forge-std and OpenZeppelin Contracts v5.7.0; build output goes to /tmp, not the repo):
+forge-std, OpenZeppelin Contracts v5.7.0 and the eth-infinitism account-abstraction v0.8.0 EntryPoint;
+build output goes to /tmp, not the repo; a Solidity short may also have sims/, checked as below):
   src/*.sol, test/*.t.sol  `forge build` must pass and every test in `forge test` must pass
   fail/<name>.sol        code that must NOT compile; fail/<name>.err holds text the error must contain
   cmd/<name>.sh          a shell command run from the project (cast, forge, chisel, a short anvil session);
   cmd/<name>.out         every non-empty line of it must appear in the command's output (exit code not checked)
 
 Blockchain concept shorts (sims/ at the top). Sims run from sims/ with the shared env ~/.cache/bc-venv
-(Python 3.12 + py_ecc 8.0.0 for BLS12-381, pycryptodome 4.8.0 for keccak), as `python -s` with
+(Python 3.12 + py_ecc 8.0.0, pycryptodome 4.8.0, solders 0.29.0 for Solana), as `python -s` with
 PYTHONHASHSEED=0, so a sim can import a helper module from sims/ (a name starting with _ is not run):
   sims/<name>.py         a simulation that computes every number a card shows; it must exit 0, so
                          assert the facts the card states inside it
@@ -196,6 +197,9 @@ def main() -> int:
         errs, n = check_rust(d, slug)
     elif (d / "foundry.toml").exists():
         errs, n = check_sol(d, slug)
+        if (d / "sims").is_dir():
+            e2, n2 = check_sims(d)
+            errs, n = errs + e2, n + n2
     elif (d / "sims").is_dir():
         errs, n = check_sims(d)
     else:
