@@ -1,0 +1,125 @@
+title: Who pays the gas when the user has none?
+summary: A paymaster is a contract that pays a user's gas from its own deposit. How it says yes, how it takes tokens instead, and how to keep fake accounts from draining it.
+draft: false
+music: marimba
+date: 2027-01-15T06:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 5 }
+cover:
+  figure: aa-paymasters/cover
+  intro: Alice holds tokens and no ether at all. Her first swap still goes through. So who paid the gas?
+  size: 36
+sources:
+  - { title: "ERC-4337: Account abstraction", url: "https://eips.ethereum.org/EIPS/eip-4337" }
+  - { title: "ERC-7562: Validation rules (in review)", url: "https://eips.ethereum.org/EIPS/eip-7562" }
+  - { title: "EntryPoint v0.8.0 source", url: "https://github.com/eth-infinitism/account-abstraction/blob/v0.8.0/contracts/core/EntryPoint.sol" }
+  - { title: "OpenZeppelin: paymasters", url: "https://docs.openzeppelin.com/community-contracts/paymasters" }
+  - { title: "Pimlico: sponsorship policies", url: "https://docs.pimlico.io/guides/how-to/sponsorship-policies" }
+  - { title: "System Design: rate limiting", url: "https://imranpollob.com/shorts/sd-rate-limiting/" }
+  - { title: "Solidity: signatures", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: Tokens, but no gas.
+    text: Alice just signed up to the exchange's app. Her account holds fifty tokens and no ether. She wants to swap them. Part three showed that her account sets aside ether to pay the bundler. It has none to set aside.
+    figure: aa-paymasters/no-gas
+    links: [{ text: "Part three", to: aa-erc4337 }]
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Who can pay the gas for Alice's swap?
+        options: [A contract that agrees, Her tokens on their own]
+        answer: 0
+        why: A contract can agree to pay for her operation. Nothing happens by itself.
+
+  - label: The general idea
+    title: A sponsor leaves money up front.
+    text: Picture a shop that pays for your delivery. The shop leaves money with the courier in advance. You still sign for your own parcel. The courier takes the fare from the shop's money, not yours.
+    figure: aa-paymasters/shop-pays
+
+  - label: ERC-4337
+    title: That sponsor is a paymaster.
+    text: A paymaster is a contract that agrees to pay for other people's operations. It first puts ether into the EntryPoint, as a deposit. Alice's operation then names the paymaster in one of its fields.
+    figure: aa-paymasters/paymaster-deposit
+
+  - label: Loop one
+    title: The bill moves to the deposit.
+    text: In the first loop, Alice's account checks her signature, and is asked for no money. Then the EntryPoint holds the worst case from the paymaster's deposit, and asks the paymaster whether it will pay. The paymaster refuses that question from anyone but the EntryPoint.
+    figure: aa-paymasters/bill-moves
+
+  - label: Verifying paymaster
+    title: The app's backend stamps it.
+    text: How does the paymaster know to say yes? The app's backend signs each operation it wants to pay for. Call that signature the stamp, and the paymaster verifies it. With the EntryPoint we tested, the backend stamps first, and Alice signs last. The Solidity short on signatures shows how typed data is signed.
+    figure: aa-paymasters/backend-stamp
+    links: [{ text: "The Solidity short on signatures", to: solidity-signatures }]
+
+  - label: The stamp
+    title: One stamp, one operation.
+    text: The stamp covers who is sending, what they will do, the gas limits and price, a nonce and a deadline. It also names the chain and this paymaster. So Mallory cannot copy it onto another operation. Change the swap amount, and it fails. Wait past the deadline, and it fails.
+    figure: aa-paymasters/stamp-scope
+
+  - label: The walk
+    title: Alice's first swap, with no ether.
+    text: Her account does not exist yet. The backend stamps the operation, and Alice signs. The bundler delivers it. The EntryPoint builds her account, which checks her signature. Then it holds the worst case from the deposit, and the paymaster checks the stamp. Then the swap runs.
+    figure: aa-paymasters/first-swap
+
+  - label: The walk
+    title: Only the real cost is kept.
+    text: In our test, the deposit started at one ether. The worst case was seventeen thousandths. The swap really cost about three point four thousandths, and the rest went back. Alice's ether stayed at zero.
+    figure: aa-paymasters/real-cost
+
+  - label: Failed calls
+    title: A failed swap still costs.
+    text: Now suppose the swap asks for more tokens than Alice holds. It reverts, yet the bundle still succeeds. In our test, the paymaster paid about two point seven thousandths anyway. So count every stamp you sign, not only the swaps that work.
+    figure: aa-paymasters/reverted-still-paid
+
+  - label: Token paymaster
+    title: Or Alice pays in tokens.
+    text: A token paymaster still pays ether, but takes tokens from Alice, who must allow it first. It needs a price, and ours is a fixed toy rate. It takes the worst case before the swap, and returns the extra after. For the reason in part four, it also needs a stake on the public mempool, at the time of writing.
+    figure: aa-paymasters/token-paymaster
+    links: [{ text: "part four", to: aa-validation-rules }]
+
+  - label: Watch out
+    title: Never charge only afterwards.
+    text: A shortcut is to check a user's balance now, and take the tokens after. But the user's call runs in between. Mallory's call moves all the tokens away, so the charge fails. In our test, the EntryPoint undid the call, and the paymaster paid the gas for nothing. Take the worst case first.
+    figure: aa-paymasters/charge-after
+
+  - label: Watch out
+    title: Free gas draws fake accounts.
+    text: New accounts are free to make. Mallory can ask for a free first swap from thousands of them. Each one costs Mallory nothing, and costs the paymaster real gas. In our toy model, after three hundred and sixty three fake accounts, a one ether deposit could not cover one more. New users were refused.
+    figure: aa-paymasters/fake-flood
+
+  - label: Watch out
+    title: A cap per account does nothing.
+    text: So allow one free swap per account. Nothing changes, because every fake account is new. A daily budget alone protects the deposit, but Mallory uses most of it up. In our toy model, only one of twenty real customers got through.
+    figure: aa-paymasters/account-cap
+
+  - label: The fix
+    title: Limit the customer, then the day.
+    text: The backend stamps only for signed in customers, one free first swap each. It also stops when the day's budget cannot cover another worst case. In our toy model, Mallory gets one, and all twenty real customers are served. So signing up must be hard to fake. The System Design short on rate limiting shows what to count by.
+    figure: aa-paymasters/customer-cap
+    links: [{ text: "The System Design short on rate limiting", to: sd-rate-limiting }]
+
+  - quiz:
+      - q: In a sponsored operation, where does the gas money come from?
+        options: [The paymaster's deposit, Alice's account balance]
+        answer: 0
+        why: The EntryPoint charges the deposit the paymaster put in.
+      - q: Why take the tokens before the call, not after?
+        options: [The call can move them, Calls never move tokens]
+        answer: 0
+        why: A charge after the call can fail, and the paymaster still pays.
+      - q: Why is one free swap per account a weak limit?
+        options: [New accounts are free, Accounts expire fast]
+        answer: 0
+        why: Every fake account is new. Limit the customer instead.
+
+  - recap:
+      points:
+        - title: A sponsor pays.
+          text: Gas comes from its deposit.
+        - title: Approve one thing.
+          text: One operation, a short window.
+        - title: Cap the person.
+          text: New accounts cost nothing.
+      tagline: Free for the user, never free.
