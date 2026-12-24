@@ -1,0 +1,125 @@
+title: Why are banks putting money on a ledger?
+summary: Why a trade and its payment can drift apart, what one shared ledger changes, and what it does not, told through an intraday repo.
+draft: false
+music: deep-house
+date: 2027-01-16T12:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 1 }
+cover:
+  figure: tk-why/cover
+  intro: Bank B needs cash for a few hours. On a shared ledger, it can borrow against its bonds in minutes. See why that matters.
+  size: 34
+sources:
+  - { title: "BIS and CPMI: tokenisation", url: "https://www.bis.org/publications/tokenisation-context-money-and-other-assets-concepts-and-implications-central-banks.pdf" }
+  - { title: "BIS 2023: unified ledger", url: "https://www.bis.org/publications/aer-2023/blueprint-future-monetary-system-improving-old-enabling-new" }
+  - { title: "BIS 2025: next system", url: "https://www.bis.org/publications/aer-2025/next-generation-monetary-financial-system" }
+  - { title: "Investor.gov: T+1", url: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/new-t1-settlement-cycle-what-investors-need-know-investor-bulletin" }
+  - { title: "ICMA: what is a repo?", url: "https://www.icmagroup.org/market-practice-and-regulatory-policy/repo-and-collateral-markets/icma-ercc-publications/frequently-asked-questions-on-repo/1-what-is-a-repo/" }
+  - { title: "ICMA: repo collateral", url: "https://www.icmagroup.org/market-practice-and-regulatory-policy/repo-and-collateral-markets/icma-ercc-publications/frequently-asked-questions-on-repo/20-how-do-repo-parties-ensure-they-have-enough-collateral/" }
+  - { title: "J.P. Morgan: repo", url: "https://www.jpmorgan.com/kinexys/digital-assets/digital-financing" }
+  - { title: "J.P. Morgan: case study", url: "https://www.jpmorgan.com/kinexys/content-hub/digital-financing" }
+  - { title: "System Design: ledgers", url: "https://imranpollob.com/shorts/sd-ledger/" }
+  - { title: "Blockchain: why blockchains", url: "https://imranpollob.com/shorts/bc-why-blockchain/" }
+
+cards:
+  - label: The puzzle
+    title: Cash for just a few hours.
+    text: Bank B owns plenty of bonds, but at ten o'clock it is short of cash. It only needs it until three. The usual choices are an overnight deal, or a credit line for the day. J.P. Morgan says those can be costly and clumsy.
+    figure: tk-why/short-cash
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Bank B sends its bonds in the morning. The cash is due later. Bank A fails in between. What is at risk for Bank B?
+        options: [The whole amount, Only a little time]
+        answer: 0
+        why: It delivered and got nothing back yet.
+      - q: Each bank writes the trade in its own book. One types it wrong. When is that found?
+        options: [When they compare, At once]
+        answer: 0
+        why: Separate books clash only when somebody matches them.
+
+  - label: The wait
+    title: A deal now, a swap later.
+    text: Bank A agrees on Monday to buy bonds from Bank B. The swap, called settlement, comes later. In the United States it is usually the next business day, at the time of writing. Some markets take two. If Bank B fails first, Bank A must buy again, and in our toy that costs two million more. That is replacement cost risk.
+    figure: tk-why/price-waits
+
+  - label: The worst case
+    title: Split the swap, risk it all.
+    text: The two sides of a trade are its legs. Say Bank A sends the cash at ten, and the bonds are due at three. If Bank B fails in between, Bank A can lose the whole amount. That is principal risk. Markets already fight it by moving one leg only if the other moves too. It is called delivery versus payment.
+    figure: tk-why/split-risk
+
+  - label: Today
+    title: Everyone keeps their own books.
+    text: Bank A, Bank B and a custodian, the firm that holds the bonds, each keep records. They send messages, then compare them, which is called reconciliation. In our toy, a typo shows up only then. The System Design short on ledgers goes deeper.
+    figure: tk-why/two-books
+    links: [{ text: "The System Design short on ledgers", to: sd-ledger }]
+
+  - label: The shift
+    title: One record, shared.
+    text: Tokenization means putting money or bonds on a programmable ledger as tokens. Both banks read the same record, so there are no two copies to match. Such a ledger could also run around the clock. Who gets to see what is a later part.
+    figure: tk-why/shared-record
+
+  - label: One step
+    title: Both legs move, or neither.
+    text: On one ledger, the cash token and the bond token can swap in a single step. This is called atomic settlement. If Bank A has no cash, the bonds stay put too. A later part shows how that swap is built.
+    figure: tk-why/both-or-neither
+
+  - label: The worked example
+    title: A repo is a loan with a backup.
+    text: In a repo, Bank B sells bonds to Bank A and promises to buy them back later, for a bit more. It behaves like a secured loan. The extra is the repo interest. If Bank B never pays, Bank A can sell the bonds.
+    figure: tk-why/repo-loan
+
+  - label: The setup
+    title: First, both sides get ready.
+    text: J.P. Morgan describes its intraday repo like this, at the time of writing. Bank B sets bonds aside. The system checks them and records a claim on them. Bank A moves cash into a deposit account on the ledger. Then both sign the terms.
+    figure: tk-why/get-ready
+
+  - label: The walk
+    title: "Ten o'clock: the swap."
+    text: At the agreed time, the ledger moves cash to Bank B and the claim on the bonds to Bank A, at once. Neither side waits on the other. Bank B then moves the cash to its ordinary account to use it.
+    figure: tk-why/cash-swaps
+
+  - label: The walk
+    title: "Three o'clock: it unwinds."
+    text: Before three, the system puts the cash plus interest from Bank B back on the ledger. Then a smart contract, a program on the ledger, swaps again. The cash goes to Bank A, and the claim returns to Bank B. Interest is counted to the minute.
+    figure: tk-why/code-unwinds
+
+  - label: Rules in code
+    title: Code could call for more.
+    text: Bonds can lose value while Bank A holds them. The lender should then ask for more, called a margin call. Code on the ledger could check the value by a rule. In our toy, the bonds fall four percent, so Bank A asks for about four million more.
+    figure: tk-why/margin-call
+
+  - label: Watch out
+    title: Instant swaps need cash now.
+    text: Many systems net. They add up the day's trades and pay only the difference. Settling each at once means the full cash must be ready at that moment. In our toy, Bank A needed twenty million with netting, but one hundred million one trade at a time.
+    figure: tk-why/netting-cash
+
+  - label: Watch out
+    title: The token is not the bond.
+    text: The ledger moved a claim. The bond can stay with the custodian. Whether the claim holds depends on the law, and token and bond can fail to match. So outside records still matter. The Blockchain short on why blockchains exist shows this limit.
+    figure: tk-why/token-not-bond
+    links: [{ text: "The Blockchain short on why blockchains", to: bc-why-blockchain }]
+
+  - quiz:
+      - q: A trade settles in two days. The seller fails tomorrow. What is the buyer's risk?
+        options: [Losing the money, Buying again for more]
+        answer: 1
+        why: No money has moved, but the trade must be replaced.
+      - q: What does atomic settlement promise?
+        options: [All or nothing, A fixed price]
+        answer: 0
+        why: It ties the legs together. It says nothing about prices.
+      - q: Instant settlement replaces netting. What goes up?
+        options: [Cash needed now, Time to settle]
+        answer: 0
+        why: Each trade needs its full cash at once.
+
+  - recap:
+      points:
+        - title: Waiting is risk.
+          text: Someone is exposed meanwhile.
+        - title: One record, one step.
+          text: Cash and bonds move together.
+        - title: It has a price.
+          text: Have cash ready. Check the asset.
+      tagline: Move both legs, or neither.

@@ -1,0 +1,4 @@
+trades 1:100 2:250 3:80
+separate books break trade 2 bank_a 250 bank_b 205
+custodian book 1:100 2:250 3:80
+shared record rejects mismatched trade 2

@@ -1,0 +1,7 @@
+price 100.0
+path 100 100.25 99.75 100.25 100.75 101 101.25 101.75 102.25 101.75 102.25 101.75 101.25 100.75 101 101.5 101 101.25 101.75 101.5 101.25 101.5 102 101.75 101.25 101.5 101.75 102 101.75 101.5 101 100.75 101 100.5 100.75 101.25 101.5 101 100.75 101 100.75 101.25 100.75 101.25 101.5 101.75 101.5 101.75 102
+peak replacement cost 2.25 at hour 8
+end price 102 replacement cost at settlement 2
+split cash sent 10 bonds due 15 principal at risk 100 hours 5
+split buyer loss by failure point 0 100 0
+atomic principal at risk 0
