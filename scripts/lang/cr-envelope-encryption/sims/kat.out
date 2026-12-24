@@ -1,0 +1,2 @@
+GCM encrypt vector: ciphertext and tag match
+GCM decrypt FAIL vector: rejected

@@ -1,0 +1,127 @@
+title: How do you protect a million secrets with one key?
+summary: Lock each secret with its own small key, then lock that key with one master key that never leaves its vault.
+draft: false
+music: marimba
+date: 2027-01-08T18:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 4 }
+cover:
+  figure: cr-envelope-encryption/cover
+  intro: A custody service keeps a million key shares. One master key can protect them all without ever touching one.
+  size: 33
+sources:
+  - { title: "NIST: key management", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf" }
+  - { title: "AWS: envelope", url: "https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html" }
+  - { title: "Google: envelope", url: "https://docs.cloud.google.com/kms/docs/envelope-encryption" }
+  - { title: "AWS: data keys", url: "https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html" }
+  - { title: "AWS: context", url: "https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html" }
+  - { title: "AWS: policies", url: "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html" }
+  - { title: "AWS: logs", url: "https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html" }
+  - { title: "AWS: rotation", url: "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html" }
+  - { title: "AWS: re-encrypt", url: "https://docs.aws.amazon.com/kms/latest/APIReference/API_ReEncrypt.html" }
+  - { title: "Google: rotation", url: "https://docs.cloud.google.com/kms/docs/key-rotation" }
+  - { title: "AWS: deletion", url: "https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html" }
+  - { title: "Secrets management", url: "https://imranpollob.com/shorts/secrets-management/" }
+  - { title: "System Design: signing", url: "https://imranpollob.com/shorts/sd-signing-service/" }
+
+cards:
+  - label: The problem
+    title: One key on everything is a trap.
+    text: A custody service holds a share of each wallet's key, say a million of them. Part one locked and tagged a record. Part three made a key from a password, but nobody types one here. The easy plan is one master key for every share. Then each server that opens shares must hold that key. Steal it once, and every share opens.
+    figure: cr-envelope-encryption/one-key
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One master key locks every share directly. You must replace that key. What has to be locked again?
+        options: [Every share, Only the new key]
+        answer: 0
+        why: Each share was locked with the old key itself.
+
+  - label: The idea
+    title: Give every secret its own small key.
+    text: Alice has many letters to keep private. For each one, she makes a fresh key and locks the letter with it. Then she locks that small key with one master key, keeps it beside the letter, and throws away the open one. The small one is called a data key. This is envelope encryption.
+    figure: cr-envelope-encryption/two-envelopes
+
+  - label: The vault
+    title: The master key never comes out.
+    text: The master key lives in a vault built for keys. Clouds call it a key management service. You send in a locked data key, and get back an open one. Google says the master key never leaves its key service. The Identity short on secrets management put secrets in a vault. This one keeps its key in and does the work there.
+    figure: cr-envelope-encryption/the-vault
+
+  - label: The blockchain case
+    title: Each share sits beside its locked key.
+    text: In the custody database, one row holds two things. The share, locked with its own data key. And that data key, locked with the master key. In our toy, the locked key is sixty bytes, however big the thing it protects.
+    figure: cr-envelope-encryption/the-row
+
+  - label: Saving a share
+    title: Lock the share, then drop the open key.
+    text: A new share arrives. The signer asks the vault for a data key. It gets two copies, one open and one locked. It locks the share with the open copy. It stores the locked share with the locked key. Then it erases the open copy from memory.
+    figure: cr-envelope-encryption/save-walk
+
+  - label: Opening a share
+    title: Opening needs a call the vault can check.
+    text: Alice withdraws, so wallet two's share is needed. The signer sends its locked data key to the vault. The vault checks that this caller may use the master key, and records the call. It sends back the open data key. The signer opens the share, then erases the key.
+    figure: cr-envelope-encryption/open-walk
+
+  - label: Stolen database
+    title: A copied database opens nothing.
+    text: Mallory copies the whole database. Every share is locked, and so is every data key. The one key that opens them was never there. Mallory has to ask the vault, and the vault refuses a caller it does not allow. It can record that attempt too.
+    figure: cr-envelope-encryption/stolen-copy
+
+  - label: The limit
+    title: A broken-in server can still ask.
+    text: Now Mallory takes over the signer itself. The signer is allowed to open shares, so the requests look right, and the vault answers them. Its rules and its log are what you have left. The System Design short on signing services met the same limit.
+    figure: cr-envelope-encryption/inside-server
+
+  - label: Bind it
+    title: Tie the locked key to its wallet.
+    text: Part one bound a wallet id to a tag. Do the same when you lock a data key. Amazon calls this an encryption context. Move wallet three's locked key into wallet two's row, and the vault refuses to open it. The id is not secret, so rules and logs can see it.
+    figure: cr-envelope-encryption/bound-key
+
+  - label: Rotation
+    title: New master key, same locked shares.
+    text: Rules may require a new master key. Rotating adds a new version inside the vault. Then a job passes each locked data key through the vault. It opens with the old version, and locks with the new one. The locked shares are not changed or even opened.
+    figure: cr-envelope-encryption/rewrap
+
+  - label: Why it pays
+    title: Rewrap the key, not the data.
+    text: Without envelopes, a new key means opening and locking all the data again. With them, you rewrite only the locked data key. For one tiny share, that saves nothing. For a one megabyte backup in our toy, sixty bytes stand in for over a million. A million shares still means a million small calls.
+    figure: cr-envelope-encryption/sizes
+
+  - label: Watch out
+    title: Rotating alone rewraps nothing.
+    text: Switching on rotation leaves your old locked data keys as they were. Amazon and Google both say so. The old version stays, so they still open. Google warns that destroying a version still in use can lose data. Rewrap first, check every row, and only then destroy.
+    figure: cr-envelope-encryption/old-version
+
+  - label: Watch out
+    title: A leaked data key stays leaked.
+    text: Say Mallory copies one open data key from a server's memory. A new master key does not help, since that share is still locked with that data key. Lock the share again under a new data key. Only one share was exposed. If Mallory copied the locked share too, treat that share as stolen.
+    figure: cr-envelope-encryption/leaked-key
+
+  - label: Watch out
+    title: Lose the master key, lose everything.
+    text: One key at the top is also one thing you must not lose. Delete it, and every locked data key stays locked for good. Amazon makes you wait at least seven days before a key is deleted. If you are not sure, disable it instead.
+    figure: cr-envelope-encryption/lost-master
+
+  - quiz:
+      - q: Mallory steals the locked shares and their locked data keys. What can they open?
+        options: [Nothing by itself, Every share]
+        answer: 0
+        why: The master key stayed in the vault.
+      - q: You rotate the master key. What happens to old locked data keys?
+        options: [They are rewritten at once, They stay on the old version]
+        answer: 1
+        why: Rewrapping is a separate job you run.
+      - q: One data key leaks. Does a new master key fix it?
+        options: ["Yes", "No, lock that share again"]
+        answer: 1
+        why: The share is still locked with the leaked key.
+
+  - recap:
+      points:
+        - title: A key per secret.
+          text: The master key locks each one.
+        - title: Master key stays in.
+          text: A vault checks who asks.
+        - title: Rotate, then rewrap.
+          text: The data itself can stay.
+      tagline: One key guards the keys.

@@ -1,0 +1,8 @@
+direct: a new master key means 1000 of 1000 shares opened and locked again
+rotate only: 0 of 1000 rows changed, all still open under version 1
+destroy version 1 before rewrapping: 0 of 1000 rows open
+rewrap: 1000 vault calls, 1000 locked keys changed, 0 shares changed
+then destroy version 1: 1000 of 1000 rows open
+32 byte share: direct rewrites 60 bytes, envelope rewrites 60 bytes
+1 MiB backup: direct rewrites 1048604 bytes, envelope rewrites 60 bytes
+a million shares: 1000000 rewrap calls, 60 bytes each

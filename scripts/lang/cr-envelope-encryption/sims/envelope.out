@@ -1,0 +1,8 @@
+1000 shares, 1000 different data keys, all rows open
+locked data key: 60 bytes
+1 MiB backup: its locked data key is 60 bytes
+stolen copy: no share, data key or master key appears in it
+mallory: refused, and the refusal is in the log
+signer: served, and the call is in the log
+wallet 3's locked key and share in wallet 2's row: the vault refuses
+only wallet 3's locked key in wallet 2's row: the vault refuses
