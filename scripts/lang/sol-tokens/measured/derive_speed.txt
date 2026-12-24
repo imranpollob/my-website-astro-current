@@ -1,0 +1,1 @@
+100000 derivations in 0.92 s (x86_64, one thread, solders)

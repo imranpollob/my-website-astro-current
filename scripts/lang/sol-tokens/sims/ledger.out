@@ -1,0 +1,7 @@
+first deposit: index says bob amount 25
+failed transfer: the new account is undone too
+withdrawal: wallet address refused, derived account accepted
+watch by address: 25  match owner and mint: 35
+after 3 rounds: exchange paid 2263425 mallory holds 2263425
+three accounts: supply of each mint is the sum of its balances
+storage deposit for 165 bytes: 754475 lamports = 0.000754475 SOL

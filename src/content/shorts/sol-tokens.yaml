@@ -1,0 +1,127 @@
+title: How do tokens work on Solana?
+summary: Mints, one token account per holder, and the account address an exchange can work out before it exists.
+draft: false
+music: acoustic
+date: 2027-01-13T06:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 6 }
+cover:
+  figure: sol-tokens/cover
+  intro: A million users hold USDC at your exchange. Where does each balance live, and how do you find it?
+  size: 36
+sources:
+  - { title: "Tokens", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/tokens/index.mdx" }
+  - { title: "Token accounts", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/tokens/basics/create-token-account.mdx" }
+  - { title: "PDA derivation", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/core/pda/pda-derivation.mdx" }
+  - { title: "Address code", url: "https://github.com/solana-program/associated-token-account/blob/program%40v8.0.0/interface/src/address.rs" }
+  - { title: "Payments", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/payments/send-payments/basic-payment.mdx" }
+  - { title: "Verify address", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/payments/send-payments/verify-address.mdx" }
+  - { title: "Transfer code", url: "https://github.com/solana-program/token/blob/program%40v9.0.0/program/src/processor.rs" }
+  - { title: "Closing", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/tokens/basics/close-account.mdx" }
+  - { title: "Transfer fees", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/tokens/extensions/transfer-fees.mdx" }
+  - { title: "Transfer hook", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/tokens/extensions/transfer-hook.mdx" }
+  - { title: "RPC objects", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/json-structures.mdx" }
+  - { title: "Rent query", url: "https://github.com/solana-foundation/solana-com/blob/main/apps/docs/content/docs/en/rpc/http/getminimumbalanceforrentexemption.mdx" }
+  - { title: "Solidity: ERC-20", url: "https://imranpollob.com/shorts/solidity-erc20/" }
+  - { title: "Blockchain: deposits", url: "https://imranpollob.com/shorts/bc-exchange-deposits/" }
+
+cards:
+  - label: The puzzle
+    title: Money is coming. Where to look?
+    text: Bob is new to the exchange, and gets a deposit address. Bob sends twenty five USDC to it from an outside wallet. Just before, the watcher asked the network for that address's token accounts. The list was empty. So what should the watcher watch?
+    figure: sol-tokens/nowhere-to-look
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: No token account exists yet. Can the watcher still know where the USDC will land?
+        options: ["No, wait for it", "Yes, compute it"]
+        answer: 1
+        why: The address follows from facts the exchange already has.
+      - q: A sender names a wallet address as the destination of a token transfer. Then?
+        options: ["The wallet gets it", "The transfer fails"]
+        answer: 1
+        why: Tokens move only between token accounts.
+
+  - label: The general idea
+    title: Compute it. Skip the directory.
+    text: Picture lockers at a club. Your locker number is worked out from your name and the kind of locker. No desk keeps a list. Anyone who knows those two facts can walk straight to it, even before it is used. Solana finds token balances the same way.
+    figure: sol-tokens/locker-formula
+
+  - label: The mint
+    title: One mint for each token.
+    text: A mint is the account that stands for one token. USDC has one mint. It records the total supply and the decimals. USDC has six, so one USDC is a million small units. It can also name who may create more, and who may freeze an account.
+    figure: sol-tokens/one-mint
+
+  - label: Token accounts
+    title: One balance, one account.
+    text: Part one showed that tokens sit in accounts of their own. Each one records a mint, an owner and an amount. So Alice with two kinds of token needs two accounts. The Solidity short on ERC-20 shows another design, where one contract holds every balance.
+    figure: sol-tokens/token-accounts
+
+  - label: The usual account
+    title: Three inputs give one address.
+    text: Each wallet has a usual account for each mint, called the associated token account. Its address is built by hashing the owner, the token program and the mint. Same inputs, same address, on any machine. Use the wrong token program, say Token-2022 for USDC, and you get a different address.
+    figure: sol-tokens/three-inputs
+
+  - label: No key
+    title: No private key exists for it.
+    text: Real public keys are points on a curve. This address is pushed off the curve, so no private key exists. It is called a program derived address. To get there, the hash counts down an extra byte, the bump, from two hundred fifty five. The owner still signs to move the tokens.
+    figure: sol-tokens/off-curve
+
+  - label: The watcher
+    title: Compute once, then watch.
+    text: For every user, the watcher derives this address once. It stores address and user in an index. No network call is needed, even for a million users. When a transfer lands on a stored address, the index names the user.
+    figure: sol-tokens/watcher-index
+
+  - label: Not yet created
+    title: An address is not an account.
+    text: Working out an address creates nothing. Until someone creates the account, the locker is empty. Creating it needs a storage deposit, as part one described. For a token account that is about seven hundred fifty thousand lamports, at the time of writing. Whoever creates it pays.
+    figure: sol-tokens/empty-address
+
+  - label: A walk
+    title: Bob's first deposit lands.
+    text: Bob's wallet works out the same address the watcher stored. It sends one transaction with two steps. Create the account if it is missing. Then move twenty five USDC into it. Part two showed the steps succeed or fail together. The watcher sees its stored address, and credits Bob once finalized, as part five showed.
+    figure: sol-tokens/first-deposit
+
+  - label: Withdrawals
+    title: Send to the token account.
+    text: Now the other way. Alice withdraws twenty five USDC and gives a wallet address. A wallet is not a token account, so a transfer straight to it fails. No tokens are lost. Instead, derive Alice's token account, create it if missing, and send the USDC there.
+    figure: sol-tokens/withdraw-account
+
+  - label: Watch out
+    title: The usual one is not the only one.
+    text: One owner can hold several token accounts for the same mint. Money sent to another one never touches your stored address. So also read the owner and mint on every token balance change. In our toy run, that found ten more USDC.
+    figure: sol-tokens/second-account
+
+  - label: Watch out
+    title: Paid-for accounts can be farmed.
+    text: The new account belongs to the recipient. Once it is empty, they can close it and keep the deposit. Say your exchange pays to create accounts on withdrawals. Mallory withdraws, moves the money, closes the account, and repeats. So never pay for new accounts without a safeguard.
+    figure: sol-tokens/farmed-deposit
+
+  - label: Watch out
+    title: Some tokens keep a slice.
+    text: Token-2022 lets a mint add features. One takes a fee on every transfer. With a one percent fee on our toy token, you send one hundred, and only ninety nine arrive. Another feature runs extra code that can block a transfer. So credit the change in your balance, never the amount sent. The Blockchain short on exchange deposits says the same.
+    figure: sol-tokens/fee-slice
+
+  - quiz:
+      - q: A user has no USDC account yet. Where will a deposit land?
+        options: ["An address you compute", "Their wallet account"]
+        answer: 0
+        why: Owner, token program and mint give it.
+      - q: A fee token sends one hundred. What do you credit?
+        options: ["Amount sent", "Balance change"]
+        answer: 1
+        why: The fee is held back.
+      - q: You pay to create a user's account. What is the risk?
+        options: ["They keep the deposit", "Tokens get stuck"]
+        answer: 0
+        why: Its owner can close it and take the money.
+
+  - recap:
+      points:
+        - title: Compute, then watch.
+          text: Fixed inputs give the address.
+        - title: One balance each.
+          text: A mint and an owner.
+        - title: Credit what arrived.
+          text: Not what was sent.
+      tagline: Know where it lands first.
