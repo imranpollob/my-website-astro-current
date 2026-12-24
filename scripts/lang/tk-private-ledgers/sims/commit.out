@@ -1,0 +1,9 @@
+confirm accept offer | bankA, bankB
+confirm move bonds | bankB, custodian
+confirm new bond record | custodian
+confirm record payment | bankA
+required bankA, bankB, custodian
+case all yes | committed | held-A, pay
+case custodian says no | rejected | held-B, offer
+case custodian silent | rejected | held-B, offer
+case auditor silent | committed | auditor is shown the record

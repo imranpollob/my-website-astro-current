@@ -1,0 +1,3 @@
+one record | bank A sees bond records of [10, 490, 500]
+split first | bank A sees bond records of [10, 10]
+split step | bank A is shown nothing

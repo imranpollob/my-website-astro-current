@@ -1,0 +1,131 @@
+title: How can a shared ledger keep secrets?
+summary: How a ledger can commit one trade while each bank and custodian sees only its own part, and where details can still leak.
+draft: false
+music: acoustic
+date: 2027-01-18T06:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 6 }
+cover:
+  figure: tk-private-ledgers/cover
+  intro: Bank A buys bonds from Bank B, on a ledger that a rival bank also uses. Who should see the price?
+  size: 36
+sources:
+  - { title: "Canton: ledger privacy", url: "https://docs.canton.network/overview/reference/ledger-model/privacy" }
+  - { title: "Canton: privacy model", url: "https://docs.canton.network/overview/learn/privacy-model" }
+  - { title: "Canton: architecture", url: "https://docs.canton.network/overview/learn/architecture" }
+  - { title: "Canton: transaction lifecycle", url: "https://docs.canton.network/overview/reference/transaction-lifecycle" }
+  - { title: "Canton: confirmation", url: "https://docs.canton.network/overview/reference/smart-contract-consensus" }
+  - { title: "Canton: protocol", url: "https://docs.canton.network/overview/reference/canton-protocol-specification" }
+  - { title: "Canton: trust model", url: "https://docs.canton.network/overview/learn/trust-model" }
+  - { title: "Canton: splitting positions", url: "https://docs.canton.network/appdev/deep-dives/performance-optimization" }
+  - { title: "Canton: overview", url: "https://docs.canton.network/overview/understand/what-is-canton" }
+  - { title: "Distributed Systems: commits", url: "https://imranpollob.com/shorts/ds-distributed-transactions/" }
+
+cards:
+  - label: The puzzle
+    title: A rival shares the ledger.
+    text: Part three showed a chain where every member reads every payment. Now Bank A buys ten bonds from Bank B for ten million dollars. A custodian keeps the bond records. Bank C, a rival, uses the same ledger. It should learn nothing.
+    figure: tk-private-ledgers/rival-reads
+    links: [{ text: "Part three", to: tk-permissioned-chains }]
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The custodian moves the bonds for this trade. Must it learn the price?
+        options: ["No, only the bonds", "Yes, it must"]
+        answer: 0
+        why: Its job is the bonds, not the money.
+      - q: Bank C never receives the trade. Can a double sale still be stopped?
+        options: ["Yes, it can", "No, it cannot"]
+        answer: 0
+        why: A record's own parties can check it.
+
+  - label: The general idea
+    title: Each person gets their pages.
+    text: Think of a deal folder in an office. Nobody copies the whole folder for everyone. Each person gets only the pages that concern them. The custodian gets the bonds page. The price page goes only to the two banks. That is need to know.
+    figure: tk-private-ledgers/need-pages
+
+  - label: Daml
+    title: Every record names its readers.
+    text: Daml is a language for such ledgers. A record there is called a contract. Its signatories approve it and are bound by it. Its observers may see it. Together they are its stakeholders. Here the custodian signs Bank B's bond record. Bank B observes it, and as owner may move it.
+    figure: tk-private-ledgers/named-parties
+
+  - label: The worked example
+    title: Your node keeps your records.
+    text: Canton is a ledger that uses Daml. At the time of writing, each bank can run its own node. A node keeps the records its own parties have a stake in. Before the trade, the custodian and Bank B keep the bond record. Bank A and Bank B keep the offer. Bank C keeps nothing.
+    figure: tk-private-ledgers/own-node
+
+  - label: The walk
+    title: One trade, two moves.
+    text: Bank B has offered ten bonds for ten million dollars. Bank A accepts. That one action has two moves inside it. The bond record moves to Bank A. And a payment record appears. Part five showed why both must happen together.
+    figure: tk-private-ledgers/two-moves
+    links: [{ text: "Part five", to: tk-dvp }]
+
+  - label: The walk
+    title: One trade, seen three ways.
+    text: Now cut that tree by who takes part. Bank A and Bank B are in the top action, so they see everything under it. The custodian is not. It sees only the bond move, and never the price or the payment. Bank C sees nothing.
+    figure: tk-private-ledgers/split-views
+
+  - label: The walk
+    title: A post room that cannot read.
+    text: Something must deliver the views, in one agreed order. Canton calls it a synchronizer. Bank A's node sends each view sealed, so only its readers can open it. A sequencer orders and delivers them. A mediator counts the answers. Neither can read what is inside.
+    figure: tk-private-ledgers/post-room
+
+  - label: The walk
+    title: Each checks only its part.
+    text: Each node opens its view and checks it. Is the action allowed? The custodian and Bank B also check that the bond record is still unused. Then Bank A, Bank B and the custodian each answer yes for their part. Bank C is not asked.
+    figure: tk-private-ledgers/check-own
+
+  - label: The walk
+    title: All yes, or nothing.
+    text: The mediator waits for every required yes. Then the whole trade commits. The custodian shows Bank A as the new owner. The banks record the payment. The custodian never saw the money, yet both legs moved. Canton calls this two phase commit. See the Distributed Systems short on distributed transactions.
+    figure: tk-private-ledgers/one-verdict
+    links: [{ text: "the Distributed Systems short on distributed transactions", to: ds-distributed-transactions }]
+
+  - label: Failure
+    title: One no stops both legs.
+    text: Now say the custodian answers no, because that bond record was already used. Or its node stays silent past the deadline. Either way, the whole trade is rejected. The bonds stay with Bank B, and no payment is recorded. Privacy keeps the both or neither rule.
+    figure: tk-private-ledgers/one-no
+
+  - label: Watch out
+    title: Watching is not approving.
+    text: Say a loan record names an auditor as an observer. The auditor is sent the record. But the ledger does not wait for the auditor's yes. Every extra observer is one more copy of your data. Add one only when it needs to see.
+    figure: tk-private-ledgers/watch-only
+
+  - label: Watch out
+    title: A trade can show too much.
+    text: Say Bank B keeps all its bonds in one record, five hundred of them. Selling ten from it uses that record. Bank A took part in the action above, so it is shown the record too. Now Bank A knows Bank B held five hundred, and what is left over. Canton's docs call this divulgence.
+    figure: tk-private-ledgers/too-much
+
+  - label: The fix
+    title: Split first, then trade.
+    text: In our toy, the fix is to split first. Bank B cuts a ten bond record out of the five hundred, with the custodian. It is an earlier step that Bank A is no part of. The trade then spends only the small record. Bank A sees ten, and nothing about the rest.
+    figure: tk-private-ledgers/split-first
+
+  - label: Watch out
+    title: Private is not invisible.
+    text: The synchronizer cannot read a view. But it learns who is involved, and when. Timing alone can hint at things. And your own node sees all your data. Choose whoever runs it as carefully as you choose a custodian.
+    figure: tk-private-ledgers/not-invisible
+
+  - quiz:
+      - q: An auditor only observes a record, and never answers. Can the record still be created?
+        options: ["Yes, it can", "No, it must wait"]
+        answer: 0
+        why: Observers see it, but their yes is not needed.
+      - q: The custodian rejects its view of the trade. What happens to the payment?
+        options: [It still goes through, It is rejected too]
+        answer: 1
+        why: One verdict covers the whole transaction.
+      - q: Can a party see a record it neither signs nor observes?
+        options: ["No, never", "Yes, it can"]
+        answer: 1
+        why: Taking part in an action above it can show it.
+
+  - recap:
+      points:
+        - title: Name the readers.
+          text: Records say who may see them.
+        - title: One verdict for all.
+          text: Each checks a part. One no stops all.
+        - title: Actions can reveal.
+          text: Check what each step shows.
+      tagline: Share only what each one needs.

@@ -1,0 +1,19 @@
+actions accept offer, move bonds, new bond record, record payment
+shown bankA | accept offer, move bonds, new bond record, record payment
+shown bankB | accept offer, move bonds, new bond record, record payment
+shown custodian | move bonds, new bond record
+shown bankC | nothing
+custodian learns price no
+stored before bankA | offer
+stored before bankB | held-B, offer
+stored before custodian | held-B
+stored before bankC | nothing
+stored after bankA | held-A, pay
+stored after bankB | pay
+stored after custodian | held-A
+stored after bankC | nothing
+sent accept offer | to bankA, bankB
+sent move bonds | to bankA, bankB, custodian
+sent new bond record | to bankA, bankB, custodian
+sent record payment | to bankA, bankB
+random trees checked 8000
