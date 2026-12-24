@@ -1,0 +1,3 @@
+account 12, amount 3  -> signed bytes 123  tag 2726ce57
+account 1,  amount 23 -> signed bytes 123  tag 2726ce57
+with separators       -> 51efc47a and fc47e3ab

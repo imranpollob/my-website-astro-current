@@ -1,0 +1,127 @@
+title: How does a server know a request came from you?
+summary: A message authentication code is a tag only a key holder can make. HMAC, replayed requests, and why hashing a secret is not enough.
+draft: false
+music: focus
+date: 2027-01-08T06:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 2 }
+cover:
+  figure: cr-macs/cover
+  intro: An exchange is asked to send your coins. It has to know that you asked, and that nobody changed the request. Here is how.
+  size: 34
+sources:
+  - { title: "RFC 2104: HMAC", url: "https://www.rfc-editor.org/rfc/rfc2104.txt" }
+  - { title: "RFC 4231: test vectors", url: "https://www.rfc-editor.org/rfc/rfc4231.txt" }
+  - { title: "NIST SP 800-224 (draft)", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-224.ipd.pdf" }
+  - { title: "NIST FIPS 180-4", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf" }
+  - { title: "NIST FIPS 186-5", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf" }
+  - { title: "Applied Cryptography, ch. 9", url: "https://cacr.uwaterloo.ca/hac/about/chap9.pdf" }
+  - { title: "Flickr signature forgery", url: "https://dl.packetstormsecurity.net/0909-advisories/flickr_api_signature_forgery.pdf" }
+  - { title: "Kraken: REST authentication", url: "https://docs.kraken.com/api/docs/guides/spot-rest-auth/" }
+  - { title: "Stripe: webhooks", url: "https://docs.stripe.com/webhooks" }
+  - { title: "Python: hmac", url: "https://docs.python.org/3/library/hmac.html" }
+  - { title: "System Design: APIs", url: "https://imranpollob.com/shorts/sd-api-design/" }
+  - { title: "Distributed Systems: retries", url: "https://imranpollob.com/shorts/ds-retries-idempotency/" }
+  - { title: "Blockchain: hash functions", url: "https://imranpollob.com/shorts/bc-hash-functions/" }
+
+cards:
+  - label: The puzzle
+    title: Mallory has a copy of your request.
+    text: Alice runs a small program that asks an exchange to send one coin to Bob. On the way, a server in between keeps a log, and Mallory can read it. Now Mallory wants to send the exchange something new, in Alice's name.
+    figure: cr-macs/copied-request
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The request carries a tag made with Alice's secret. Mallory has a copy, but not the secret. What could still work?
+        options: [Sending the exact copy, Changing the amount]
+        answer: 0
+        why: An exact copy still fits its tag. A changed one does not.
+
+  - label: The idea
+    title: A tag only a key holder can make.
+    text: Part one tagged encrypted data. Here the message stays readable. Alice and Bob share a secret key. Alice feeds message and key into a function, and gets a tag. Bob does the same with what arrived. A matching tag means it is genuine. This is a message authentication code, or MAC.
+    figure: cr-macs/shared-key
+
+  - label: The limit
+    title: Both sides can make the tag.
+    text: Bob holds the same key, so Bob could have made that tag. It convinces Bob, but it proves nothing to a third person. That needs a digital signature, made with a private key only one side holds. A later part covers those.
+    figure: cr-macs/both-sides
+
+  - label: HMAC
+    title: HMAC builds a MAC from a hash.
+    text: A hash turns data into a short fingerprint, as the Blockchain short on hashes showed. HMAC hashes twice. First the key, mixed with one pattern, goes in with the message. Then the key, mixed with a second pattern, goes in with that result. Use a library for it.
+    figure: cr-macs/two-hashes
+
+  - label: The blockchain case
+    title: The secret never travels.
+    text: The exchange gives Alice two strings. An API key names the account, and goes with each request. A secret stays on both ends. Alice's program tags three things, the path, a rising number called a nonce, and the body. Kraken, for one, documents this shape.
+    figure: cr-macs/secret-stays
+
+  - label: Tamper
+    title: Change the amount, and it fails.
+    text: Mallory edits one coin into one hundred, and keeps the old tag. The exchange looks up Alice's secret, and builds the tag again from what arrived. The two do not match, so it refuses. Without the secret, Mallory cannot make the right one.
+    figure: cr-macs/edited-amount
+
+  - label: Watch out
+    title: An exact copy still passes.
+    text: Now Mallory sends the copy unchanged. Every byte is the same, so the tag matches. Without another rule, the exchange sends one coin again, for every copy. This is a replay attack. The Distributed Systems short on retries covers honest repeats.
+    figure: cr-macs/exact-copy
+
+  - label: Replay
+    title: Each request needs a higher number.
+    text: So each request carries a nonce that only goes up. The exchange remembers the highest it accepted. The copy says one thousand and one again, so it is refused. In our toy server, if a higher number arrives first, the lower one is refused.
+    figure: cr-macs/higher-number
+
+  - label: The fix
+    title: Mallory cannot raise the number.
+    text: Mallory changes the number to one thousand and two, hoping to look new. But the number is inside the tag, so the tag no longer matches. That is the rule. Whatever must not change goes inside the tag.
+    figure: cr-macs/raised-number
+
+  - label: Start to finish
+    title: One request, checked in order.
+    text: Alice's program picks number one thousand and one, builds the body, and tags it. The exchange finds the secret, rebuilds the tag, and compares in constant time, covered in a later part. Tag first, number second. Then it saves the number and sends the coin. Save it first, and junk could lock Alice out.
+    figure: cr-macs/full-walk
+
+  - label: Watch out
+    title: A plain hash is not a tag.
+    text: Why not just hash the secret followed by the body? With SHA-256, anyone can keep hashing from that tag. Mallory needs only the secret's length, then adds padding, a new number, and amount one hundred. Our toy server takes the last value, and pays one hundred. This is length extension.
+    figure: cr-macs/length-extension
+
+  - label: Watch out
+    title: HMAC closes that door.
+    text: HMAC's second hash, with the key, leaves nowhere to continue from. The same longer request is refused. In two thousand and nine, two researchers reported this flaw in Flickr's request signatures. Those hashed the secret with an older function, MD5.
+    figure: cr-macs/outer-hash
+
+  - label: Watch out
+    title: Glued fields can mean two things.
+    text: Flickr's signing also joined fields with nothing between them. Account twelve, amount three, becomes one two three. So does account one, amount twenty three. One tag fits both, even with HMAC. Put separators in, and tag the exact bytes you will act on.
+    figure: cr-macs/glued-fields
+
+  - label: The other direction
+    title: A webhook can carry the time.
+    text: A payment provider also calls your server, in a webhook. Check that tag the same way. Stripe tags the time too. At the time of writing, its libraries refuse anything over five minutes old, by default. A quick copy still passes, so save each event ID. The System Design short on APIs covers repeats.
+    figure: cr-macs/time-inside
+
+  - quiz:
+      - q: Why is hashing a secret followed by the message unsafe with SHA-256?
+        options: [It is too short, It can be extended]
+        answer: 1
+        why: Anyone can continue the hash to cover a longer message.
+      - q: What stops an exact copy of a signed request?
+        options: [A rising number, A longer secret]
+        answer: 0
+        why: The copy's tag is valid, so something else must mark it as old.
+      - q: Can a tag prove to a judge that Alice made a request?
+        options: ["Yes, it can", "No, both hold the key"]
+        answer: 1
+        why: Both sides hold the same secret, so both can make it.
+
+  - recap:
+      points:
+        - title: Tag with HMAC.
+          text: Plain hashes can be extended.
+        - title: Cover what matters.
+          text: Path, number and body.
+        - title: Refuse old copies.
+          text: A rising number or a time.
+      tagline: The secret stays home.

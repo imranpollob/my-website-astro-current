@@ -1,0 +1,10 @@
+request: nonce=1001&to=bob&amount=1  tag 76d589953785
+amount 100 with the old tag: bad tag (the server computes e7ab3bb48c79)
+exact copy: tag still matches, refused by the number
+without the number rule: one request and two copies pay three times
+copy with the number raised: bad tag
+1002 arrives before 1001: 1001 is refused
+number recorded before the tag check: one junk request locks Alice out
+the server holds the secret, so it can make a valid tag for any request
+send 1 coin    -> e2c19c7c
+send 100 coins -> 770b8621

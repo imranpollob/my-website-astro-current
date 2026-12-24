@@ -1,0 +1,4 @@
+sent 12:00, window 5 minutes, ends 12:05
+changed time: bad tag
+copy at 12:02: passes the tag and the clock, stopped by the seen event id
+copy at 12:08: too old

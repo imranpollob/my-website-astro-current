@@ -1,0 +1,3 @@
+RFC 4231: 7 cases match, HMAC-SHA-256 and HMAC-SHA-512
+RFC 2104: two keyed hashes, inner then outer, give the same tags
+Kraken docs example: our shape reproduces the published API-Sign

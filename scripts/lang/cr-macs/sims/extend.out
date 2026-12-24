@@ -1,0 +1,5 @@
+plain SHA-256 matches hashlib on 400 random inputs
+original tag a565c877ab5d, forged tag d55d155c1e74
+added: 70 padding bytes, then &nonce=1002&amount=100
+naive server: accepts the longer request and pays 100, the number check passes too
+HMAC server: rejects the longer request
