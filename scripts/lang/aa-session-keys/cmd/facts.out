@@ -1,0 +1,16 @@
+cap.first 60
+cap.second 40
+cap.day 100
+expiry.days 7
+breach.ask 1000
+breach.got_through 100
+breach.left 900
+loose.ops 2
+loose.total 200
+week.total 700
+seam.total 200
+seam.seconds_apart 120
+fee.lost_wei 588923000000000000
+fee.start_wei 1000000000000000000
+fee.trade 1
+fee.budget_wei 50000000000000000

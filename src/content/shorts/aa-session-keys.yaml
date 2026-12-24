@@ -1,0 +1,123 @@
+title: How do you give an app a limited key?
+summary: A session key lets a bot or an app act for you within written rules, one contract, one function, a daily cap and an end date. And the traps that get around those rules.
+draft: false
+music: chillhop
+date: 2027-01-15T12:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 6 }
+cover:
+  figure: aa-session-keys/cover
+  intro: A trading bot must sign while Alice sleeps. Her own key could sign away everything.
+  size: 36
+sources:
+  - { title: ERC-4337, url: "https://eips.ethereum.org/EIPS/eip-4337" }
+  - { title: ERC-7579 (draft), url: "https://eips.ethereum.org/EIPS/eip-7579" }
+  - { title: ERC-7562 (in review), url: "https://eips.ethereum.org/EIPS/eip-7562" }
+  - { title: EntryPoint v0.8, url: "https://github.com/eth-infinitism/account-abstraction/blob/v0.8.0/contracts/core/EntryPoint.sol" }
+  - { title: Session keys, url: "https://docs.erc4337.io/smart-accounts/session-keys-and-delegation.html" }
+  - { title: OpenZeppelin modules, url: "https://docs.openzeppelin.com/community-contracts/account-modules" }
+  - { title: "System Design: signing", url: "https://imranpollob.com/shorts/sd-signing-service/" }
+  - { title: "System Design: rate limits", url: "https://imranpollob.com/shorts/sd-rate-limiting/" }
+  - { title: "Cryptography: keystores", url: "https://imranpollob.com/shorts/cr-keystores/" }
+
+cards:
+  - label: The puzzle
+    title: The bot has to sign.
+    text: Alice runs a trading bot on a server. It should trade for her while she sleeps. Every trade needs a signature. Her own key would work. It can also send away everything she owns. But the bot's code only ever trades.
+    figure: aa-session-keys/bot-needs-key
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The bot only trades. A thief copies Alice's key off its server. Is her money safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The thief signs with their own code. Limits in the bot do not travel with the key.
+
+  - label: The general idea
+    title: Think of a company card.
+    text: A company gives a new worker a card. It works at some shops, up to a sum each day, until a date. The bank checks those rules at every purchase. It does not rely on a promise. A lost card can be cancelled.
+    figure: aa-session-keys/company-card
+
+  - label: Session keys
+    title: A second key, with written rules.
+    text: That is a session key. The bot makes a new key and keeps it, ideally in a locked keystore, as the Cryptography short showed. Alice's account is a contract, so the account itself limits this key. No single standard covers all of this yet.
+    figure: aa-session-keys/second-key
+
+  - label: ERC-7579, a draft
+    title: Rules plug into the account.
+    text: A modular account takes small add-on contracts, called modules. A draft standard names their jobs. A validator decides whether an operation may go ahead. An executor acts for the account. A hook checks before and after. Ours is a validator.
+    figure: aa-session-keys/modules-plug
+
+  - label: The grant
+    title: Alice writes the rule card.
+    text: With her own key, Alice registers the bot's key. It may call only the exchange contract, and only its trade function. It may trade up to one hundred USDC a day. And it ends seven days from now.
+    figure: aa-session-keys/rule-card
+
+  - label: The check
+    title: The request must match the card.
+    text: The bot signs an operation to trade sixty. Like the signer in the System Design short on signing services, our toy validator writes the allowed call itself. Then it compares, byte for byte. A request to send money elsewhere does not match.
+    figure: aa-session-keys/match-check
+
+  - label: Daily limits
+    title: Each day has a meter.
+    text: The validator also counts what is traded each day, counting days from the grant. Sixty fits under one hundred. Forty more fills it exactly. One more is refused. A trade that fails after the check still counts. Safe, not generous.
+    figure: aa-session-keys/day-meter
+
+  - label: Expiry
+    title: The EntryPoint holds the clock.
+    text: Part four explains why validation may not read the time. So each operation names its day. The validator answers with that day's start and end. The EntryPoint compares them with the real time. A wrong day, or an expired key, is refused.
+    figure: aa-session-keys/clock-window
+
+  - label: The walk
+    title: The bot's server is breached.
+    text: Mallory breaks in and copies the bot's key. First they try to send Alice's money away. Refused. Then a trade of one thousand. Refused. A trade of one hundred goes through. One more is refused. They can make her trade, but not send her USDC away.
+    figure: aa-session-keys/breach-walk
+
+  - label: Revoking
+    title: Alice turns the key off.
+    text: Alice sees the odd trade. With her own key, she signs one operation that deletes the bot's rule card. From then on, anything signed with the small key is refused. Her own key and her address stay the same.
+    figure: aa-session-keys/revoke-key
+
+  - label: Watch out
+    title: A daily cap is not a total.
+    text: What if Alice had not noticed? One hundred a day for seven days is seven hundred. And two full caps can pass two minutes apart, where one day ends and the next begins. The System Design short on rate limiting calls this the seam.
+    figure: aa-session-keys/week-total
+
+  - label: Watch out
+    title: Count where you check.
+    text: Part three showed that every operation is checked before any of them runs. Suppose the validator reads a total that moves only when a trade runs. Two trades of one hundred, in one bundle, both read zero. Both pass. So check and count in one step.
+    figure: aa-session-keys/count-check
+
+  - label: Watch out
+    title: Gas fees are spending too.
+    text: Our card says nothing about fees. Mallory signs a tiny trade with a huge fee, and sends it to the chain as their own bundler. Alice's account pays them. In our test, one operation took over half an ether. Add a fee budget. A sponsor, as in part five, needs limits too.
+    figure: aa-session-keys/fee-drain
+
+  - label: Also refused
+    title: Close the side doors.
+    text: A cap means little if the key can step around it. Ours may not approve another spender or change the account's modules. Nor may it sign messages for the account, which part two showed a contract can do.
+    figure: aa-session-keys/side-doors
+
+  - quiz:
+      - q: Why keep the limits in the account, not in the bot's code?
+        options: [A stolen key skips the bot, The chain runs faster]
+        answer: 0
+        why: Only checks on the chain bind whoever holds the key.
+      - q: The cap is checked before running, but counted while running. What can happen?
+        options: [Two operations both pass, Nothing can run]
+        answer: 0
+        why: All checks come first, so both see the old total.
+      - q: One hundred a day, for seven days. How much can a thief trade at worst?
+        options: [One hundred, Seven hundred]
+        answer: 1
+        why: The meter starts again each day. Revoking stops it.
+
+  - recap:
+      points:
+        - title: Keep it narrow.
+          text: Where, how much, until when.
+        - title: Count at the check.
+          text: Fees count too.
+        - title: Assume it leaks.
+          text: Cap it, and keep an off switch.
+      tagline: Give only what the job needs.
