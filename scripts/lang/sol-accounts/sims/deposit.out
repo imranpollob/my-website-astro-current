@@ -1,0 +1,6 @@
+watched_address_lamports_before 10000000
+watched_address_lamports_after 10000000
+alice_usdc 100 60
+deposit_usdc 0 40
+accounts_changed 2
+deposit_address qZ8j alice_token_account BUos deposit_token_account 9LR8

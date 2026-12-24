@@ -1,0 +1,4 @@
+non_owner_data_write ExternalAccountDataModified
+non_owner_debit ExternalAccountLamportSpend
+fake_reader_sees_usdc 1000000
+fake_stopped_at program_owner

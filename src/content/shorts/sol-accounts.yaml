@@ -1,0 +1,127 @@
+title: Where does Solana keep everything?
+summary: Why money, tokens and code on Solana all live in accounts, and why a watcher that reads only an address balance misses token deposits.
+draft: false
+music: deep-house
+date: 2027-01-11T12:00:00Z
+tags: [solana, interviews, blockchain]
+playlist: { id: solana, part: 1 }
+cover:
+  figure: sol-accounts/cover
+  intro: Money, tokens and programs all live in one kind of box. Miss that, and an exchange misses deposits.
+  size: 34
+sources:
+  - { title: "Accounts", url: "https://solana.com/developers/docs/core/accounts" }
+  - { title: "Account fields", url: "https://solana.com/developers/docs/core/accounts/account-structure" }
+  - { title: "Account types", url: "https://solana.com/developers/docs/core/accounts/account-types" }
+  - { title: "Write rules", url: "https://solana.com/developers/docs/core/accounts/modification-rules" }
+  - { title: "Programs", url: "https://solana.com/developers/docs/core/programs" }
+  - { title: "Rent", url: "https://solana.com/developers/docs/core/rent" }
+  - { title: "Tokens", url: "https://solana.com/developers/docs/tokens" }
+  - { title: "Transfers", url: "https://solana.com/developers/docs/tokens/basics/transfer-tokens" }
+  - { title: "getBalance", url: "https://solana.com/developers/docs/rpc/http/getbalance" }
+  - { title: "SIMD-0437", url: "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0437-incremental-rent-reduction.md" }
+  - { title: "SDK rent", url: "https://github.com/anza-xyz/solana-sdk/blob/clock%40v2.2.3/rent/src/lib.rs" }
+  - { title: "Blockchain: Solana", url: "https://imranpollob.com/shorts/bc-solana/" }
+  - { title: "Blockchain: coins", url: "https://imranpollob.com/shorts/bc-utxo-accounts/" }
+  - { title: "ERC-20", url: "https://imranpollob.com/shorts/solidity-erc20/" }
+
+cards:
+  - label: The puzzle
+    title: The payment landed. Nothing moved.
+    text: An exchange gives Alice a deposit address. Alice sends forty USDC to it, and the chain says it worked. The exchange's watcher asks for that address's balance, again and again. The number never changes. So where did the money go?
+    figure: sol-accounts/paid-but-unseen
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The payment worked, but the address balance never moved. Where could the forty USDC be?
+        options: [Stuck in a queue, In a separate account]
+        answer: 1
+        why: Each token balance sits in an account of its own.
+      - q: What does a plain balance request for an address count?
+        options: [Only SOL, SOL and all tokens]
+        answer: 0
+        why: It returns lamports, the units of SOL, and nothing else.
+
+  - label: The general idea
+    title: The code keeps nothing.
+    text: Picture a web service that keeps nothing in memory. Everything it knows sits in rows of a store. Each row names the one service allowed to change it. Solana is built that way. Programs are the services, and accounts are the rows.
+    figure: sol-accounts/stateless-code
+
+  - label: Accounts
+    title: Everything is an account.
+    text: The Blockchain short on coins and balances showed accounts holding money. Solana puts everything in them. Its state is one big table. Each thirty two byte address points to one account. A user's wallet is an account. A program is an account. A token's balance sits in an account too. Only the job differs.
+    figure: sol-accounts/all-accounts
+
+  - label: The fields
+    title: Each account has the same shape.
+    text: Lamports are its money. A billion of them make one SOL. Data is a block of bytes. The owner is the program allowed to change it. And an executable flag says whether it is a program. A fifth field is left over from the past.
+    figure: sol-accounts/four-fields
+
+  - label: Programs
+    title: Programs hold no data of their own.
+    text: A program is an account marked executable. It carries code, not your balances. To do anything, it is handed other accounts. The Blockchain short on Solana showed why a transaction lists them up front. An Ethereum token contract stores every balance inside itself. A Solana token program stores none.
+    figure: sol-accounts/no-storage
+
+  - label: The rule
+    title: Only the owner can change it.
+    text: Each account names one owner program. Only that program may change its data or take money out. Say Mallory writes a program that edits Alice's token balance. The network rejects the write, and the whole transaction is undone. Anyone may add money, though.
+    figure: sol-accounts/owner-writes
+
+  - label: Storage deposit
+    title: Every account holds a deposit.
+    text: To stay on chain, an account needs a minimum balance, set by its size. Solana still calls it rent, but nothing drains over time. Close the account, and the money comes back. These figures are from the time of writing. The rate has been stepping down, so ask the network, and do not hard code it.
+    figure: sol-accounts/storage-deposit
+
+  - label: The exchange
+    title: A wallet is an account too.
+    text: Alice's deposit address is a plain account, owned by the System Program. Its data is empty. Its lamports are its SOL. Ask the network for an address's balance, and that one number is all you get.
+    figure: sol-accounts/wallet-account
+
+  - label: The exchange
+    title: The tokens live somewhere else.
+    text: The forty USDC is not in that box. It sits in a second account, a token account, at a different address. The token program owns it. Inside its data it records which token, called the mint, how much, and who may spend it. That is the deposit address.
+    figure: sol-accounts/other-box
+
+  - label: The walk
+    title: Follow the forty USDC.
+    text: The token program moves units between two token accounts. Alice's token account drops from a hundred to sixty. The exchange's token account rises from zero to forty. The deposit address's own account does not change. The watcher asks for its balance and sees the same number. Nothing to credit.
+    figure: sol-accounts/follow-money
+
+  - label: The fix
+    title: Watch the token accounts.
+    text: So the watcher needs two lists. Wallet addresses, for SOL. And the token accounts each one controls, for tokens. The usual one for each token is called the associated token account. A later part shows how to find it. But one address can own more than one.
+    figure: sol-accounts/two-lists
+
+  - label: Watch out
+    title: Two fields are called owner.
+    text: The account's program owner may change its bytes. For a token account, that is the token program. Inside the bytes sits the token owner, the wallet that may spend. Look for your deposit address as the program owner, and you find nothing.
+    figure: sol-accounts/two-owners
+
+  - label: Watch out
+    title: A fake can look just right.
+    text: Anyone can create an account whose bytes look like a USDC balance. Mallory makes one, owned by Mallory's own program, saying a million. A watcher that trusts the bytes alone would believe it. So check the program owner first, then the mint, then the token owner.
+    figure: sol-accounts/fake-balance
+
+  - quiz:
+      - q: USDC arrives at your deposit address. What changes?
+        options: [The wallet account, Token accounts]
+        answer: 1
+        why: The amount moves between token accounts. The wallet account stays as it was.
+      - q: A program writes to an account it does not own. Then?
+        options: [It all fails, Write is skipped]
+        answer: 0
+        why: The write is refused, and the whole transaction is rolled back.
+      - q: Bytes look like a USDC balance. What do you check first?
+        options: [Program owner, The amount]
+        answer: 0
+        why: Anyone can put such bytes in an account their own program owns.
+
+  - recap:
+      points:
+        - title: State is in accounts.
+          text: Programs keep none.
+        - title: One writer each.
+          text: Only the owner writes.
+        - title: Tokens sit apart.
+          text: In their own accounts.
+      tagline: Find where the data lives before you watch it.

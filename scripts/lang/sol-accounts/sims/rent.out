@@ -1,0 +1,5 @@
+rate_lamports_per_byte 2575
+overhead_bytes 128
+wallet_0_bytes 329600
+token_account_165_bytes 754475
+steps 6960 6333 5080 2575 1322 696
