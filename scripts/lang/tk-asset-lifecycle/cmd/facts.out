@@ -1,0 +1,11 @@
+claim.alice_bonds 30
+claim.alice_paid 750
+fail.carol_owed 250
+live.mallory_took 2000
+list.mallory_paid 1000
+lost.paid_to_new_wallet 500
+mature.alice_paid 30000
+mature.supply_left 0
+push.per_holder 38436
+push.paid_after_failed_loop 0
+11 tests passed, 0 failed

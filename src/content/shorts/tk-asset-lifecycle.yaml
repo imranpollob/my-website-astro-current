@@ -1,0 +1,140 @@
+title: What happens to a tokenized bond after it's issued?
+summary: Coupons, maturity and lost keys for a bond on a ledger. Freeze the holder list, let each payment stand alone, then check the books.
+draft: false
+music: zen-lullaby-gears
+date: 2027-01-18T18:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 8 }
+cover:
+  figure: tk-asset-lifecycle/cover
+  intro: Selling the bond was the easy part. Now it must pay interest for years, and then pay everyone back.
+  size: 31
+sources:
+  - { title: "ECB: dates", url: "https://www.ecb.europa.eu/press/intro/publications/pdf/ecb.amiseco202603_t1corporateevents.en.pdf" }
+  - { title: "ICMA: coupons", url: "https://www.icmagroup.org/assets/documents/Regulatory/Quarterly_Reports/Articles/QR-article-Digital-bonds-and-the-fixed-income-lifecycle-by-Rehan-Ahmed-150121.pdf" }
+  - { title: "Project Guardian", url: "https://www.mas.gov.sg/-/media/mas-media-library/development/fintech/guardian/guardian-fixed-income-framework-v1_1.pdf" }
+  - { title: "Investor.gov: bonds", url: "https://www.investor.gov/introduction-investing/investing-basics/glossary/bonds" }
+  - { title: "OpenZeppelin", url: "https://docs.openzeppelin.com/contracts/5.x/governance" }
+  - { title: "Solidity: loops", url: "https://docs.soliditylang.org/en/v0.8.39/security-considerations.html" }
+  - { title: "Solidity: pull", url: "https://docs.soliditylang.org/en/v0.8.39/common-patterns.html" }
+  - { title: "EIP-7825: gas cap", url: "https://eips.ethereum.org/EIPS/eip-7825" }
+  - { title: "Fusaka", url: "https://ethereum.org/roadmap/fusaka/" }
+  - { title: "Solidity: paying people", url: "https://imranpollob.com/shorts/solidity-payments/" }
+  - { title: "Ledgers", url: "https://imranpollob.com/shorts/sd-ledger/" }
+  - { title: "Reserves", url: "https://imranpollob.com/shorts/sd-proof-of-reserves/" }
+
+cards:
+  - label: The puzzle
+    title: The sale is only the start.
+    text: Bank A issues a tokenized bond, and ten thousand holders buy it. For years the bond pays interest, called a coupon. At maturity, its end date, the borrowed money is paid back. Meanwhile, keys get lost and courts give orders.
+    figure: tk-asset-lifecycle/sale-start
+
+  - label: The puzzle
+    title: Who gets this coupon?
+    text: Alice holds thirty bonds, and each pays a coupon of twenty five dollars. On Monday evening the payment list is fixed. On Tuesday morning, Alice sells every bond to Bob. The money goes out that afternoon. Who should get the seven hundred fifty dollars?
+    figure: tk-asset-lifecycle/who-gets
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice sells on Tuesday, after Monday's list is fixed. Who gets this coupon?
+        options: [Alice, Bob]
+        answer: 0
+        why: The list decides, not who holds the bond now.
+      - q: One transaction pays ten thousand holders in a loop. Will it fit?
+        options: ["Yes", "No"]
+        answer: 1
+        why: A transaction has a ceiling on its work.
+
+  - label: The general idea
+    title: Freeze the list, then pay it.
+    text: A club pays its members a bonus. On Monday at closing, it copies the member list. That moment is the record date. Payment later follows the copy. Joining or leaving afterwards changes nothing on it. Bonds pay their coupons the same way.
+    figure: tk-asset-lifecycle/freeze-list
+
+  - label: Today
+    title: A coupon passes down a chain.
+    text: With an ordinary bond, the coupon amounts are first reconciled. Then the issuer pays a paying agent, which forwards the money to the central securities depository, the market's main register. From there it reaches holders. A token platform can work out the amounts itself.
+    figure: tk-asset-lifecycle/payment-chain
+
+  - label: On chain
+    title: A balance only knows now.
+    text: A plain token stores one number for each wallet, the balance right now. After Alice's sale, it says zero for Alice and thirty for Bob. Monday's list is gone. Pay from those balances, and Bob collects Alice's coupon.
+    figure: tk-asset-lifecycle/only-now
+
+  - label: The snapshot
+    title: Keep a history of balances.
+    text: So the bond token notes every balance change with its time. Later, anyone can ask what a wallet held at the record date. For Alice the answer is still thirty, though today it is zero. Our toy borrows OpenZeppelin's voting history, which also stops double voting.
+    figure: tk-asset-lifecycle/balance-history
+
+  - label: Push
+    title: One loop cannot pay everyone.
+    text: The obvious way is one transaction that walks the list. In our toy, each payment costs about thirty eight thousand gas, so ten thousand holders need about three hundred eighty four million. At the time of writing, one Ethereum transaction is capped near sixteen point eight million. It runs out, and nobody is paid.
+    figure: tk-asset-lifecycle/gas-ceiling
+
+  - label: Pull
+    title: Let each claim stand alone.
+    text: Paying in pages could fit, but one frozen wallet sinks its whole page. So the cash waits in a contract, and each holder is claimed separately. It reads the list, marks the claim, then pays. The bank's app may send claims, but money only goes to the listed holder. The Solidity short on payments calls this pull.
+    figure: tk-asset-lifecycle/claim-each
+    links: [{ text: "The Solidity short on payments", to: solidity-payments }]
+
+  - label: The walk
+    title: Alice claims after selling.
+    text: Alice claims on Tuesday afternoon. The contract asks the bond what Alice held at the record date, thirty bonds. It marks Alice as claimed and sends seven hundred fifty dollars. A claim for Bob finds nothing, because Bob held none then. A second claim for Alice is refused.
+    figure: tk-asset-lifecycle/alice-claims
+
+  - label: The walk
+    title: One claim fails alone.
+    text: Carol's cash wallet is frozen. When Carol claims, the money is refused, and the whole claim is undone. So Carol is not marked as claimed. Everyone else is still paid. Once the wallet is unfrozen, Carol's claim goes through.
+    figure: tk-asset-lifecycle/carol-fails
+
+  - label: Reconciliation
+    title: Match the chain to the books.
+    text: The bank's books list what each holder is owed. The chain shows who was paid. In our toy of ten thousand holders, one row differs. Carol is short two hundred fifty dollars, and exactly that much is still in the contract. Unfreeze, claim again, and the row turns green. The System Design short on proof of reserves compares owed with held.
+    figure: tk-asset-lifecycle/match-books
+    links: [{ text: "The System Design short on proof of reserves", to: sd-proof-of-reserves }]
+
+  - label: Which record
+    title: Decide which book wins.
+    text: A Project Guardian industry report names two kinds of bond, at the time of writing. A digital twin copies a traditional bond, so the depository's ledger stays the golden source. For a bond born on chain, the chain is. The documents should say which record binds. The System Design short on ledgers shows how books are kept.
+    figure: tk-asset-lifecycle/which-record
+    links: [{ text: "The System Design short on ledgers", to: sd-ledger }]
+
+  - label: Maturity
+    title: Hand in the bond, get paid.
+    text: At maturity, the borrowed money is due. Alice calls redeem. In one transaction, the thirty bonds are destroyed, and thirty thousand dollars arrive, a thousand each. As in part five, both happen or neither. When every holder has redeemed, no bond is left.
+    figure: tk-asset-lifecycle/hand-in
+    links: [{ text: "part five", to: tk-dvp }]
+
+  - label: Watch out
+    title: Live balances pay twice.
+    text: Say a contract pays whatever a wallet holds now, once per wallet. Mallory holds forty bonds and claims a thousand dollars. Then Mallory moves them to a second wallet and claims again. Our toy pays two thousand. With the record date list, the second wallet held nothing, so it gets nothing.
+    figure: tk-asset-lifecycle/pays-twice
+
+  - label: Watch out
+    title: A lost key stays on the list.
+    text: After the record date, Dave loses a key. The recovery from part four moves the bonds to a new wallet. But the list still names the old one, and paying it strands five hundred dollars. So our toy remembers the replacement and pays the new wallet. It also leaves the list alone after a court ordered transfer.
+    figure: tk-asset-lifecycle/lost-key
+    links: [{ text: "part four", to: tk-transfer-rules }]
+
+  - quiz:
+      - q: Why keep a history of balances, instead of reading them on payment day?
+        options: [Bonds move in between, It saves storage]
+        answer: 0
+        why: After the record date, today's balance names the wrong people.
+      - q: Carol's claim reverts. What happens to Alice's payment?
+        options: [It is undone too, It stands]
+        answer: 1
+        why: Each claim is its own transaction.
+      - q: Dave's key is lost after the record date. Where should the coupon go?
+        options: [To the new wallet, To the old wallet]
+        answer: 0
+        why: Nobody can sign for the old wallet, so the payment must follow the recovery.
+
+  - recap:
+      points:
+        - title: Freeze the list.
+          text: The record date decides.
+        - title: Pay one at a time.
+          text: A failure stays with one.
+        - title: Check the books.
+          text: Know which record binds.
+      tagline: Snapshot, claim, reconcile.
