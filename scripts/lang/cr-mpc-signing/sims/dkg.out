@@ -1,0 +1,6 @@
+S1: secret 11, public part (40, 25), sends S1:16, S2:21, S3:26
+S2: secret 13, public part (13, 21), sends S1:3, S2:24, S3:14
+S3: secret 2, public part (7, 7), sends S1:5, S2:8, S3:11
+shares {'S1': 24, 'S2': 22, 'S3': 20}
+public key (12, 31)
+whole key (never computed by any server) 26

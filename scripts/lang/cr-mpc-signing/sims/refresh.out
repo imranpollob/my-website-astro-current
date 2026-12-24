@@ -1,0 +1,6 @@
+old shares {1: 24, 2: 22, 3: 20}
+zero-line pieces for S1..S3 {'S1': [5, 10, 15], 'S2': [19, 7, 26], 'S3': [28, 25, 22]}
+new shares {1: 14, 2: 2, 3: 21}
+public key still (12, 31)
+old S1 with new S3 gives 10 not the key 26
+old S1 with old S3 still gives 26

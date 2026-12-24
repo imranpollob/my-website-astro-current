@@ -1,0 +1,127 @@
+title: How do servers sign without anyone holding the key?
+summary: Shares made with no dealer, refreshed on a schedule and used to sign, why ECDSA is harder than Schnorr, and the threshold ECDSA flaws of 2023.
+draft: false
+music: focus
+date: 2027-01-10T18:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 10 }
+cover:
+  figure: cr-mpc-signing/cover
+  intro: A wallet can sign while no machine ever holds its whole key. Here is how the shares are made, renewed and used, and where that has broken.
+  size: 33
+sources:
+  - { title: "RFC 9591: FROST", url: "https://www.rfc-editor.org/rfc/rfc9591.txt" }
+  - { title: "Gennaro and Goldfeder", url: "https://eprint.iacr.org/2019/114" }
+  - { title: "NIST IR 8214", url: "https://nvlpubs.nist.gov/nistpubs/ir/2019/NIST.IR.8214.pdf" }
+  - { title: "BIP-340", url: "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" }
+  - { title: "ethereum.org: Accounts", url: "https://ethereum.org/developers/docs/accounts/" }
+  - { title: "Herzberg et al.: refresh", url: "https://link.springer.com/chapter/10.1007/3-540-44750-4_27" }
+  - { title: "Wikipedia: proactive sharing", url: "https://en.wikipedia.org/wiki/Proactive_secret_sharing" }
+  - { title: "Fireblocks: BitForge", url: "https://www.fireblocks.com/blog/bitforge-fireblocks-researchers-uncover-vulnerabilities-in-over-15-major-wallet-providers/" }
+  - { title: "Fireblocks: GG18 and GG20", url: "https://fireblocks.com/blog/gg18-and-gg20-paillier-key-vulnerability-technical-report" }
+  - { title: "Verichains: TSSHOCK", url: "https://verichains.io/tsshock/" }
+  - { title: "Blockchain: custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "Blockchain: BLS", url: "https://imranpollob.com/shorts/bc-bls/" }
+  - { title: "System Design: signing", url: "https://imranpollob.com/shorts/sd-signing-service/" }
+
+cards:
+  - label: The puzzle
+    title: Someone had to cut the key.
+    text: An exchange keeps a wallet's key as three shares. Any two can sign, as the Blockchain short on key custody showed. But who cut the key? With a dealer, one machine makes the whole key, then splits it. If Mallory is inside that machine, splitting it changes nothing.
+    figure: cr-mpc-signing/who-cut
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Can three servers get shares of a key that none of them ever saw?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Each one can add a secret of its own.
+
+  - label: The idea
+    title: Add up secrets nobody shows.
+    text: Alice picks a secret number. Bob picks another. The key is the two added together. Alice knows one part, and Bob knows the other, but nobody knows the total. Mallory would need both. Working with secrets while they stay apart is called multiparty computation, or MPC.
+    figure: cr-mpc-signing/hidden-sum
+
+  - label: Key generation
+    title: Three public parts, one public key.
+    text: Now take three servers at the exchange, S one, S two and S three. Each picks its own secret number. Each publishes only the matching public point. Add the three points, and that is the wallet's public key. The private key is the three secrets added up. No server ever does that sum. This is distributed key generation.
+    figure: cr-mpc-signing/public-parts
+
+  - label: Sharing out
+    title: Each server ends with one share.
+    text: Any two servers must be able to sign. So each server hides its secret on a line, as in Shamir's trick. It sends each server one point on that line, privately. Each server then adds up the points it got. That total is its share. Any two shares can act for the key, and one alone cannot.
+    figure: cr-mpc-signing/share-grid
+
+  - label: The check
+    title: A wrong piece gets caught.
+    text: What if S one sends S two a bad piece? Each server also publishes two public points that describe its line. S two checks its piece against them. A changed number fails that check at once. This is called verifiable secret sharing.
+    figure: cr-mpc-signing/piece-check
+
+  - label: Watch out
+    title: Nobody may go last.
+    text: Say S three waits to see the other public points. Then it announces a point that cancels them. Now the wallet's key is one only S three knows. The Blockchain short on BLS called this a rogue key. So everyone first commits to a point, then reveals it, and proves knowledge of the secret behind it.
+    figure: cr-mpc-signing/last-mover
+
+  - label: The walk
+    title: "Round one: fresh nonces."
+    text: The System Design short on signing services split a key like this. FROST is a published way to sign with it. S one and S three will sign, while S two is switched off. Each draws a fresh nonce and sends only its point. The two points add into one. That sum, the public key and the message give one challenge. Full FROST sends two points each, to block a forgery trick.
+    figure: cr-mpc-signing/nonce-round
+
+  - label: The walk
+    title: "Round two: the parts add."
+    text: Each signer makes a partial signature from its nonce, the challenge and its weighted share. The weight makes these two shares add up to the key. No share ever leaves its server. Add the two parts. Out comes one Schnorr signature, checked like any other. FROST's published test signature passes an ordinary Ed25519 check.
+    figure: cr-mpc-signing/partial-add
+
+  - label: Refresh
+    title: Shares change. The address stays.
+    text: Shares can leak slowly, one server at a time. So on a schedule, the servers refresh them. Each one deals out pieces of a secret worth zero. Every server adds its pieces to its share, and deletes the old one. All three shares change. The public key does not, so no coins move.
+    figure: cr-mpc-signing/fresh-shares
+
+  - label: The point
+    title: A stolen share goes stale.
+    text: Last month, Mallory copied S one's share. This month, Mallory breaks into S three and copies its new share. The two no longer fit together. A signature made with them fails the check. To win, Mallory needs two shares from the same period.
+    figure: cr-mpc-signing/stale-share
+
+  - label: Watch out
+    title: Old shares must really be gone.
+    text: Say a backup still holds last month's shares. Mallory takes two of them. They still make the same key, because the key never changed. So erase old shares, backups too. And if two were stolen in one period, a refresh is too late. Move the coins to a new key.
+    figure: cr-mpc-signing/old-backup
+
+  - label: ECDSA
+    title: ECDSA needs a longer dance.
+    text: Part five showed Schnorr halves add, and ECDSA halves do not. Bitcoin's Schnorr suits shared signing, but Ethereum uses ECDSA. It divides by a secret nonce and multiplies in the key. Split secrets do not multiply easily. Gennaro and Goldfeder's GG18 adds encryption and proofs, over five phases. FROST needs two rounds.
+    figure: cr-mpc-signing/ecdsa-phases
+
+  - label: Watch out
+    title: A missing check could leak the key.
+    text: In August twenty twenty three, Fireblocks researchers published BitForge. They found that GG18, and its follow up, never checked that a signer's encryption key was well formed. A bad signer could use that to pull out the whole key. In some software, sixteen signatures were enough. The fix is one more proof.
+    figure: cr-mpc-signing/missing-check
+
+  - label: Watch out
+    title: The code is part of the key.
+    text: The same month, Verichains showed attacks on popular signing software. One bad signer could get the whole key after one or two signatures. One cause was that some libraries glued values with a dollar sign before hashing. Two different lists could become the same bytes. MPC moves your trust into a protocol and its code. Review both, and update them.
+    figure: cr-mpc-signing/glued-values
+
+  - quiz:
+      - q: Why make the key across three servers instead of using a dealer?
+        options: [No one ever holds it, Faster signing]
+        answer: 0
+        why: A dealer sees the whole key, even if only once.
+      - q: Mallory stole one share before a refresh and another after. Enough for two of three?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Shares from different periods do not fit together.
+      - q: Why is ECDSA harder to split than Schnorr?
+        options: [Secrets must multiply, Longer keys]
+        answer: 0
+        why: Its formula mixes a nonce inverse with the key.
+
+  - recap:
+      points:
+        - title: No one holds the key.
+          text: Shares are made together.
+        - title: Refresh, then erase.
+          text: New shares, same public key.
+        - title: Review the protocol.
+          text: One flaw can leak it all.
+      tagline: Split the key, check the code.

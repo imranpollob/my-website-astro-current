@@ -1,0 +1,2 @@
+RFC 9591 E.1: partials 001719ab + bd86125d -> 36282629 bd9d2b08
+passes the ordinary Ed25519 check, one partial alone does not; public key 15d21ccd
