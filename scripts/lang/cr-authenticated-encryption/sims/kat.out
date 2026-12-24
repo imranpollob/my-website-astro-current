@@ -1,0 +1,4 @@
+GCM encrypt vector: ciphertext and tag match
+GCM decrypt FAIL vector: rejected
+ChaCha20-Poly1305 RFC 8439 vector: ciphertext and tag match, 12 byte nonce, 16 byte tag
+AES-CTR SP 800-38A vector: ciphertext matches

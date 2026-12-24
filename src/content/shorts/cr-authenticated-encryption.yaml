@@ -1,0 +1,113 @@
+title: How do you encrypt data so nobody can change it?
+summary: Encryption hides data but does not stop edits. Authenticated encryption adds a tag, binds context like a wallet id, and needs a fresh nonce every time.
+draft: false
+music: deep-house
+date: 2027-01-07T18:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 1 }
+cover:
+  figure: cr-authenticated-encryption/cover
+  intro: Encryption hides what a message says. It does not stop someone changing it. Here is how to catch every change.
+  size: 34
+sources:
+  - { title: "NIST SP 800-38D: GCM", url: "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf" }
+  - { title: "RFC 5116: AEAD", url: "https://www.rfc-editor.org/rfc/rfc5116.txt" }
+  - { title: "RFC 8439: ChaCha20-Poly1305", url: "https://www.rfc-editor.org/rfc/rfc8439.txt" }
+  - { title: "NIST SP 800-38A: CTR", url: "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf" }
+  - { title: "RFC 8446: TLS 1.3", url: "https://www.rfc-editor.org/rfc/rfc8446.txt" }
+  - { title: "pyca: GCM warning", url: "https://cryptography.io/en/latest/hazmat/primitives/symmetric-encryption/" }
+  - { title: "NIST: GCM test vectors", url: "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/mac/gcmtestvectors.zip" }
+  - { title: "Web Security: public key encryption", url: "https://imranpollob.com/shorts/public-key-encryption/" }
+  - { title: "Web Security: TLS", url: "https://imranpollob.com/shorts/tls/" }
+  - { title: "Blockchain: key custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+
+cards:
+  - label: The puzzle
+    title: The backup opened. The wallet was wrong.
+    text: An exchange keeps an encrypted backup of one key share, a piece of a wallet's key. Mallory can edit the file, but cannot read it. Months later, a restore opens it with no error. Now it says the share belongs to wallet three, not wallet two.
+    figure: cr-authenticated-encryption/wrong-wallet
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The backup is only encrypted, with a stream cipher. Mallory has no key. Can Mallory make exactly that change?
+        options: ["Yes, it can", "No, it cannot"]
+        answer: 0
+        why: A stream cipher alone lets an edit pass straight through.
+
+  - label: The idea
+    title: Alice mixes in a secret stream.
+    text: The Web Security short on public key encryption used a fast shared key for the message. Here is that step. Alice sends Bob the digit two. From the key and a one time number, called a nonce, she makes a secret stream of bits. Where the stream has a one, she flips the message bit. Bob makes the same stream and flips them back.
+    figure: cr-authenticated-encryption/secret-stream
+
+  - title: Flip a locked bit, and that bit flips.
+    text: This is called a stream cipher. Mallory cannot read the locked byte, but can change it. Flip the last bit on the way, and the same bit flips when Bob opens it. He gets a three instead of a two. Nothing reports an error.
+    figure: cr-authenticated-encryption/bit-flips
+
+  - label: The blockchain case
+    title: Mallory aims at the wallet number.
+    text: The backup record starts with the wallet number, then the share, all locked together. Mallory knows the layout, and guesses the number is two. One flipped bit at that spot turns it into three. The share comes through untouched. The key was never needed.
+    figure: cr-authenticated-encryption/aimed-edit
+
+  - label: The fix
+    title: Lock it, then seal it with a tag.
+    text: Authenticated encryption, often called AEAD, does two jobs at once. It locks the message, and makes a short tag from the locked bytes and the key. Think of a tamper seal on a parcel. Only someone with the key can make a tag that fits. AES in GCM mode and ChaCha20 with Poly1305 work this way. TLS 1.3 uses only ciphers of this kind.
+    figure: cr-authenticated-encryption/tag-seal
+
+  - label: Opening
+    title: Check the tag before using a byte.
+    text: To open, the restore first works out what the tag should be. Then it compares that with the stored tag. If they match, it hands back the share. If they differ, it hands back only a failure. Some libraries can give you bytes early. Do not use them until this check passes.
+    figure: cr-authenticated-encryption/open-check
+
+  - label: Try it again
+    title: The same edit now fails.
+    text: Mallory flips that one bit again. The restore works out the tag, and it no longer matches the stored one. Nothing comes out. The exchange gets a failure to look into, not a quietly wrong label. In our toy file, every single bit change was rejected.
+    figure: cr-authenticated-encryption/edit-fails
+
+  - label: A second attack
+    title: Mallory swaps two whole files.
+    text: Now say each file locks only a share, under one key. The restore for wallet two is handed wallet three's file. Its tag is correct, because the exchange made it. So it opens cleanly, and the wrong share comes out. A tag does not prove it is the file you asked for.
+    figure: cr-authenticated-encryption/swapped-files
+
+  - label: Associated data
+    title: Bind the wallet id to the tag.
+    text: Associated data is extra data that is not encrypted, but still goes into the tag. Make it the wallet id. The id stays readable, so the file is easy to find. Open wallet three's file as wallet two, and the tag no longer matches.
+    figure: cr-authenticated-encryption/bound-id
+
+  - label: Watch out
+    title: Take the wallet id from the request.
+    text: The restore must pass in the id it wants. If it reads the id from the file and passes that back, a swapped file checks out perfectly. You asked the file which wallet it is, and it answered truthfully.
+    figure: cr-authenticated-encryption/ask-the-request
+
+  - label: Watch out
+    title: A tag has no clock.
+    text: An older backup of wallet two still has a good tag and the right id. Mallory can put it back, and it opens. If that matters, bind a version number too. Then keep the current version somewhere Mallory cannot edit.
+    figure: cr-authenticated-encryption/old-backup
+
+  - label: Watch out
+    title: Never reuse a nonce with a key.
+    text: Use the same key and nonce twice, and you get the same secret stream twice. Combining the two locked messages cancels the stream, and shows how the messages differ. In GCM it can also let Mallory forge tags. A later part shows a repeated number leaking a signing key.
+    figure: cr-authenticated-encryption/nonce-twice
+
+  - quiz:
+      - q: A stream cipher, no tag. One locked bit is flipped. What happens?
+        options: [That bit flips silently, Opening fails]
+        answer: 0
+        why: The edit passes through to the same bit.
+      - q: Two valid backups are swapped. What stops the wrong one?
+        options: [A longer key, The bound wallet id]
+        answer: 1
+        why: With another id, the tag does not fit.
+      - q: Why must a nonce never repeat under a key?
+        options: [It wastes space, It breaks protection]
+        answer: 1
+        why: The stream repeats, and tags can be forged.
+
+  - recap:
+      points:
+        - title: Hiding is not enough.
+          text: Encryption alone lets edits through.
+        - title: Add a tag.
+          text: Bind context, like a wallet id.
+        - title: Never reuse a nonce.
+          text: A new one for every message.
+      tagline: Lock it, and seal it.

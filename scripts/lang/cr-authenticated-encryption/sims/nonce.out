@@ -1,0 +1,2 @@
+same nonce: locked1 XOR locked2 equals message1 XOR message2
+different nonces: the combination shows nothing of the kind

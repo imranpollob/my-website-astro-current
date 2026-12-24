@@ -1,0 +1,5 @@
+no bound id: wallet 3's file in wallet 2's place opens, with the wrong share
+bound id from the request: swapped files rejected both ways
+id read from the file: the swapped file passes
+an old file of wallet 2 still opens
+version bound and checked against a record kept elsewhere: old file rejected

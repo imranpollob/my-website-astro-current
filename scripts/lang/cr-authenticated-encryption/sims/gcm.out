@@ -1,0 +1,4 @@
+clean file opens; Mallory's edit: rejected
+tag stored with the file and tag the edited bytes need are different
+rejected 520 of 520 single bit changes to ciphertext, tag, bound data or nonce
+decrypt() handed out the edited bytes; verify() failed afterwards

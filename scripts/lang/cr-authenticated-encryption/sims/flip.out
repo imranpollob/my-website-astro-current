@@ -1,0 +1,7 @@
+message  2 00110010
+stream     01000001
+locked     01110011
+edited     01110010
+opened   3 00110011
+bits changed 1
+all 248 single bit flips pass through to the same plaintext bit
