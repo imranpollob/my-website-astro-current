@@ -1,0 +1,115 @@
+title: How can a contract sign a message?
+summary: A smart wallet has no private key, so apps ask it instead. ERC-1271, checking code first, and naming the account in what you sign.
+draft: false
+music: deep-house
+date: 2027-01-14T06:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 2 }
+cover:
+  figure: aa-contract-signatures/cover
+  intro: A smart wallet is a contract, so it has no private key. Yet apps still ask it to sign.
+  size: 36
+sources:
+  - { title: "ERC-1271: Signature validation for contracts", url: "https://eips.ethereum.org/EIPS/eip-1271" }
+  - { title: "ERC-4361: Sign-In with Ethereum", url: "https://eips.ethereum.org/EIPS/eip-4361" }
+  - { title: "ERC-7739: Readable typed signatures (draft)", url: "https://eips.ethereum.org/EIPS/eip-7739" }
+  - { title: "OpenZeppelin: SignatureChecker and ERC7739", url: "https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography" }
+  - { title: "OpenZeppelin: Smart accounts", url: "https://docs.openzeppelin.com/contracts/5.x/accounts" }
+  - { title: "Solidity: checking a signature", url: "https://imranpollob.com/shorts/solidity-signatures/" }
+
+cards:
+  - label: The puzzle
+    title: One wallet cannot sign in.
+    text: An app has a sign-in button. Alice signs with her plain account, and she is in. Then she tries her smart wallet. Her owner key signs the message for it. The app says no.
+    figure: aa-contract-signatures/signin-fails
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice's key really did sign. Why might the app say no?
+        options: [It found the wrong address, The message got changed]
+        answer: 0
+        why: The signature leads back to the key's address. The app expected the wallet's.
+
+  - label: The general idea
+    title: A person signs. A company is asked.
+    text: Think of a signature on paper. For a person, you compare the handwriting with a sample. A company has no hand. Someone signs for it, so you ask the company whether that counts. It checks its own rules.
+    figure: aa-contract-signatures/paper-signature
+
+  - label: No key
+    title: A contract holds no private key.
+    text: Part one showed an account that is itself a contract. Alice's smart wallet is one. A contract is code and stored data at an address. It has no private key, so it cannot produce a signature. A key that it trusts can sign for it.
+    figure: aa-contract-signatures/no-key
+
+  - label: Why it fails
+    title: Recovery finds the key, not the wallet.
+    text: The Solidity signatures short showed recovery. An app that only knows plain accounts runs one step. It works out which address signed. For Alice, that is her owner key's address. The app expected the wallet's. The two differ, so it refuses.
+    figure: aa-contract-signatures/recover-mismatch
+
+  - label: ERC-1271
+    title: So ask the contract.
+    text: A standard called ERC-1271 lets a contract answer. The app passes the message's hash and the signature to one function on the wallet. A yes is a fixed four byte value, called the magic value. Anything else means no.
+    figure: aa-contract-signatures/ask-contract
+
+  - label: The wallet's rule
+    title: The wallet decides what counts.
+    text: This wallet has one rule. If its owner key signed the hash, it returns the magic value. Another wallet could ask for two keys out of three. The check only reads the wallet. It never changes it.
+    figure: aa-contract-signatures/wallet-rules
+
+  - label: The verifier
+    title: Check for code first.
+    text: So a verifier looks at the address first. If there is no code there, it recovers the key and compares. If there is code, it asks the contract. OpenZeppelin's signature checker does both.
+    figure: aa-contract-signatures/code-first
+
+  - label: Sign-In with Ethereum
+    title: One sign-in, step by step.
+    text: Alice's message names a site, her wallet's address, a chain and a one-time nonce. The app hashes it and finds code at her address. So it asks the wallet. The wallet returns the magic value, and Alice is in.
+    figure: aa-contract-signatures/signin-walk
+
+  - label: Watch out
+    title: Ask on the right chain.
+    text: A wallet's code and data live on a chain. The same address may be empty on another chain. So the sign-in message names a chain, and the app must ask the wallet there.
+    figure: aa-contract-signatures/right-chain
+
+  - label: Watch out
+    title: Today's yes can become no.
+    text: Recovering a key gives the same result every time. A contract's answer depends on what it stores. Alice changes her wallet's owner key, and the same signature now gets a no. So a login session should not rest on one old yes.
+    figure: aa-contract-signatures/yes-changes
+
+  - label: Watch out
+    title: One signature, two accounts.
+    text: Bob keeps a shop wallet and a savings wallet, both owned by one key. An app's message names neither. Bob signs it for the shop. Mallory hands the same signature to the savings wallet. It also says yes.
+    figure: aa-contract-signatures/two-accounts
+
+  - label: The fix
+    title: Bind the account into the hash.
+    text: The fix is for the wallet to mix its own address and chain into the hash before checking. Bob's key signs that combined hash. At the savings wallet, the address differs, so the hash differs. The signature no longer fits.
+    figure: aa-contract-signatures/bind-account
+
+  - label: Readable
+    title: Keep what you sign readable.
+    text: Mixing in an address can leave only a bare hash on screen. The draft standard ERC-7739 wraps the app's typed data together with the wallet's identity. Bob's screen can still show the real fields. OpenZeppelin ships it.
+    figure: aa-contract-signatures/readable-nest
+
+  - quiz:
+      - q: How should a server check a smart wallet's sign-in?
+        options: [Ask the wallet, Recover a key and compare]
+        answer: 0
+        why: The wallet has no key. ERC-1271 lets its code decide.
+      - q: Why can one signature pass on two wallets?
+        options: [The hash names neither, Wallets accept anyone]
+        answer: 0
+        why: Both trust one owner. Hash in the wallet's address to stop it.
+      - q: A wallet said yes yesterday. Is that still true?
+        options: [Not necessarily, "Yes, always"]
+        answer: 0
+        why: The answer depends on the contract's state.
+
+  - recap:
+      points:
+        - title: Ask the signer.
+          text: Like a company, a contract has no pen.
+        - title: Look for code first.
+          text: Ask a contract. Recover for a key.
+        - title: Name the account.
+          text: Or one yes can count twice.
+      tagline: Check a person. Ask a company.
