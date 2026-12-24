@@ -1,0 +1,134 @@
+title: How does a token refuse a transfer?
+summary: Fund shares that only checked investors may hold, identity stamps and offering rules inside the transfer, and what an agent can override.
+draft: false
+music: marimba
+date: 2027-01-17T12:00:00Z
+tags: [tokenization, interviews, blockchain]
+playlist: { id: tokenization, part: 4 }
+cover:
+  figure: tk-transfer-rules/cover
+  intro: A fund puts its shares on a chain. Only checked investors may hold them. So the token itself has to say no.
+  size: 36
+sources:
+  - { title: "ERC-3643: T-REX", url: "https://eips.ethereum.org/EIPS/eip-3643" }
+  - { title: "T-REX token code", url: "https://github.com/ERC-3643/ERC-3643/blob/main/contracts/token/Token.sol" }
+  - { title: "T-REX registry code", url: "https://github.com/ERC-3643/ERC-3643/blob/main/contracts/registry/implementation/IdentityRegistry.sol" }
+  - { title: "ONCHAINID claim check", url: "https://github.com/onchain-id/solidity/blob/main/contracts/ClaimIssuer.sol" }
+  - { title: "ERC-3643: compliance", url: "https://docs.erc3643.org/erc-3643/overview-of-the-protocol/built-in-compliance-framework" }
+  - { title: "ERC-3643: identities", url: "https://docs.erc3643.org/erc-3643/overview-of-the-protocol/built-in-compliance-framework/onchain-identities-management" }
+  - { title: "ONCHAINID claims", url: "https://docs.erc3643.org/erc-3643/smart-contracts-library/onchain-identities" }
+  - { title: "ERC-3643: agent powers", url: "https://docs.erc3643.org/erc-3643/smart-contracts-library/permissioned-tokens" }
+  - { title: "OpenZeppelin: ERC-20", url: "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20" }
+  - { title: "Solidity: ERC-20", url: "https://imranpollob.com/shorts/solidity-erc20/" }
+  - { title: "System Design: token issuers", url: "https://imranpollob.com/shorts/sd-token-issuer/" }
+  - { title: "System Design: signing", url: "https://imranpollob.com/shorts/sd-signing-service/" }
+
+cards:
+  - label: The puzzle
+    title: Anyone can press send.
+    text: An asset manager puts fund shares on a chain. Alice holds a hundred. Only checked investors may hold them. Alice types the address of Mallory, whom nobody has checked. The plain ERC-20 token, from the Solidity short, checks only the balance.
+    figure: tk-transfer-rules/anyone-sends
+    links: [{ text: "the Solidity short", to: solidity-erc20 }]
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The fund's app hides Mallory's address. Is the fund safe now?
+        options: ["Yes", "No"]
+        answer: 1
+        why: Anyone can call the token directly, without the app.
+      - q: A rule allows one hundred investors. Alice adds a second wallet. Should it count two?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The rule is about people, not addresses.
+
+  - label: The general idea
+    title: The register keeper checks first.
+    text: Picture a share register, the official list of owners. Before writing a new name, the keeper checks who it is. Then the keeper checks the offer's rules. If either check fails, nothing is written. A token can do the keeper's job inside its own transfer.
+    figure: tk-transfer-rules/register-keeper
+
+  - label: ERC-3643
+    title: Gate the token, not the chain.
+    text: Part three put a gate around the whole chain. Here the gate is around one token, so it can sit even on a public chain. The T-REX standard is built to work like ERC-20. Every transfer asks two questions. Who is receiving? Would this move break a rule?
+    figure: tk-transfer-rules/gate-the-token
+    links: [{ text: "Part three", to: tk-permissioned-chains }]
+
+  - label: Identity
+    title: A wallet is not a person.
+    text: Each investor gets an identity on chain, a small contract of their own. A registry links each wallet to it, with a country code. So two wallets can point to one investor. The rules can then follow the person, not the address.
+    figure: tk-transfer-rules/wallet-person
+
+  - label: Claims
+    title: Claims are stamps on an ID.
+    text: A claim is a statement signed by a trusted issuer, like a stamp. One says KYC passed, meaning someone checked who you are. Another says this investor is accredited. Only the signature goes on chain. The documents stay with the issuer, off chain.
+    figure: tk-transfer-rules/claim-stamps
+
+  - label: The check
+    title: A stamp counts only if it fits.
+    text: The token lists the claims it needs, and who may sign them. A stamp Mallory signs with their own key counts for nothing. A copy of Alice's stamp fails too, because the signature names Alice's identity. Both claims, from a trusted signer, or the answer is no.
+    figure: tk-transfer-rules/stamp-fits
+
+  - label: The rules
+    title: Then come the offering's rules.
+    text: Identity says who. A second contract, compliance, says whether this move is allowed right now. The standard gives a limit on holders as one example. Our toy allows one hundred investors. The hundred and first is refused, even with every stamp. An investor who already holds shares can receive more.
+    figure: tk-transfer-rules/holder-seats
+
+  - label: The walk
+    title: Alice sends Bob ten shares.
+    text: The token asks in turn. Is it paused? Is either wallet frozen? Does Alice have ten free shares? Is Bob verified? Does the move pass the rules? Only then do the shares move, and compliance updates its count. In our toy, Alice goes from one hundred to ninety, and Bob from fifty to sixty.
+    figure: tk-transfer-rules/walk-to-bob
+
+  - label: The walk
+    title: Mallory's wallet is refused.
+    text: Now Alice sends ten to Mallory. Not paused, not frozen, enough shares. But Mallory is not verified, so the transfer reverts. Nothing moves at all. An app can ask the same questions first, but the answers can change before the transfer lands.
+    figure: tk-transfer-rules/walk-to-mallory
+
+  - label: Freeze
+    title: Freeze part, or all.
+    text: The issuer names agents with extra powers. An agent can freeze some shares, or a whole wallet. Say Bob holds fifty, with twenty frozen. Sending forty fails. Sending thirty works. A frozen wallet can neither send nor receive. The System Design short on token issuers covers freezing too.
+    figure: tk-transfer-rules/freeze-part
+    links: [{ text: "The System Design short on token issuers", to: sd-token-issuer }]
+
+  - label: Recovery
+    title: Lost key, shares found.
+    text: Bob loses a key, so nobody can sign with that wallet again. First, the reference code checks that Bob's identity lists the new wallet. Then an agent moves the whole balance there. Any freeze travels with the shares. The old wallet leaves the registry.
+    figure: tk-transfer-rules/recovery
+
+  - label: Override
+    title: An agent can skip the rules.
+    text: For regulatory needs, an agent can move shares without the owner. The receiver must still be verified. But the offering's rules and freezes do not stop it. In our toy, a forced move to a new investor leaves one hundred and one holders. Guard that key like money. The System Design short on signing services shows how.
+    figure: tk-transfer-rules/forced-move
+    links: [{ text: "The System Design short on signing services", to: sd-signing-service }]
+
+  - label: Watch out
+    title: Revoked is not frozen.
+    text: Say Alice's KYC claim is withdrawn. Now nobody can send shares to Alice. But Alice can still send them out, because the token checks only the receiver's identity. To stop that too, an agent must freeze the wallet.
+    figure: tk-transfer-rules/revoked-not-frozen
+
+  - label: Watch out
+    title: Check every door, not one.
+    text: An ERC-20 has two ways to move shares, transfer and transfer from. Our leaky toy checks only the first. Alice approves a spender, and transfer from carries ten shares to Mallory. Put the check where every move passes. In OpenZeppelin's token, that is the update function.
+    figure: tk-transfer-rules/every-door
+
+  - quiz:
+      - q: Alice's identity claim is revoked, but the wallet is not frozen. What still works?
+        options: [Sending shares out, Receiving new shares]
+        answer: 0
+        why: The token checks the receiver's identity. To stop sending, freeze.
+      - q: A token checks identity only inside transfer. What slips through?
+        options: [transferFrom, Reading balances]
+        answer: 0
+        why: It moves shares too. Check where every move passes.
+      - q: Which check still applies to a forced transfer?
+        options: [The holder limit, The receiver is verified]
+        answer: 1
+        why: It skips freezes and offering rules, so the agent key matters.
+
+  - recap:
+      points:
+        - title: Check at the record.
+          text: A front door is not enough.
+        - title: Who, then rules.
+          text: Holder first, then the move.
+        - title: Guard the override.
+          text: Whoever holds it can force.
+      tagline: No check, no entry.
