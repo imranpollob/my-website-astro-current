@@ -1,0 +1,144 @@
+title: How do you recover a wallet without a seed phrase?
+summary: A smart account can replace its key. Guardians approve, a wait gives the owner a veto, and a passkey becomes the new signer.
+draft: false
+music: space-star-sequencer
+date: 2027-01-16T06:00:00Z
+tags: [ethereum, wallets, interviews, blockchain]
+playlist: { id: smart-accounts, part: 8 }
+cover:
+  figure: aa-recovery/cover
+  intro: A lost phone used to mean a lost wallet. A smart account can change its key, if the right people agree and nobody objects.
+  size: 31
+sources:
+  - { title: ERC-4337, url: "https://eips.ethereum.org/EIPS/eip-4337" }
+  - { title: "ethereum.org: 7702", url: "https://ethereum.org/roadmap/pectra/7702/" }
+  - { title: EIP-7951, url: "https://eips.ethereum.org/EIPS/eip-7951" }
+  - { title: WebAuthn, url: "https://www.w3.org/TR/webauthn-3/" }
+  - { title: Apple passkeys, url: "https://support.apple.com/en-us/102195" }
+  - { title: OpenZeppelin, url: "https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography" }
+  - { title: P256.sol, url: "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.7.0/contracts/utils/cryptography/P256.sol" }
+  - { title: Candide recovery, url: "https://docs.candide.dev/wallet/plugins/recovery-with-guardians/" }
+  - { title: "Vitalik: recovery", url: "https://vitalik.eth.limo/general/2021/01/11/recovery.html" }
+  - { title: "Blockchain: wallet seeds", url: "https://imranpollob.com/shorts/bc-hd-wallets/" }
+  - { title: "Blockchain: custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "Cryptography: curves", url: "https://imranpollob.com/shorts/cr-curves/" }
+  - { title: "Cryptography: hardware", url: "https://imranpollob.com/shorts/cr-secure-hardware/" }
+  - { title: "System Design: indexers", url: "https://imranpollob.com/shorts/sd-block-indexer/" }
+
+cards:
+  - label: The puzzle
+    title: New phone. Same wallet?
+    text: Alice's wallet is a smart account holding three ether. The key that ran it lived on her phone, and synced nowhere. The phone is gone. Her new phone has a key the account has never seen. How does she get back in?
+    figure: aa-recovery/lost-phone
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Alice's money sits in a contract. Can the key it trusts be swapped?
+        options: ["Yes", "No, never"]
+        answer: 0
+        why: The address belongs to the contract. The trusted key is data inside it.
+      - q: Her friends approve a new key. Should it work at once?
+        options: ["No, wait first", "Yes, at once"]
+        answer: 0
+        why: A fake request can look like a real one. A wait leaves time to stop it.
+
+  - label: The old way
+    title: A seed phrase is a second key.
+    text: Many wallets ask you to write down a list of words, the seed phrase. That paper saves you from loss. But anyone who reads it can take the account. It guards against losing the key, and adds a new way to steal it. The Blockchain short on wallet seeds shows how the words work.
+    figure: aa-recovery/paper-copy
+    links: [{ text: "The Blockchain short on wallet seeds", to: bc-hd-wallets }]
+
+  - label: The idea
+    title: Change the lock, keep the flat.
+    text: Picture losing your door key. Two neighbors vouch for you, and a notice goes on your door. If you never asked, you tear it down. If nobody does, the lock changes. Part one's contract account can do the same, and keep its address.
+    figure: aa-recovery/change-lock
+    links: [{ text: "Part one", to: aa-why }]
+
+  - label: Guardians
+    title: Name your helpers in advance.
+    text: While all is well, Alice names three guardians. Bob, a friend. Her own spare device. And the wallet company's recovery service. Any two together can put forward a new key. One alone can do nothing. The Blockchain short on key custody introduced guardians.
+    figure: aa-recovery/three-guardians
+    links: [{ text: "The Blockchain short on key custody", to: bc-key-custody }]
+
+  - label: Passkeys
+    title: A passkey can be the new key.
+    text: Alice's new phone makes a passkey, a fresh pair of keys. The private half is kept by the phone or its password manager, behind her face or finger. The account only ever gets the public half. Some passkeys sync to your other devices. Others are lost with the one they live on.
+    figure: aa-recovery/new-passkey
+
+  - label: On chain
+    title: What the chain checks.
+    text: The contract checks that the passkey signed this exact request, that her phone says it checked it was her, and that the signature matches her public key. Ethereum has a built in check for that math, as the Cryptography short on curves shows. Nothing on chain checks which website asked. The library leaves that to the device.
+    figure: aa-recovery/chain-checks
+    links: [{ text: "the Cryptography short on curves", to: cr-curves }]
+
+  - label: For builders
+    title: A real signature can be refused.
+    text: A signature of this kind has a twin that also checks out. OpenZeppelin's library takes only the lower one. We fed it a published test signature from the passkey standard, and it refused. Swapped for its twin, it passed. Your backend must make that swap.
+    figure: aa-recovery/twin-signature
+
+  - label: The walk
+    title: Two yeses start a clock.
+    text: Alice sends the new public key to her guardians. Bob approves it. One of two, so nothing happens. The service checks it is really her, then approves too. Now a forty eight hour wait begins. Until it ends, the old key still counts.
+    figure: aa-recovery/walk-approve
+
+  - label: The walk
+    title: The clock ends. The key changes.
+    text: When the wait is over, anyone may press finish. The account drops every old passkey and takes the new one. The address is the same, and the three ether are still there. In our test, the new key pays, and the old one is refused.
+    figure: aa-recovery/walk-finish
+
+  - label: An attack
+    title: Mallory asks for recovery too.
+    text: Mallory fools Bob and the service with a story about a lost phone. Both approve Mallory's key, and a fake recovery is now waiting. Twenty hours in, Alice sees the warning. Her passkey signs a UserOperation that cancels. The clock stops, and the approvals are wiped.
+    figure: aa-recovery/cancel
+
+  - label: For builders
+    title: A silent wait protects nobody.
+    text: The wait only helps if Alice hears about it. So the wallet backend must watch for any recovery starting, and alert her at once. In our test, when nobody cancels, Mallory's key takes over. The System Design short on block indexers shows how to watch a chain.
+    figure: aa-recovery/alert
+    links: [{ text: "The System Design short on block indexers", to: sd-block-indexer }]
+
+  - label: Watch out
+    title: A stolen key can cancel too.
+    text: Now Mallory has Alice's phone, and can unlock it. As the Cryptography short on secure hardware showed, a key that cannot be copied can still be used. Guardians start a recovery. Mallory spends at once, then cancels. So this design handles a lost key. For a stolen one, make large payments wait too.
+    figure: aa-recovery/stolen-key
+    links: [{ text: "the Cryptography short on secure hardware", to: cr-secure-hardware }]
+
+  - label: Watch out
+    title: Guardian changes must wait too.
+    text: If one signature could replace your guardians at once, one tricked signature would remove the safety net. So our account queues any change for forty eight hours. Alice sees it and cancels it. A finished recovery also voids what the old key had queued.
+    figure: aa-recovery/guardian-change
+
+  - label: Watch out
+    title: Guardians must not share a fate.
+    text: If the wallet company holds two of the three, it can start a recovery on its own. So can whoever breaks into it. Keep two keys in one drawer, and one bad day takes both. Choose helpers that fail separately.
+    figure: aa-recovery/shared-fate
+
+  - label: Backup key
+    title: A second passkey skips the wait.
+    text: The simplest backup is another passkey, added while all is well, say on a laptop. Lose the phone, and the laptop signs to remove the phone's key. Unlike part six's limited key, it can do everything, so it is one more way in. And a plain account that borrows contract code still obeys its first key.
+    figure: aa-recovery/second-key
+    links: [{ text: "part six", to: aa-session-keys }]
+
+  - quiz:
+      - q: Two guardians approve. The owner never hears of it. What happens after the wait?
+        options: [It takes over, It expires]
+        answer: 0
+        why: Silence lets it through, so the owner must be told.
+      - q: A thief holds your unlocked phone. Does social recovery alone stop them?
+        options: ["No", "Yes"]
+        answer: 0
+        why: The thief can spend now, and cancel the recovery.
+      - q: Your company runs two of a user's three guardians. What is the risk?
+        options: [It can start alone, Slower recovery]
+        answer: 0
+        why: The company holds two approvals. Only the wait is left.
+
+  - recap:
+      points:
+        - title: Keys can change.
+          text: The account stays put.
+        - title: Agree, then wait.
+          text: Helpers approve. You can veto.
+        - title: Watch the window.
+          text: Alerts, and helpers kept apart.
+      tagline: Replace the key, not the home.

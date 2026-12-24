@@ -1,0 +1,13 @@
+cancel.at_hours 20
+chain.other_origin_accepted 1
+change.cancelled 1
+second.no_wait 1
+silent.mallory_in 1
+stolen.cancelled 1
+stolen.paid_at_once 1
+vector.high_s_refused 1
+vector.low_s_accepted 1
+walk.balance_milli 3000
+walk.delay_hours 48
+walk.guardians 3
+walk.threshold 2

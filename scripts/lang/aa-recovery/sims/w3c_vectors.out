@@ -1,0 +1,10 @@
+uv_off section 16.2
+uv_off signature_verifies 1
+uv_off s_in_upper_half 1
+uv_off user_present 1
+uv_off user_verified 0
+uv_on section 16.4
+uv_on signature_verifies 1
+uv_on s_in_upper_half 1
+uv_on user_present 1
+uv_on user_verified 1
