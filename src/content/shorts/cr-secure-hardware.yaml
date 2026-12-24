@@ -1,0 +1,130 @@
+title: What does secure hardware actually protect?
+summary: HSMs, secure enclaves and trusted environments keep a key from being copied. Attestation shows what code holds it. Neither makes that code right.
+draft: false
+music: deep-house
+date: 2027-01-10T12:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 9 }
+cover:
+  figure: cr-secure-hardware/cover
+  intro: Custody teams lock their keys inside special hardware. It stops some attacks cold, and lets others walk straight in.
+  size: 33
+sources:
+  - { title: "FIPS 140-3", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-3.pdf" }
+  - { title: "FIPS 140-2", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.140-2.pdf" }
+  - { title: "PKCS #11", url: "https://docs.oasis-open.org/pkcs11/pkcs11-base/v2.40/os/pkcs11-base-v2.40-os.html" }
+  - { title: "CloudHSM", url: "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html" }
+  - { title: "Apple guide", url: "https://support.apple.com/guide/security/secure-enclave-sec59b0b31ff/web" }
+  - { title: "Apple keys", url: "https://developer.apple.com/documentation/security/protecting-keys-with-the-secure-enclave" }
+  - { title: "NIST IR 8320", url: "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8320.pdf" }
+  - { title: "AMD SEV", url: "https://www.amd.com/en/developer/sev.html" }
+  - { title: "RFC 9334", url: "https://www.rfc-editor.org/rfc/rfc9334.txt" }
+  - { title: "Nitro attestation", url: "https://github.com/aws/aws-nitro-enclaves-nsm-api/blob/main/docs/attestation_process.md" }
+  - { title: "AWS KMS", url: "https://docs.aws.amazon.com/kms/latest/developerguide/services-nitro-enclaves.html" }
+  - { title: "Foreshadow", url: "https://foreshadowattack.eu/foreshadow.pdf" }
+  - { title: "Foreshadow FAQ", url: "https://foreshadowattack.eu/" }
+  - { title: "ROTE rollback", url: "https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/matetic" }
+  - { title: "Blockchain: key custody", url: "https://imranpollob.com/shorts/bc-key-custody/" }
+  - { title: "System Design: signing", url: "https://imranpollob.com/shorts/sd-signing-service/" }
+
+cards:
+  - label: The puzzle
+    title: Mallory owns the server, not the box.
+    text: The exchange moves its signer into secure hardware. The key stays inside, and the signer refuses more than ten coins at once. Then Mallory takes over the server around it, as administrator. Mallory cannot look inside. Mallory can send it requests, and can restart it. Is the money safe now?
+    figure: cr-secure-hardware/server-not-box
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: The box hides its memory from the server. Can the server still start it with a different program?
+        options: ["Yes", "No"]
+        answer: 0
+        why: Hiding memory does not choose what gets loaded.
+
+  - label: The idea
+    title: Use the key without handing it out.
+    text: Picture a locked room with one slot. Inside is Alice's stamp. Bob pushes a paper in, and it comes back stamped. Nobody outside ever holds the stamp. Secure hardware does this with a key. The Blockchain short on key custody showed a device doing it. Now ask who each kind of box keeps out.
+    figure: cr-secure-hardware/locked-room
+
+  - label: Box one
+    title: An HSM guards keys for servers.
+    text: A hardware security module is a device built to hold keys and use them. A key can be marked so it never comes out. It also resists someone holding the device. A United States standard grades these modules in four levels. At level three, opening the cover can wipe the keys.
+    figure: cr-secure-hardware/hsm-box
+
+  - label: Box two
+    title: A secure enclave guards a phone's keys.
+    text: Apple's phones keep a walled off part of the chip for secrets. Apple calls it the Secure Enclave. It is designed to keep keys safe even if the phone's main system is taken over. A key made there is never handled in the open. And it works only on that device.
+    figure: cr-secure-hardware/phone-enclave
+
+  - label: Box three
+    title: A trusted environment runs your own code.
+    text: The third kind is a trusted execution environment. You put your own program inside. The computer running it cannot look into its memory, not even its administrator. Intel and AMD processors have features for this. So a custody team can put its signer in there, rules and all.
+    figure: cr-secure-hardware/trusted-env
+
+  - label: The catch
+    title: All three stop copying, not asking.
+    text: Try to pull the key out, and each box is built to say no. Now send a bad payment through the slot. If no rule inside checks it, the box signs. The key never moved, and the money still does. The System Design short on signing services deals with that.
+    figure: cr-secure-hardware/three-doors
+
+  - label: Rules inside
+    title: Put the rule where Mallory cannot edit it.
+    text: So put a rule inside the trusted environment. In our toy, the signer refuses more than ten coins. Alice asks for three coins, and it signs. Mallory asks for five hundred, and it refuses. Mallory cannot reach into its memory and change the ten.
+    figure: cr-secure-hardware/inside-rule
+
+  - label: The swap
+    title: But the server starts the box.
+    text: Mallory does not have to change the running program. Mallory can start a new one with the check cut out. If that copy gets the key, it signs anything. From outside, the two look alike. So how can anyone tell which program is inside?
+    figure: cr-secure-hardware/swapped-copy
+
+  - label: Attestation
+    title: The hardware says what is running.
+    text: The answer is attestation. The hardware takes a hash of the program it loaded. Then it signs a report, with a key the maker vouches for. The report holds that hash, a fresh number from whoever asked, and a public key from the box. Change one digit in the program, and the hash changes.
+    figure: cr-secure-hardware/signed-report
+
+  - label: The walk
+    title: Check the report, then trust the box.
+    text: The custody team sends a fresh number, and gets a report back. Real hardware signature? Yes. Hash of the approved program? Yes. The number just sent? Yes. Now they trust the public key inside. Mallory's cut copy shows a different hash. An old report shows an old number. Both fail.
+    figure: cr-secure-hardware/report-check
+
+  - label: In custody
+    title: No matching report, no key.
+    text: Part four kept each key share locked, with a vault holding the master key. The vault can ask for a report before it opens anything. Amazon's key service does this for Nitro Enclaves. It locks its answer to the public key in the report. The server carries it, but cannot read it. With the right rule, Mallory's copy gets nothing.
+    figure: cr-secure-hardware/key-release
+
+  - label: Watch out
+    title: A true report can hide a bug.
+    text: A report says which program is running. It does not say the program is right. Say the approved signer checks only the first payment in a request. Mallory puts one coin first, then five hundred. The report passes every check. And the signer signs, exactly as it was written.
+    figure: cr-secure-hardware/hidden-bug
+
+  - label: Watch out
+    title: An old copy rewinds the count.
+    text: Add a daily cap of one hundred coins. A box like this forgets when it restarts, so it saves its total on the server, encrypted. Mallory restarts it and hands back an old copy that says zero. Encrypted or not, an old copy is still real. Our toy signs two hundred coins. The box needs a count the server cannot rewind.
+    figure: cr-secure-hardware/old-copy
+
+  - label: Watch out
+    title: Even these walls have leaked.
+    text: In twenty eighteen, researchers published an attack called Foreshadow. It read secrets out of Intel's enclaves through the processor's cache. They pulled out the keys used for attestation, so they could forge reports. Fixes came as software and processor updates. Treat such a box as one layer, not the whole wall.
+    figure: cr-secure-hardware/leaked-walls
+
+  - quiz:
+      - q: A report has a real hardware signature and the right hash, but an old number. Trust it?
+        options: ["No", "Yes"]
+        answer: 0
+        why: It may be a recording from an earlier box.
+      - q: A signer passes attestation. Are its rules correct?
+        options: ["Yes, proven", "No, not proven"]
+        answer: 1
+        why: A report names the program. It does not review it.
+      - q: A box saves its daily total on the server. What can a hostile server do?
+        options: [Hand back an old total, Read the key inside]
+        answer: 0
+        why: An old encrypted copy still opens as a real one.
+
+  - recap:
+      points:
+        - title: Keys stay in.
+          text: That stops copying, not asking.
+        - title: Check what runs.
+          text: A report names code, not bugs.
+        - title: Add more layers.
+          text: Rules, limits and people.
+      tagline: A locked box is not a judge.

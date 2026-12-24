@@ -1,0 +1,9 @@
+approved program, fresh report: trusted
+edited program: wrong program
+replayed report: old report
+report signed by mallory: not signed by the hardware
+forged report with a stolen hardware key: trusted
+approved program with a bug: trusted
+hash approved: 797f16f2
+hash one digit changed: c444f3b9
+hash edited copy: 08ffc907

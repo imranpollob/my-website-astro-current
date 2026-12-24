@@ -1,0 +1,3 @@
+export: key is marked non-extractable
+alice asks 3 coins: signed, signature verifies
+mallory asks 500 coins: signed, signature verifies
