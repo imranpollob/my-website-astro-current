@@ -1,0 +1,9 @@
+tag the signer expects for the forged request: ee5b006f0ff5b3f3 ...
+right bytes 0: the compare looks at 1 byte(s)
+right bytes 1: the compare looks at 2 byte(s)
+right bytes 2: the compare looks at 3 byte(s)
+right bytes 3: the compare looks at 4 byte(s)
+last byte: wrong or right, 32 bytes looked at
+tag recovered with 4547 requests (at most 8192), then the signer signs
+first bytes: value ee 5b 00 6f after tries [101, 245, 161, 179]
+all 32 bytes at once: 2^256 possibilities, a number with 78 digits

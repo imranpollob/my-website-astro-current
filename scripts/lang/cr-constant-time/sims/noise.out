@@ -1,0 +1,4 @@
+noise 20 times one byte's time; 200 trials of choosing byte 1 out of 256
+1 try per value: right byte wins 1 of 200
+100 tries per value: right byte wins 2 of 200
+10000 tries per value: right byte wins 194 of 200

@@ -1,0 +1,7 @@
+2000 signatures, fastest 20 loop counts from 243 to 251
+each of those 20 nonces is at least 5 bits short of 256
+0 leading zero bits: 1007 of 2000 (about one in 2)
+1 leading zero bits: 479 of 2000 (about one in 4)
+2 leading zero bits: 270 of 2000 (about one in 8)
+loop turns: full nonce 256 short nonce 243
+RFC 6979, message 'sample' signed 3 times: one signature, so the same nonce every time

@@ -1,0 +1,2 @@
+right bytes 0 to 32: the compare looks at [32] bytes every time
+the same attack: all 256 values for byte 1 look alike; nothing to keep

@@ -1,0 +1,4 @@
+lookup_direct probe times [100, 100, 1, 100]
+lookup_all probe times [1, 1, 1, 1]
+secret 11 = 1011: the fast line is line 2, so the top two bits are 10
+fixed lookup: every secret leaves all 4 lines cached

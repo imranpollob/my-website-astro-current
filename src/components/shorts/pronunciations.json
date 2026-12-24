@@ -141,6 +141,7 @@
   { "match": "^HSM\\b", "flags": "", "say": "H S M" },
   { "match": "^PBS\\b", "flags": "", "say": "P B S" },
   { "match": "^ZK\\b", "flags": "", "say": "Z K" },
+  { "match": "^Kocher\\b", "flags": "", "say": "Coker" },
   { "match": "^Curve25519\\b", "flags": "i", "say": "curve two five five one nine" },
   { "match": "^Ed25519\\b", "flags": "i", "say": "ed two five five one nine" },
   { "match": "^secp256k1\\b", "flags": "", "say": "sec P two five six K one" },

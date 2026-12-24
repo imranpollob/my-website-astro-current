@@ -1,0 +1,131 @@
+title: Why must crypto code take the same time every time?
+summary: How a check that stops early leaks through the clock, and what constant time code does about it.
+draft: false
+music: chillhop
+date: 2027-01-10T06:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 8 }
+cover:
+  figure: cr-constant-time/cover
+  intro: A signer refuses every forged request. Yet how long it takes to say no can help an attacker get one accepted.
+  size: 30
+sources:
+  - { title: "Kocher: timing attacks", url: "https://paulkocher.com/doc/TimingAttacks.pdf" }
+  - { title: "Minerva: ECDSA nonces", url: "https://minerva.crocs.fi.muni.cz/" }
+  - { title: "Remote timing attacks", url: "https://crypto.stanford.edu/~dabo/papers/ssl-timing.pdf" }
+  - { title: "Bernstein: cache timing", url: "https://cr.yp.to/antiforgery/cachetiming-20050414.pdf" }
+  - { title: "BearSSL: constant time", url: "https://www.bearssl.org/constanttime.html" }
+  - { title: "Python: hmac", url: "https://docs.python.org/3/library/hmac.html" }
+  - { title: "Go: crypto/subtle", url: "https://pkg.go.dev/crypto/subtle" }
+  - { title: "MITRE: CWE-208", url: "https://cwe.mitre.org/data/definitions/208.html" }
+  - { title: "RFC 6979", url: "https://www.rfc-editor.org/rfc/rfc6979.txt" }
+  - { title: "RFC 4231", url: "https://www.rfc-editor.org/rfc/rfc4231.txt" }
+  - { title: "System Design: signing service", url: "https://imranpollob.com/shorts/sd-signing-service/" }
+  - { title: "Linux: CPU caches", url: "https://imranpollob.com/shorts/os-cpu-caches/" }
+
+cards:
+  - label: The puzzle
+    title: Every forged request is refused.
+    text: A signing service checks a tag on every request, as in part two. Mallory sends a request to pay Mallory, with a made up tag. Refused. Another tag, refused again. But Mallory holds a stopwatch, and some refusals take a little longer.
+    figure: cr-constant-time/refused-slower
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Every tag is refused, but one refusal is slower. What could that reveal?
+        options: [How much of the tag was right, "Nothing, a no is a no"]
+        answer: 0
+        why: A check that gives up early takes longer when it gets further.
+
+  - label: The idea
+    title: Time can tell on a secret.
+    text: Picture a guard checking a password, one letter at a time. At the first wrong letter, the guard says no. A slower no means more letters were right. When the time a job takes depends on a secret, it tells part of the secret. Paul Kocher described this against cryptography in nineteen ninety six.
+    figure: cr-constant-time/guard-letters
+
+  - label: The blockchain case
+    title: A simple compare stops early.
+    text: The signer builds the tag it expects, then compares it with Mallory's, byte by byte. A simple compare stops at the first mismatch, to save work. MITRE's list of weaknesses includes a Java framework that compared HMAC tags this way.
+    figure: cr-constant-time/stops-early
+
+  - label: The leak
+    title: More right bytes, more time.
+    text: In our toy signer, count the bytes the compare looks at. Nothing right, one byte. One right byte, two. Two right, three. Mallory never sees the tag, but the clock hints at how far the check got.
+    figure: cr-constant-time/longer-bars
+
+  - label: The walk
+    title: Mallory builds the tag byte by byte.
+    text: Mallory tries values for the first byte until one runs longer. That one is right. Keep it, and move to the second. The last byte shows itself when the signer says yes. In our toy run, about four and a half thousand requests built all thirty two bytes. The signer signed.
+    figure: cr-constant-time/grow-tag
+
+  - label: Count it
+    title: From hopeless to a few thousand.
+    text: Guessing all thirty two bytes at once means two to the power of two hundred and fifty six choices. That is hopeless. Byte by byte, it is at most two hundred and fifty six tries, thirty two times over. That makes eight thousand one hundred and ninety two.
+    figure: cr-constant-time/shrink-space
+
+  - label: Real clocks
+    title: Noise only slows Mallory down.
+    text: A network makes timings noisy, so Mallory repeats each guess and averages. In our toy, the noise is twenty times one byte's time. One try each, the right value won once in two hundred trials. Ten thousand tries each, it won one hundred and ninety four times. Random delays only demand more tries.
+    figure: cr-constant-time/noise-average
+
+  - label: The fix
+    title: Constant time reads every byte.
+    text: The fix is to stop stopping early. Look at all thirty two bytes every time, and only remember whether any differed. A perfect guess and a hopeless one now take the same steps. Mallory's clock has nothing left to climb.
+    figure: cr-constant-time/reads-all
+
+  - label: In practice
+    title: Use the library's compare.
+    text: Do not write that loop yourself. Python offers compare digest, and Go offers constant time compare. A compiler may rearrange hand made code and undo your care. A difference in length can still show, but a tag's length is public.
+    figure: cr-constant-time/library-call
+
+  - label: Beyond compare
+    title: A secret choice leaks too.
+    text: Signing walks through a secret number, bit by bit. In a simple loop, a one costs an extra step, so two keys of one size can take different times. Constant time code does the same work either way. In two thousand and three, researchers timed a web server across a local network, and recovered its private key.
+    figure: cr-constant-time/two-keys
+
+  - label: Caches
+    title: So does a secret table lookup.
+    text: A processor keeps recently used data close, in a cache. Read a table at a secret position, and that part becomes fast. Another program on the same machine can notice which part. Constant time code reads every entry, whatever the secret. The Linux short on caches shows that speed gap.
+    figure: cr-constant-time/table-cache
+
+  - label: Real case
+    title: "Minerva: a short nonce finishes early."
+    text: In two thousand and nineteen, researchers found signing libraries and a smart card leaking through time. ECDSA draws a secret number, the nonce, for each signature. There, a shorter nonce often meant fewer loop turns. From a few hundred to a few thousand timed signatures, they could recover private keys.
+    figure: cr-constant-time/loop-turns
+
+  - label: The attack
+    title: The clock picks the weak nonces.
+    text: How does timing help? In our toy, we time two thousand signatures and keep the twenty fastest. Every one of those nonces was at least five bits short. Part seven showed that weak nonces can give away the key. Here, lattice math does the solving.
+    figure: cr-constant-time/pick-fastest
+
+  - label: Watch out
+    title: Fixed nonces do not stop this.
+    text: Part seven made the nonce from the key and the message. That stops repeats and bias, not timing. The same message even gets the same nonce again, so timing it many times can average the noise away. The signing code itself must be constant time.
+    figure: cr-constant-time/same-nonce
+
+  - label: Put together
+    title: A signer that keeps its time.
+    text: Our signer does three things. It checks tags with the library's compare. It signs with an up to date library built to run in constant time. And only the withdrawal service can reach it, as in the System Design short on signing services. That limits who can time it, but the code still must not leak.
+    figure: cr-constant-time/safe-signer
+
+  - quiz:
+      - q: Why is a compare that stops at the first mismatch dangerous for tags?
+        options: [It shows how much was right, It is too slow for busy servers]
+        answer: 0
+        why: Longer runs mean more correct bytes, so a tag can be built piece by piece.
+      - q: Would adding a random delay fix it?
+        options: ["No, averaging beats noise", "Yes, the times are hidden"]
+        answer: 0
+        why: Noise only raises how many tries are needed.
+      - q: Does a deterministic ECDSA nonce stop a timing leak?
+        options: ["Yes", "No"]
+        answer: 1
+        why: It stops repeats. The loop can still finish early for some nonces.
+
+  - recap:
+      points:
+        - title: Time tells secrets.
+          text: Early stops and secret choices.
+        - title: Keep work equal.
+          text: Same steps, same memory.
+        - title: Use the library.
+          text: Its compare and its signing.
+      tagline: A secret must not set the clock.
