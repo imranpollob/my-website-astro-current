@@ -1,0 +1,126 @@
+title: Will quantum computers break wallets?
+summary: Which public keys a large quantum computer could attack, why a hashed address helps only until you spend, and what the new, bigger signatures cost.
+draft: false
+music: lofi-house
+date: 2027-01-11T06:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 11 }
+cover:
+  figure: cr-post-quantum/cover
+  intro: A large enough quantum computer could work a private key out of a public one. Here is what that means for wallets.
+  size: 33
+sources:
+  - { title: "NIST FIPS 204: ML-DSA", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf" }
+  - { title: "NIST FIPS 205: SLH-DSA", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf" }
+  - { title: "NIST IR 8547", url: "https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf" }
+  - { title: "NIST: post-quantum FAQ", url: "https://csrc.nist.gov/projects/post-quantum-cryptography/faqs" }
+  - { title: "Shor: quantum algorithms", url: "https://arxiv.org/abs/quant-ph/9508027" }
+  - { title: "BIP-360 (draft)", url: "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" }
+  - { title: "BIP-361 (draft)", url: "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki" }
+  - { title: "ethereum.org: quantum", url: "https://ethereum.org/roadmap/future-proofing/quantum-resistance/" }
+  - { title: "RFC 8032", url: "https://www.rfc-editor.org/rfc/rfc8032.txt" }
+  - { title: "RFC 9591: FROST", url: "https://www.rfc-editor.org/rfc/rfc9591.txt" }
+  - { title: "Blockchain: keys", url: "https://imranpollob.com/shorts/bc-keys-addresses/" }
+  - { title: "Blockchain: hashes", url: "https://imranpollob.com/shorts/bc-hash-functions/" }
+
+cards:
+  - label: The puzzle
+    title: Two wallets, one new machine.
+    text: Alice and Bob both hold coins. Alice's address has sent before. Bob's address has only ever received. Suppose a large quantum computer switches on one day. Are both in the same danger?
+    figure: cr-post-quantum/two-wallets
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: Which address is easier for a quantum computer to attack?
+        options: [The one that has sent, The one that only received]
+        answer: 0
+        why: Sending published its public key on the chain.
+
+  - label: The idea
+    title: Signing rests on a one way street.
+    text: Alice keeps a private key and shows a public key. Getting the public key from the private one is easy. Going back is far out of reach for today's computers. Every signature from part five rests on that.
+    figure: cr-post-quantum/one-way
+
+  - label: The threat
+    title: A quantum computer could drive back.
+    text: In nineteen ninety four, Peter Shor found a fast quantum method for the math puzzle underneath. On a large enough machine, it turns a public key into its private key. ECDSA, Schnorr and EdDSA all fall the same way. Switching curves, the topic of part six, does not help.
+    figure: cr-post-quantum/shor-back
+
+  - label: The timeline
+    title: Nobody knows when.
+    text: No quantum computer so far can do this. They are far too small, and make too many errors. Nobody knows when one will. Yet NIST, the American standards body, has set dates. In its plan, ECDSA and EdDSA are deprecated after twenty thirty, and disallowed after twenty thirty five.
+    figure: cr-post-quantum/when-unknown
+
+  - label: Hashes
+    title: Hashes bend, but hold.
+    text: Hashes, from the Blockchain short on hash functions, face a different quantum trick, Grover's search. It needs about the square root of the guesses. Finding an input for a two hundred fifty six bit hash would still take about two to the power one hundred twenty eight steps. And Grover splits badly across many machines.
+    figure: cr-post-quantum/hash-holds
+
+  - label: Blockchain
+    title: An address can hide the key.
+    text: Here is some good news for wallets. Many addresses hold only a hash of the public key, as the Blockchain short on keys showed. Shor's algorithm needs the public key itself. A hash gives it nothing to work on.
+    figure: cr-post-quantum/hidden-hash
+
+  - label: Spending
+    title: Spending shows the key.
+    text: To spend, the wallet publishes the public key along with the signature. It stays on chain forever. Say Alice spends five coins, but three more stay at the same address. Those three now sit behind a published key. On Ethereum, the first transaction an account sends does the same.
+    figure: cr-post-quantum/spend-shows
+
+  - label: Watch out
+    title: Some keys were never hidden.
+    text: Some outputs carry the public key itself. Early pay to public key coins do. So do Taproot outputs, Bitcoin's Schnorr kind. Sharing an extended public key also reveals keys. As of March twenty twenty six, one draft counted over a third of all bitcoin with a revealed key.
+    figure: cr-post-quantum/never-hidden
+
+  - label: The walk
+    title: Even a fresh address has a window.
+    text: Bob sends all coins from a fresh address. The payment waits in the mempool, with the public key in plain view. A fast enough quantum computer could work out the key there, and sign a rival payment. The window closes when a block confirms. Attacking in this short window needs a faster machine.
+    figure: cr-post-quantum/mempool-window
+
+  - label: Watch out
+    title: Splitting the key does not help.
+    text: Part nine locked a key in hardware. Part ten split it across servers. Both stop a thief from copying it. But the chain still sees one ordinary public key. Shor's algorithm would work backwards from that, without touching any device or share.
+    figure: cr-post-quantum/split-no-help
+
+  - label: The fix
+    title: New signatures are much bigger.
+    text: NIST's two general post quantum signature standards are these. ML-DSA rests on lattice math. SLH-DSA rests only on hash functions. An Ed25519 signature is sixty four bytes. The smallest ML-DSA one is two thousand four hundred twenty. SLH-DSA starts at seven thousand eight hundred fifty six.
+    figure: cr-post-quantum/size-bars
+
+  - label: The cost
+    title: Bigger means less room.
+    text: A transaction carries its signature, and often the public key. In the room of the smallest ML-DSA pair, thirty eight Ed25519 pairs fit. Bigger transactions mean fewer in each block, and likely higher fees. Ethereum's validators sign constantly, so researchers are building one small proof for many signatures.
+    figure: cr-post-quantum/block-room
+
+  - label: The plans
+    title: Both chains are still planning.
+    text: Bitcoin has drafts. BIP-360 proposes an output like Taproot, without the exposed key. It adds no new signatures yet. BIP-361 would phase out old signatures. Ethereum plans to let an account keep its address, switch signature types, then retire the old key. At the time of writing, December twenty twenty six, none is live.
+    figure: cr-post-quantum/both-plans
+
+  - label: The walk
+    title: A custody team gets ready.
+    text: A custody team starts by listing which keys are already public. They stop reusing addresses. Then they sweep all exposed bitcoin to fresh hashed addresses. While each sweep waits, the old key is still visible. Once it confirms, the new key is hidden. They also build signing code that can swap schemes.
+    figure: cr-post-quantum/get-ready
+
+  - quiz:
+      - q: Which is safer against a slow quantum attack?
+        options: [A Taproot output, A hashed address never spent from]
+        answer: 1
+        why: Only a hash is on chain, so there is no public key to attack yet.
+      - q: A wallet splits its key across three servers. Is it now quantum safe?
+        options: ["Yes", "No"]
+        answer: 1
+        why: The chain still sees one public key, and Shor's algorithm starts from that.
+      - q: What is a main engineering cost of post quantum signatures?
+        options: [Much bigger signatures, Much longer addresses]
+        answer: 0
+        why: The standard ones are dozens of times larger than today's, or more.
+
+  - recap:
+      points:
+        - title: Shor breaks signing.
+          text: Public keys reveal private ones.
+        - title: Hashes only delay.
+          text: The first spend shows the key.
+        - title: New ones are big.
+          text: Plan for space and a swap.
+      tagline: Know which keys already show.

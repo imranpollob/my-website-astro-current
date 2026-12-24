@@ -1,0 +1,7 @@
+scheme            public key  signature  (bytes)
+ECDSA secp256k1           33         64
+Ed25519                   32         64
+ML-DSA-44               1312       2420
+SLH-DSA-128s              32       7856
+ML-DSA-44 signature over Ed25519: 37.8x, public key: 41x
+SLH-DSA-128s signature over Ed25519: 122.8x

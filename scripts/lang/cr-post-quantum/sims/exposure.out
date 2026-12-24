@@ -1,0 +1,3 @@
+reused address: after one spend, the remaining 3 coins sit behind a published key
+p2pk and taproot outputs: published from the first moment
+a full sweep to a fresh address: exposed while it waits, hidden after it confirms

@@ -1,0 +1,59 @@
+# pdftotext -layout lines, copied unchanged.
+# FIPS 204 https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf sha256 57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b
+# FIPS 205 https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf sha256 8ef34228276f3386d23cb0da8c14592b8cfb0db3358016bba64df7a004f8d13d
+=== 204 table 1
+                                   Table 1. ML-DSA parameter sets
+
+                        Parameters                        Values assigned by each parameter set
+     (see Sections 6.1 and 6.2 of this document)          ML-DSA-44 ML-DSA-65 ML-DSA-87
+                  𝑞 - modulus [see §6.1]                   8380417      8380417       8380417
+       𝜁 - a 512th root of unity in ℤ𝑞 [see §7.5]            1753         1753          1753
+        𝑑 - # of dropped bits from 𝐭 [see §6.1]                13            13           13
+        𝜏 - # of ±1’s in polynomial 𝑐 [see §6.2]               39            49           60
+          𝜆 - collision strength of 𝑐 ̃ [see §6.2]            128           192          256
+                                                                17            19
+          𝛾1 - coefficient range of 𝐲 [see §6.2]              2             2            219
+       𝛾2 - low-order rounding range [see §6.2]           (𝑞 − 1)/88 (𝑞 − 1)/32 (𝑞 − 1)/32
+           (𝑘, ℓ) - dimensions of 𝐀 [see §6.1]               (4,4)         (6,5)        (8,7)
+             𝜂 - private key range [see §6.1]                  2             4            2
+                    𝛽 = 𝜏 ⋅ 𝜂 [see §6.2]                       78           196          120
+       𝜔 - max # of 1’s in the hint 𝐡 [see §6.2]               80            55           75
+     Challenge entropy log2 (256  𝜏 ) + 𝜏 [see §6.2]          192           225          257
+          Repetitions (see explanation below)                4.25           5.1         3.85
+                Claimed security strength                 Category 2 Category 3 Category 5
+=== 204 table 2
+                    Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
+
+                                Private Key           Public Key    Signature Size
+                      ML-DSA-44    2560                 1312            2420
+                      ML-DSA-65    4032                 1952            3309
+                      ML-DSA-87    4896                 2592            4627
+=== 205 table 2
+                                      Table 2. SLH-DSA parameter sets
+
+                                                                                  security      pk        sig
+                                                     ′
+                                  𝑛     ℎ     𝑑    ℎ      𝑎       𝑘    𝑙𝑔𝑤   𝑚    category     bytes     bytes
+ SLH-DSA-SHA2-128s
+                                 16    63      7    9     12      14    4    30        1         32       7 856
+ SLH-DSA-SHAKE-128s
+ SLH-DSA-SHA2-128f
+                                 16    66    22     3         6   33    4    34        1         32      17 088
+ SLH-DSA-SHAKE-128f
+ SLH-DSA-SHA2-192s
+                                 24    63      7    9     14      17    4    39        3         48      16 224
+ SLH-DSA-SHAKE-192s
+ SLH-DSA-SHA2-192f
+                                 24    66    22     3         8   33    4    42        3         48      35 664
+ SLH-DSA-SHAKE-192f
+ SLH-DSA-SHA2-256s
+                                 32    64      8    8     14      22    4    47        5         64      29 792
+ SLH-DSA-SHAKE-256s
+ SLH-DSA-SHA2-256f
+                                 32    68    17     4         9   35    4    49        5         64      49 856
+ SLH-DSA-SHAKE-256f
+=== formulas (the lengths each standard states)
+FIPS 204 Algorithm 1 output: Public key pk in B^(32+32k(bitlen(q-1)-d))
+FIPS 204 Algorithm 2 output: Signature in B^(lambda/4 + l*32*(1+bitlen(gamma1-1)) + omega + k)
+FIPS 205 Section 5: lg_w = 4, so len = 2n + 3
+FIPS 205 Section 9: public key is 2n bytes; Figure 17 signature = R (n) + SIG_FORS k(1+a)*n + SIG_HT (h + d*len)*n bytes
