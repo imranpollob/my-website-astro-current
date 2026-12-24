@@ -1,0 +1,6 @@
+public key (13, 21)
+message 1 'pay Bob 5' hash 18 signature (12, 10)
+message 2 'pay Carol 2' hash 14 signature (12, 3)
+pairs that fit one equation 29 | fit both [(5, 13)]
+two steps: nonce 5 key 13
+list first halves [29, 12, 20, 12, 21]

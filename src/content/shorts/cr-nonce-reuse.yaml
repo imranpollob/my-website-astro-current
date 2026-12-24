@@ -1,0 +1,127 @@
+title: How can one repeated number leak a private key?
+summary: Why an ECDSA nonce must never repeat or lean, how two signatures give away the key, and how deriving the nonce prevents it.
+draft: false
+music: acoustic
+date: 2027-01-09T18:00:00Z
+tags: [cryptography, interviews, blockchain]
+playlist: { id: cryptography, part: 7 }
+cover:
+  figure: cr-nonce-reuse/cover
+  intro: A wallet signs every withdrawal with one private key. Use one secret number twice, and a stranger can work that key out.
+  size: 33
+sources:
+  - { title: "RFC 6979: deterministic ECDSA", url: "https://www.rfc-editor.org/rfc/rfc6979.txt" }
+  - { title: "NIST FIPS 186-5", url: "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf" }
+  - { title: "Bos et al: ECC in practice", url: "https://www.microsoft.com/en-us/research/wp-content/uploads/2013/11/734.pdf" }
+  - { title: "Breitner, Heninger: biased nonces", url: "https://eprint.iacr.org/2019/023" }
+  - { title: "bitcoin.org: Android alert", url: "https://bitcoin.org/en/alert/2013-08-11-android" }
+  - { title: "Android: SecureRandom flaw", url: "https://android-developers.googleblog.com/2013/08/some-securerandom-thoughts.html" }
+  - { title: "fail0verflow: Console Hacking 2010", url: "https://fahrplan.events.ccc.de/congress/2010/Fahrplan/attachments/1780_27c3_console_hacking_2010.pdf" }
+  - { title: "Blockchain: keys and addresses", url: "https://imranpollob.com/shorts/bc-keys-addresses/" }
+  - { title: "Blockchain: zero knowledge", url: "https://imranpollob.com/shorts/bc-zero-knowledge/" }
+
+cards:
+  - label: The puzzle
+    title: Two withdrawals, one matching number.
+    text: Mallory reads two withdrawals on the public chain. The exchange's wallet signed both. Each signature is two numbers, and the first number matches. Soon the wallet is empty. No server was broken into. What gave it away?
+    figure: cr-nonce-reuse/two-withdrawals
+
+  - prompt: Think before you tap.
+    quiz:
+      - q: One equation holds two unknown numbers. Can you solve for both?
+        options: ["No, many fit", "Yes, always"]
+        answer: 0
+        why: Pick almost any first number, and some second number completes it.
+      - q: A second equation holds the same two unknowns. Can you solve them now?
+        options: ["Still never", "Usually, yes"]
+        answer: 1
+        why: Two different clues can pin both numbers down.
+
+  - label: The idea
+    title: Each signature uses two secrets.
+    text: This is ECDSA, from part five. One secret is your private key, kept for years. The other is the nonce, made fresh for one signature. The first half of the signature comes from the nonce alone. The second half mixes the message, the first half, the key and the nonce.
+    figure: cr-nonce-reuse/two-secrets
+
+  - label: One signature
+    title: One signature keeps the key hidden.
+    text: The two halves obey one equation. Mallory knows the signature and the message, but not the key or the nonce. Working back from the first half to the nonce is the hard problem from the Blockchain short on keys. That leaves two unknowns. In our toy, twenty nine pairs fit.
+    figure: cr-nonce-reuse/one-equation
+
+  - label: Two signatures
+    title: The same nonce gives a second clue.
+    text: Now the wallet signs another message with the same nonce. The first half repeats, so anyone can spot it. Mallory gets a second equation with the same two unknowns. Each equation allows many pairs. Only one pair is allowed by both.
+    figure: cr-nonce-reuse/second-equation
+
+  - label: On chain
+    title: Every signature stays in public.
+    text: A blockchain keeps every signature for anyone to read. Matching first halves needs no secret at all. A study in twenty thirteen searched Bitcoin this way. It found one hundred and fifty eight public keys that had reused a first half.
+    figure: cr-nonce-reuse/public-list
+
+  - label: The walk
+    title: Subtract, and only the nonce remains.
+    text: The Blockchain short on zero knowledge showed this trap for another scheme. Here are toy numbers for ECDSA. Each signature gives an equation. The key's part is the same in both, so subtract one equation from the other. One unknown is left. Divide, and out comes the nonce, five.
+    figure: cr-nonce-reuse/cancel-key
+
+  - label: Solved
+    title: Then the private key falls out.
+    text: Put five back into either equation. Now the key is the only unknown, and it solves to thirteen. Thirteen hops on the toy curve give the wallet's public key, so it is right. Mallory can now sign anything as the wallet. The network cannot tell the difference.
+    figure: cr-nonce-reuse/key-falls
+
+  - label: It happened
+    title: A weak random generator did this.
+    text: The Blockchain short on keys met this flaw. In twenty thirteen, Android's random number generator was not set up properly, leaving its Bitcoin wallets open to theft. The study from earlier named it a leading cause of bad nonces. It also found one address that appears to have taken coins from ten exposed keys.
+    figure: cr-nonce-reuse/weak-generator
+
+  - label: Beyond coins
+    title: One console used one number forever.
+    text: The PlayStation three made this mistake in its purest form. Sony signed its software using a constant nonce. So every signature shared the same first half. That let hackers work out Sony's secret signing key.
+    figure: cr-nonce-reuse/constant-console
+
+  - label: The fix
+    title: Make the nonce from what you sign.
+    text: The fix needs no random number when signing. A published method, RFC sixty nine seventy nine, builds the nonce from the private key and the message, using a keyed hash. A new message gets a new nonce. EdDSA, from part five, derives its nonce too.
+    figure: cr-nonce-reuse/derived-nonce
+
+  - label: Same message twice
+    title: Signing twice is now harmless.
+    text: What if the wallet signs the same message again? The nonce repeats, but so does everything else. Out comes the very same signature. Mallory holds one equation written twice, and learns nothing new.
+    figure: cr-nonce-reuse/same-signature
+
+  - label: Watch out
+    title: The nonce needs both ingredients.
+    text: Make the nonce from the message alone, and Mallory can make it too. Make it from the key alone, and every message shares one nonce. It needs both. Do not build this yourself. Use your library's deterministic mode.
+    figure: cr-nonce-reuse/two-ingredients
+
+  - label: Watch out
+    title: A nonce that leans leaks too.
+    text: A nonce need not repeat to be fatal. Suppose yours always come out small. Then each signature rules out most keys. In our toy, three signatures leave just one. Real attacks use heavier math, and researchers used it to compute hundreds of Bitcoin private keys.
+    figure: cr-nonce-reuse/leaning-nonce
+
+  - label: Watch out
+    title: A patch does not unleak a key.
+    text: Old signatures stay on the chain forever. After the Android bug, fixing the generator was not enough. Wallets had to make a new key and send their coins to it. And a new key still needs a good random generator.
+    figure: cr-nonce-reuse/leaked-forever
+
+  - quiz:
+      - q: One key, two messages, matching first halves. What now?
+        options: [The key can be solved, Only the messages leak]
+        answer: 0
+        why: Two equations now share the same two unknowns.
+      - q: How does deterministic ECDSA pick the nonce?
+        options: [From a counter, From key and message]
+        answer: 1
+        why: A new message gets a new nonce.
+      - q: After a reused nonce, you fix the generator. Is the old key safe?
+        options: ["No", "Yes"]
+        answer: 0
+        why: Old signatures stay public. Use a new key.
+
+  - recap:
+      points:
+        - title: One nonce, one use.
+          text: A repeat exposes the key.
+        - title: Derive it.
+          text: From the key and the message.
+        - title: A leak is forever.
+          text: Move to a new key.
+      tagline: Never reuse a one time secret.

@@ -1,0 +1,3 @@
+message only: nonce anyone can rebuild, key from one signature: 13
+key only: nonce 11 for every message, key from two signatures: 13
+key and message: nonces 17 and 5
