@@ -2,7 +2,6 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import PlaylistThumb from "@components/shorts/PlaylistThumb.astro";
-import ShortThumb from "@components/shorts/ShortThumb.astro";
 import ShortSearch from "@components/shorts/ShortSearch.astro";
 import ShortsHead from "@components/shorts/ShortsHead.astro";
 import ShortsViewer from "@components/shorts/ShortsViewer.astro";
@@ -12,7 +11,6 @@ import { PLAYLIST_GROUPS } from "@lib/playlists";
 
 const shorts = await getShorts();
 const playlists = getPlaylists(shorts);
-const latest = shorts.slice(0, 8);
 
 // Playlists shown in their groups. Every published playlist must sit in exactly one group,
 // so a new playlist cannot silently vanish from this page.
@@ -45,15 +43,6 @@ if (missing.length || new Set(placed).size !== placed.length) {
   </section>
 
   <div data-browse>
-    <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby="latest-heading">
-      <Container size="xl">
-        <h2 id="latest-heading" class="mb-6 text-2xl font-semibold text-slate-900 dark:text-slate-100">Latest</h2>
-        <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-          {latest.map(short => <ShortThumb short={short} />)}
-        </ul>
-      </Container>
-    </section>
-
     {
       grouped.map((group, i) => (
         <section class="border-t border-slate-200 py-10 dark:border-slate-800" aria-labelledby={`group-${i}`}>
